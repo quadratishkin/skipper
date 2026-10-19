@@ -3,8 +3,11 @@
 
 .mentor-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "avatar info"
+    "skills skills";
   gap: 16px;
   padding: 20px;
   background-color: $white;
@@ -21,17 +24,12 @@
     padding: 16px;
   }
 
-  &__header {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
   &__avatar {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    grid-area: avatar;
     width: 72px;
     height: 72px;
     overflow: hidden;
@@ -52,18 +50,20 @@
   }
 
   &__info {
-    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name rating"
+      "industries industries"
+      "works works";
+    align-content: start;
+    grid-area: info;
+    column-gap: 12px;
     min-width: 0;
   }
 
-  &__title-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
   &__name {
+    grid-area: name;
     margin: 0;
     font-size: 20px;
     font-weight: 700;
@@ -92,6 +92,8 @@
     align-items: center;
     gap: 4px;
     flex-shrink: 0;
+    grid-area: rating;
+    justify-self: end;
     padding: 4px 10px;
     font-size: 14px;
     font-weight: 600;
@@ -106,6 +108,7 @@
   }
 
   &__industries {
+    grid-area: industries;
     margin: 4px 0 0;
     font-size: 14px;
     line-height: 1.4;
@@ -115,7 +118,9 @@
   &__works {
     display: flex;
     align-items: center;
+    grid-area: works;
     gap: 6px;
+    min-width: 0;
     margin: 8px 0 0;
     font-size: 14px;
     color: $color-text-muted;
@@ -129,6 +134,7 @@
   &__skills {
     display: flex;
     flex-wrap: wrap;
+    grid-area: skills;
     gap: 8px;
     margin: 0;
     padding: 0;
@@ -165,5 +171,49 @@
       background-color: $hero-example-bg;
       border-color: $hero-accent;
     }
+  }
+}
+
+@media (max-width: 500px) {
+  .mentor-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mentor-card__avatar {
+    width: calc(100% + 32px);
+    height: 180px;
+    margin: -16px -16px 0;
+    border-radius: 12px 12px 0 0;
+
+    svg {
+      width: 64px;
+      height: 64px;
+    }
+  }
+
+  .mentor-card__info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name name"
+      "industries industries"
+      "works rating";
+    align-items: center;
+    align-content: start;
+    row-gap: 6px;
+  }
+
+  .mentor-card__industries {
+    margin: 0;
+  }
+
+  .mentor-card__works {
+    margin: 0;
+  }
+
+  .mentor-card__skills {
+    margin-top: 2px;
   }
 }

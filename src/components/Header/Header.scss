@@ -19,6 +19,14 @@
   .container {
     width: 100%;
   }
+
+  @include vp-768 {
+    transition: transform 0.3s ease;
+
+    &--hidden {
+      transform: translateY(-100%);
+    }
+  }
 }
 
 .nav-menu {

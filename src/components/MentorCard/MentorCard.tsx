@@ -32,51 +32,43 @@ export const MentorCard = ({ mentor }: IMentorCard) => {
 
   return (
     <article className="mentor-card">
-      <div className="mentor-card__header">
-        <div className="mentor-card__avatar">
-          {avatar ? (
-            <img
-              className="mentor-card__avatar-image"
-              src={avatar}
-              alt=""
-            />
-          ) : (
-            <RiUserLine size={34} aria-hidden="true" />
-          )}
-        </div>
+      <div className="mentor-card__avatar">
+        {avatar ? (
+          <img className="mentor-card__avatar-image" src={avatar} alt="" />
+        ) : (
+          <RiUserLine size={34} aria-hidden="true" />
+        )}
+      </div>
 
-        <div className="mentor-card__info">
-          <div className="mentor-card__title-row">
-            <h3 className="mentor-card__name">
-              <Link className="mentor-card__link" to={`/mentors/${id}`}>
-                {fullName}
-              </Link>
-            </h3>
+      <div className="mentor-card__info">
+        <h3 className="mentor-card__name">
+          <Link className="mentor-card__link" to={`/mentors/${id}`}>
+            {fullName}
+          </Link>
+        </h3>
 
-            <span
-              className="mentor-card__rating"
-              aria-label={`Оценка ${rating.toFixed(1)}`}
-            >
-              <RiStarFill
-                className="mentor-card__rating-icon"
-                size={16}
-                aria-hidden="true"
-              />
-              {rating.toFixed(1)}
-            </span>
-          </div>
-
-          {sortedIndustries.length > 0 && (
-            <p className="mentor-card__industries">
-              {sortedIndustries.join(", ")}
-            </p>
-          )}
-
-          <p className="mentor-card__works">
-            <RiCheckboxCircleLine size={18} aria-hidden="true" />
-            Работ выполнено: {completedWorks}
+        {sortedIndustries.length > 0 && (
+          <p className="mentor-card__industries">
+            {sortedIndustries.join(", ")}
           </p>
-        </div>
+        )}
+
+        <p className="mentor-card__works">
+          <RiCheckboxCircleLine size={18} aria-hidden="true" />
+          Работ выполнено: {completedWorks}
+        </p>
+
+        <span
+          className="mentor-card__rating"
+          aria-label={`Оценка ${rating.toFixed(1)}`}
+        >
+          <RiStarFill
+            className="mentor-card__rating-icon"
+            size={16}
+            aria-hidden="true"
+          />
+          {rating.toFixed(1)}
+        </span>
       </div>
 
       {skills.length > 0 && (

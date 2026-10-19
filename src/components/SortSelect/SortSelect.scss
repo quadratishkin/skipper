@@ -113,3 +113,12 @@
     }
   }
 }
+
+@media (max-width: 500px) {
+  .sort-select--compact {
+    .sort-select__menu {
+      right: auto;
+      left: 0;
+    }
+  }
+}

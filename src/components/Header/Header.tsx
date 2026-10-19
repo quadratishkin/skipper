@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import "./Header.scss";
@@ -11,6 +11,41 @@ export const Header = () => {
   const navigate = useNavigate();
   const { isAuthenticated, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // На десктопе и при открытом меню шапка всегда видна
+      if (isOpen || !window.matchMedia("(max-width: 768px)").matches) {
+        setIsHeaderHidden(false);
+        lastScrollY = currentScrollY;
+        return;
+      }
+
+      // Не скрываем шапку в самом начале страницы
+      if (currentScrollY <= 60) {
+        setIsHeaderHidden(false);
+        lastScrollY = currentScrollY;
+        return;
+      }
+
+      const delta = currentScrollY - lastScrollY;
+
+      // Небольшие колебания не должны дёргать шапку
+      if (Math.abs(delta) < 6) return;
+
+      setIsHeaderHidden(delta > 0);
+      lastScrollY = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isOpen]);
 
   const toggleMenu = () => setIsOpen((prev) => !prev);
   const closeMenu = () => setIsOpen(false);
@@ -26,7 +61,7 @@ export const Header = () => {
   };
 
   return (
-    <header className="header">
+    <header className={`header${isHeaderHidden ? " header--hidden" : ""}`}>
       <div className="container">
         <nav className="nav-menu">
           <Link

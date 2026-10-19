@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { RiFilterLine, RiSearchLine } from "react-icons/ri";
+import { RiArrowUpLine, RiFilterLine, RiSearchLine } from "react-icons/ri";
 import { useSearchParams } from "react-router";
 
 import "./CatalogPage.scss";
@@ -85,6 +85,7 @@ const FILTER_GROUPS = [
 
 const MENTORS_PAGE_SIZE = 30;
 const LOAD_MORE_DELAY = 500;
+const SCROLL_TOP_THRESHOLD = 400;
 
 export const CatalogPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -116,6 +117,9 @@ export const CatalogPage = () => {
   const [visibleMentorsCount, setVisibleMentorsCount] =
     useState(MENTORS_PAGE_SIZE);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [isScrollTopVisible, setIsScrollTopVisible] = useState(
+    () => window.scrollY > SCROLL_TOP_THRESHOLD,
+  );
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const loadMoreTimeoutRef = useRef<number | null>(null);
 
@@ -133,8 +137,22 @@ export const CatalogPage = () => {
     setSearchParams(params, { replace: true });
   }, [searchQuery, selectedFilters, matchMode, sortBy, setSearchParams]);
 
+  // Показываем кнопку возврата наверх после прокрутки каталога
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrollTopVisible(window.scrollY > SCROLL_TOP_THRESHOLD);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   const handleToggleFilters = () => setIsFiltersOpen((prev) => !prev);
   const handleCloseFilters = () => setIsFiltersOpen(false);
+  const handleScrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const resetPagination = () => {
     if (loadMoreTimeoutRef.current !== null) {
@@ -378,6 +396,17 @@ export const CatalogPage = () => {
       >
         {filtersContent}
       </FiltersModal>
+
+      <button
+        type="button"
+        className={`catalog__scroll-top${
+          isScrollTopVisible ? " catalog__scroll-top--visible" : ""
+        }`}
+        onClick={handleScrollToTop}
+        aria-label="Вернуться наверх"
+      >
+        <RiArrowUpLine size={24} aria-hidden="true" />
+      </button>
     </section>
   );
 };
