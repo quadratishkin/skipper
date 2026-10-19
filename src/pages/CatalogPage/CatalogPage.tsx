@@ -87,11 +87,14 @@ const MENTORS_PAGE_SIZE = 30;
 const LOAD_MORE_DELAY = 500;
 
 export const CatalogPage = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get("query") ?? "";
 
-  // Выбранные фильтры (пока не связаны с URL)
-  const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
+  // Выбранные фильтры восстанавливаются из URL при возврате на страницу
+  const [selectedFilters, setSelectedFilters] = useState<string[]>(() => {
+    const skills = searchParams.get("skills");
+    return skills ? skills.split(",").filter(Boolean) : [];
+  });
 
   // Видимость фильтров на мобильных (на десктопе панель всегда видна)
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
@@ -100,10 +103,14 @@ export const CatalogPage = () => {
   const [searchQuery, setSearchQuery] = useState(initialQuery);
 
   // Условие совпадения навыков: любой из выбранных или все сразу
-  const [matchMode, setMatchMode] = useState<MatchMode>("any");
+  const [matchMode, setMatchMode] = useState<MatchMode>(() =>
+    searchParams.get("match") === "all" ? "all" : "any",
+  );
 
   // Сортировка: по умолчанию по количеству выполненных работ
-  const [sortBy, setSortBy] = useState<SortOption>("works");
+  const [sortBy, setSortBy] = useState<SortOption>(() =>
+    searchParams.get("sort") === "rating" ? "rating" : "works",
+  );
 
   // Сколько карточек показано; следующие порции подгружаются при скролле
   const [visibleMentorsCount, setVisibleMentorsCount] =
@@ -111,6 +118,20 @@ export const CatalogPage = () => {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const loadMoreTimeoutRef = useRef<number | null>(null);
+
+  // Сохраняем состояние каталога в URL, чтобы оно переживало переходы
+  useEffect(() => {
+    const params = new URLSearchParams();
+
+    if (searchQuery.trim()) params.set("query", searchQuery);
+    if (selectedFilters.length > 0) {
+      params.set("skills", selectedFilters.join(","));
+    }
+    if (matchMode === "all") params.set("match", "all");
+    if (sortBy === "rating") params.set("sort", "rating");
+
+    setSearchParams(params, { replace: true });
+  }, [searchQuery, selectedFilters, matchMode, sortBy, setSearchParams]);
 
   const handleToggleFilters = () => setIsFiltersOpen((prev) => !prev);
   const handleCloseFilters = () => setIsFiltersOpen(false);
