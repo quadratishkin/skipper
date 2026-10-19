@@ -146,6 +146,22 @@ $auth-btn-text: $white;
 $auth-error-color: #d92d20;
 
 /* ============================================
+   CATALOG
+   ============================================ */
+
+// Mentor card
+$mentor-card-border: $border-bottom-header;
+$mentor-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+$mentor-card-shadow-hover: 0 8px 24px rgba(15, 23, 41, 0.08);
+$mentor-card-avatar-bg: #eef2f7;
+$mentor-card-chip-bg: #f4f6fa;
+$mentor-card-chip-border: #e4e9f1;
+$mentor-card-rating-bg: #fff4d6;
+$mentor-card-rating-text: #7a4b00;
+$mentor-card-rating-icon: #f5a623;
+$mentor-card-works-icon: #e8a33d;
+
+/* ============================================
    SKILL BUTTONS
    ============================================ */
 

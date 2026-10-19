@@ -1,12 +1,13 @@
 import { Route, Routes } from "react-router";
+import { Toaster } from "sonner";
 
 import { Footer } from "./components/Footer/Footer";
 import { Header } from "./components/Header/Header";
 import { AuthPage } from "./pages/AuthPage/AuthPage";
 import { CatalogPage } from "./pages/CatalogPage/CatalogPage";
 import { CreateRequestPage } from "./pages/CreateRequestPage/CreateRequestPage";
-import { DevelopersPage } from "./pages/DevelopersPage/DevelopersPage";
 import { MainPage } from "./pages/MainPage/MainPage";
+import { MentorPage } from "./pages/MentorPage/MentorPage";
 import { MessengerPage } from "./pages/MessengerPage/MessengerPage";
 import { ProfilePage } from "./pages/ProfilePage/ProfilePage";
 import { RequestListPage } from "./pages/RequestListPage/RequestListPage";
@@ -21,8 +22,8 @@ export const App = () => {
           {/* ============ ОБЩИЕ ============ */}
           <Route path="/" element={<MainPage />} />
           <Route path="/catalog" element={<CatalogPage />} />
+          <Route path="/mentors/:mentorId" element={<MentorPage />} />
           <Route path="/auth" element={<AuthPage />} />
-          <Route path="/developers" element={<DevelopersPage />} />
 
           {/* ============ ЗАЯВКИ НА КОНСУЛЬТАЦИЮ (Request) ============ */}
           <Route path="/requests/new" element={<CreateRequestPage />} />
@@ -71,6 +72,7 @@ export const App = () => {
         </Routes>
       </main>
       <Footer />
+      <Toaster position="top-right" richColors closeButton />
     </div>
   );
 };

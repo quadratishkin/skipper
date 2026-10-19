@@ -1,0 +1,169 @@
+@use "../../global/variables" as *;
+@use "../../global/mixins" as *;
+
+.mentor-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background-color: $white;
+  border: 1px solid $mentor-card-border;
+  border-radius: 12px;
+  box-shadow: $mentor-card-shadow;
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: $mentor-card-shadow-hover;
+  }
+
+  @include vp-560 {
+    padding: 16px;
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  &__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+    overflow: hidden;
+    color: $color-text-muted;
+    background-color: $mentor-card-avatar-bg;
+    border-radius: 12px;
+
+    @include vp-560 {
+      width: 64px;
+      height: 64px;
+    }
+  }
+
+  &__avatar-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: $black;
+
+    @include vp-560 {
+      font-size: 18px;
+    }
+  }
+
+  &__link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+    }
+  }
+
+  &__rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 4px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: $mentor-card-rating-text;
+    background-color: $mentor-card-rating-bg;
+    border-radius: 999px;
+  }
+
+  &__rating-icon {
+    color: $mentor-card-rating-icon;
+  }
+
+  &__industries {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: $color-text-muted;
+  }
+
+  &__works {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: $color-text-muted;
+
+    svg {
+      flex-shrink: 0;
+      color: $mentor-card-works-icon;
+    }
+  }
+
+  &__skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__skill {
+    padding: 5px 10px;
+    font-size: 14px;
+    line-height: 18px;
+    color: $black;
+    background-color: $mentor-card-chip-bg;
+    border: 1px solid $mentor-card-chip-border;
+    border-radius: 8px;
+  }
+
+  &__more {
+    position: relative;
+    z-index: 1;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 18px;
+    color: $hero-accent;
+    background-color: transparent;
+    border: 1px dashed $hero-example-border;
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover {
+      background-color: $hero-example-bg;
+      border-color: $hero-accent;
+    }
+  }
+}

@@ -1,0 +1,115 @@
+@use "../../global/variables" as *;
+
+.sort-select {
+  position: relative;
+  flex-shrink: 0;
+  width: 230px;
+
+  &--compact {
+    width: auto;
+  }
+
+  &__toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: $black;
+    text-align: left;
+    background-color: $white;
+    border: 1px solid $border-bottom-header;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover {
+      background-color: $header-bc-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+    }
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    color: $color-text-muted;
+  }
+
+  &__value {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 20;
+    padding: 4px;
+    background-color: $white;
+    border: 1px solid $border-bottom-header;
+    border-radius: 8px;
+    box-shadow: $mentor-card-shadow-hover;
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+    color: $black;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $header-bc-hover;
+    }
+
+    &--active {
+      color: $hero-accent;
+      font-weight: 600;
+    }
+  }
+
+  &__check {
+    flex-shrink: 0;
+  }
+
+  &--compact {
+    .sort-select__toggle {
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      min-height: 0;
+      padding: 0;
+    }
+
+    .sort-select__icon {
+      color: inherit;
+    }
+
+    .sort-select__menu {
+      left: auto;
+      min-width: 220px;
+    }
+  }
+}

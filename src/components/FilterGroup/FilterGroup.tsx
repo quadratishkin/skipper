@@ -37,23 +37,27 @@ export const FilterGroup = ({
   return (
     <div className="filter-group">
       <div className="filter-group__header">
-        <label className="filter-group__select-all">
-          <input
-            type="checkbox"
-            checked={isAnySelected}
-            onChange={handleToggleAll}
-            className="filter-group__checkbox"
-          />
-          <span className="filter-group__title">{title}</span>
-        </label>
+        <input
+          type="checkbox"
+          checked={isAnySelected}
+          onChange={handleToggleAll}
+          className="filter-group__checkbox"
+          aria-label={`Выбрать все навыки: ${title}`}
+        />
 
         <button
           type="button"
           className="filter-group__toggle"
           onClick={() => setIsOpen((prev) => !prev)}
-          aria-label={isOpen ? "Свернуть раздел" : "Развернуть раздел"}
+          aria-label={
+            isOpen
+              ? `Свернуть раздел ${title}`
+              : `Развернуть раздел ${title}`
+          }
           aria-expanded={isOpen}
         >
+          <span className="filter-group__title">{title}</span>
+
           {isOpen ? (
             <RiArrowUpSLine size={20} />
           ) : (

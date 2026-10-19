@@ -9,6 +9,7 @@ import {
   RiEyeOffLine,
 } from "react-icons/ri";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
 import { AUTH_TOGGLE_ITEMS, DEFAULT_MODE, EMPTY_FORM } from "./consts";
 import type { AuthMode } from "./types";
@@ -56,28 +57,33 @@ export const AuthPage = () => {
     reset(EMPTY_FORM);
   };
 
+  const completeLogin = async ({ email, password }: LoginForm) => {
+    await login({ email, password });
+    const me = await getMe();
+    setUser(me);
+    toast.success("Добро пожаловать!");
+    navigate("/profile");
+  };
+
   const onSubmit = async (data: AuthFormData) => {
     setAuthError(null);
 
     try {
       if (isLogin) {
-        const { email, password } = data as LoginForm;
-        await login({ email, password });
-        const me = await getMe();
-        setUser(me);
-        navigate("/profile");
+        await completeLogin(data as LoginForm);
       } else {
         const { email, password, name, last_name } = data as RegisterForm;
         await registerUser({ email, password, name, last_name });
-        // После регистрации — что-то делаем? Пока оставляем на форме.
-        // Если бэк логинит сразу — можно тоже вызвать refresh() + getMe() + setUser() + navigate
+        // После успешной регистрации сразу авторизуем пользователя
+        await completeLogin({ email, password });
       }
     } catch (error) {
-      if (error instanceof ApiError) {
-        setAuthError(AUTH_ERROR_MESSAGES[error.code] ?? "Что-то пошло не так");
-      } else {
-        setAuthError("Что-то пошло не так");
-      }
+      const message =
+        error instanceof ApiError
+          ? AUTH_ERROR_MESSAGES[error.code] ?? "Что-то пошло не так"
+          : "Что-то пошло не так";
+
+      setAuthError(message);
     }
   };
 
@@ -302,16 +308,29 @@ export const AuthPage = () => {
               <button
                 className="auth-form__btn"
                 type="submit"
-                aria-label={isLogin ? "войти" : "зарегистрироваться"}
+                aria-label={
+                  isSubmitting
+                    ? isLogin
+                      ? "Выполняется вход"
+                      : "Выполняется регистрация"
+                    : isLogin
+                      ? "войти"
+                      : "зарегистрироваться"
+                }
+                aria-busy={isSubmitting}
                 disabled={isSubmitting}
               >
-                {isSubmitting
-                  ? isLogin
-                    ? "Вход..."
-                    : "Отправка..."
-                  : isLogin
-                    ? "Войти в систему"
-                    : "Зарегистрироваться"}
+                {isSubmitting ? (
+                  <span className="auth-form__dots" aria-hidden="true">
+                    <span className="auth-form__dot" />
+                    <span className="auth-form__dot" />
+                    <span className="auth-form__dot" />
+                  </span>
+                ) : isLogin ? (
+                  "Войти в систему"
+                ) : (
+                  "Зарегистрироваться"
+                )}
               </button>
             </div>
           </form>

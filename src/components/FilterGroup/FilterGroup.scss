@@ -1,40 +1,52 @@
 @use "../../global/variables" as *;
+@use "../../global/mixins" as *;
 
 .filter-group {
   border-bottom: 1px solid $border-bottom-header;
   padding: 16px 0;
   max-width: 300px;
 
+  @include vp-768 {
+    font-size: 10px;
+    max-width: none;
+  }
+
   &__header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
-  }
-
-  &__select-all {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    user-select: none;
   }
 
   &__title {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.5px;
+    text-align: left;
     text-transform: uppercase;
+    @include vp-768 {
+      font-size: 10px;
+    }
   }
 
   &__toggle {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    color: inherit;
+    text-align: left;
     background: none;
     border: none;
     cursor: pointer;
-    padding: 4px;
-    display: flex;
-    align-items: center;
-    color: inherit;
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
   }
 
   &__list {
@@ -44,6 +56,13 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+
+    @include vp-768 {
+      padding: 0 0 0 10px;
+      flex-wrap: wrap;
+      display: flex;
+      flex-direction: row;
+    }
   }
 
   &__option {
@@ -56,9 +75,13 @@
 
   &__label {
     color: inherit;
+    @include vp-768 {
+      font-size: 10px;
+    }
   }
 
   &__checkbox {
+    flex-shrink: 0;
     width: 16px;
     height: 16px;
     cursor: pointer;
