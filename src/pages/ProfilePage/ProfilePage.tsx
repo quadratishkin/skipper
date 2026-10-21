@@ -2,8 +2,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useForm } from "react-hook-form";
 import {
+  RiCheckLine,
+  RiCloseLine,
   RiInformationLine,
+  RiPencilLine,
   RiSettings3Line,
+  RiSubtractLine,
+  RiTimeLine,
   RiUser3Line,
   RiUserStarLine,
 } from "react-icons/ri";
@@ -312,8 +317,28 @@ export const ProfilePage = () => {
 
                           <span
                             className={`profile-requests__status profile-requests__status--${request.status}`}
+                            title={
+                              MENTOR_REQUEST_STATUS_LABELS[request.status]
+                            }
+                            aria-label={
+                              MENTOR_REQUEST_STATUS_LABELS[request.status]
+                            }
                           >
-                            {MENTOR_REQUEST_STATUS_LABELS[request.status]}
+                            <span
+                              className="profile-requests__status-icon"
+                              aria-hidden="true"
+                            >
+                              {request.status === "approved" ? (
+                                <RiCheckLine size={14} />
+                              ) : request.status === "rejected" ? (
+                                <RiSubtractLine size={14} />
+                              ) : (
+                                <RiTimeLine size={14} />
+                              )}
+                            </span>
+                            <span className="profile-requests__status-label">
+                              {MENTOR_REQUEST_STATUS_LABELS[request.status]}
+                            </span>
                           </span>
 
                           <div className="profile-requests__actions">
@@ -321,15 +346,25 @@ export const ProfilePage = () => {
                               type="button"
                               className="profile-requests__action profile-requests__action--edit"
                               onClick={handleEditRequest}
+                              title="Редактировать заявку"
+                              aria-label="Редактировать заявку"
                             >
-                              Редактировать
+                              <RiPencilLine size={16} aria-hidden="true" />
+                              <span className="profile-requests__action-label">
+                                Редактировать
+                              </span>
                             </button>
                             <button
                               type="button"
                               className="profile-requests__action profile-requests__action--delete"
                               onClick={() => handleDeleteRequest(request.id)}
+                              title="Удалить заявку"
+                              aria-label="Удалить заявку"
                             >
-                              Удалить
+                              <RiCloseLine size={16} aria-hidden="true" />
+                              <span className="profile-requests__action-label">
+                                Удалить
+                              </span>
                             </button>
                           </div>
                         </div>

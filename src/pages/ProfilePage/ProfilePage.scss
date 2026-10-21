@@ -1356,6 +1356,9 @@
   }
 
   &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     width: fit-content;
     padding: 4px 10px;
     font-size: 13px;
@@ -1363,6 +1366,14 @@
     line-height: 18px;
     border: 1px solid transparent;
     border-radius: 999px;
+  }
+
+  &__status-icon {
+    display: none;
+  }
+
+  &__status-label {
+    display: inline;
   }
 
   &__status--pending {
@@ -1390,6 +1401,10 @@
   }
 
   &__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     padding: 6px 10px;
     font-family: inherit;
     font-size: 13px;
@@ -1400,6 +1415,10 @@
     transition:
       background-color 0.2s ease,
       border-color 0.2s ease;
+
+    svg {
+      display: none;
+    }
 
     &:focus-visible {
       outline: 2px solid $hero-accent;
@@ -1449,6 +1468,54 @@
       grid-column: 1 / -1;
       justify-content: flex-start;
       padding-top: 4px;
+    }
+  }
+
+  @media (max-width: 500px) {
+    &__row {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 10px;
+      padding: 14px 16px;
+    }
+
+    &__status {
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    &__status-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &__status-label {
+      display: none;
+    }
+
+    &__actions {
+      grid-column: auto;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 0;
+    }
+
+    &__action {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 50%;
+
+      svg {
+        display: block;
+      }
+    }
+
+    &__action-label {
+      display: none;
     }
   }
 }
