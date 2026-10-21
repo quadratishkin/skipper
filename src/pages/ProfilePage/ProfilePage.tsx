@@ -1,15 +1,174 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from "react";
 import { useForm } from "react-hook-form";
+import {
+  RiSettings3Line,
+  RiUser3Line,
+  RiUserStarLine,
+} from "react-icons/ri";
+import { toast } from "sonner";
 
+import { ProfileOverview } from "./ProfileOverview";
 import { profileSchema, type ProfileForm } from "./profileSchema";
+import type { User } from "../../api/auth";
+import { BecomeExpertStep } from "../../components/BecomeExpert/BecomeExpertStep";
+import { DescriptionElem } from "../../components/textElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/textElem/Title/TitleElem";
-import DefaultAvatar from "../../images/accountImageZero.webp";
+import { BECOME_EXPERT_STEPS } from "../../data/BecomeExpertData";
+import {
+  PROFILE_MENTOR_REQUESTS,
+  PROFILE_PUBLIC_MOCK,
+  type ProfileMentorRequestStatus,
+} from "../../data/ProfileData";
+import { useAuth } from "../../hooks/useAuth";
 import "./ProfilePage.scss";
 
+const PROFILE_TABS = [
+  {
+    id: "overview",
+    label: "Моя страница",
+    icon: RiUser3Line,
+  },
+  {
+    id: "mentorship",
+    label: "Менторство",
+    icon: RiUserStarLine,
+  },
+  {
+    id: "settings",
+    label: "Настройки",
+    icon: RiSettings3Line,
+  },
+] as const;
+
+type ProfileTab = (typeof PROFILE_TABS)[number]["id"];
+
+const PROFILE_FIELDS: Array<{
+  name: keyof ProfileForm;
+  label: string;
+  type: "text" | "email" | "tel" | "date";
+  placeholder: string;
+  autoComplete: string;
+  wide?: boolean;
+}> = [
+  {
+    name: "name",
+    label: "Имя",
+    type: "text",
+    placeholder: "Иван",
+    autoComplete: "given-name",
+  },
+  {
+    name: "surname",
+    label: "Фамилия",
+    type: "text",
+    placeholder: "Иванов",
+    autoComplete: "family-name",
+  },
+  {
+    name: "date",
+    label: "Дата рождения",
+    type: "date",
+    placeholder: "",
+    autoComplete: "bday",
+  },
+  {
+    name: "phone",
+    label: "Телефон",
+    type: "tel",
+    placeholder: "+79991234567",
+    autoComplete: "tel",
+  },
+  {
+    name: "email",
+    label: "Email",
+    type: "email",
+    placeholder: "ivan@example.com",
+    autoComplete: "email",
+    wide: true,
+  },
+];
+
+const MENTOR_REQUEST_STATUS_LABELS: Record<
+  ProfileMentorRequestStatus,
+  string
+> = {
+  pending: "На рассмотрении",
+  approved: "Принято",
+  rejected: "Отклонено",
+};
+
+const getProfileValues = (user: User | null): ProfileForm => ({
+  name: user?.name ?? "",
+  surname: user?.last_name ?? "",
+  date: user?.date_of_birth ?? "",
+  email: user?.email ?? "",
+  phone: user?.phone_number ?? "",
+});
+
+const createAvatarPreviewUrl = async (file: File) => {
+  const isSvg =
+    file.type === "image/svg+xml" ||
+    file.name.toLowerCase().endsWith(".svg");
+
+  if (!isSvg) {
+    return URL.createObjectURL(file);
+  }
+
+  try {
+    const source = await file.text();
+    const document = new DOMParser().parseFromString(
+      source,
+      "image/svg+xml",
+    );
+    const svg = document.documentElement;
+
+    if (
+      svg.tagName.toLowerCase() !== "svg" ||
+      document.querySelector("parsererror")
+    ) {
+      return URL.createObjectURL(file);
+    }
+
+    // У SVG без viewBox контент не масштабируется вместе с <img>.
+    if (!svg.getAttribute("viewBox")) {
+      const width = Number.parseFloat(svg.getAttribute("width") ?? "");
+      const height = Number.parseFloat(svg.getAttribute("height") ?? "");
+
+      if (
+        Number.isFinite(width) &&
+        Number.isFinite(height) &&
+        width > 0 &&
+        height > 0
+      ) {
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      }
+    }
+
+    svg.removeAttribute("width");
+    svg.removeAttribute("height");
+
+    const normalizedSvg = new XMLSerializer().serializeToString(svg);
+    return URL.createObjectURL(
+      new Blob([normalizedSvg], { type: "image/svg+xml" }),
+    );
+  } catch {
+    return URL.createObjectURL(file);
+  }
+};
+
 export const ProfilePage = () => {
-  const [avatarPreview, setAvatarPreview] = useState<string>(DefaultAvatar);
-  const [, setAvatarFile] = useState<File | null>(null);
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState<ProfileTab>("overview");
+  const [avatarOverride, setAvatarOverride] = useState<string | null>(null);
+  const [mentorRequests, setMentorRequests] = useState(
+    PROFILE_MENTOR_REQUESTS,
+  );
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -20,243 +179,318 @@ export const ProfilePage = () => {
     formState: { errors, isSubmitting },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
-    defaultValues: {
-      userName: "",
-      email: "",
-      name: "",
-      date: "",
-      surname: "",
-      phone: "",
-    },
+    defaultValues: getProfileValues(user),
   });
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  useEffect(() => {
+    reset(getProfileValues(user));
+  }, [user, reset]);
+
+  const publicProfile = PROFILE_PUBLIC_MOCK;
+
+  const authName = [user?.name, user?.last_name].filter(Boolean).join(" ");
+  const publicName = [publicProfile.name, publicProfile.last_name]
+    .filter(Boolean)
+    .join(" ");
+  const displayName = authName || publicName || "Пользователь Skipper";
+  const avatarPreview =
+    avatarOverride || publicProfile.avatar_url || user?.avatar_url || null;
+
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
 
-    if (avatarPreview.startsWith("blob:")) {
-      URL.revokeObjectURL(avatarPreview);
+    const previewUrl = await createAvatarPreviewUrl(file);
+
+    if (avatarOverride?.startsWith("blob:")) {
+      URL.revokeObjectURL(avatarOverride);
     }
 
-    setAvatarPreview(URL.createObjectURL(file));
-    setAvatarFile(file);
+    setAvatarOverride(previewUrl);
+    input.value = "";
+  };
+
+  const handleTabChange = (tab: ProfileTab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleCancel = () => {
-    /* Сброс формы до defaultValues */
-    reset();
-
-    /* Сброс аватара */
-    if (avatarPreview.startsWith("blob:")) {
-      URL.revokeObjectURL(avatarPreview);
-    }
-    setAvatarPreview(DefaultAvatar);
-    setAvatarFile(null);
-
-    /* Сброс input[type=file] — чтобы можно было выбрать тот же файл */
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
+    reset(getProfileValues(user));
   };
 
-  const onSubmit = (data: ProfileForm) => {
-    return data;
-    // todo: отправка на сервер
-    // const formData = new FormData();
-    // if (avatarFile) formData.append("avatar", avatarFile);
-    // Object.entries(data).forEach(([k, v]) => formData.append(k, v));
-    // await fetch("/api/account", { method: "POST", body: formData });
+  const onSubmit = () => {
+    toast.info("Сохранение профиля появится после подключения API");
+  };
+
+  const handleEditRequest = () => {
+    toast.info("Редактирование заявки появится после подключения API");
+  };
+
+  const handleDeleteRequest = (requestId: number) => {
+    setMentorRequests((prev) =>
+      prev.filter((request) => request.id !== requestId),
+    );
+    toast.success("Заявка удалена (демо-режим)");
   };
 
   return (
-    <section className="profile">
+    <div className="profile">
       <div className="container">
-        <div className="profile__wrapper">
-          <TitleElem align="center">Аккаунт</TitleElem>
+        <div className="profile__layout">
+          <aside className="profile-sidebar" aria-label="Разделы профиля">
+            <DescriptionElem className="profile-sidebar__title">
+              Меню
+            </DescriptionElem>
 
-          <form
-            className="profile-form"
-            onSubmit={handleSubmit(onSubmit)}
-            noValidate
-          >
-            <fieldset className="profile-form__main-info">
-              <div className="profile-form__img-block">
-                <img
-                  src={avatarPreview}
-                  width="320"
-                  height="320"
-                  alt="фотография вашего профиля"
-                  className="profile-form__img"
-                />
-                <div className="profile-form__upload">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                    className="visually-hidden"
-                  />
+            <nav
+              className="profile-sidebar__nav"
+              aria-label="Навигация по профилю"
+            >
+              {PROFILE_TABS.map(({ id, label, icon: Icon }) => {
+                const isActive = activeTab === id;
+
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`profile-sidebar__item${
+                      isActive ? " profile-sidebar__item--active" : ""
+                    }`}
+                    onClick={() => handleTabChange(id)}
+                    aria-current={isActive ? "page" : undefined}
+                  >
+                    <Icon size={18} aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+
+          <div className="profile__main">
+            {activeTab === "overview" && (
+              <ProfileOverview
+                profile={publicProfile}
+                displayName={displayName}
+                avatarSrc={avatarPreview}
+                onAvatarClick={() => fileInputRef.current?.click()}
+              />
+            )}
+
+            {activeTab === "mentorship" && (
+              <div className="profile-tab-content">
+                <div className="profile-page-head">
+                  <TitleElem level={1} className="profile-page-head__title">
+                    Менторство
+                  </TitleElem>
+                </div>
+
+                <section
+                  className="profile-section"
+                  aria-label="Мои заявки на ментора"
+                >
+                  <div className="profile-requests">
+                    <div className="profile-requests__head" aria-hidden="true">
+                      <span>Отрасль</span>
+                      <span>Статус</span>
+                      <span>Действия</span>
+                    </div>
+
+                    {mentorRequests.length > 0 ? (
+                      mentorRequests.map((request) => (
+                        <div
+                          className="profile-requests__row"
+                          key={request.id}
+                        >
+                          <span className="profile-requests__industry">
+                            {request.industry}
+                          </span>
+
+                          <span
+                            className={`profile-requests__status profile-requests__status--${request.status}`}
+                          >
+                            {
+                              MENTOR_REQUEST_STATUS_LABELS[
+                                request.status
+                              ]
+                            }
+                          </span>
+
+                          <div className="profile-requests__actions">
+                            <button
+                              type="button"
+                              className="profile-requests__action profile-requests__action--edit"
+                              onClick={handleEditRequest}
+                            >
+                              Редактировать
+                            </button>
+                            <button
+                              type="button"
+                              className="profile-requests__action profile-requests__action--delete"
+                              onClick={() =>
+                                handleDeleteRequest(request.id)
+                              }
+                            >
+                              Удалить
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <DescriptionElem className="profile-requests__empty">
+                        Заявок на ментора пока нет.
+                      </DescriptionElem>
+                    )}
+                  </div>
+                </section>
+
+                <section className="profile-section profile-expert">
+                  <div className="profile-expert__panel">
+                    <TitleElem
+                      level={2}
+                      className="profile-expert__title"
+                    >
+                      Как стать экспертом
+                    </TitleElem>
+
+                    <ol className="profile-expert__list">
+                      {BECOME_EXPERT_STEPS.map((step) => (
+                        <BecomeExpertStep
+                          key={step.number}
+                          {...step}
+                        />
+                      ))}
+                    </ol>
+
+                    <DescriptionElem className="profile-expert__note">
+                      Работаете в нескольких сферах? Для каждой можно подать
+                      отдельную заявку.
+                    </DescriptionElem>
+                  </div>
+
                   <button
                     type="button"
-                    className="profile-form__upload-btn"
-                    onClick={() => fileInputRef.current?.click()}
+                    className="profile-expert__btn"
+                    onClick={() =>
+                      toast.info(
+                        "Заявка на эксперта появится после подключения API",
+                      )
+                    }
                   >
-                    Загрузить фото
+                    Стать специалистом
                   </button>
-                </div>
+                </section>
               </div>
+            )}
 
-              <div className="profile-form__block">
-                {/* Имя пользователя */}
-                <div className="profile-form__input">
-                  <input
-                    type="text"
-                    className="profile-form__field"
-                    placeholder="AccountName"
-                    id="profileUserName"
-                    aria-invalid={!!errors.userName}
-                    {...register("userName")}
-                  />
-                  <label
-                    className="profile-form__label"
-                    htmlFor="profileUserName"
+            {activeTab === "settings" && (
+              <div className="profile-tab-content">
+                <div className="profile-page-head">
+                  <TitleElem level={1} className="profile-page-head__title">
+                    Настройки
+                  </TitleElem>
+                </div>
+
+                <section
+                  className="profile-settings"
+                  aria-label="Настройки профиля"
+                >
+                  <form
+                    className="profile-form"
+                    onSubmit={handleSubmit(onSubmit)}
+                    noValidate
                   >
-                    <span className="profile-form__hint">Имя пользователя</span>
-                  </label>
-                  {errors.userName && (
-                    <span className="profile-form__error">
-                      {errors.userName.message}
-                    </span>
-                  )}
-                </div>
+                    <div className="profile-form__fields">
+                      {PROFILE_FIELDS.map(
+                        ({
+                          name,
+                          label,
+                          type,
+                          placeholder,
+                          autoComplete,
+                          wide,
+                        }) => {
+                          const error = errors[name];
 
-                {/* Email */}
-                <div className="profile-form__input">
-                  <input
-                    type="email"
-                    className="profile-form__field"
-                    placeholder="skipper@yandex.ru"
-                    id="profileEmail"
-                    aria-invalid={!!errors.email}
-                    {...register("email")}
-                  />
-                  <label className="profile-form__label" htmlFor="profileEmail">
-                    <span className="profile-form__hint">
-                      Электронная почта
-                    </span>
-                  </label>
-                  {errors.email && (
-                    <span className="profile-form__error">
-                      {errors.email.message}
-                    </span>
-                  )}
-                </div>
+                          return (
+                            <div
+                              key={name}
+                              className={`profile-form__input${
+                                wide
+                                  ? " profile-form__input--wide"
+                                  : ""
+                              }`}
+                            >
+                              <label
+                                className="profile-form__label"
+                                htmlFor={`profile-${name}`}
+                              >
+                                {label}
+                              </label>
 
-                {/* Имя */}
-                <div className="profile-form__input">
-                  <input
-                    type="text"
-                    className="profile-form__field"
-                    placeholder="Name"
-                    id="profileName"
-                    aria-invalid={!!errors.name}
-                    {...register("name")}
-                  />
-                  <label className="profile-form__label" htmlFor="profileName">
-                    <span className="profile-form__hint">Имя</span>
-                  </label>
-                  {errors.name && (
-                    <span className="profile-form__error">
-                      {errors.name.message}
-                    </span>
-                  )}
-                </div>
+                              <input
+                                id={`profile-${name}`}
+                                type={type}
+                                className="profile-form__field"
+                                placeholder={placeholder}
+                                autoComplete={autoComplete}
+                                aria-invalid={!!error}
+                                aria-describedby={
+                                  error
+                                    ? `profile-${name}-error`
+                                    : undefined
+                                }
+                                {...register(name)}
+                              />
 
-                {/* Дата рождения */}
-                <div className="profile-form__input">
-                  <input
-                    type="date"
-                    className="profile-form__field"
-                    id="profileDate"
-                    aria-invalid={!!errors.date}
-                    {...register("date")}
-                  />
-                  <label className="profile-form__label" htmlFor="profileDate">
-                    <span className="profile-form__hint">Дата рождения</span>
-                  </label>
-                  {errors.date && (
-                    <span className="profile-form__error">
-                      {errors.date.message}
-                    </span>
-                  )}
-                </div>
+                              {error && (
+                                <span
+                                  id={`profile-${name}-error`}
+                                  className="profile-form__error"
+                                >
+                                  {error.message}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        },
+                      )}
+                    </div>
 
-                {/* Фамилия */}
-                <div className="profile-form__input">
-                  <input
-                    type="text"
-                    className="profile-form__field"
-                    placeholder="Surname"
-                    id="profileSurname"
-                    aria-invalid={!!errors.surname}
-                    {...register("surname")}
-                  />
-                  <label
-                    className="profile-form__label"
-                    htmlFor="profileSurname"
-                  >
-                    <span className="profile-form__hint">Фамилия</span>
-                  </label>
-                  {errors.surname && (
-                    <span className="profile-form__error">
-                      {errors.surname.message}
-                    </span>
-                  )}
-                </div>
+                    <div className="profile-form__actions">
+                      <button
+                        type="button"
+                        className="profile-form__btn profile-form__btn--cancel"
+                        onClick={handleCancel}
+                      >
+                        Отмена
+                      </button>
 
-                {/* Телефон */}
-                <div className="profile-form__input">
-                  <input
-                    type="tel"
-                    className="profile-form__field"
-                    placeholder="+79987654321"
-                    id="profilePhone"
-                    aria-invalid={!!errors.phone}
-                    {...register("phone")}
-                  />
-                  <label className="profile-form__label" htmlFor="profilePhone">
-                    <span className="profile-form__hint">Телефон</span>
-                  </label>
-                  {errors.phone && (
-                    <span className="profile-form__error">
-                      {errors.phone.message}
-                    </span>
-                  )}
-                </div>
+                      <button
+                        type="submit"
+                        className="profile-form__btn profile-form__btn--save"
+                        disabled={isSubmitting}
+                      >
+                        {isSubmitting ? "Сохранение..." : "Сохранить"}
+                      </button>
+                    </div>
+                  </form>
+                </section>
               </div>
-            </fieldset>
-
-            <div className="profile-form__btns">
-              <button
-                className="profile-form__btn profile-form__btn--save"
-                type="submit"
-                aria-label="сохранить"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Сохранение..." : "сохранить"}
-              </button>
-              <button
-                className="profile-form__btn profile-form__btn--cancel"
-                type="button"
-                onClick={handleCancel}
-                aria-label="отменить изменения"
-              >
-                отмена
-              </button>
-            </div>
-          </form>
+            )}
+          </div>
         </div>
       </div>
-    </section>
+
+      <input
+        type="file"
+        accept="image/*"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        className="visually-hidden"
+      />
+    </div>
   );
 };

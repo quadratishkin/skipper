@@ -8,6 +8,7 @@
   grid-template-areas:
     "avatar info"
     "skills skills";
+  align-content: space-between;
   gap: 16px;
   padding: 20px;
   background-color: $white;

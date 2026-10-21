@@ -1,20 +1,9 @@
 import { z } from "zod";
 
 export const profileSchema = z.object({
-  userName: z
-    .string()
-    .min(3, "Минимум 3 символа")
-    .max(30, "Максимум 30 символов")
-    .regex(
-      /^[a-zA-Z0-9_]+$/,
-      "Только латиница, цифры и знак подчёркивания"
-    ),
+  name: z.string().trim().min(2, "Минимум 2 символа"),
 
-  email: z.string().min(1, "Введите email").email("Некорректный email"),
-
-  name: z.string().min(2, "Минимум 2 символа"),
-
-  surname: z.string().min(2, "Минимум 2 символа"),
+  surname: z.string().trim().min(2, "Минимум 2 символа"),
 
   date: z
     .string()
@@ -32,8 +21,11 @@ export const profileSchema = z.object({
       return age >= 14;
     }, "Возраст должен быть не меньше 14 лет"),
 
+  email: z.string().trim().min(1, "Введите email").email("Некорректный email"),
+
   phone: z
     .string()
+    .trim()
     .min(1, "Введите телефон")
     .regex(/^(\+7|8)\d{10}$/, "Формат: +7XXXXXXXXXX или 8XXXXXXXXXX"),
 });
