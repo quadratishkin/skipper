@@ -28,6 +28,8 @@ export const profileSchema = z.object({
     .trim()
     .min(1, "Введите телефон")
     .regex(/^(\+7|8)\d{10}$/, "Формат: +7XXXXXXXXXX или 8XXXXXXXXXX"),
+
+  acceptingNewClients: z.boolean(),
 });
 
 export type ProfileForm = z.infer<typeof profileSchema>;

@@ -203,7 +203,8 @@ export const ProfileOverview = ({
   );
 
   const stats = mentorProfile?.stats;
-  const acceptingNewClients = mentorProfile?.accepting_new_clients;
+  const acceptingNewClients =
+    mentorProfile?.accepting_new_clients ?? true;
   const ratingLabel =
     stats?.rating_average != null ? stats.rating_average.toFixed(1) : null;
   const cardReviewsLabel = formatReviewsCount(stats?.reviews_count);
@@ -327,7 +328,7 @@ export const ProfileOverview = ({
             )}
           </div>
 
-          {typeof acceptingNewClients === "boolean" && (
+          {mentorProfile && (
             <span
               className={`profile-card__status ${
                 acceptingNewClients
@@ -335,10 +336,17 @@ export const ProfileOverview = ({
                   : "profile-card__status--closed"
               }`}
             >
-              <RiCheckboxCircleLine size={16} aria-hidden="true" />
+              {acceptingNewClients ? (
+                <RiCheckboxCircleLine size={16} aria-hidden="true" />
+              ) : (
+                <span
+                  className="profile-card__status-cross"
+                  aria-hidden="true"
+                />
+              )}
               {acceptingNewClients
                 ? "Открыт к новым клиентам"
-                : "Не принимает новых клиентов"}
+                : "Новых работ не принимает"}
             </span>
           )}
 

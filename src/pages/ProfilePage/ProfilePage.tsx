@@ -7,6 +7,7 @@ import {
 } from "react";
 import { useForm } from "react-hook-form";
 import {
+  RiInformationLine,
   RiSettings3Line,
   RiUser3Line,
   RiUserStarLine,
@@ -16,6 +17,7 @@ import { toast } from "sonner";
 import { ProfileOverview } from "./ProfileOverview";
 import { profileSchema, type ProfileForm } from "./profileSchema";
 import type { User } from "../../api/auth";
+import type { PublicProfile } from "../../api/profile";
 import { BecomeExpertStep } from "../../components/BecomeExpert/BecomeExpertStep";
 import { DescriptionElem } from "../../components/textElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/textElem/Title/TitleElem";
@@ -103,12 +105,16 @@ const MENTOR_REQUEST_STATUS_LABELS: Record<
   rejected: "Отклонено",
 };
 
-const getProfileValues = (user: User | null): ProfileForm => ({
+const getProfileValues = (
+  user: User | null,
+  acceptingNewClients = true,
+): ProfileForm => ({
   name: user?.name ?? "",
   surname: user?.last_name ?? "",
   date: user?.date_of_birth ?? "",
   email: user?.email ?? "",
   phone: user?.phone_number ?? "",
+  acceptingNewClients,
 });
 
 const createAvatarPreviewUrl = async (file: File) => {
@@ -169,6 +175,7 @@ export const ProfilePage = () => {
   const [mentorRequests, setMentorRequests] = useState(
     PROFILE_MENTOR_REQUESTS,
   );
+  const [acceptingNewClients, setAcceptingNewClients] = useState(true);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -179,14 +186,22 @@ export const ProfilePage = () => {
     formState: { errors, isSubmitting },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
-    defaultValues: getProfileValues(user),
+    defaultValues: getProfileValues(user, acceptingNewClients),
   });
 
   useEffect(() => {
     reset(getProfileValues(user));
   }, [user, reset]);
 
-  const publicProfile = PROFILE_PUBLIC_MOCK;
+  const publicProfile: PublicProfile = {
+    ...PROFILE_PUBLIC_MOCK,
+    mentor_profile: PROFILE_PUBLIC_MOCK.mentor_profile
+      ? {
+          ...PROFILE_PUBLIC_MOCK.mentor_profile,
+          accepting_new_clients: acceptingNewClients,
+        }
+      : PROFILE_PUBLIC_MOCK.mentor_profile,
+  };
 
   const authName = [user?.name, user?.last_name].filter(Boolean).join(" ");
   const publicName = [publicProfile.name, publicProfile.last_name]
@@ -217,11 +232,12 @@ export const ProfilePage = () => {
   };
 
   const handleCancel = () => {
-    reset(getProfileValues(user));
+    reset(getProfileValues(user, acceptingNewClients));
   };
 
-  const onSubmit = () => {
-    toast.info("Сохранение профиля появится после подключения API");
+  const onSubmit = (values: ProfileForm) => {
+    setAcceptingNewClients(values.acceptingNewClients);
+    toast.success("Настройки профиля сохранены (демо-режим)");
   };
 
   const handleEditRequest = () => {
@@ -457,6 +473,38 @@ export const ProfilePage = () => {
                           );
                         },
                       )}
+                      <label className="profile-form__switch">
+                        <input
+                          type="checkbox"
+                          className="profile-form__switch-input"
+                          {...register("acceptingNewClients")}
+                        />
+
+                        <span
+                          className="profile-form__switch-control"
+                          aria-hidden="true"
+                        />
+
+                        <span className="profile-form__switch-text">
+                          <span className="profile-form__switch-title-row">
+                            <span className="profile-form__switch-title">
+                              Открыт к новым клиентам
+                            </span>
+                            <span
+                              className="profile-form__switch-info"
+                              title="Если выключить, в профиле появится статус «Новых работ не принимает»."
+                              role="img"
+                              aria-label="Если выключить, в профиле появится статус «Новых работ не принимает»."
+                              onClick={(event) => event.preventDefault()}
+                            >
+                              <RiInformationLine
+                                size={16}
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </span>
+                        </span>
+                      </label>
                     </div>
 
                     <div className="profile-form__actions">
