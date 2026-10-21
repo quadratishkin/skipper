@@ -1,10 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-} from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useForm } from "react-hook-form";
 import {
   RiInformationLine,
@@ -96,14 +91,12 @@ const PROFILE_FIELDS: Array<{
   },
 ];
 
-const MENTOR_REQUEST_STATUS_LABELS: Record<
-  ProfileMentorRequestStatus,
-  string
-> = {
-  pending: "На рассмотрении",
-  approved: "Принято",
-  rejected: "Отклонено",
-};
+const MENTOR_REQUEST_STATUS_LABELS: Record<ProfileMentorRequestStatus, string> =
+  {
+    pending: "На рассмотрении",
+    approved: "Принято",
+    rejected: "Отклонено",
+  };
 
 const getProfileValues = (
   user: User | null,
@@ -119,8 +112,7 @@ const getProfileValues = (
 
 const createAvatarPreviewUrl = async (file: File) => {
   const isSvg =
-    file.type === "image/svg+xml" ||
-    file.name.toLowerCase().endsWith(".svg");
+    file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg");
 
   if (!isSvg) {
     return URL.createObjectURL(file);
@@ -128,10 +120,7 @@ const createAvatarPreviewUrl = async (file: File) => {
 
   try {
     const source = await file.text();
-    const document = new DOMParser().parseFromString(
-      source,
-      "image/svg+xml",
-    );
+    const document = new DOMParser().parseFromString(source, "image/svg+xml");
     const svg = document.documentElement;
 
     if (
@@ -172,9 +161,7 @@ export const ProfilePage = () => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<ProfileTab>("overview");
   const [avatarOverride, setAvatarOverride] = useState<string | null>(null);
-  const [mentorRequests, setMentorRequests] = useState(
-    PROFILE_MENTOR_REQUESTS,
-  );
+  const [mentorRequests, setMentorRequests] = useState(PROFILE_MENTOR_REQUESTS);
   const [acceptingNewClients, setAcceptingNewClients] = useState(true);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -237,7 +224,9 @@ export const ProfilePage = () => {
 
   const onSubmit = (values: ProfileForm) => {
     setAcceptingNewClients(values.acceptingNewClients);
-    toast.success("Настройки профиля сохранены (демо-режим)");
+    toast.success(
+      "Пока что изменяется только статус для готовности к работе, остальное будет меняться позже",
+    );
   };
 
   const handleEditRequest = () => {
@@ -316,10 +305,7 @@ export const ProfilePage = () => {
 
                     {mentorRequests.length > 0 ? (
                       mentorRequests.map((request) => (
-                        <div
-                          className="profile-requests__row"
-                          key={request.id}
-                        >
+                        <div className="profile-requests__row" key={request.id}>
                           <span className="profile-requests__industry">
                             {request.industry}
                           </span>
@@ -327,11 +313,7 @@ export const ProfilePage = () => {
                           <span
                             className={`profile-requests__status profile-requests__status--${request.status}`}
                           >
-                            {
-                              MENTOR_REQUEST_STATUS_LABELS[
-                                request.status
-                              ]
-                            }
+                            {MENTOR_REQUEST_STATUS_LABELS[request.status]}
                           </span>
 
                           <div className="profile-requests__actions">
@@ -345,9 +327,7 @@ export const ProfilePage = () => {
                             <button
                               type="button"
                               className="profile-requests__action profile-requests__action--delete"
-                              onClick={() =>
-                                handleDeleteRequest(request.id)
-                              }
+                              onClick={() => handleDeleteRequest(request.id)}
                             >
                               Удалить
                             </button>
@@ -364,19 +344,13 @@ export const ProfilePage = () => {
 
                 <section className="profile-section profile-expert">
                   <div className="profile-expert__panel">
-                    <TitleElem
-                      level={2}
-                      className="profile-expert__title"
-                    >
+                    <TitleElem level={2} className="profile-expert__title">
                       Как стать экспертом
                     </TitleElem>
 
                     <ol className="profile-expert__list">
                       {BECOME_EXPERT_STEPS.map((step) => (
-                        <BecomeExpertStep
-                          key={step.number}
-                          {...step}
-                        />
+                        <BecomeExpertStep key={step.number} {...step} />
                       ))}
                     </ol>
 
@@ -434,9 +408,7 @@ export const ProfilePage = () => {
                             <div
                               key={name}
                               className={`profile-form__input${
-                                wide
-                                  ? " profile-form__input--wide"
-                                  : ""
+                                wide ? " profile-form__input--wide" : ""
                               }`}
                             >
                               <label
@@ -454,9 +426,7 @@ export const ProfilePage = () => {
                                 autoComplete={autoComplete}
                                 aria-invalid={!!error}
                                 aria-describedby={
-                                  error
-                                    ? `profile-${name}-error`
-                                    : undefined
+                                  error ? `profile-${name}-error` : undefined
                                 }
                                 {...register(name)}
                               />
@@ -497,10 +467,7 @@ export const ProfilePage = () => {
                               aria-label="Если выключить, в профиле появится статус «Новых работ не принимает»."
                               onClick={(event) => event.preventDefault()}
                             >
-                              <RiInformationLine
-                                size={16}
-                                aria-hidden="true"
-                              />
+                              <RiInformationLine size={16} aria-hidden="true" />
                             </span>
                           </span>
                         </span>

@@ -19,8 +19,8 @@ export interface IProfileReview {
 // Мок ответа GET /user/profile/{id}. Структура совпадает с публичным API.
 export const PROFILE_PUBLIC_MOCK: PublicProfile = {
   id: 42,
-  name: "Иванов",
-  last_name: "Иван",
+  name: "Иван",
+  last_name: "Иванов",
   avatar_url: null,
   is_online: true,
   last_seen_at: "2026-10-15T12:30:00Z",
