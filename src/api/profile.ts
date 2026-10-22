@@ -23,6 +23,7 @@ export type PublicProfileService = {
   description?: string | null;
   sessions_count?: number;
   session_duration_minutes?: number;
+  /** Стоимость сессии в рублях */
   price_amount?: number;
   currency?: string;
   is_active?: boolean;

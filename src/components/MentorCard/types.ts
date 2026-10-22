@@ -1,5 +1,5 @@
-import type { IMentor } from "../../pages/CatalogPage/types";
+import type { Mentor } from "../../types/mentor";
 
-export interface IMentorCard {
-  mentor: IMentor;
+export interface MentorCardProps {
+  mentor: Mentor;
 }

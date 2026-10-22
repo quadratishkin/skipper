@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export interface IFiltersModal {
+export interface FiltersModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;

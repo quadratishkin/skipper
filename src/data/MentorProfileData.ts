@@ -1,8 +1,9 @@
-import type {
-  PublicProfile,
-  PublicProfileReference,
-} from "../api/profile";
-import type { IMentor } from "../pages/CatalogPage/types";
+import {
+  createCareerConsultationService,
+  createResumeReviewService,
+} from "./ProfileServicesData";
+import type { PublicProfile, PublicProfileReference } from "../api/profile";
+import type { Mentor } from "../types/mentor";
 
 const COMPANIES = ["Яндекс", "Ozon", "Сбер", "Тинькофф", "VK", "Skyeng"];
 
@@ -18,7 +19,7 @@ const toReferences = (values: string[]): PublicProfileReference[] =>
     name,
   }));
 
-export const getMentorPublicProfile = (mentor: IMentor): PublicProfile => {
+export const getMentorPublicProfile = (mentor: Mentor): PublicProfile => {
   const numericId = Number(mentor.id);
   const seed = Number.isFinite(numericId) ? numericId : 1;
   const fullName = `${mentor.firstName} ${mentor.lastName}`;
@@ -75,27 +76,8 @@ export const getMentorPublicProfile = (mentor: IMentor): PublicProfile => {
         rating_average: mentor.rating,
       },
       services: [
-        {
-          id: seed * 10 + 1,
-          title: "Карьерная консультация",
-          description: `Разберём карьерные цели, текущие навыки и составим план развития в направлении «${primaryRole}».`,
-          sessions_count: 1,
-          session_duration_minutes: 60,
-          price_amount: 150000,
-          currency: "RUB",
-          is_active: true,
-        },
-        {
-          id: seed * 10 + 2,
-          title: "Разбор резюме и портфолио",
-          description:
-            "Посмотрю резюме и проекты, подскажу, что усилить перед откликом на вакансии.",
-          sessions_count: 1,
-          session_duration_minutes: 45,
-          price_amount: 100000,
-          currency: "RUB",
-          is_active: true,
-        },
+        createCareerConsultationService(seed * 10 + 1, primaryRole),
+        createResumeReviewService(seed * 10 + 2),
       ],
     },
   };

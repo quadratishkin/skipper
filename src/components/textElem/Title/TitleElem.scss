@@ -1,4 +1,7 @@
+@use "../../../global/variables" as *;
+
 .title-elem {
+  font-family: $font-family-heading;
   font-weight: 500;
 
   &--1 {

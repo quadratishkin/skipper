@@ -1,8 +1,6 @@
-import type { CSSProperties } from "react";
-
 import "./DescriptionElem.scss";
-import { FONT_FAMILY } from "../consts";
-import type { IDescriptionElem } from "./types";
+import { buildTextStyle } from "../utils";
+import type { DescriptionElemProps } from "./types";
 
 export const DescriptionElem = ({
   children,
@@ -10,18 +8,18 @@ export const DescriptionElem = ({
   fontWeight,
   fontSize,
   lineHeight,
-  font = "inter",
+  font,
   letterSpacing,
   className,
-}: IDescriptionElem) => {
-  const style: CSSProperties = {
-    fontFamily: FONT_FAMILY[font],
-  };
-  if (align) style.textAlign = align;
-  if (fontWeight) style.fontWeight = fontWeight;
-  if (fontSize) style.fontSize = fontSize;
-  if (lineHeight) style.lineHeight = lineHeight;
-  if (letterSpacing) style.letterSpacing = letterSpacing;
+}: DescriptionElemProps) => {
+  const style = buildTextStyle({
+    align,
+    fontWeight,
+    fontSize,
+    lineHeight,
+    font,
+    letterSpacing,
+  });
 
   const classNames = ["description-elem", className].filter(Boolean).join(" ");
 

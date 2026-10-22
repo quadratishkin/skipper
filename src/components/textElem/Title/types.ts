@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import type { TextFont } from "../types";
 
-export interface ITitleElem {
+export interface TitleElemProps {
   children: ReactNode;
   level?: 1 | 2 | 3 | 4 | 5 | 6;
   align?: "left" | "center" | "right";

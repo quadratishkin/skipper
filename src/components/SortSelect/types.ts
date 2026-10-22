@@ -1,6 +1,6 @@
 export type SortOption = "works" | "rating";
 
-export interface ISortSelect {
+export interface SortSelectProps {
   value: SortOption;
   onChange: (value: SortOption) => void;
   isCompact?: boolean;

@@ -1,8 +1,9 @@
-export interface ITextArea {
+export interface TextAreaProps {
+  id?: string;
+  name?: string;
+  defaultValue?: string;
+  ariaLabel?: string;
   placeholder?: string;
-  color?: string;
-  height?: string;
-  fontSize?: string;
-  padding?: string;
+  className?: string;
   onChange?: (value: string) => void;
 }

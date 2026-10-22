@@ -1,5 +1,7 @@
-import { BecomeExpertStep } from "./BecomeExpertStep";
 import { BECOME_EXPERT_STEPS } from "../../data/BecomeExpertData";
+import { StepItem } from "../StepItem/StepItem";
+import { DescriptionElem } from "../TextElem/Description/DescriptionElem";
+import { TitleElem } from "../TextElem/Title/TitleElem";
 import "./BecomeExpert.scss";
 
 export const BecomeExpert = () => {
@@ -8,36 +10,33 @@ export const BecomeExpert = () => {
       <div className="container">
         <div className="become-expert__wrapper">
           <div className="become-expert__content">
-            <h2 className="become-expert__title">
+            <TitleElem level={2} className="become-expert__title">
               То, что вы знаете, кому-то нужно прямо сейчас.
-            </h2>
-            <p className="become-expert__lead">
+            </TitleElem>
+            <DescriptionElem className="become-expert__lead">
               Делитесь профессиональным опытом, помогайте решать задачи и
               зарабатывайте на консультациях.
-            </p>
+            </DescriptionElem>
             <button type="button" className="become-expert__btn">
               Стать экспертом
             </button>
           </div>
 
           <div className="become-expert__card">
-            <h3 className="become-expert__card-title">Как стать экспертом</h3>
+            <TitleElem level={3} className="become-expert__card-title">
+              Как стать экспертом
+            </TitleElem>
 
             <ol className="become-expert__list">
               {BECOME_EXPERT_STEPS.map((step) => (
-                <BecomeExpertStep
-                  key={step.number}
-                  number={step.number}
-                  title={step.title}
-                  text={step.text}
-                />
+                <StepItem key={step.number} variant="become-expert" {...step} />
               ))}
             </ol>
 
-            <p className="become-expert__note">
+            <DescriptionElem className="become-expert__note">
               Работаете в нескольких сферах? Для каждой можно подать отдельную
               заявку.
-            </p>
+            </DescriptionElem>
           </div>
         </div>
       </div>

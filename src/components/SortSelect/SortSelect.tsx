@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
 import { RiArrowUpDownLine, RiCheckLine } from "react-icons/ri";
 
 import "./SortSelect.scss";
-import type { ISortSelect, SortOption } from "./types";
+import type { SortSelectProps, SortOption } from "./types";
+import { useDropdown } from "../../hooks/useDropdown";
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: "works", label: "По количеству работ" },
@@ -13,39 +13,16 @@ export const SortSelect = ({
   value,
   onChange,
   isCompact = false,
-}: ISortSelect) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+}: SortSelectProps) => {
+  const { isOpen, toggle, close, rootRef } = useDropdown();
 
   const selectedLabel = SORT_OPTIONS.find(
     (option) => option.value === value,
   )?.label;
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleMouseDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
-    };
-
-    document.addEventListener("mousedown", handleMouseDown);
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("mousedown", handleMouseDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
-
   const handleSelect = (option: SortOption) => {
     onChange(option);
-    setIsOpen(false);
+    close();
   };
 
   return (
@@ -56,7 +33,7 @@ export const SortSelect = ({
       <button
         type="button"
         className="sort-select__toggle"
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={toggle}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label={`Сортировка: ${selectedLabel}`}
@@ -73,11 +50,7 @@ export const SortSelect = ({
       </button>
 
       {isOpen && (
-        <div
-          className="sort-select__menu"
-          role="menu"
-          aria-label="Сортировка"
-        >
+        <div className="sort-select__menu" role="menu" aria-label="Сортировка">
           {SORT_OPTIONS.map((option) => {
             const isActive = option.value === value;
 

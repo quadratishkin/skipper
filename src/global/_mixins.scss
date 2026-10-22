@@ -1,7 +1,19 @@
 @use "./variables" as *;
 
+@mixin vp-500 {
+  @media (max-width: $vp-mobile) {
+    @content;
+  }
+}
+
 @mixin vp-560 {
-  @media (max-width: 560px) {
+  @media (max-width: $vp-mobile-sm) {
+    @content;
+  }
+}
+
+@mixin vp-700 {
+  @media (max-width: $vp-mobile-lg) {
     @content;
   }
 }
@@ -12,14 +24,32 @@
   }
 }
 
+@mixin vp-900 {
+  @media (max-width: $vp-tablet-wide) {
+    @content;
+  }
+}
+
 @mixin vp-1024 {
   @media (max-width: $vp-desktop) {
     @content;
   }
 }
 
+@mixin vp-1200 {
+  @media (max-width: $vp-desktop-md) {
+    @content;
+  }
+}
+
 @mixin vp-1304 {
   @media (max-width: $vp-desktop-lg) {
+    @content;
+  }
+}
+
+@mixin min-1320 {
+  @media (min-width: $vp-desktop-xl) {
     @content;
   }
 }

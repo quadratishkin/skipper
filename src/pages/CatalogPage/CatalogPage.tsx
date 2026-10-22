@@ -10,78 +10,11 @@ import type { MatchMode } from "../../components/MatchModeSelect/types";
 import { MentorCard } from "../../components/MentorCard/MentorCard";
 import { SortSelect } from "../../components/SortSelect/SortSelect";
 import type { SortOption } from "../../components/SortSelect/types";
-import { TitleElem } from "../../components/textElem/Title/TitleElem";
+import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { FILTER_GROUPS } from "../../data/FilterGroupsData";
 import { MENTORS_DATA } from "../../data/MentorsData";
-
-// Мок-данные фильтров (потом с бэка)
-const FILTER_GROUPS = [
-  {
-    title: "BACKEND И БАЗЫ ДАННЫХ",
-    options: [
-      { value: "nodejs", label: "Node.js" },
-      { value: "nestjs", label: "NestJS" },
-      { value: "express", label: "Express" },
-      { value: "postgresql", label: "PostgreSQL" },
-      { value: "sql", label: "SQL" },
-      { value: "oltp", label: "OLTP" },
-      { value: "mongodb", label: "MongoDB" },
-      { value: "redis", label: "Redis" },
-    ],
-  },
-  {
-    title: "WEB-РАЗРАБОТКА",
-    options: [
-      { value: "react", label: "React" },
-      { value: "typescript", label: "TypeScript" },
-      { value: "nextjs", label: "Next.js" },
-      { value: "vuejs", label: "Vue.js" },
-      { value: "redux", label: "Redux" },
-      { value: "jest", label: "Jest" },
-      { value: "webpack", label: "Webpack" },
-      { value: "sass", label: "Sass" },
-    ],
-  },
-  {
-    title: "ДАННЫЕ И АНАЛИТИКА",
-    options: [
-      { value: "erp", label: "ERP" },
-      { value: "etl", label: "ETL" },
-      { value: "power-bi", label: "Power BI" },
-      { value: "analytics", label: "Analytics" },
-      { value: "ab-tests", label: "A/B тесты" },
-    ],
-  },
-  {
-    title: "ДИЗАЙН",
-    options: [
-      { value: "figma", label: "Figma" },
-      { value: "user-research", label: "User Research" },
-      { value: "prototyping", label: "Prototyping" },
-      { value: "design-systems", label: "Design Systems" },
-    ],
-  },
-  {
-    title: "ИНФРАСТРУКТУРА",
-    options: [
-      { value: "docker", label: "Docker" },
-      { value: "kubernetes", label: "Kubernetes" },
-      { value: "ci-cd", label: "CI/CD" },
-      { value: "terraform", label: "Terraform" },
-      { value: "ansible", label: "Ansible" },
-    ],
-  },
-  {
-    title: "ПРОДУКТ И УПРАВЛЕНИЕ",
-    options: [
-      { value: "product-strategy", label: "Product Strategy" },
-      { value: "unit-economics", label: "Unit Economics" },
-      { value: "discovery", label: "Discovery" },
-      { value: "roadmap", label: "Roadmap" },
-      { value: "okr", label: "OKR" },
-      { value: "customer-development", label: "Customer Development" },
-    ],
-  },
-];
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 const MENTORS_PAGE_SIZE = 30;
 const LOAD_MORE_DELAY = 500;
@@ -90,6 +23,7 @@ const SCROLL_TOP_THRESHOLD = 400;
 export const CatalogPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get("query") ?? "";
+  const isMobileFilters = useMediaQuery("(max-width: 768px)");
 
   // Выбранные фильтры восстанавливаются из URL при возврате на страницу
   const [selectedFilters, setSelectedFilters] = useState<string[]>(() => {
@@ -99,6 +33,13 @@ export const CatalogPage = () => {
 
   // Видимость фильтров на мобильных (на десктопе панель всегда видна)
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+
+  // Раскрытие групп фильтров общее для сайдбара и модалки
+  const [openFilterGroups, setOpenFilterGroups] = useState<
+    Record<string, boolean>
+  >(() =>
+    Object.fromEntries(FILTER_GROUPS.map((group) => [group.title, true])),
+  );
 
   // Поиск по имени и фамилии
   const [searchQuery, setSearchQuery] = useState(initialQuery);
@@ -150,6 +91,12 @@ export const CatalogPage = () => {
 
   const handleToggleFilters = () => setIsFiltersOpen((prev) => !prev);
   const handleCloseFilters = () => setIsFiltersOpen(false);
+  const handleToggleFilterGroup = (title: string) => {
+    setOpenFilterGroups((prev) => ({
+      ...prev,
+      [title]: !(prev[title] ?? true),
+    }));
+  };
   const handleScrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -276,6 +223,8 @@ export const CatalogPage = () => {
       options={group.options}
       selected={selectedFilters}
       onChange={handleFiltersChange}
+      isOpen={openFilterGroups[group.title] ?? true}
+      onToggle={() => handleToggleFilterGroup(group.title)}
     />
   ));
 
@@ -290,25 +239,19 @@ export const CatalogPage = () => {
     <section className="catalog">
       <div className="container">
         <div className="catalog__wrapper">
-          <aside className="catalog__filters">
-            <TitleElem
-              level={2}
-              fontWeight={700}
-              className="catalog__filters-title"
-            >
-              Параметры поиска
-            </TitleElem>
+          {!isMobileFilters && (
+            <aside className="catalog__filters">
+              <TitleElem level={2} className="catalog__filters-title">
+                Параметры поиска
+              </TitleElem>
 
-            {filtersContent}
-          </aside>
+              {filtersContent}
+            </aside>
+          )}
 
           <div className="catalog__content">
             <div className="catalog__content-header">
-              <TitleElem
-                level={1}
-                fontWeight={700}
-                className="catalog__content-title"
-              >
+              <TitleElem level={1} className="catalog__content-title">
                 Каталог менторов
               </TitleElem>
             </div>
@@ -372,10 +315,7 @@ export const CatalogPage = () => {
                   >
                     {isLoadingMore && (
                       <>
-                        <span
-                          className="catalog__spinner"
-                          aria-hidden="true"
-                        />
+                        <span className="catalog__spinner" aria-hidden="true" />
                         <span>Загрузка...</span>
                       </>
                     )}
@@ -383,7 +323,9 @@ export const CatalogPage = () => {
                 )}
               </>
             ) : (
-              <p className="catalog__empty">Ничего не найдено</p>
+              <DescriptionElem className="catalog__empty">
+                Ничего не найдено
+              </DescriptionElem>
             )}
           </div>
         </div>
@@ -394,7 +336,7 @@ export const CatalogPage = () => {
         onClose={handleCloseFilters}
         title="Параметры поиска"
       >
-        {filtersContent}
+        {isMobileFilters && isFiltersOpen && filtersContent}
       </FiltersModal>
 
       <button

@@ -1,6 +1,6 @@
-import type { IBecomeExpertStep } from "../components/BecomeExpert/types";
+import type { StepData } from "../types/step";
 
-export const BECOME_EXPERT_STEPS: IBecomeExpertStep[] = [
+export const BECOME_EXPERT_STEPS: StepData[] = [
   {
     number: "01",
     title: "Расскажите о себе",

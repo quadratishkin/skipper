@@ -1,7 +1,8 @@
-import type { IFaqItem } from "./types";
+import type { FaqItemData } from "./types";
+import { DescriptionElem } from "../TextElem/Description/DescriptionElem";
 import "./FaqItem.scss";
 
-interface Props extends IFaqItem {
+interface Props extends FaqItemData {
   isOpen: boolean;
   onToggle: () => void;
 }
@@ -21,7 +22,9 @@ export const FaqItem = ({ question, answer, isOpen, onToggle }: Props) => {
 
       {isOpen && (
         <div className="faq__answer">
-          <p className="faq__answer-text">{answer}</p>
+          <DescriptionElem className="faq__answer-text">
+            {answer}
+          </DescriptionElem>
         </div>
       )}
     </li>

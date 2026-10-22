@@ -1,34 +1,50 @@
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { RiArrowDownSLine, RiArrowUpSLine } from "react-icons/ri";
 
 import "./FilterGroup.scss";
-import type { IFilterGroup } from "./types";
+import type { FilterGroupProps } from "./types";
 
 export const FilterGroup = ({
   title,
   options,
   selected,
   onChange,
-}: IFilterGroup) => {
-  const [isOpen, setIsOpen] = useState(true);
+  isOpen,
+  onToggle,
+}: FilterGroupProps) => {
+  const headerCheckboxRef = useRef<HTMLInputElement>(null);
 
-  // Все ли выбраны?
-  const isAnySelected = options.some((o) => selected.includes(o.value));
+  const selectedCount = options.filter((option) =>
+    selected.includes(option.value),
+  ).length;
+  const allSelected = selectedCount === options.length;
+  const someSelected = selectedCount > 0;
+
+  useEffect(() => {
+    if (headerCheckboxRef.current) {
+      headerCheckboxRef.current.indeterminate = someSelected && !allSelected;
+    }
+  }, [someSelected, allSelected]);
 
   // Клик по чекбоксу у заголовка — выбрать/снять все
   const handleToggleAll = () => {
-    if (isAnySelected) {
-      onChange(selected.filter((v) => !options.some((o) => o.value === v)));
-    } else {
-      const newSelected = new Set(selected);
-      options.forEach((o) => newSelected.add(o.value));
-      onChange(Array.from(newSelected));
+    if (allSelected) {
+      onChange(
+        selected.filter(
+          (value) => !options.some((option) => option.value === value),
+        ),
+      );
+      return;
     }
+
+    const newSelected = new Set(selected);
+    options.forEach((option) => newSelected.add(option.value));
+    onChange(Array.from(newSelected));
   };
 
   const handleToggleOption = (value: string) => {
     if (selected.includes(value)) {
-      onChange(selected.filter((v) => v !== value));
+      onChange(selected.filter((item) => item !== value));
     } else {
       onChange([...selected, value]);
     }
@@ -38,21 +54,24 @@ export const FilterGroup = ({
     <div className="filter-group">
       <div className="filter-group__header">
         <input
+          ref={headerCheckboxRef}
           type="checkbox"
-          checked={isAnySelected}
+          checked={allSelected}
           onChange={handleToggleAll}
           className="filter-group__checkbox"
-          aria-label={`Выбрать все навыки: ${title}`}
+          aria-label={
+            allSelected
+              ? `Снять все навыки: ${title}`
+              : `Выбрать все навыки: ${title}`
+          }
         />
 
         <button
           type="button"
           className="filter-group__toggle"
-          onClick={() => setIsOpen((prev) => !prev)}
+          onClick={onToggle}
           aria-label={
-            isOpen
-              ? `Свернуть раздел ${title}`
-              : `Развернуть раздел ${title}`
+            isOpen ? `Свернуть раздел ${title}` : `Развернуть раздел ${title}`
           }
           aria-expanded={isOpen}
         >

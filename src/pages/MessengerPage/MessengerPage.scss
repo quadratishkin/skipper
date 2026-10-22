@@ -1,0 +1,31 @@
+@use "../../global/variables" as *;
+
+.messenger {
+  padding: 40px 0 64px;
+
+  &__wrapper {
+    max-width: 892px;
+    margin: 0 auto;
+  }
+
+  &__title {
+    margin-bottom: 20px;
+  }
+
+  &__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    padding: 24px;
+    text-align: center;
+    background-color: $white;
+    border: 1px dashed $border-bottom-header;
+    border-radius: 16px;
+  }
+
+  &__text {
+    margin: 0;
+    color: $color-text-muted;
+  }
+}

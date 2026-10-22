@@ -65,6 +65,7 @@
   &__title {
     margin-bottom: 0;
     font-size: 20px;
+    font-weight: 700;
 
     @include vp-1024 {
       font-size: 16px;

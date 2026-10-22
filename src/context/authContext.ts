@@ -2,7 +2,7 @@ import { createContext } from "react";
 
 import type { User } from "../api/auth";
 
-export type AuthState = {
+type AuthState = {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;

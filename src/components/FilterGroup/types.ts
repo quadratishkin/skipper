@@ -1,11 +1,13 @@
-export interface IFilterOption {
-  value: string;   // id для бэка, например "react"
-  label: string;   // отображаемое имя, например "React"
+interface FilterOption {
+  value: string; // id для бэка, например "react"
+  label: string; // отображаемое имя, например "React"
 }
 
-export interface IFilterGroup {
-  title: string;              // "WEB-РАЗРАБОТКА"
-  options: IFilterOption[];   // ["React", "TypeScript", ...]
-  selected: string[];         // выбранные value
+export interface FilterGroupProps {
+  title: string; // "WEB-РАЗРАБОТКА"
+  options: FilterOption[]; // ["React", "TypeScript", ...]
+  selected: string[]; // выбранные value
   onChange: (selected: string[]) => void;
+  isOpen: boolean;
+  onToggle: () => void;
 }

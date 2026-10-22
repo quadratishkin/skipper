@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import "./Header.scss";
+import { ROUTES } from "../../constants/routes";
 import { NAV_ITEMS } from "../../data/Pages";
 import { useAuth } from "../../hooks/useAuth";
 import Logo from "../../images/Logo.svg?react";
@@ -9,7 +10,7 @@ import Logo from "../../images/Logo.svg?react";
 export const Header = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, isLoading, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
 
@@ -52,11 +53,13 @@ export const Header = () => {
 
   const handleAuthClick = async () => {
     closeMenu();
+    if (isLoading) return;
+
     if (isAuthenticated) {
       await logout();
-      navigate("/");
+      navigate(ROUTES.home);
     } else {
-      navigate("/auth");
+      navigate(ROUTES.auth);
     }
   };
 
@@ -65,7 +68,7 @@ export const Header = () => {
       <div className="container">
         <nav className="nav-menu">
           <Link
-            to="/"
+            to={ROUTES.home}
             aria-label="На главную"
             className="nav-menu__logo-link"
             onClick={closeMenu}
@@ -111,8 +114,10 @@ export const Header = () => {
               type="button"
               className="nav-menu__button"
               onClick={handleAuthClick}
+              disabled={isLoading}
+              aria-busy={isLoading}
             >
-              {isAuthenticated ? "Выход" : "Вход"}
+              {isLoading ? "Загрузка…" : isAuthenticated ? "Выход" : "Вход"}
             </button>
           </div>
         </nav>

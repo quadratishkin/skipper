@@ -1,17 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import {
-  RiUser3Line,
-  RiMailLine,
-  RiLockLine,
-  RiEyeLine,
-  RiEyeOffLine,
-} from "react-icons/ri";
+import { useEffect, useState } from "react";
+import { useForm, type FieldErrors } from "react-hook-form";
+import { RiEyeLine, RiEyeOffLine, RiUser3Line } from "react-icons/ri";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
-import { AUTH_TOGGLE_ITEMS, DEFAULT_MODE, EMPTY_FORM } from "./consts";
+import {
+  AUTH_FIELDS,
+  AUTH_TOGGLE_ITEMS,
+  DEFAULT_MODE,
+  EMPTY_FORM,
+  type AuthFieldName,
+} from "./consts";
 import type { AuthMode } from "./types";
 import { ApiError } from "../../api/ApiError";
 import { getMe, login, register as registerUser } from "../../api/auth";
@@ -22,21 +22,29 @@ import {
   type LoginForm,
   type RegisterForm,
 } from "../../api/authSchema";
-import { DescriptionElem } from "../../components/textElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/textElem/Title/TitleElem";
+import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { ROUTES } from "../../constants/routes";
 import { AUTH_ERROR_MESSAGES } from "../../data/AuthErrors";
-import "./AuthPage.scss";
 import { useAuth } from "../../hooks/useAuth";
+import "./AuthPage.scss";
 
 export const AuthPage = () => {
   const [mode, setMode] = useState<AuthMode>(DEFAULT_MODE);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showPasswordRepeat, setShowPasswordRepeat] = useState(false);
+  const [visiblePasswords, setVisiblePasswords] = useState<
+    Partial<Record<AuthFieldName, boolean>>
+  >({});
   const [authError, setAuthError] = useState<string | null>(null);
   const navigate = useNavigate();
-  const { setUser } = useAuth();
+  const { user, isLoading, setUser } = useAuth();
 
   const isLogin = mode === "login";
+
+  useEffect(() => {
+    if (!isLoading && user) {
+      navigate(ROUTES.profile, { replace: true });
+    }
+  }, [isLoading, user, navigate]);
 
   const {
     register,
@@ -48,13 +56,18 @@ export const AuthPage = () => {
     defaultValues: EMPTY_FORM,
   });
 
+  const fieldErrors = errors as FieldErrors<RegisterForm>;
+
   const handleModeChange = (newMode: AuthMode) => {
     if (newMode === mode) return;
     setMode(newMode);
-    setShowPassword(false);
-    setShowPasswordRepeat(false);
+    setVisiblePasswords({});
     setAuthError(null);
     reset(EMPTY_FORM);
+  };
+
+  const togglePassword = (name: AuthFieldName) => {
+    setVisiblePasswords((prev) => ({ ...prev, [name]: !prev[name] }));
   };
 
   const completeLogin = async ({ email, password }: LoginForm) => {
@@ -62,7 +75,6 @@ export const AuthPage = () => {
     const me = await getMe();
     setUser(me);
     toast.success("Добро пожаловать!");
-    navigate("/profile");
   };
 
   const onSubmit = async (data: AuthFormData) => {
@@ -80,7 +92,7 @@ export const AuthPage = () => {
     } catch (error) {
       const message =
         error instanceof ApiError
-          ? AUTH_ERROR_MESSAGES[error.code] ?? "Что-то пошло не так"
+          ? (AUTH_ERROR_MESSAGES[error.code] ?? "Что-то пошло не так")
           : "Что-то пошло не так";
 
       setAuthError(message);
@@ -96,17 +108,11 @@ export const AuthPage = () => {
             <RiUser3Line size={32} />
           </div>
 
-          <TitleElem
-            align="center"
-            level={1}
-            font="grotesk"
-            fontWeight={700}
-            fontSize={24}
-          >
+          <TitleElem level={1} className="auth__title">
             Личный кабинет
           </TitleElem>
 
-          <DescriptionElem align="center" className="auth__description">
+          <DescriptionElem className="auth__description">
             Авторизуйтесь для управления анкетами, консультациями и
             персональными данными.
           </DescriptionElem>
@@ -147,161 +153,74 @@ export const AuthPage = () => {
             noValidate
           >
             <div className="auth-form__block">
-              {/* Логин */}
-              <div className="auth-form__input">
-                <label className="auth-form__label" htmlFor="authEmail">
-                  Телефон или адрес почты
-                </label>
-                <div className="auth-form__field-wrapper">
-                  <RiMailLine className="auth-form__icon" size={24} />
-                  <input
-                    type="text"
-                    className="auth-form__field"
-                    placeholder="name@example.ru"
-                    id="authEmail"
-                    aria-invalid={!!errors.email || !!authError}
-                    {...register("email", {
-                      onChange: () => setAuthError(null),
-                    })}
-                  />
-                </div>
-                {(errors.email || authError) && (
-                  <span className="auth-form__error">
-                    {errors.email?.message ?? authError}
-                  </span>
-                )}
-              </div>
+              {AUTH_FIELDS.filter(
+                (field) => !field.registerOnly || !isLogin,
+              ).map((field) => {
+                const error = fieldErrors[field.name];
+                const isPassword = field.type === "password";
+                const isPasswordVisible = Boolean(visiblePasswords[field.name]);
+                const Icon = field.icon;
+                const fieldAuthError =
+                  field.name === "email" ? authError : null;
+                const errorMessage = error?.message ?? fieldAuthError;
 
-              {!isLogin && (
-                <>
-                  <div className="auth-form__input">
-                    <label className="auth-form__label" htmlFor="authName">
-                      Имя
-                    </label>
-                    <div className="auth-form__field-wrapper">
-                      <RiUser3Line className="auth-form__icon" size={24} />
-                      <input
-                        type="text"
-                        className="auth-form__field"
-                        placeholder="Иван"
-                        id="authName"
-                        aria-invalid={"name" in errors && !!errors.name}
-                        {...register("name")}
-                      />
-                    </div>
-                    {"name" in errors && errors.name && (
-                      <span className="auth-form__error">
-                        {errors.name.message}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="auth-form__input">
-                    <label className="auth-form__label" htmlFor="authLastName">
-                      Фамилия
-                    </label>
-                    <div className="auth-form__field-wrapper">
-                      <RiUser3Line className="auth-form__icon" size={24} />
-                      <input
-                        type="text"
-                        className="auth-form__field"
-                        placeholder="Иванов"
-                        id="authLastName"
-                        aria-invalid={
-                          "last_name" in errors && !!errors.last_name
-                        }
-                        {...register("last_name")}
-                      />
-                    </div>
-                    {"last_name" in errors && errors.last_name && (
-                      <span className="auth-form__error">
-                        {errors.last_name.message}
-                      </span>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {/* Пароль */}
-              <div className="auth-form__input">
-                <label className="auth-form__label" htmlFor="authPassword">
-                  Пароль
-                </label>
-                <div className="auth-form__field-wrapper">
-                  <RiLockLine className="auth-form__icon" size={24} />
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    className="auth-form__field auth-form__field--password"
-                    placeholder="••••••••"
-                    id="authPassword"
-                    aria-invalid={!!errors.password}
-                    {...register("password")}
-                  />
-                  <button
-                    type="button"
-                    className="auth-form__eye"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={
-                      showPassword ? "Скрыть пароль" : "Показать пароль"
-                    }
-                  >
-                    {showPassword ? (
-                      <RiEyeOffLine size={20} />
-                    ) : (
-                      <RiEyeLine size={20} />
-                    )}
-                  </button>
-                </div>
-                {errors.password && (
-                  <span className="auth-form__error">
-                    {errors.password.message}
-                  </span>
-                )}
-              </div>
-
-              {/* Повтор пароля — только для регистрации */}
-              {!isLogin && (
-                <div className="auth-form__input">
-                  <label
-                    className="auth-form__label"
-                    htmlFor="authPasswordRepeat"
-                  >
-                    Повторите пароль
-                  </label>
-                  <div className="auth-form__field-wrapper">
-                    <RiLockLine className="auth-form__icon" size={24} />
-                    <input
-                      type={showPasswordRepeat ? "text" : "password"}
-                      className="auth-form__field auth-form__field--password"
-                      placeholder="••••••••"
-                      id="authPasswordRepeat"
-                      aria-invalid={
-                        "passwordRepeat" in errors && !!errors.passwordRepeat
-                      }
-                      {...register("passwordRepeat")}
-                    />
-                    <button
-                      type="button"
-                      className="auth-form__eye"
-                      onClick={() => setShowPasswordRepeat((prev) => !prev)}
-                      aria-label={
-                        showPasswordRepeat ? "Скрыть пароль" : "Показать пароль"
-                      }
+                return (
+                  <div className="auth-form__input" key={field.name}>
+                    <label
+                      className="auth-form__label"
+                      htmlFor={`auth-${field.name}`}
                     >
-                      {showPasswordRepeat ? (
-                        <RiEyeOffLine size={20} />
-                      ) : (
-                        <RiEyeLine size={20} />
+                      {field.label}
+                    </label>
+                    <div className="auth-form__field-wrapper">
+                      <Icon className="auth-form__icon" size={24} />
+                      <input
+                        id={`auth-${field.name}`}
+                        type={
+                          isPassword && isPasswordVisible ? "text" : field.type
+                        }
+                        className={`auth-form__field${
+                          isPassword ? " auth-form__field--password" : ""
+                        }`}
+                        placeholder={field.placeholder}
+                        autoComplete={
+                          field.name === "password" && !isLogin
+                            ? "new-password"
+                            : field.autoComplete
+                        }
+                        aria-invalid={!!errorMessage}
+                        {...register(
+                          field.name,
+                          field.name === "email"
+                            ? { onChange: () => setAuthError(null) }
+                            : undefined,
+                        )}
+                      />
+                      {isPassword && (
+                        <button
+                          type="button"
+                          className="auth-form__eye"
+                          onClick={() => togglePassword(field.name)}
+                          aria-label={
+                            isPasswordVisible
+                              ? "Скрыть пароль"
+                              : "Показать пароль"
+                          }
+                        >
+                          {isPasswordVisible ? (
+                            <RiEyeOffLine size={20} />
+                          ) : (
+                            <RiEyeLine size={20} />
+                          )}
+                        </button>
                       )}
-                    </button>
+                    </div>
+                    {errorMessage && (
+                      <span className="auth-form__error">{errorMessage}</span>
+                    )}
                   </div>
-                  {"passwordRepeat" in errors && errors.passwordRepeat && (
-                    <span className="auth-form__error">
-                      {errors.passwordRepeat.message}
-                    </span>
-                  )}
-                </div>
-              )}
+                );
+              })}
             </div>
 
             <div className="auth-form__btns">

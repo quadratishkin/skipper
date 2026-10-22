@@ -7,7 +7,7 @@ import { validateResponse } from "./validateResponse";
    ТИПЫ
    ============================================================ */
 
-export type TokenResponse = {
+type TokenResponse = {
   access_token: string;
   token_type: string;
   expires_in: number;
@@ -23,14 +23,15 @@ export type User = {
   avatar_url?: string;
 };
 
+export type UpdateUserPayload = Partial<
+  Pick<User, "name" | "last_name" | "phone_number">
+>;
+
 /* ============================================================
    ВХОД
    ============================================================ */
 
-export const login = async ({
-  email,
-  password,
-}: LoginForm): Promise<void> => {
+export const login = async ({ email, password }: LoginForm): Promise<void> => {
   const response = await fetch(`${API_URL}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -76,7 +77,9 @@ export const register = async ({
    ОБНОВЛЕНИЕ ACCESS-ТОКЕНА
    ============================================================ */
 
-export const refresh = async (): Promise<void> => {
+let refreshPromise: Promise<void> | null = null;
+
+const requestRefresh = async (): Promise<void> => {
   const response = await fetch(`${API_URL}/auth/refresh`, {
     method: "POST",
     credentials: "include",
@@ -88,21 +91,88 @@ export const refresh = async (): Promise<void> => {
   setAccessToken(data.access_token);
 };
 
+export const refresh = (force = false): Promise<void> => {
+  if (!force && getAccessToken()) return Promise.resolve();
+
+  if (!refreshPromise) {
+    refreshPromise = requestRefresh().finally(() => {
+      refreshPromise = null;
+    });
+  }
+
+  return refreshPromise;
+};
+
+/* ============================================================
+   ЗАПРОСЫ С АВТОРИЗАЦИЕЙ
+   ============================================================ */
+
+export const authFetch = async (
+  path: string,
+  init: RequestInit = {},
+): Promise<Response> => {
+  const send = (): Promise<Response> => {
+    const token = getAccessToken();
+    const headers = new Headers(init.headers);
+
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+
+    return fetch(`${API_URL}${path}`, {
+      ...init,
+      headers,
+      credentials: "include",
+    });
+  };
+
+  let response = await send();
+
+  if (response.status !== 401) return response;
+
+  try {
+    // Принудительно обновляем пару токенов и повторяем запрос один раз
+    await refresh(true);
+  } catch (error) {
+    setAccessToken(null);
+    throw error;
+  }
+
+  response = await send();
+
+  if (response.status === 401) {
+    setAccessToken(null);
+  }
+
+  return response;
+};
+
 /* ============================================================
    ТЕКУЩИЙ ПОЛЬЗОВАТЕЛЬ
    ============================================================ */
 
 export const getMe = async (): Promise<User> => {
-  const token = getAccessToken();
-
-  const response = await fetch(`${API_URL}/user/me`, {
-    method: "GET",
-    credentials: "include",
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+  const response = await authFetch("/user/me", { method: "GET" });
 
   await validateResponse(response);
   return response.json();
+};
+
+export const updateMe = async (
+  payload: UpdateUserPayload,
+): Promise<User | null> => {
+  const response = await authFetch("/user/me", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  await validateResponse(response);
+
+  if (response.status === 204) {
+    return null;
+  }
+
+  const text = await response.text();
+  return text ? (JSON.parse(text) as User) : null;
 };
 
 /* ============================================================

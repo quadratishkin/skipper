@@ -18,11 +18,14 @@ export const getSkillModifier = (state: SkillState): string => {
 export const setSkillState = (
   states: SkillStatesMap,
   skill: string,
-  state: ActiveSkillState
+  state: ActiveSkillState,
 ): SkillStatesMap => ({ ...states, [skill]: state });
 
 /** Удаляет скилл из карты состояний */
-export const removeSkill = (states: SkillStatesMap, skill: string): SkillStatesMap => {
+export const removeSkill = (
+  states: SkillStatesMap,
+  skill: string,
+): SkillStatesMap => {
   const next = { ...states };
   delete next[skill];
   return next;
@@ -33,7 +36,7 @@ export const switchSkillState = (
   states: SkillStatesMap,
   skill: string,
   from: ActiveSkillState,
-  to: ActiveSkillState
+  to: ActiveSkillState,
 ): SkillStatesMap => {
   if (states[skill] !== from) return states;
   return { ...states, [skill]: to };

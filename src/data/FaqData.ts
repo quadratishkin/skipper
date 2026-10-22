@@ -1,6 +1,6 @@
-import type { IFaqItem } from "../components/Faq/types";
+import type { FaqItemData } from "../components/Faq/types";
 
-export const FAQ_ITEMS: IFaqItem[] = [
+export const FAQ_ITEMS: FaqItemData[] = [
   {
     question: "Что выбрать: каталог или заявку?",
     answer:

@@ -175,7 +175,7 @@
   }
 }
 
-@media (max-width: 500px) {
+@include vp-500 {
   .mentor-card {
     display: flex;
     flex-direction: column;

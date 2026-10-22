@@ -1,27 +1,18 @@
 import { FindExpertCard } from "./FindExpertCard";
-import { DescriptionElem } from "../textElem/Description/DescriptionElem";
-import { TitleElem } from "../textElem/Title/TitleElem";
+import { ROUTES } from "../../constants/routes";
+import { DescriptionElem } from "../TextElem/Description/DescriptionElem";
+import { TitleElem } from "../TextElem/Title/TitleElem";
 import "./FindExpert.scss";
 
 export const FindExpert = () => {
   return (
     <section className="find-expert">
       <div className="container">
-        <TitleElem
-          level={1}
-          align="center"
-          font="grotesk"
-          fontWeight={700}
-          className="find-expert__title"
-        >
+        <TitleElem level={1} className="find-expert__title">
           Найдите эксперта под свою задачу
         </TitleElem>
 
-        <DescriptionElem
-          align="center"
-          fontSize="18px"
-          className="find-expert__subtitle"
-        >
+        <DescriptionElem className="find-expert__subtitle">
           Два способа — выберите, какой удобнее.
         </DescriptionElem>
 
@@ -32,7 +23,7 @@ export const FindExpert = () => {
             formType="textarea"
             placeholder="Например: нужна помощь с выбором направления и планом перехода"
             buttonText="Получить отклики"
-            to="/requests/new"
+            to={ROUTES.createRequest}
             paramName="description"
           />
 
@@ -42,7 +33,7 @@ export const FindExpert = () => {
             formType="search"
             placeholder="Тема или направление"
             buttonText="Перейти в каталог"
-            to="/catalog"
+            to={ROUTES.catalog}
             paramName="query"
             accent
             recommended

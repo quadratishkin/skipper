@@ -1,4 +1,4 @@
-export interface IWorkExperience {
+interface WorkExperience {
   startAt: string;
   endAt: string;
   placeWork: string;
@@ -6,11 +6,11 @@ export interface IWorkExperience {
   description: string;
 }
 
-export interface IRequest {
+export interface RequestRecord {
   id: string;
   industry: string;
   skills?: string[];
-  work?: IWorkExperience[];
+  work?: WorkExperience[];
 }
 
 export type SkillState = "plus" | "minus" | null;

@@ -2,12 +2,18 @@
   "name": "skipper",
   "private": true,
   "version": "0.0.0",
+  "packageManager": "npm@11.19.1",
+  "engines": {
+    "node": ">=24"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "preview": "vite preview",
     "prepare": "husky"
   },
@@ -38,6 +44,7 @@
     "globals": "^17.12.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
+    "prettier": "^3.9.10",
     "sass": "^1.104.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.71.1",
@@ -46,7 +53,11 @@
   },
   "lint-staged": {
     "*.{ts,tsx}": [
-      "eslint --fix"
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{scss,json,md}": [
+      "prettier --write"
     ]
   },
   "overrides": {

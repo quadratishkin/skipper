@@ -1,4 +1,5 @@
 @use "../../global/variables" as *;
+@use "../../global/mixins" as *;
 
 .sort-select {
   position: relative;
@@ -114,7 +115,7 @@
   }
 }
 
-@media (max-width: 500px) {
+@include vp-500 {
   .sort-select--compact {
     .sort-select__menu {
       right: auto;

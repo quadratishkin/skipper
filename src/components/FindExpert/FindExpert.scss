@@ -6,6 +6,8 @@
 
   &__title {
     margin: 0 0 12px;
+    font-weight: 700;
+    text-align: center;
 
     @include vp-768 {
       font-size: 28px;
@@ -14,6 +16,8 @@
 
   &__subtitle {
     margin: 0 0 40px;
+    font-size: 18px;
+    text-align: center;
   }
 
   &__grid {

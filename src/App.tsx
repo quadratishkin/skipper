@@ -1,75 +1,96 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 
+import { ErrorBoundary } from "./components/ErrorBoundary/ErrorBoundary";
 import { Footer } from "./components/Footer/Footer";
 import { Header } from "./components/Header/Header";
-import { AuthPage } from "./pages/AuthPage/AuthPage";
-import { CatalogPage } from "./pages/CatalogPage/CatalogPage";
-import { CreateRequestPage } from "./pages/CreateRequestPage/CreateRequestPage";
-import { MainPage } from "./pages/MainPage/MainPage";
-import { MentorPage } from "./pages/MentorPage/MentorPage";
-import { MessengerPage } from "./pages/MessengerPage/MessengerPage";
-import { ProfilePage } from "./pages/ProfilePage/ProfilePage";
-import { RequestListPage } from "./pages/RequestListPage/RequestListPage";
-import { RequestPage } from "./pages/RequestPage/RequestPage";
+import { ROUTES, ROUTE_PATTERNS } from "./constants/routes";
+
+const MainPage = lazy(() =>
+  import("./pages/MainPage/MainPage").then((module) => ({
+    default: module.MainPage,
+  })),
+);
+const CatalogPage = lazy(() =>
+  import("./pages/CatalogPage/CatalogPage").then((module) => ({
+    default: module.CatalogPage,
+  })),
+);
+const MentorPage = lazy(() =>
+  import("./pages/MentorPage/MentorPage").then((module) => ({
+    default: module.MentorPage,
+  })),
+);
+const AuthPage = lazy(() =>
+  import("./pages/AuthPage/AuthPage").then((module) => ({
+    default: module.AuthPage,
+  })),
+);
+const CreateRequestPage = lazy(() =>
+  import("./pages/CreateRequestPage/CreateRequestPage").then((module) => ({
+    default: module.CreateRequestPage,
+  })),
+);
+const RequestPage = lazy(() =>
+  import("./pages/RequestPage/RequestPage").then((module) => ({
+    default: module.RequestPage,
+  })),
+);
+const RequestListPage = lazy(() =>
+  import("./pages/RequestListPage/RequestListPage").then((module) => ({
+    default: module.RequestListPage,
+  })),
+);
+const MessengerPage = lazy(() =>
+  import("./pages/MessengerPage/MessengerPage").then((module) => ({
+    default: module.MessengerPage,
+  })),
+);
+const ProfilePage = lazy(() =>
+  import("./pages/ProfilePage/ProfilePage").then((module) => ({
+    default: module.ProfilePage,
+  })),
+);
 
 export const App = () => {
   return (
     <div className="app">
       <Header />
       <main className="main">
-        <Routes>
-          {/* ============ ОБЩИЕ ============ */}
-          <Route path="/" element={<MainPage />} />
-          <Route path="/catalog" element={<CatalogPage />} />
-          <Route path="/mentors/:mentorId" element={<MentorPage />} />
-          <Route path="/auth" element={<AuthPage />} />
+        <ErrorBoundary>
+          <Suspense
+            fallback={
+              <div className="app-loader" role="status" aria-live="polite">
+                Загрузка…
+              </div>
+            }
+          >
+            <Routes>
+              {/* ============ ОБЩИЕ ============ */}
+              <Route path={ROUTES.home} element={<MainPage />} />
+              <Route path={ROUTES.catalog} element={<CatalogPage />} />
+              <Route path={ROUTE_PATTERNS.mentor} element={<MentorPage />} />
+              <Route path={ROUTES.auth} element={<AuthPage />} />
 
-          {/* ============ ЗАЯВКИ НА КОНСУЛЬТАЦИЮ (Request) ============ */}
-          <Route path="/requests/new" element={<CreateRequestPage />} />
-          <Route
-            path="/requests/:requestId/edit"
-            element={<CreateRequestPage />}
-          />
-          <Route path="/requests/:requestId" element={<RequestPage />} />
-          <Route path="/request-list" element={<RequestListPage />} />
-          {/* <Route path="/requests/my" element={<MyRequestsPage />} /> */}
+              {/* ============ ЗАЯВКИ НА КОНСУЛЬТАЦИЮ (Request) ============ */}
+              <Route
+                path={ROUTES.createRequest}
+                element={<CreateRequestPage />}
+              />
+              <Route
+                path={ROUTE_PATTERNS.editRequest}
+                element={<CreateRequestPage />}
+              />
+              <Route path={ROUTE_PATTERNS.request} element={<RequestPage />} />
+              <Route path={ROUTES.requestList} element={<RequestListPage />} />
 
-          {/* ============ ЗАЯВКИ НА МЕНТОРСТВО (MentorApplication) ============ */}
-          {/* <Route
-            path="/mentor-applications/new"
-            element={<CreateMentorApplicationPage />}
-          />
-          <Route
-            path="/mentor-applications/:id/edit"
-            element={<CreateMentorApplicationPage />}
-          />
-          <Route
-            path="/mentor-applications/:id"
-            element={<MentorApplicationPage />}
-          />
-          <Route
-            path="/mentor-applications/my"
-            element={<MyMentorApplicationsPage />}
-          /> */}
-
-          {/* ============ АДМИН ============ */}
-          {/* <Route
-            path="/admin/mentor-applications"
-            element={<AdminMentorApplicationsPage />}
-          />
-          <Route
-            path="/admin/mentor-applications/:id"
-            element={<AdminMentorApplicationPage />}
-          /> */}
-
-          {/* ============ МЕНТОР ============ */}
-          {/* <Route path="/mentor/requests" element={<MentorRequestsPage />} /> */}
-
-          {/* ============ ПРОЧЕЕ ============ */}
-          <Route path="/messenger" element={<MessengerPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-        </Routes>
+              {/* ============ МЕНТОР ============ */}
+              <Route path={ROUTES.messenger} element={<MessengerPage />} />
+              <Route path={ROUTES.profile} element={<ProfilePage />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       </main>
       <Footer />
       <Toaster position="top-right" richColors closeButton />

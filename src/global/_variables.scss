@@ -3,9 +3,15 @@
    ============================================ */
 
 // Breakpoints
+$vp-mobile: 500px;
+$vp-mobile-sm: 560px;
+$vp-mobile-lg: 700px;
 $vp-tablet: 768px;
+$vp-tablet-wide: 900px;
 $vp-desktop: 1024px;
+$vp-desktop-md: 1200px;
 $vp-desktop-lg: 1304px;
+$vp-desktop-xl: 1320px;
 
 // Colors
 $white: #ffffff;
@@ -13,22 +19,59 @@ $black: #000000;
 $color-text-muted: #5c5a5a;
 $main-color: #f9fafbf2;
 
+// Fonts
+$font-family-base: "Inter Variable", sans-serif;
+$font-family-heading: "Space Grotesk Variable", sans-serif;
+$font-family-mono: "JetBrains Mono Variable", monospace;
+
+// Semantic colors
+$color-accent-soft: #c7d2fe;
+$color-accent-soft-bg: #f2f6fc;
+$color-border-muted: #f0f0f0;
+$color-border-input: #dfe5ee;
+$color-surface-muted: #f7f9fc;
+$color-link-muted: #4b6a9a;
+$color-blue-soft: #78a1e6;
+$color-text-secondary: #4d5663;
+$color-success: #1d7a4a;
+$color-error-soft: #f6c9c9;
+$color-rating-star-muted: #dce3ec;
+$color-online: #35c46a;
+$color-text-body: #3d4652;
+$color-surface: #f8fafc;
+$color-disabled: #c3ccd9;
+$color-danger: #e53935;
+$color-edit-bg: #2b2f3a;
+$color-avatar-placeholder-bg: #e9eef5;
+$color-avatar-placeholder: #8b98a8;
+$color-chip-text: #2c4a77;
+$color-chip-border: #dbe6f7;
+$color-neutral: #a8a9aa;
+$color-neutral-light: #c0c1c2;
+$color-border: #ccc;
+$color-border-focus: #7d7d7d;
+$color-link: #891311;
+$color-sidebar-bg: #1e2735;
+$color-sidebar-muted: #8fa0b5;
+$color-sidebar-text: #b9c6d6;
+$color-switch-border: #cfd8e5;
+$color-warning-border: #f5d48a;
+$color-success-bg: #e9f8ef;
+$color-success-border: #b7e4c9;
+$color-error-text: #b42318;
+
 /* ============================================
    LAYOUT
    ============================================ */
 
 // Header
 $header-text: #0f1729e6;
-$header-text-hover: #0f1729e6;
 $header-bc: #f9fafbf2;
 $header-bc-hover: #e6ebef;
 $border-bottom-header: #e1e7ef;
 
 $header-button-bc: #1e4fd8;
 $header-button-text: $white;
-
-// Footer
-$footer-bc-color: #dfdada;
 
 /* ============================================
    MAIN PAGE
@@ -38,25 +81,7 @@ $footer-bc-color: #dfdada;
 $hero-accent: #1e4fd8;
 $hero-accent-hover: #163fb0;
 $hero-example-bg: #eef2ff;
-$hero-example-text: $hero-accent;
 $hero-example-border: #c7d2fe;
-
-// Describe Task
-$describe-task-bc: $black;
-$describe-task-title: $white;
-$describe-task-text: #b8bcc2;
-$describe-task-description: #c8cfcd;
-$describe-task-btn-bc: $white;
-$describe-task-btn-text: $black;
-
-// Describe Task — Card
-$describe-task-card-bc: $white;
-$describe-task-card-shadow: rgba(0, 0, 0, 0.25);
-$describe-task-card-label: $hero-accent;
-$describe-task-card-text: $color-text-muted;
-$describe-task-card-hint: $color-text-muted;
-$describe-task-tag-bc: #e0f2e9;
-$describe-task-tag-text: #1d7a6a;
 
 // find-expert-card
 $find-expert-card-border: #e5e9f0;
@@ -72,10 +97,6 @@ $find-expert-card-input-placeholder: #9aa3b2;
 $find-expert-card-accent-label: #c7d2fe;
 $find-expert-card-accent-text: #e0e7ff;
 
-// Problem Section
-$problems-wrapper: #34ebee;
-$problem-bc: #1dd87a;
-
 // process
 $process-step-border: #c0cfe8;
 $process-step-number: $hero-accent;
@@ -89,25 +110,11 @@ $become-expert-step-number: #93b4f5;
 $become-expert-step-text: #c7d2fe;
 $become-expert-note: #a3b8e8;
 
-// Steps Section
-$step1: #34ebee;
-$step2: #34ebb0;
-$step3: #7deb34;
-$step4: #ebe734;
-$arrowColor: #3300ff;
-
-// Steps Animations
-$secondElemForSteps: slideFromLeft 3s ease-out forwards;
-$thirdElemForSteps: showFromInvisibility 1s ease-out 3.2s forwards;
-$fourthElemForSteps: slideFromRight 3s ease-out 3.4s forwards;
-
 /* ============================================
    FORMS
    ============================================ */
 
 // Base inputs
-$labelColor: #858385;
-$input-field-bc: #fcfcfc;
 $input-field-border-color: #f0f0f0;
 $input-text-color: #343033;
 $input-placeholder-color: #bfbfbf;
@@ -125,7 +132,6 @@ $error-color: #d92d20;
 $auth-wrapper-bc: $white;
 $auth-icon-bc: #ecf0f3;
 $auth-icon-color: $black;
-$auth-description-color: $color-text-muted;
 
 // Toggle
 $auth-toggle-bc: #f0f0f0;

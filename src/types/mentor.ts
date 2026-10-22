@@ -1,4 +1,4 @@
-export interface IMentor {
+export interface Mentor {
   id: string;
   firstName: string;
   lastName: string;

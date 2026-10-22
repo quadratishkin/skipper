@@ -2,9 +2,11 @@ import { useEffect } from "react";
 import { useParams } from "react-router";
 import { toast } from "sonner";
 
-import { getMentorPublicProfile } from "../../data/MentorProfilesData";
+import { ProfileOverview } from "../../components/ProfileOverview/ProfileOverview";
+import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
+import { getMentorPublicProfile } from "../../data/MentorProfileData";
 import { MENTORS_DATA } from "../../data/MentorsData";
-import { ProfileOverview } from "../ProfilePage/ProfileOverview";
+import { getMentorReviews } from "../../data/ReviewsData";
 import "./MentorPage.scss";
 
 export const MentorPage = () => {
@@ -19,7 +21,9 @@ export const MentorPage = () => {
     return (
       <div className="profile">
         <div className="container">
-          <p className="mentor-page__not-found">Ментор не найден</p>
+          <DescriptionElem className="mentor-page__not-found">
+            Ментор не найден
+          </DescriptionElem>
         </div>
       </div>
     );
@@ -35,7 +39,9 @@ export const MentorPage = () => {
             <ProfileOverview
               key={profile.id}
               profile={profile}
+              reviews={getMentorReviews(mentor.id)}
               isGuest
+              showReviewsSlider
               onWriteClick={() =>
                 toast.info(
                   "Чат с ментором появится после подключения мессенджера",

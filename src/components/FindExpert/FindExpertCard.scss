@@ -30,7 +30,7 @@
     color: $white;
     font-size: 14px;
     font-weight: 700;
-    font-family: "Inter Variable", sans-serif;
+    font-family: $font-family-base;
     letter-spacing: 0.02em;
     border-radius: 999px;
     white-space: nowrap;
@@ -84,7 +84,7 @@
 
   &__title {
     margin: 0 0 12px;
-    font-family: "Space Grotesk Variable", sans-serif;
+    font-family: $font-family-heading;
     font-size: 24px;
     font-weight: 600;
     line-height: 1.2;
@@ -97,7 +97,7 @@
 
   &__text {
     margin: 0 0 24px;
-    font-family: "Inter Variable", sans-serif;
+    font-family: $font-family-base;
     font-size: 16px;
     line-height: 1.5;
     color: $color-text-muted;

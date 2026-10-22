@@ -16,6 +16,8 @@
 - `npm run build` — проверка типов (`tsc -b`) и прод-сборка в `dist/`
 - `npm run preview` — локальный предпросмотр прод-сборки
 - `npm run lint` — ESLint
+- `npm run format` — форматирование Prettier
+- `npm run format:check` — проверка форматирования
 
 ## API
 

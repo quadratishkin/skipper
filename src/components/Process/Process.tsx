@@ -1,5 +1,7 @@
-import { ProcessStep } from "./ProcessStep";
 import { PROCESS_STEPS } from "../../data/ProcessData";
+import { StepItem } from "../StepItem/StepItem";
+import { DescriptionElem } from "../TextElem/Description/DescriptionElem";
+import { TitleElem } from "../TextElem/Title/TitleElem";
 
 import "./Process.scss";
 
@@ -8,24 +10,19 @@ export const Process = () => {
     <section className="process">
       <div className="container">
         <div className="process__head">
-          <h2 className="process__title">
+          <TitleElem level={2} className="process__title">
             Два способа найти эксперта. <br />
             Один понятный процесс.
-          </h2>
-          <p className="process__lead">
+          </TitleElem>
+          <DescriptionElem className="process__lead">
             Выберите и напишите эксперту напрямую или оставьте заявку и получите
             отклики. Условия в обоих случаях обсудите в чате.
-          </p>
+          </DescriptionElem>
         </div>
 
         <ol className="process__list">
           {PROCESS_STEPS.map((step) => (
-            <ProcessStep
-              key={step.number}
-              number={step.number}
-              title={step.title}
-              text={step.text}
-            />
+            <StepItem key={step.number} variant="process" {...step} />
           ))}
         </ol>
       </div>

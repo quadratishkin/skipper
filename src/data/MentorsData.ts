@@ -1,4 +1,4 @@
-import type { IMentor } from "../pages/CatalogPage/types";
+import type { Mentor } from "../types/mentor";
 
 const MENTORS_TOTAL = 90;
 const NAMES_BATCH_SIZE = 12;
@@ -64,7 +64,7 @@ const MALE_LAST_NAMES = [
 ];
 
 // Базовые мок-менторы
-const BASE_MENTORS: IMentor[] = [
+const BASE_MENTORS: Mentor[] = [
   {
     id: "1",
     firstName: "Мария",
@@ -152,7 +152,7 @@ const getGeneratedName = (index: number, isFemale: boolean) => {
 };
 
 // Дополнительные менторы
-const GENERATED_MENTORS: IMentor[] = Array.from(
+const GENERATED_MENTORS: Mentor[] = Array.from(
   { length: MENTORS_TOTAL - BASE_MENTORS.length },
   (_, index) => {
     const profile = BASE_MENTORS[index % BASE_MENTORS.length];
@@ -175,7 +175,4 @@ const GENERATED_MENTORS: IMentor[] = Array.from(
 );
 
 // Мок-данные менторов (потом с бэка)
-export const MENTORS_DATA: IMentor[] = [
-  ...BASE_MENTORS,
-  ...GENERATED_MENTORS,
-];
+export const MENTORS_DATA: Mentor[] = [...BASE_MENTORS, ...GENERATED_MENTORS];

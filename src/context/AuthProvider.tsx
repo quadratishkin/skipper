@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { AuthContext } from "./authContext";
 import { getMe, logout as apiLogout, refresh, type User } from "../api/auth";
@@ -6,8 +6,13 @@ import { getMe, logout as apiLogout, refresh, type User } from "../api/auth";
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const initStartedRef = useRef(false);
 
   useEffect(() => {
+    // Защита от повторного запуска в StrictMode
+    if (initStartedRef.current) return;
+    initStartedRef.current = true;
+
     const init = async () => {
       try {
         await refresh();

@@ -1,6 +1,6 @@
 export type MatchMode = "any" | "all";
 
-export interface IMatchModeSelect {
+export interface MatchModeSelectProps {
   value: MatchMode;
   onChange: (value: MatchMode) => void;
 }

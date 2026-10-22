@@ -1,6 +1,6 @@
-import type { IProcessStep } from "../components/Process/types";
+import type { StepData } from "../types/step";
 
-export const PROCESS_STEPS: IProcessStep[] = [
+export const PROCESS_STEPS: StepData[] = [
   {
     number: "01",
     title: "Найдите эксперта",

@@ -3,8 +3,8 @@ import { createPortal } from "react-dom";
 import { RiCloseLine } from "react-icons/ri";
 
 import "./FiltersModal.scss";
-import type { IFiltersModal } from "./types";
-import { TitleElem } from "../textElem/Title/TitleElem";
+import type { FiltersModalProps } from "./types";
+import { TitleElem } from "../TextElem/Title/TitleElem";
 
 const FOCUSABLE_SELECTOR =
   'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -14,7 +14,7 @@ export const FiltersModal = ({
   onClose,
   title,
   children,
-}: IFiltersModal) => {
+}: FiltersModalProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
@@ -97,11 +97,7 @@ export const FiltersModal = ({
         aria-label={title}
       >
         <div className="filters-modal__header">
-          <TitleElem
-            level={2}
-            fontWeight={700}
-            className="filters-modal__title"
-          >
+          <TitleElem level={2} className="filters-modal__title">
             {title}
           </TitleElem>
 

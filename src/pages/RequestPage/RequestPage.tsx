@@ -11,9 +11,9 @@ import {
   setSkillState,
   switchSkillState,
 } from "./utils";
-import { TextArea } from "../../components/TextArea/Textarea";
-import { DescriptionElem } from "../../components/textElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/textElem/Title/TitleElem";
+import { TextArea } from "../../components/TextArea/TextArea";
+import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { REQUESTS_DATA } from "../../data/RequestsData";
 import "./RequestPage.scss";
 
@@ -45,7 +45,9 @@ export const RequestPage = () => {
   if (!request) {
     return (
       <div className="container">
-        <TitleElem align="center">Заявка не найдена</TitleElem>
+        <TitleElem level={1} className="request-page__title">
+          Заявка не найдена
+        </TitleElem>
       </div>
     );
   }
@@ -56,7 +58,9 @@ export const RequestPage = () => {
     <section className="request-page">
       <div className="container">
         <div className="request-page__wrapper">
-          <TitleElem align="center">Заявка</TitleElem>
+          <TitleElem level={1} className="request-page__title">
+            Заявка
+          </TitleElem>
 
           <div className="request-body">
             <TitleElem level={2}>{request.industry}</TitleElem>
@@ -67,7 +71,9 @@ export const RequestPage = () => {
                   key={skill}
                   className={`request-body__skill ${getSkillModifier(skillStates[skill] ?? null)}`}
                 >
-                  <DescriptionElem fontSize="22px">{skill}</DescriptionElem>
+                  <DescriptionElem className="request-body__skill-name">
+                    {skill}
+                  </DescriptionElem>
 
                   <div className="request-body__btns">
                     <button
@@ -100,10 +106,10 @@ export const RequestPage = () => {
                         {job.placeWork}
                       </TitleElem>
                       <div className="request-body__work-item-header">
-                        <DescriptionElem fontSize="20px">
+                        <DescriptionElem className="request-body__worker">
                           {job.worker}
                         </DescriptionElem>
-                        <DescriptionElem fontSize="16px">
+                        <DescriptionElem className="request-body__period">
                           {job.startAt} — {job.endAt}
                         </DescriptionElem>
                       </div>
@@ -116,10 +122,8 @@ export const RequestPage = () => {
 
             <TitleElem level={3}>Укажите замечания</TitleElem>
             <TextArea
+              className="request-body__comment"
               placeholder="Введите комментарий..."
-              height="100px"
-              fontSize="22px"
-              padding="10px"
             />
 
             <div className="request-page__actions">

@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import {
   RiCheckLine,
   RiCloseLine,
@@ -14,19 +14,21 @@ import {
 } from "react-icons/ri";
 import { toast } from "sonner";
 
-import { ProfileOverview } from "./ProfileOverview";
 import { profileSchema, type ProfileForm } from "./profileSchema";
-import type { User } from "../../api/auth";
+import { ApiError } from "../../api/ApiError";
+import { updateMe, type UpdateUserPayload, type User } from "../../api/auth";
 import type { PublicProfile } from "../../api/profile";
-import { BecomeExpertStep } from "../../components/BecomeExpert/BecomeExpertStep";
-import { DescriptionElem } from "../../components/textElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/textElem/Title/TitleElem";
+import { ProfileOverview } from "../../components/ProfileOverview/ProfileOverview";
+import { StepItem } from "../../components/StepItem/StepItem";
+import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { BECOME_EXPERT_STEPS } from "../../data/BecomeExpertData";
 import {
   PROFILE_MENTOR_REQUESTS,
   PROFILE_PUBLIC_MOCK,
   type ProfileMentorRequestStatus,
 } from "../../data/ProfileData";
+import { PROFILE_REVIEWS } from "../../data/ReviewsData";
 import { useAuth } from "../../hooks/useAuth";
 import "./ProfilePage.scss";
 
@@ -57,6 +59,7 @@ const PROFILE_FIELDS: Array<{
   placeholder: string;
   autoComplete: string;
   wide?: boolean;
+  readOnly?: boolean;
 }> = [
   {
     name: "name",
@@ -78,6 +81,7 @@ const PROFILE_FIELDS: Array<{
     type: "date",
     placeholder: "",
     autoComplete: "bday",
+    readOnly: true,
   },
   {
     name: "phone",
@@ -93,6 +97,7 @@ const PROFILE_FIELDS: Array<{
     placeholder: "ivan@example.com",
     autoComplete: "email",
     wide: true,
+    readOnly: true,
   },
 ];
 
@@ -103,17 +108,48 @@ const MENTOR_REQUEST_STATUS_LABELS: Record<ProfileMentorRequestStatus, string> =
     rejected: "Отклонено",
   };
 
+// Демо-значения для полей, которые пока нельзя изменить.
+// Email будет редактироваться отдельно позже, дата рождения — только readOnly.
+const PROFILE_READONLY_VALUES = {
+  date: "2000-01-01",
+  email: "skipper@mail.com",
+} as const;
+
 const getProfileValues = (
   user: User | null,
   acceptingNewClients = true,
 ): ProfileForm => ({
   name: user?.name ?? "",
   surname: user?.last_name ?? "",
-  date: user?.date_of_birth ?? "",
-  email: user?.email ?? "",
+  date: user?.date_of_birth || PROFILE_READONLY_VALUES.date,
+  email: PROFILE_READONLY_VALUES.email,
   phone: user?.phone_number ?? "",
   acceptingNewClients,
 });
+
+const getProfilePatch = (
+  user: User | null,
+  values: ProfileForm,
+): UpdateUserPayload => {
+  const patch: UpdateUserPayload = {};
+  const name = values.name.trim();
+  const lastName = values.surname.trim();
+  const phoneNumber = values.phone.trim();
+
+  if (name !== (user?.name?.trim() ?? "")) {
+    patch.name = name;
+  }
+
+  if (lastName !== (user?.last_name?.trim() ?? "")) {
+    patch.last_name = lastName;
+  }
+
+  if (phoneNumber !== (user?.phone_number?.trim() ?? "")) {
+    patch.phone_number = phoneNumber;
+  }
+
+  return patch;
+};
 
 const createAvatarPreviewUrl = async (file: File) => {
   const isSvg =
@@ -163,7 +199,7 @@ const createAvatarPreviewUrl = async (file: File) => {
 };
 
 export const ProfilePage = () => {
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   const [activeTab, setActiveTab] = useState<ProfileTab>("overview");
   const [avatarOverride, setAvatarOverride] = useState<string | null>(null);
   const [mentorRequests, setMentorRequests] = useState(PROFILE_MENTOR_REQUESTS);
@@ -172,18 +208,29 @@ export const ProfilePage = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
     defaultValues: getProfileValues(user, acceptingNewClients),
   });
 
+  const phoneValue = useWatch({ control, name: "phone" });
+
   useEffect(() => {
-    reset(getProfileValues(user));
+    reset((values) => getProfileValues(user, values.acceptingNewClients));
   }, [user, reset]);
+
+  // Освобождаем blob-URL превью при замене или размонтировании
+  useEffect(() => {
+    if (!avatarOverride?.startsWith("blob:")) return;
+
+    return () => URL.revokeObjectURL(avatarOverride);
+  }, [avatarOverride]);
 
   const publicProfile: PublicProfile = {
     ...PROFILE_PUBLIC_MOCK,
@@ -210,10 +257,6 @@ export const ProfilePage = () => {
 
     const previewUrl = await createAvatarPreviewUrl(file);
 
-    if (avatarOverride?.startsWith("blob:")) {
-      URL.revokeObjectURL(avatarOverride);
-    }
-
     setAvatarOverride(previewUrl);
     input.value = "";
   };
@@ -227,11 +270,36 @@ export const ProfilePage = () => {
     reset(getProfileValues(user, acceptingNewClients));
   };
 
-  const onSubmit = (values: ProfileForm) => {
-    setAcceptingNewClients(values.acceptingNewClients);
-    toast.success(
-      "Пока что изменяется только статус для готовности к работе, остальное будет меняться позже",
-    );
+  const onSubmit = async (values: ProfileForm) => {
+    const patch = getProfilePatch(user, values);
+    const hasProfileChanges = Object.keys(patch).length > 0;
+    const hasStatusChanges = values.acceptingNewClients !== acceptingNewClients;
+
+    if (!hasProfileChanges && !hasStatusChanges) {
+      toast.info("Изменений нет");
+      return;
+    }
+
+    try {
+      if (hasProfileChanges) {
+        const updatedUser = await updateMe(patch);
+
+        if (user) {
+          setUser({ ...user, ...patch, ...(updatedUser ?? {}) });
+        } else if (updatedUser) {
+          setUser(updatedUser);
+        }
+      }
+
+      setAcceptingNewClients(values.acceptingNewClients);
+      toast.success("Изменения сохранены");
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : "Не удалось сохранить изменения",
+      );
+    }
   };
 
   const handleEditRequest = () => {
@@ -283,8 +351,10 @@ export const ProfilePage = () => {
             {activeTab === "overview" && (
               <ProfileOverview
                 profile={publicProfile}
+                reviews={PROFILE_REVIEWS}
                 displayName={displayName}
                 avatarSrc={avatarPreview}
+                showReviewsSlider
                 onAvatarClick={() => fileInputRef.current?.click()}
               />
             )}
@@ -317,9 +387,7 @@ export const ProfilePage = () => {
 
                           <span
                             className={`profile-requests__status profile-requests__status--${request.status}`}
-                            title={
-                              MENTOR_REQUEST_STATUS_LABELS[request.status]
-                            }
+                            title={MENTOR_REQUEST_STATUS_LABELS[request.status]}
                             aria-label={
                               MENTOR_REQUEST_STATUS_LABELS[request.status]
                             }
@@ -385,7 +453,11 @@ export const ProfilePage = () => {
 
                     <ol className="profile-expert__list">
                       {BECOME_EXPERT_STEPS.map((step) => (
-                        <BecomeExpertStep key={step.number} {...step} />
+                        <StepItem
+                          key={step.number}
+                          variant="become-expert"
+                          {...step}
+                        />
                       ))}
                     </ol>
 
@@ -436,6 +508,7 @@ export const ProfilePage = () => {
                           placeholder,
                           autoComplete,
                           wide,
+                          readOnly,
                         }) => {
                           const error = errors[name];
 
@@ -446,12 +519,32 @@ export const ProfilePage = () => {
                                 wide ? " profile-form__input--wide" : ""
                               }`}
                             >
-                              <label
-                                className="profile-form__label"
-                                htmlFor={`profile-${name}`}
-                              >
-                                {label}
-                              </label>
+                              <div className="profile-form__label-row">
+                                <label
+                                  className="profile-form__label"
+                                  htmlFor={`profile-${name}`}
+                                >
+                                  {label}
+                                </label>
+
+                                {name === "phone" && (
+                                  <button
+                                    type="button"
+                                    className="profile-form__clear"
+                                    onClick={() =>
+                                      setValue("phone", "", {
+                                        shouldDirty: true,
+                                        shouldValidate: true,
+                                      })
+                                    }
+                                    disabled={!phoneValue}
+                                    title="Очистить телефон"
+                                    aria-label="Очистить телефон"
+                                  >
+                                    Очистить
+                                  </button>
+                                )}
+                              </div>
 
                               <input
                                 id={`profile-${name}`}
@@ -459,6 +552,12 @@ export const ProfilePage = () => {
                                 className="profile-form__field"
                                 placeholder={placeholder}
                                 autoComplete={autoComplete}
+                                readOnly={readOnly}
+                                title={
+                                  readOnly
+                                    ? "Это поле пока нельзя изменить"
+                                    : undefined
+                                }
                                 aria-invalid={!!error}
                                 aria-describedby={
                                   error ? `profile-${name}-error` : undefined

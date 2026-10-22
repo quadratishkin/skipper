@@ -1,4 +1,6 @@
-export interface INavItem {
+import { ROUTES } from "../constants/routes";
+
+interface NavItem {
   page: Pages;
   to: string;
   label: string;
@@ -14,10 +16,10 @@ export enum Pages {
   PROFILE,
 }
 
-export const NAV_ITEMS: INavItem[] = [
-  { page: Pages.CATALOG, to: "/catalog", label: "Каталог" },
-  { page: Pages.MESSENGER, to: "/messenger", label: "Чаты" },
-  { page: Pages.PROFILE, to: "/profile", label: "Профиль" },
-  { page: Pages.REQUEST_LIST, to: "/request-list", label: "Заявки" },
-  { page: Pages.AUTH, to: "/auth", label: "Авторизация" },
+export const NAV_ITEMS: NavItem[] = [
+  { page: Pages.CATALOG, to: ROUTES.catalog, label: "Каталог" },
+  { page: Pages.MESSENGER, to: ROUTES.messenger, label: "Чаты" },
+  { page: Pages.PROFILE, to: ROUTES.profile, label: "Профиль" },
+  { page: Pages.REQUEST_LIST, to: ROUTES.requestList, label: "Заявки" },
+  { page: Pages.AUTH, to: ROUTES.auth, label: "Авторизация" },
 ];

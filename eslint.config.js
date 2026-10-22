@@ -4,7 +4,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import unusedImports from "eslint-plugin-unused-imports";
-import importX from "eslint-plugin-import-x"; // ← замена
+import importX from "eslint-plugin-import-x";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
@@ -22,17 +22,24 @@ export default defineConfig([
     },
     plugins: {
       "unused-imports": unusedImports,
-      "import-x": importX, // ← замена
+      "import-x": importX,
     },
     rules: {
-      // ... неиспользуемые переменные и импорты (без изменений)
+      // Неиспользуемые переменные и импорты
       "no-unused-vars": "off",
-      "@typescript-eslint/no-unused-vars": ["error", { /* ... */ }],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
       "unused-imports/no-unused-imports": "error",
 
-      // === Порядок импортов (теперь через import-x) ===
-      "import-x/order": [ // ← замена
-        "warn",
+      // Порядок импортов
+      "import-x/order": [
+        "error",
         {
           groups: [
             "builtin",
@@ -45,11 +52,14 @@ export default defineConfig([
         },
       ],
 
-      // === Запрет console.log ===
-      "no-console": ["warn", { allow: ["warn", "error"] }],
+      // Запрет console.log
+      "no-console": ["error", { allow: ["warn", "error"] }],
 
-      // === React ===
-      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      // React
+      "react-refresh/only-export-components": [
+        "error",
+        { allowConstantExport: true },
+      ],
     },
   },
 ]);

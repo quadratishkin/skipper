@@ -1,8 +1,6 @@
-import type { CSSProperties } from "react";
-
 import "./TitleElem.scss";
-import { FONT_FAMILY } from "../consts";
-import type { ITitleElem } from "./types";
+import { buildTextStyle } from "../utils";
+import type { TitleElemProps } from "./types";
 
 const TAGS: Record<
   1 | 2 | 3 | 4 | 5 | 6,
@@ -22,19 +20,18 @@ export const TitleElem = ({
   align,
   fontWeight,
   fontSize,
-  font = "grotesk",
+  font,
   letterSpacing,
   className,
-}: ITitleElem) => {
+}: TitleElemProps) => {
   const Tag = TAGS[level];
-
-  const style: CSSProperties = {
-    fontFamily: FONT_FAMILY[font],
-  };
-  if (align) style.textAlign = align;
-  if (fontWeight) style.fontWeight = fontWeight;
-  if (fontSize) style.fontSize = fontSize;
-  if (letterSpacing) style.letterSpacing = letterSpacing;
+  const style = buildTextStyle({
+    align,
+    fontWeight,
+    fontSize,
+    font,
+    letterSpacing,
+  });
 
   const classNames = ["title-elem", `title-elem--${level}`, className]
     .filter(Boolean)

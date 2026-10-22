@@ -1,19 +1,16 @@
+import {
+  createArchivedConsultationService,
+  createCareerConsultationService,
+  createResumeReviewService,
+} from "./ProfileServicesData";
 import type { PublicProfile } from "../api/profile";
 
 export type ProfileMentorRequestStatus = "pending" | "approved" | "rejected";
 
-export interface IProfileMentorRequest {
+interface ProfileMentorRequest {
   id: number;
   industry: string;
   status: ProfileMentorRequestStatus;
-}
-
-export interface IProfileReview {
-  id: number;
-  author: string;
-  date: string;
-  rating: number;
-  text: string;
 }
 
 // Мок ответа GET /user/profile/{id}. Структура совпадает с публичным API.
@@ -73,43 +70,14 @@ export const PROFILE_PUBLIC_MOCK: PublicProfile = {
       rating_average: 4.9,
     },
     services: [
-      {
-        id: 17,
-        title: "Карьерная консультация",
-        description:
-          "Разберём карьерный трек, текущие навыки и составим план развития в аналитике данных.",
-        sessions_count: 1,
-        session_duration_minutes: 60,
-        price_amount: 150000,
-        currency: "RUB",
-        is_active: true,
-      },
-      {
-        id: 18,
-        title: "Разбор резюме и портфолио",
-        description:
-          "Посмотрю резюме и проекты, подскажу, что усилить перед откликом на вакансии.",
-        sessions_count: 1,
-        session_duration_minutes: 45,
-        price_amount: 100000,
-        currency: "RUB",
-        is_active: true,
-      },
-      {
-        id: 19,
-        title: "Архивная консультация",
-        description: "Эта услуга недоступна и не должна отображаться.",
-        sessions_count: 1,
-        session_duration_minutes: 30,
-        price_amount: 50000,
-        currency: "RUB",
-        is_active: false,
-      },
+      createCareerConsultationService(17, "Аналитика данных"),
+      createResumeReviewService(18),
+      createArchivedConsultationService(19),
     ],
   },
 };
 
-export const PROFILE_MENTOR_REQUESTS: IProfileMentorRequest[] = [
+export const PROFILE_MENTOR_REQUESTS: ProfileMentorRequest[] = [
   {
     id: 1,
     industry: "Продуктовая аналитика",
@@ -129,50 +97,5 @@ export const PROFILE_MENTOR_REQUESTS: IProfileMentorRequest[] = [
     id: 4,
     industry: "Data Science",
     status: "pending",
-  },
-];
-
-export const PROFILE_REVIEWS: IProfileReview[] = [
-  {
-    id: 1,
-    author: "Сергей Иванов",
-    date: "01.07.2024",
-    rating: 4.9,
-    text: "Помог разобраться с выбором направления и составил понятный план перехода в аналитику. Всё структурно и по делу.",
-  },
-  {
-    id: 2,
-    author: "Анна Смирнова",
-    date: "14.06.2024",
-    rating: 5,
-    text: "Разобрали резюме и подготовку к собеседованию. После консультации стало ясно, какие пробелы закрывать в первую очередь.",
-  },
-  {
-    id: 3,
-    author: "Михаил Петров",
-    date: "02.05.2024",
-    rating: 5,
-    text: "Полезная консультация по архитектуре проекта. Много практических примеров, которые сразу применил в работе.",
-  },
-  {
-    id: 4,
-    author: "Екатерина Орлова",
-    date: "18.04.2024",
-    rating: 5,
-    text: "Помог подготовиться к выступлению на конференции: собрали структуру, отрепетировали вопросы и ответы.",
-  },
-  {
-    id: 5,
-    author: "Дмитрий Соколов",
-    date: "21.03.2024",
-    rating: 5,
-    text: "Понятно объяснил, как выстроить карьерный трек в backend-разработке и на какие технологии делать ставку.",
-  },
-  {
-    id: 6,
-    author: "Ольга Кузнецова",
-    date: "05.03.2024",
-    rating: 5,
-    text: "Консультация по продукту была полезной: разобрали конкретный кейс и наметили следующие шаги.",
   },
 ];

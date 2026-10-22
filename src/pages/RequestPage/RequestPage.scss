@@ -7,6 +7,10 @@
     padding: 40px;
   }
 
+  &__title {
+    text-align: center;
+  }
+
   &__actions {
     display: flex;
     justify-content: flex-end;
@@ -22,6 +26,24 @@
 
   &__title {
     margin: 0 0 8px;
+  }
+
+  &__skill-name {
+    font-size: 22px;
+  }
+
+  &__worker {
+    font-size: 20px;
+  }
+
+  &__period {
+    font-size: 16px;
+  }
+
+  &__comment {
+    height: 100px;
+    padding: 10px;
+    font-size: 22px;
   }
 
   &__skills-list {

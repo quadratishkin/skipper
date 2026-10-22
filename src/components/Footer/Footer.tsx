@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 
+import { ROUTES } from "../../constants/routes";
 import Logo from "../../images/Logo.svg?react";
 import "./Footer.scss";
 
@@ -8,7 +9,11 @@ export const Footer = () => {
     <footer className="footer">
       <div className="container">
         <div className="footer__wrapper">
-          <Link to="/" className="footer__logo-link" aria-label="На главную">
+          <Link
+            to={ROUTES.home}
+            className="footer__logo-link"
+            aria-label="На главную"
+          >
             <Logo className="footer__logo" />
           </Link>
 

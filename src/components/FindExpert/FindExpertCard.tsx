@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { RiSearchLine } from "react-icons/ri";
 import { useNavigate } from "react-router";
 
+import type { FindExpertCardProps } from "./types";
+import { DescriptionElem } from "../TextElem/Description/DescriptionElem";
+import { TitleElem } from "../TextElem/Title/TitleElem";
 import "./FindExpertCard.scss";
-import type { IFindExpertCard } from "./types";
 
 export const FindExpertCard = ({
   title,
@@ -15,7 +17,7 @@ export const FindExpertCard = ({
   paramName,
   accent = false,
   recommended = false,
-}: IFindExpertCard) => {
+}: FindExpertCardProps) => {
   const [value, setValue] = useState("");
   const navigate = useNavigate();
 
@@ -23,7 +25,7 @@ export const FindExpertCard = ({
     accent ? " find-expert-card--accent" : ""
   }`;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = value.trim();
     navigate(
@@ -37,8 +39,12 @@ export const FindExpertCard = ({
         <span className="find-expert-card__badge">Рекомендуем</span>
       )}
 
-      <h2 className="find-expert-card__title">{title}</h2>
-      <p className="find-expert-card__text">{text}</p>
+      <TitleElem level={2} className="find-expert-card__title">
+        {title}
+      </TitleElem>
+      <DescriptionElem className="find-expert-card__text">
+        {text}
+      </DescriptionElem>
 
       <form className="find-expert-card__form" onSubmit={handleSubmit}>
         {formType === "textarea" ? (

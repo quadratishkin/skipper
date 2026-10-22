@@ -2,12 +2,15 @@ import { useState } from "react";
 import { RiCheckboxCircleLine, RiStarFill, RiUserLine } from "react-icons/ri";
 import { Link } from "react-router";
 
+import type { MentorCardProps } from "./types";
+import { ROUTES } from "../../constants/routes";
+import { DescriptionElem } from "../TextElem/Description/DescriptionElem";
+import { TitleElem } from "../TextElem/Title/TitleElem";
 import "./MentorCard.scss";
-import type { IMentorCard } from "./types";
 
 const VISIBLE_SKILLS_COUNT = 3;
 
-export const MentorCard = ({ mentor }: IMentorCard) => {
+export const MentorCard = ({ mentor }: MentorCardProps) => {
   const [areAllSkillsVisible, setAreAllSkillsVisible] = useState(false);
 
   const {
@@ -41,22 +44,22 @@ export const MentorCard = ({ mentor }: IMentorCard) => {
       </div>
 
       <div className="mentor-card__info">
-        <h3 className="mentor-card__name">
-          <Link className="mentor-card__link" to={`/mentors/${id}`}>
+        <TitleElem level={3} className="mentor-card__name">
+          <Link className="mentor-card__link" to={ROUTES.mentor(id)}>
             {fullName}
           </Link>
-        </h3>
+        </TitleElem>
 
         {sortedIndustries.length > 0 && (
-          <p className="mentor-card__industries">
+          <DescriptionElem className="mentor-card__industries">
             {sortedIndustries.join(", ")}
-          </p>
+          </DescriptionElem>
         )}
 
-        <p className="mentor-card__works">
+        <DescriptionElem className="mentor-card__works">
           <RiCheckboxCircleLine size={18} aria-hidden="true" />
           Работ выполнено: {completedWorks}
-        </p>
+        </DescriptionElem>
 
         <span
           className="mentor-card__rating"

@@ -1,47 +1,24 @@
-import { useEffect, useRef, useState } from "react";
 import { RiArrowDownSLine, RiCheckLine } from "react-icons/ri";
 
 import "./MatchModeSelect.scss";
-import type { IMatchModeSelect, MatchMode } from "./types";
+import type { MatchModeSelectProps, MatchMode } from "./types";
+import { useDropdown } from "../../hooks/useDropdown";
 
 const MATCH_MODE_OPTIONS: { value: MatchMode; label: string }[] = [
   { value: "any", label: "Любой из выбранных" },
   { value: "all", label: "Все выбранные" },
 ];
 
-export const MatchModeSelect = ({ value, onChange }: IMatchModeSelect) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+export const MatchModeSelect = ({ value, onChange }: MatchModeSelectProps) => {
+  const { isOpen, toggle, close, rootRef } = useDropdown();
 
   const selectedLabel = MATCH_MODE_OPTIONS.find(
     (option) => option.value === value,
   )?.label;
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleMouseDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
-    };
-
-    document.addEventListener("mousedown", handleMouseDown);
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("mousedown", handleMouseDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
-
   const handleSelect = (mode: MatchMode) => {
     onChange(mode);
-    setIsOpen(false);
+    close();
   };
 
   return (
@@ -51,7 +28,7 @@ export const MatchModeSelect = ({ value, onChange }: IMatchModeSelect) => {
       <button
         type="button"
         className="match-mode-select__toggle"
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={toggle}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label={`Тип фильтрации: ${selectedLabel}`}

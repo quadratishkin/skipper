@@ -7,9 +7,9 @@ import { z } from "zod";
 export const isEmail = (value: string) =>
   /^[\w.%+-]+@[\w.-]+\.[a-z]{2,}$/i.test(value);
 
-export const isPhone = (value: string) => /^(\+7|8)\d{10}$/.test(value);
+const isPhone = (value: string) => /^(\+7|8)\d{10}$/.test(value);
 
-export const isEmailOrPhone = (value: string) => isEmail(value) || isPhone(value);
+const isEmailOrPhone = (value: string) => isEmail(value) || isPhone(value);
 
 /* ============================================================
    ВХОД
@@ -41,10 +41,7 @@ export const registerSchema = z
 
     last_name: z.string().trim().min(1, "Введите фамилию"),
 
-    password: z
-      .string()
-      .min(1, "Введите пароль")
-      .min(8, "Минимум 8 символов"),
+    password: z.string().min(1, "Введите пароль").min(8, "Минимум 8 символов"),
 
     passwordRepeat: z.string().min(1, "Повторите пароль"),
   })

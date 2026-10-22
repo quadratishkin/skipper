@@ -9,7 +9,7 @@
 body {
   margin: 0;
   padding: 0;
-  font-family: "Inter Variable", sans-serif;
+  font-family: $font-family-base;
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;
@@ -34,7 +34,7 @@ img {
 
 a {
   background-color: transparent;
-  color: #891311;
+  color: $color-link;
   transition: transform ease-in 0.2s;
   text-decoration: none;
 }
