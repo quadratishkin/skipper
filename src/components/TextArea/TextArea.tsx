@@ -4,6 +4,7 @@ import type { TextAreaProps } from "./types";
 export const TextArea = ({
   id,
   name,
+  value,
   defaultValue,
   ariaLabel,
   placeholder,
@@ -18,6 +19,7 @@ export const TextArea = ({
       name={name}
       className={classNames}
       placeholder={placeholder}
+      value={value}
       defaultValue={defaultValue}
       aria-label={ariaLabel}
       onChange={(event) => onChange?.(event.target.value)}

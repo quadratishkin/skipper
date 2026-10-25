@@ -1,10 +1,23 @@
+import { useNavigate } from "react-router";
+
+import { ROUTES } from "../../constants/routes";
 import { BECOME_EXPERT_STEPS } from "../../data/BecomeExpertData";
+import { useAuth } from "../../hooks/useAuth";
 import { StepItem } from "../StepItem/StepItem";
 import { DescriptionElem } from "../TextElem/Description/DescriptionElem";
 import { TitleElem } from "../TextElem/Title/TitleElem";
 import "./BecomeExpert.scss";
 
 export const BecomeExpert = () => {
+  const navigate = useNavigate();
+  const { isAuthenticated, isLoading } = useAuth();
+
+  const handleBecomeExpert = () => {
+    if (isLoading) return;
+
+    navigate(isAuthenticated ? ROUTES.mentorApplication : ROUTES.auth);
+  };
+
   return (
     <section className="become-expert">
       <div className="container">
@@ -17,7 +30,11 @@ export const BecomeExpert = () => {
               Делитесь профессиональным опытом, помогайте решать задачи и
               зарабатывайте на консультациях.
             </DescriptionElem>
-            <button type="button" className="become-expert__btn">
+            <button
+              type="button"
+              className="become-expert__btn"
+              onClick={handleBecomeExpert}
+            >
               Стать экспертом
             </button>
           </div>

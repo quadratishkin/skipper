@@ -27,7 +27,8 @@ export const useDropdown = () => {
   }, [isOpen]);
 
   const toggle = () => setIsOpen((prev) => !prev);
+  const open = () => setIsOpen(true);
   const close = () => setIsOpen(false);
 
-  return { isOpen, toggle, close, rootRef };
+  return { isOpen, open, toggle, close, rootRef };
 };

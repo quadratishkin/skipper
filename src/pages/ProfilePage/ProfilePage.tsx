@@ -12,16 +12,25 @@ import {
   RiUser3Line,
   RiUserStarLine,
 } from "react-icons/ri";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { profileSchema, type ProfileForm } from "./profileSchema";
 import { ApiError } from "../../api/ApiError";
-import { updateMe, type UpdateUserPayload, type User } from "../../api/auth";
+import {
+  deleteAvatar,
+  getAvatarErrorMessage,
+  updateMe,
+  uploadAvatar,
+  type UpdateUserPayload,
+  type User,
+} from "../../api/auth";
 import type { PublicProfile } from "../../api/profile";
 import { ProfileOverview } from "../../components/ProfileOverview/ProfileOverview";
 import { StepItem } from "../../components/StepItem/StepItem";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { ROUTES } from "../../constants/routes";
 import { BECOME_EXPERT_STEPS } from "../../data/BecomeExpertData";
 import {
   PROFILE_MENTOR_REQUESTS,
@@ -45,7 +54,7 @@ const PROFILE_TABS = [
   },
   {
     id: "settings",
-    label: "Настройки",
+    label: "Личные данные",
     icon: RiSettings3Line,
   },
 ] as const;
@@ -200,6 +209,7 @@ const createAvatarPreviewUrl = async (file: File) => {
 
 export const ProfilePage = () => {
   const { user, setUser } = useAuth();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<ProfileTab>("overview");
   const [avatarOverride, setAvatarOverride] = useState<string | null>(null);
   const [mentorRequests, setMentorRequests] = useState(PROFILE_MENTOR_REQUESTS);
@@ -256,9 +266,41 @@ export const ProfilePage = () => {
     if (!file) return;
 
     const previewUrl = await createAvatarPreviewUrl(file);
-
     setAvatarOverride(previewUrl);
-    input.value = "";
+
+    const toastId = toast.loading("Загружаем фото…");
+
+    try {
+      const avatarUrl = await uploadAvatar(file);
+
+      setAvatarOverride(avatarUrl);
+      if (user) {
+        setUser({ ...user, avatar_url: avatarUrl });
+      }
+      toast.success("Фото обновлено", { id: toastId });
+    } catch (error) {
+      setAvatarOverride(null);
+      toast.error(getAvatarErrorMessage(error), { id: toastId });
+    } finally {
+      input.value = "";
+    }
+  };
+
+  const handleDeleteAvatar = async () => {
+    const toastId = toast.loading("Удаляем фото…");
+
+    try {
+      await deleteAvatar();
+      setAvatarOverride(null);
+
+      if (user) {
+        setUser({ ...user, avatar_url: undefined });
+      }
+
+      toast.success("Фото удалено", { id: toastId });
+    } catch (error) {
+      toast.error(getAvatarErrorMessage(error), { id: toastId });
+    }
   };
 
   const handleTabChange = (tab: ProfileTab) => {
@@ -354,8 +396,8 @@ export const ProfilePage = () => {
                 reviews={PROFILE_REVIEWS}
                 displayName={displayName}
                 avatarSrc={avatarPreview}
-                showReviewsSlider
-                onAvatarClick={() => fileInputRef.current?.click()}
+                onAvatarChange={() => fileInputRef.current?.click()}
+                onAvatarDelete={handleDeleteAvatar}
               />
             )}
 
@@ -470,11 +512,7 @@ export const ProfilePage = () => {
                   <button
                     type="button"
                     className="profile-expert__btn"
-                    onClick={() =>
-                      toast.info(
-                        "Заявка на эксперта появится после подключения API",
-                      )
-                    }
+                    onClick={() => navigate(ROUTES.mentorApplication)}
                   >
                     Стать специалистом
                   </button>
@@ -486,13 +524,13 @@ export const ProfilePage = () => {
               <div className="profile-tab-content">
                 <div className="profile-page-head">
                   <TitleElem level={1} className="profile-page-head__title">
-                    Настройки
+                    Личные данные
                   </TitleElem>
                 </div>
 
                 <section
                   className="profile-settings"
-                  aria-label="Настройки профиля"
+                  aria-label="Личные данные"
                 >
                   <form
                     className="profile-form"

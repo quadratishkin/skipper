@@ -52,6 +52,13 @@ const ProfilePage = lazy(() =>
     default: module.ProfilePage,
   })),
 );
+const MentorApplicationPage = lazy(() =>
+  import("./pages/MentorApplicationPage/MentorApplicationPage").then(
+    (module) => ({
+      default: module.MentorApplicationPage,
+    }),
+  ),
+);
 
 export const App = () => {
   return (
@@ -88,6 +95,10 @@ export const App = () => {
               {/* ============ МЕНТОР ============ */}
               <Route path={ROUTES.messenger} element={<MessengerPage />} />
               <Route path={ROUTES.profile} element={<ProfilePage />} />
+              <Route
+                path={ROUTES.mentorApplication}
+                element={<MentorApplicationPage />}
+              />
             </Routes>
           </Suspense>
         </ErrorBoundary>

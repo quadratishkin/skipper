@@ -1,21 +1,82 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { toast } from "sonner";
 
+import {
+  getMentors,
+  getMentorsErrorMessage,
+  mapMentorListItem,
+} from "../../api/mentors";
 import { ProfileOverview } from "../../components/ProfileOverview/ProfileOverview";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { getMentorPublicProfile } from "../../data/MentorProfileData";
-import { MENTORS_DATA } from "../../data/MentorsData";
 import { getMentorReviews } from "../../data/ReviewsData";
+import type { Mentor } from "../../types/mentor";
 import "./MentorPage.scss";
 
 export const MentorPage = () => {
   const { mentorId } = useParams();
-  const mentor = MENTORS_DATA.find((item) => item.id === mentorId);
+  const [mentor, setMentor] = useState<Mentor | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
+
+    let isCancelled = false;
+
+    const loadMentor = async () => {
+      setIsLoading(true);
+      setLoadError(null);
+
+      try {
+        const items = await getMentors();
+        const item = items.find(
+          (candidate) => String(candidate.id) === mentorId,
+        );
+
+        if (!isCancelled) {
+          setMentor(item ? mapMentorListItem(item) : null);
+        }
+      } catch (error) {
+        if (!isCancelled) {
+          setLoadError(getMentorsErrorMessage(error));
+        }
+      } finally {
+        if (!isCancelled) setIsLoading(false);
+      }
+    };
+
+    loadMentor();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [mentorId]);
+
+  if (isLoading) {
+    return (
+      <div className="profile">
+        <div className="container">
+          <DescriptionElem className="mentor-page__not-found">
+            Загрузка ментора…
+          </DescriptionElem>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="profile">
+        <div className="container">
+          <DescriptionElem className="mentor-page__not-found">
+            {loadError}
+          </DescriptionElem>
+        </div>
+      </div>
+    );
+  }
 
   if (!mentor) {
     return (
@@ -41,7 +102,6 @@ export const MentorPage = () => {
               profile={profile}
               reviews={getMentorReviews(mentor.id)}
               isGuest
-              showReviewsSlider
               onWriteClick={() =>
                 toast.info(
                   "Чат с ментором появится после подключения мессенджера",

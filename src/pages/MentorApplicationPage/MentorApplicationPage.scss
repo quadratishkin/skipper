@@ -1,0 +1,466 @@
+@use "../../global/variables" as *;
+@use "../../global/mixins" as *;
+
+.mentor-application {
+  padding: 32px 0 64px;
+
+  &__wrapper {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px;
+    background-color: $white;
+    border: 1px solid $border-bottom-header;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(15, 23, 41, 0.06);
+
+    @include vp-768 {
+      padding: 24px 20px;
+    }
+  }
+
+  &__head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid $border-bottom-header;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.2;
+    text-align: center;
+
+    @include vp-768 {
+      font-size: 22px;
+    }
+  }
+
+  &__close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    color: $header-text;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $header-bc-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+    }
+  }
+
+  &__stepper {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px 16px;
+    margin-bottom: 28px;
+  }
+
+  &__step-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: $black;
+  }
+
+  &__dots {
+    display: flex;
+    gap: 8px;
+  }
+
+  &__dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    background-color: $color-border-input;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform 0.2s ease;
+
+    &:hover {
+      transform: scale(1.15);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 3px;
+    }
+
+    &--active {
+      background-color: $hero-accent;
+    }
+  }
+
+  &__nav {
+    display: flex;
+    gap: 10px;
+    margin-left: auto;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 120px;
+    padding: 11px 22px;
+    font-family: $font-family-base;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $white;
+    background-color: $hero-accent;
+    border: 1px solid $hero-accent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background-color: $hero-accent-hover;
+      border-color: $hero-accent-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 3px;
+    }
+
+    &:disabled {
+      color: $color-text-muted;
+      background-color: $color-surface-muted;
+      border-color: $color-border-input;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    &--submit {
+      min-width: 200px;
+    }
+  }
+
+  &__btn-icon {
+    display: none;
+    flex-shrink: 0;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__step {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__label {
+    font-family: $font-family-base;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: $black;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 11px 14px;
+    font-family: $font-family-base;
+    font-size: 15px;
+    line-height: 1.4;
+    color: $input-text-color;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+    border-radius: 10px;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &::placeholder {
+      color: $input-placeholder-color;
+    }
+
+    &:focus {
+      border-color: $hero-accent;
+      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
+    }
+
+    &:disabled {
+      color: $color-text-muted;
+      background-color: $color-surface-muted;
+      cursor: not-allowed;
+    }
+  }
+
+  &__textarea {
+    min-height: 130px;
+    padding: 12px 14px;
+    font-size: 15px;
+    border-color: $color-border-input;
+    border-radius: 10px;
+
+    &:focus {
+      border-color: $hero-accent;
+      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
+    }
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: $color-text-muted;
+  }
+
+  &__load-hint {
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: $color-text-muted;
+  }
+
+  &__load-error {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    background-color: $color-error-soft;
+    border-radius: 10px;
+  }
+
+  &__retry {
+    padding: 7px 12px;
+    margin-left: auto;
+    font-family: $font-family-base;
+    font-size: 13px;
+    font-weight: 500;
+    color: $error-color;
+    background-color: $white;
+    border: 1px solid $error-color;
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+
+    &:hover {
+      color: $white;
+      background-color: $error-color;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $error-color;
+      outline-offset: 3px;
+    }
+  }
+
+  &__error {
+    font-size: 13px;
+    line-height: 1.3;
+    color: $error-color;
+  }
+
+  &__period {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: end;
+
+    @include vp-560 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__period-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__period-label {
+    font-size: 13px;
+    line-height: 1.3;
+    color: $color-text-muted;
+  }
+
+  &__checkbox {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 8px;
+    font-family: $font-family-base;
+    font-size: 14px;
+    color: $black;
+    cursor: pointer;
+
+    input {
+      width: 18px;
+      height: 18px;
+      accent-color: $hero-accent;
+      cursor: pointer;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px 8px 12px;
+    font-size: 14px;
+    line-height: 1.3;
+    color: $color-error-text;
+    background-color: $color-error-soft;
+    border-radius: 999px;
+  }
+
+  &__chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+
+  &__file {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  &__file-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    font-family: $font-family-base;
+    font-size: 14px;
+    font-weight: 500;
+    color: $hero-accent;
+    background-color: $color-accent-soft-bg;
+    border: 1px solid $color-accent-soft;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    &:hover {
+      background-color: $color-surface-muted;
+      border-color: $hero-accent;
+    }
+  }
+
+  &__file-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    font-size: 14px;
+    color: $black;
+    overflow-wrap: anywhere;
+  }
+
+  &__file-title {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &__file-remove {
+    display: inline-flex;
+    padding: 0;
+    color: $color-text-muted;
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    &:hover {
+      color: $error-color;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+
+  &__submit {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+
+  @include vp-500 {
+    &__nav {
+      .mentor-application__btn {
+        width: 48px;
+        min-width: 0;
+        height: 44px;
+        padding: 0;
+      }
+
+      .mentor-application__btn-icon {
+        display: block;
+      }
+
+      .mentor-application__btn-text {
+        display: none;
+      }
+    }
+
+    &__submit {
+      justify-content: center;
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import { ApiError } from "./ApiError";
+import { getApiErrorMessage } from "./apiErrorMessage";
 import { isEmail, type LoginForm, type RegisterForm } from "./authSchema";
 import { API_URL } from "./consts";
 import { getAccessToken, setAccessToken } from "./token";
@@ -26,6 +28,10 @@ export type User = {
 export type UpdateUserPayload = Partial<
   Pick<User, "name" | "last_name" | "phone_number">
 >;
+
+export type AvatarResponse = {
+  avatar_url: string;
+};
 
 /* ============================================================
    ВХОД
@@ -173,6 +179,54 @@ export const updateMe = async (
 
   const text = await response.text();
   return text ? (JSON.parse(text) as User) : null;
+};
+
+/* ============================================================
+   ФОТО ПРОФИЛЯ
+   ============================================================ */
+
+const AVATAR_ERROR_MESSAGES: Record<string, string> = {
+  validation_error: "Некорректный файл. Попробуйте выбрать другое изображение.",
+  unauthorized: "Требуется авторизация. Войдите в аккаунт.",
+  invalid_refresh_token: "Требуется авторизация. Войдите в аккаунт.",
+  user_not_found: "Пользователь не найден. Попробуйте войти заново.",
+  payload_too_large: "Файл слишком большой. Выберите файл поменьше.",
+  invalid_request:
+    "Неподдерживаемый формат изображения. Выберите JPG, PNG или WebP.",
+};
+
+export const getAvatarErrorMessage = (error: unknown): string => {
+  if (error instanceof ApiError) {
+    const knownMessage = AVATAR_ERROR_MESSAGES[error.code];
+
+    if (knownMessage) return knownMessage;
+  }
+
+  return getApiErrorMessage(error, "Не удалось загрузить фото");
+};
+
+export const uploadAvatar = async (file: File): Promise<string> => {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await authFetch("/user/avatar", {
+    method: "POST",
+    body: formData,
+  });
+
+  await validateResponse(response);
+
+  const data = (await response.json()) as AvatarResponse;
+
+  return data.avatar_url;
+};
+
+export const deleteAvatar = async (): Promise<void> => {
+  const response = await authFetch("/user/avatar", {
+    method: "DELETE",
+  });
+
+  await validateResponse(response);
 };
 
 /* ============================================================

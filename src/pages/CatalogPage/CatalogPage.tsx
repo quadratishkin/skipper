@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { RiArrowUpLine, RiFilterLine, RiSearchLine } from "react-icons/ri";
 import { useSearchParams } from "react-router";
 
+import {
+  getMentors,
+  getMentorsErrorMessage,
+  mapMentorListItem,
+} from "../../api/mentors";
 import "./CatalogPage.scss";
 import { FilterGroup } from "../../components/FilterGroup/FilterGroup";
 import { FiltersModal } from "../../components/FiltersModal/FiltersModal";
@@ -13,8 +18,8 @@ import type { SortOption } from "../../components/SortSelect/types";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { FILTER_GROUPS } from "../../data/FilterGroupsData";
-import { MENTORS_DATA } from "../../data/MentorsData";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import type { Mentor } from "../../types/mentor";
 
 const MENTORS_PAGE_SIZE = 30;
 const LOAD_MORE_DELAY = 500;
@@ -38,7 +43,7 @@ export const CatalogPage = () => {
   const [openFilterGroups, setOpenFilterGroups] = useState<
     Record<string, boolean>
   >(() =>
-    Object.fromEntries(FILTER_GROUPS.map((group) => [group.title, true])),
+    Object.fromEntries(FILTER_GROUPS.map((group) => [group.title, false])),
   );
 
   // Поиск по имени и фамилии
@@ -58,11 +63,45 @@ export const CatalogPage = () => {
   const [visibleMentorsCount, setVisibleMentorsCount] =
     useState(MENTORS_PAGE_SIZE);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [mentors, setMentors] = useState<Mentor[]>([]);
+  const [isMentorsLoading, setIsMentorsLoading] = useState(true);
+  const [mentorsError, setMentorsError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [isScrollTopVisible, setIsScrollTopVisible] = useState(
     () => window.scrollY > SCROLL_TOP_THRESHOLD,
   );
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const loadMoreTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    const loadMentors = async () => {
+      setIsMentorsLoading(true);
+      setMentorsError(null);
+
+      try {
+        const items = await getMentors();
+
+        if (!isCancelled) {
+          setMentors(items.map(mapMentorListItem));
+          setVisibleMentorsCount(MENTORS_PAGE_SIZE);
+        }
+      } catch (error) {
+        if (!isCancelled) {
+          setMentorsError(getMentorsErrorMessage(error));
+        }
+      } finally {
+        if (!isCancelled) setIsMentorsLoading(false);
+      }
+    };
+
+    loadMentors();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [reloadKey]);
 
   // Сохраняем состояние каталога в URL, чтобы оно переживало переходы
   useEffect(() => {
@@ -145,7 +184,7 @@ export const CatalogPage = () => {
     ),
   );
 
-  const filteredMentors = MENTORS_DATA.filter((mentor) => {
+  const filteredMentors = mentors.filter((mentor) => {
     const fullName = `${mentor.firstName} ${mentor.lastName}`.toLowerCase();
 
     if (normalizedQuery && !fullName.includes(normalizedQuery)) return false;
@@ -299,7 +338,27 @@ export const CatalogPage = () => {
               </div>
             </div>
 
-            {sortedMentors.length > 0 ? (
+            {isMentorsLoading ? (
+              <div className="catalog__state" role="status">
+                <span className="catalog__spinner" aria-hidden="true" />
+                <DescriptionElem className="catalog__empty">
+                  Загрузка менторов…
+                </DescriptionElem>
+              </div>
+            ) : mentorsError ? (
+              <div className="catalog__state" role="alert">
+                <DescriptionElem className="catalog__empty">
+                  {mentorsError}
+                </DescriptionElem>
+                <button
+                  type="button"
+                  className="catalog__retry"
+                  onClick={() => setReloadKey((current) => current + 1)}
+                >
+                  Повторить
+                </button>
+              </div>
+            ) : sortedMentors.length > 0 ? (
               <>
                 <div className="catalog__cards">
                   {visibleMentors.map((mentor) => (
@@ -323,9 +382,13 @@ export const CatalogPage = () => {
                 )}
               </>
             ) : (
-              <DescriptionElem className="catalog__empty">
-                Ничего не найдено
-              </DescriptionElem>
+              <div className="catalog__state">
+                <DescriptionElem className="catalog__empty">
+                  {mentors.length === 0
+                    ? "Пока нет опубликованных менторов"
+                    : "Ничего не найдено"}
+                </DescriptionElem>
+              </div>
             )}
           </div>
         </div>

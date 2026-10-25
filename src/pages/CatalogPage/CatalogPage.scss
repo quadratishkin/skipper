@@ -256,6 +256,40 @@
     }
   }
 
+  &__state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 0;
+    text-align: center;
+  }
+
+  &__retry {
+    padding: 8px 16px;
+    font-family: $font-family-base;
+    font-size: 14px;
+    font-weight: 500;
+    color: $hero-accent;
+    background-color: $white;
+    border: 1px solid $hero-accent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+
+    &:hover {
+      color: $white;
+      background-color: $hero-accent;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 3px;
+    }
+  }
+
   &__empty {
     margin: 0;
     font-size: 15px;

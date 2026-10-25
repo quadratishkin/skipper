@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { RiCloseLine } from "react-icons/ri";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import "./Header.scss";
@@ -64,7 +65,9 @@ export const Header = () => {
   };
 
   return (
-    <header className={`header${isHeaderHidden ? " header--hidden" : ""}`}>
+    <header
+      className={`header${isHeaderHidden && !isOpen ? " header--hidden" : ""}`}
+    >
       <div className="container">
         <nav className="nav-menu">
           <Link
@@ -78,7 +81,7 @@ export const Header = () => {
 
           <button
             type="button"
-            className={`nav-menu__burger${isOpen ? " nav-menu__burger--open" : ""}`}
+            className="nav-menu__burger"
             onClick={toggleMenu}
             aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
             aria-expanded={isOpen}
@@ -93,6 +96,26 @@ export const Header = () => {
               isOpen ? " nav-menu__mobile-wrapper--open" : ""
             }`}
           >
+            <div className="nav-menu__mobile-head">
+              <Link
+                to={ROUTES.home}
+                className="nav-menu__mobile-logo"
+                aria-label="На главную"
+                onClick={closeMenu}
+              >
+                <Logo className="nav-menu__mobile-logo-image" />
+              </Link>
+
+              <button
+                type="button"
+                className="nav-menu__mobile-close"
+                onClick={closeMenu}
+                aria-label="Закрыть меню"
+              >
+                <RiCloseLine size={28} aria-hidden="true" />
+              </button>
+            </div>
+
             <ul className="nav-menu__links">
               {NAV_ITEMS.map(({ page, to, label }) => {
                 const isActive = pathname === to;
@@ -122,6 +145,15 @@ export const Header = () => {
           </div>
         </nav>
       </div>
+
+      {isOpen && (
+        <button
+          type="button"
+          className="nav-menu__overlay"
+          onClick={closeMenu}
+          aria-label="Закрыть меню"
+        />
+      )}
     </header>
   );
 };

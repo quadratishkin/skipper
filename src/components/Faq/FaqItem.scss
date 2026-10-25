@@ -8,16 +8,6 @@
   &:first-child {
     border-top: 1px solid $find-expert-card-border;
   }
-
-  &--open {
-    .faq__icon {
-      transform: rotate(180deg);
-
-      &::after {
-        opacity: 0;
-      }
-    }
-  }
 }
 
 .faq__question {
@@ -58,38 +48,11 @@
   }
 }
 
-/* ===== Иконка «+» / «−» ===== */
+/* ===== Иконка «вверх» / «вниз» ===== */
 .faq__icon {
-  position: relative;
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  transition: transform 0.3s ease;
-
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    background-color: $hero-accent;
-    border-radius: 2px;
-    transition: opacity 0.3s ease;
-  }
-
-  /* Горизонтальная линия */
-  &::before {
-    width: 100%;
-    height: 2px;
-    transform: translate(-50%, -50%);
-  }
-
-  /* Вертикальная линия */
-  &::after {
-    width: 2px;
-    height: 100%;
-    transform: translate(-50%, -50%);
-  }
+  color: $hero-accent;
+  transition: color 0.2s ease;
 }
 
 /* ===== Ответ ===== */

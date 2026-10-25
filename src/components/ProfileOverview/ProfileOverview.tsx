@@ -11,18 +11,18 @@ import {
   RiArrowRightSLine,
   RiChat3Line,
   RiCheckboxCircleLine,
+  RiDeleteBinLine,
   RiPencilLine,
   RiStarFill,
   RiUserLine,
 } from "react-icons/ri";
 
 import type { PublicProfile } from "../../api/profile";
+import { useDropdown } from "../../hooks/useDropdown";
 import type { ProfileReview } from "../../types/review";
 import { DescriptionElem } from "../TextElem/Description/DescriptionElem";
 import { TitleElem } from "../TextElem/Title/TitleElem";
 import "./ProfileOverview.scss";
-
-const VISIBLE_REVIEWS_COUNT = 3;
 
 type ProfileOverviewProps = {
   profile: PublicProfile;
@@ -30,8 +30,8 @@ type ProfileOverviewProps = {
   displayName?: string;
   avatarSrc?: string | null;
   isGuest?: boolean;
-  showReviewsSlider?: boolean;
-  onAvatarClick?: () => void;
+  onAvatarChange?: () => void;
+  onAvatarDelete?: () => void;
   onWriteClick?: () => void;
 };
 
@@ -221,11 +221,16 @@ export const ProfileOverview = ({
   displayName,
   avatarSrc,
   isGuest = false,
-  showReviewsSlider = false,
-  onAvatarClick,
+  onAvatarChange,
+  onAvatarDelete,
   onWriteClick,
 }: ProfileOverviewProps) => {
-  const [areAllReviewsVisible, setAreAllReviewsVisible] = useState(false);
+  const {
+    isOpen: isAvatarMenuOpen,
+    toggle: toggleAvatarMenu,
+    close: closeAvatarMenu,
+    rootRef: avatarMenuRef,
+  } = useDropdown();
   const [canScrollReviewsLeft, setCanScrollReviewsLeft] = useState(false);
   const [canScrollReviewsRight, setCanScrollReviewsRight] = useState(false);
   const reviewsSliderRef = useRef<HTMLDivElement>(null);
@@ -309,9 +314,6 @@ export const ProfileOverview = ({
     (first, second) =>
       parseReviewDate(second.date) - parseReviewDate(first.date),
   );
-  const visibleReviews = areAllReviewsVisible
-    ? reviewsByNewest
-    : reviewsByNewest.slice(0, VISIBLE_REVIEWS_COUNT);
 
   const handleSliderScroll = (direction: -1 | 1) => {
     const slider = reviewsSliderRef.current;
@@ -391,9 +393,9 @@ export const ProfileOverview = ({
     if (track) resizeObserver.observe(track);
 
     return () => resizeObserver.disconnect();
-  }, [updateReviewsScrollState, showReviewsSlider, shouldShowReviews]);
+  }, [updateReviewsScrollState, shouldShowReviews]);
 
-  const isAvatarEditable = !isGuest && typeof onAvatarClick === "function";
+  const isAvatarEditable = !isGuest && typeof onAvatarChange === "function";
   const hasWriteButton = isGuest && typeof onWriteClick === "function";
   const hasMeta = completedWorks != null || Boolean(lastSeenDate);
   const cardClassName = [
@@ -423,9 +425,12 @@ export const ProfileOverview = ({
     <button
       type="button"
       className="profile-avatar profile-avatar--card"
-      onClick={onAvatarClick}
-      aria-label="Изменить фото профиля"
-      title="Изменить фото"
+      onClick={toggleAvatarMenu}
+      aria-label="Действия с фото профиля"
+      aria-haspopup="menu"
+      aria-expanded={isAvatarMenuOpen}
+      aria-controls="profile-avatar-menu"
+      title="Действия с фото"
     >
       {avatarContent}
 
@@ -442,7 +447,7 @@ export const ProfileOverview = ({
   return (
     <>
       <article className={cardClassName} aria-label="Профиль">
-        <div className="profile-card__avatar-wrap">
+        <div className="profile-card__avatar-wrap" ref={avatarMenuRef}>
           {avatarElement}
 
           {showOnlineStatus && (
@@ -452,6 +457,42 @@ export const ProfileOverview = ({
               role="img"
               aria-label="Онлайн"
             />
+          )}
+
+          {isAvatarEditable && isAvatarMenuOpen && (
+            <div
+              className="profile-avatar-menu"
+              id="profile-avatar-menu"
+              role="menu"
+              aria-label="Действия с фото профиля"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                className="profile-avatar-menu__item"
+                onClick={() => {
+                  closeAvatarMenu();
+                  onAvatarChange?.();
+                }}
+              >
+                <RiPencilLine size={16} aria-hidden="true" />
+                Заменить фото
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
+                className="profile-avatar-menu__item profile-avatar-menu__item--danger"
+                onClick={() => {
+                  closeAvatarMenu();
+                  onAvatarDelete?.();
+                }}
+                disabled={!avatarPreview || !onAvatarDelete}
+              >
+                <RiDeleteBinLine size={16} aria-hidden="true" />
+                Удалить фото
+              </button>
+            </div>
           )}
         </div>
 
@@ -722,7 +763,7 @@ export const ProfileOverview = ({
         </section>
       )}
 
-      {showReviewsSlider && shouldShowReviews && (
+      {shouldShowReviews && (
         <section
           className="profile-reviews-section profile-reviews-section--slider"
           aria-label="Отзывы — горизонтальная лента с прокруткой"
@@ -770,28 +811,6 @@ export const ProfileOverview = ({
                 <ProfileReviewCard key={review.id} review={review} />
               ))}
             </div>
-          </div>
-        </section>
-      )}
-
-      {shouldShowReviews && (
-        <section className="profile-reviews-section" aria-label="Отзывы">
-          <ReviewsHead ratingLabel={reviewRatingLabel}>
-            <button
-              type="button"
-              className="profile-reviews-head__all"
-              onClick={() => setAreAllReviewsVisible((prev) => !prev)}
-              aria-expanded={areAllReviewsVisible}
-              aria-controls="profile-reviews"
-            >
-              {areAllReviewsVisible ? "Свернуть" : "Показать все"}
-            </button>
-          </ReviewsHead>
-
-          <div className="profile-reviews" id="profile-reviews">
-            {visibleReviews.map((review) => (
-              <ProfileReviewCard key={review.id} review={review} />
-            ))}
           </div>
         </section>
       )}

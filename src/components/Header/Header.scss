@@ -65,20 +65,30 @@
 
     // Трансформируем контейнер в выпадающую панель на мобильных
     @include vp-768 {
-      position: absolute;
-      top: 100%; // Встанет ровно под нижней границей хедера
+      position: fixed;
+      top: 0;
+      bottom: 0;
       left: 0;
-      width: 100vw;
+      right: auto;
+      z-index: 20;
+      width: min(85vw, 360px);
+      overflow-y: auto;
       background-color: $header-bc;
+      border-right: 1px solid $border-bottom-header;
       border-bottom: 1px solid $border-bottom-header;
+      border-radius: 0 0 16px 0;
+      box-shadow: 10px 14px 30px rgba(15, 23, 41, 0.16);
       flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
       gap: 20px;
-      padding: 24px 0;
+      padding: 24px 20px;
+      box-sizing: border-box;
 
-      // Анимация плавного появления
+      // Выезжает слева
       opacity: 0;
       visibility: hidden;
-      transform: translateY(-10px);
+      transform: translateX(-100%);
       transition:
         opacity 0.3s ease,
         transform 0.3s ease,
@@ -87,9 +97,92 @@
       &--open {
         opacity: 1;
         visibility: visible;
-        transform: translateY(0);
+        transform: translateX(0);
       }
     }
+  }
+
+  &__overlay {
+    display: none;
+
+    @include vp-768 {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 19;
+      display: block;
+      width: 100%;
+      height: auto;
+      padding: 0;
+      background-color: rgba(15, 23, 41, 0.34);
+      border: none;
+      cursor: pointer;
+    }
+  }
+
+  &__mobile-head {
+    display: none;
+
+    @include vp-768 {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid $border-bottom-header;
+    }
+  }
+
+  &__mobile-close {
+    display: none;
+
+    @include vp-768 {
+      position: absolute;
+      top: 0;
+      right: -16px;
+      bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      padding: 0;
+      color: $header-text;
+      background: none;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+
+      &:hover {
+        background-color: $header-bc-hover;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $hero-accent;
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  &__mobile-logo {
+    display: none;
+
+    @include vp-768 {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      flex-shrink: 0;
+    }
+  }
+
+  &__mobile-logo-image {
+    display: block;
+    width: 160px;
+    height: auto;
   }
 
   &__links {
@@ -104,8 +197,10 @@
 
     @include vp-768 {
       flex-direction: column;
+      align-items: stretch;
       width: 100%;
       gap: 10px;
+      margin: 0;
     }
   }
 
@@ -141,7 +236,7 @@
     @include vp-768 {
       font-size: 16px; // Увеличиваем размер ссылок для удобного нажатия пальцем
       width: 100%;
-      text-align: center;
+      text-align: left;
       padding: 12px;
     }
   }
@@ -169,6 +264,7 @@
     }
 
     @include vp-768 {
+      align-self: flex-start;
       width: 68px;
       padding: 6px 10px;
     }
@@ -201,19 +297,6 @@
       transition:
         transform 0.3s ease,
         opacity 0.3s ease;
-    }
-
-    // Анимация иконки бургера в крестик
-    &--open {
-      span:nth-child(1) {
-        transform: translateY(8px) rotate(45deg);
-      }
-      span:nth-child(2) {
-        opacity: 0;
-      }
-      span:nth-child(3) {
-        transform: translateY(-8px) rotate(-45deg);
-      }
     }
   }
 

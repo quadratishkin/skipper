@@ -20,21 +20,15 @@ export const FindExpert = () => {
           <FindExpertCard
             title="Опишите задачу"
             text="Эксперты сами предложат помощь. Вы выберете, с кем работать."
-            formType="textarea"
-            placeholder="Например: нужна помощь с выбором направления и планом перехода"
-            buttonText="Получить отклики"
+            buttonText="Составить заявку"
             to={ROUTES.createRequest}
-            paramName="description"
           />
 
           <FindExpertCard
             title="Найдите эксперта"
             text="Изучите профили, опыт и отзывы. Напишите напрямую тому, кто подходит."
-            formType="search"
-            placeholder="Тема или направление"
             buttonText="Перейти в каталог"
             to={ROUTES.catalog}
-            paramName="query"
             accent
             recommended
           />
