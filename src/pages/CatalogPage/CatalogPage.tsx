@@ -17,7 +17,12 @@ import { SortSelect } from "../../components/SortSelect/SortSelect";
 import type { SortOption } from "../../components/SortSelect/types";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
-import { FILTER_GROUPS } from "../../data/FilterGroupsData";
+import {
+  FILTER_GROUPS,
+  TOP_FILTER_GROUPS,
+  type FilterGroupData,
+} from "../../data/FilterGroupsData";
+import { MOCK_MENTORS, USE_MOCK_MENTORS } from "../../data/MentorsData";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import type { Mentor } from "../../types/mentor";
 
@@ -49,6 +54,9 @@ export const CatalogPage = () => {
   // Поиск по имени и фамилии
   const [searchQuery, setSearchQuery] = useState(initialQuery);
 
+  // Поиск конкретного навыка внутри фильтров
+  const [filterSearch, setFilterSearch] = useState("");
+
   // Условие совпадения навыков: любой из выбранных или все сразу
   const [matchMode, setMatchMode] = useState<MatchMode>(() =>
     searchParams.get("match") === "all" ? "all" : "any",
@@ -63,8 +71,10 @@ export const CatalogPage = () => {
   const [visibleMentorsCount, setVisibleMentorsCount] =
     useState(MENTORS_PAGE_SIZE);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [mentors, setMentors] = useState<Mentor[]>([]);
-  const [isMentorsLoading, setIsMentorsLoading] = useState(true);
+  const [mentors, setMentors] = useState<Mentor[]>(() =>
+    USE_MOCK_MENTORS ? MOCK_MENTORS : [],
+  );
+  const [isMentorsLoading, setIsMentorsLoading] = useState(!USE_MOCK_MENTORS);
   const [mentorsError, setMentorsError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [isScrollTopVisible, setIsScrollTopVisible] = useState(
@@ -77,8 +87,19 @@ export const CatalogPage = () => {
     let isCancelled = false;
 
     const loadMentors = async () => {
-      setIsMentorsLoading(true);
       setMentorsError(null);
+
+      if (USE_MOCK_MENTORS) {
+        if (!isCancelled) {
+          setMentors(MOCK_MENTORS);
+          setVisibleMentorsCount(MENTORS_PAGE_SIZE);
+          setIsMentorsLoading(false);
+        }
+
+        return;
+      }
+
+      setIsMentorsLoading(true);
 
       try {
         const items = await getMentors();
@@ -157,6 +178,13 @@ export const CatalogPage = () => {
 
   const handleFiltersChange = (filters: string[]) => {
     setSelectedFilters(filters);
+    resetPagination();
+  };
+
+  const handleResetFilters = () => {
+    setSelectedFilters([]);
+    setFilterSearch("");
+    setMatchMode("any");
     resetPagination();
   };
 
@@ -255,22 +283,91 @@ export const CatalogPage = () => {
     return () => observer.disconnect();
   }, [hasMoreMentors, isLoadingMore, sortedMentors.length]);
 
-  const filterGroups = FILTER_GROUPS.map((group) => (
-    <FilterGroup
-      key={group.title}
-      title={group.title}
-      options={group.options}
-      selected={selectedFilters}
-      onChange={handleFiltersChange}
-      isOpen={openFilterGroups[group.title] ?? true}
-      onToggle={() => handleToggleFilterGroup(group.title)}
-    />
-  ));
+  const normalizedFilterSearch = filterSearch.trim().toLowerCase();
+  const isSearchingFilters = normalizedFilterSearch.length > 0;
 
-  const filtersContent = (
+  const filterGroupsByQuery = (groups: FilterGroupData[]) => {
+    if (!isSearchingFilters) return groups;
+
+    return groups
+      .map((group) => ({
+        ...group,
+        options: group.options.filter(
+          (option) =>
+            option.label.toLowerCase().includes(normalizedFilterSearch) ||
+            option.value.toLowerCase().includes(normalizedFilterSearch),
+        ),
+      }))
+      .filter((group) => group.options.length > 0);
+  };
+
+  const renderFilterGroups = (groups: FilterGroupData[]) =>
+    groups.map((group) => (
+      <FilterGroup
+        key={group.title}
+        title={group.title}
+        options={group.options}
+        selected={selectedFilters}
+        onChange={handleFiltersChange}
+        isOpen={isSearchingFilters || (openFilterGroups[group.title] ?? false)}
+        onToggle={() => handleToggleFilterGroup(group.title)}
+      />
+    ));
+
+  const sidebarFilterGroups = filterGroupsByQuery(
+    isSearchingFilters ? FILTER_GROUPS : TOP_FILTER_GROUPS,
+  );
+  const modalFilterGroups = filterGroupsByQuery(FILTER_GROUPS);
+
+  const renderFiltersContent = (
+    groups: FilterGroupData[],
+    withActions = false,
+  ) => (
     <>
+      <div className="catalog__filter-search">
+        <RiSearchLine
+          className="catalog__filter-search-icon"
+          size={18}
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          className="catalog__filter-search-input"
+          placeholder="Найти навык"
+          aria-label="Найти навык"
+          value={filterSearch}
+          onChange={(event) => setFilterSearch(event.target.value)}
+        />
+      </div>
+
       <MatchModeSelect value={matchMode} onChange={handleMatchModeChange} />
-      {filterGroups}
+
+      {groups.length > 0 ? (
+        renderFilterGroups(groups)
+      ) : (
+        <DescriptionElem className="catalog__filters-empty">
+          Ничего не найдено
+        </DescriptionElem>
+      )}
+
+      {withActions && (
+        <div className="catalog__filters-actions">
+          <button
+            type="button"
+            className="catalog__filters-action catalog__filters-action--primary"
+            onClick={() => setIsFiltersOpen(true)}
+          >
+            Показать все фильтры
+          </button>
+          <button
+            type="button"
+            className="catalog__filters-action"
+            onClick={handleResetFilters}
+          >
+            Сбросить все
+          </button>
+        </div>
+      )}
     </>
   );
 
@@ -284,7 +381,7 @@ export const CatalogPage = () => {
                 Параметры поиска
               </TitleElem>
 
-              {filtersContent}
+              {renderFiltersContent(sidebarFilterGroups, true)}
             </aside>
           )}
 
@@ -397,9 +494,9 @@ export const CatalogPage = () => {
       <FiltersModal
         isOpen={isFiltersOpen}
         onClose={handleCloseFilters}
-        title="Параметры поиска"
+        title="Все фильтры"
       >
-        {isMobileFilters && isFiltersOpen && filtersContent}
+        {isFiltersOpen && renderFiltersContent(modalFilterGroups)}
       </FiltersModal>
 
       <button

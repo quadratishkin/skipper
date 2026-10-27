@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import {
   RiArrowLeftSLine,
   RiArrowRightSLine,
@@ -18,16 +18,12 @@ import {
   type FormErrors,
   type Step,
 } from "./mentorApplicationValidation";
-import { getApiErrorMessage } from "../../api/apiErrorMessage";
-import {
-  getIndustriesWithSkills,
-  type IndustryWithSkills,
-} from "../../api/dictionaries";
 import { Autocomplete } from "../../components/Autocomplete/Autocomplete";
 import { TextArea } from "../../components/TextArea/TextArea";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
+import { INDUSTRIES_WITH_SKILLS } from "../../data/industriesWithSkills";
 import "./MentorApplicationPage.scss";
 
 export const MentorApplicationPage = () => {
@@ -44,14 +40,7 @@ export const MentorApplicationPage = () => {
   const [experience, setExperience] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [industriesWithSkills, setIndustriesWithSkills] = useState<
-    IndustryWithSkills[]
-  >([]);
-  const [isDictionariesLoading, setIsDictionariesLoading] = useState(true);
-  const [dictionariesError, setDictionariesError] = useState<string | null>(
-    null,
-  );
-  const [dictionariesReloadKey, setDictionariesReloadKey] = useState(0);
+  const industriesWithSkills = INDUSTRIES_WITH_SKILLS;
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -61,37 +50,6 @@ export const MentorApplicationPage = () => {
     (item) => item.industry.toLowerCase() === industry.trim().toLowerCase(),
   );
   const availableSkills = selectedIndustry?.skills ?? [];
-
-  useEffect(() => {
-    let isCancelled = false;
-
-    const loadDictionaries = async () => {
-      setIsDictionariesLoading(true);
-      setDictionariesError(null);
-
-      try {
-        const items = await getIndustriesWithSkills();
-
-        if (!isCancelled) {
-          setIndustriesWithSkills(items);
-        }
-      } catch (error) {
-        if (!isCancelled) {
-          setDictionariesError(
-            getApiErrorMessage(error, "Не удалось загрузить справочники"),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsDictionariesLoading(false);
-      }
-    };
-
-    loadDictionaries();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [dictionariesReloadKey]);
 
   const clearError = (field: string) => {
     setErrors((prev) => {
@@ -260,29 +218,6 @@ export const MentorApplicationPage = () => {
               </button>
             </div>
           </div>
-
-          {isDictionariesLoading && (
-            <DescriptionElem className="mentor-application__load-hint">
-              Загрузка отраслей и навыков…
-            </DescriptionElem>
-          )}
-
-          {dictionariesError && (
-            <div className="mentor-application__load-error" role="alert">
-              <DescriptionElem className="mentor-application__error">
-                {dictionariesError}
-              </DescriptionElem>
-              <button
-                type="button"
-                className="mentor-application__retry"
-                onClick={() =>
-                  setDictionariesReloadKey((current) => current + 1)
-                }
-              >
-                Повторить
-              </button>
-            </div>
-          )}
 
           <form
             className="mentor-application__form"

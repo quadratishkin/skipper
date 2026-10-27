@@ -10,18 +10,22 @@ import {
 import { ProfileOverview } from "../../components/ProfileOverview/ProfileOverview";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { getMentorPublicProfile } from "../../data/MentorProfileData";
+import { getMockMentorById, USE_MOCK_MENTORS } from "../../data/MentorsData";
 import { getMentorReviews } from "../../data/ReviewsData";
 import type { Mentor } from "../../types/mentor";
 import "./MentorPage.scss";
 
 export const MentorPage = () => {
   const { mentorId } = useParams();
-  const [mentor, setMentor] = useState<Mentor | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [apiMentor, setApiMentor] = useState<Mentor | null>(null);
+  const [isLoading, setIsLoading] = useState(!USE_MOCK_MENTORS);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const mentor = USE_MOCK_MENTORS ? getMockMentorById(mentorId) : apiMentor;
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
+
+    if (USE_MOCK_MENTORS) return;
 
     let isCancelled = false;
 
@@ -36,7 +40,7 @@ export const MentorPage = () => {
         );
 
         if (!isCancelled) {
-          setMentor(item ? mapMentorListItem(item) : null);
+          setApiMentor(item ? mapMentorListItem(item) : null);
         }
       } catch (error) {
         if (!isCancelled) {

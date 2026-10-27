@@ -1,4 +1,4 @@
-interface FilterGroupData {
+export interface FilterGroupData {
   title: string;
   options: Array<{ value: string; label: string }>;
 }
@@ -72,3 +72,6 @@ export const FILTER_GROUPS: FilterGroupData[] = [
     ],
   },
 ];
+
+// Пять основных направлений в сайдбаре. Остальные доступны в модалке.
+export const TOP_FILTER_GROUPS = FILTER_GROUPS.slice(0, 5);

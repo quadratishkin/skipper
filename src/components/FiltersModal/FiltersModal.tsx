@@ -67,20 +67,6 @@ export const FiltersModal = ({
     };
   }, [isOpen]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    // Модалка нужна только на мобильных — при переходе на десктоп закрываем
-    const mediaQuery = window.matchMedia("(min-width: 769px)");
-    const handleChange = (event: MediaQueryListEvent) => {
-      if (event.matches) onCloseRef.current();
-    };
-
-    mediaQuery.addEventListener("change", handleChange);
-
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, [isOpen]);
-
   return createPortal(
     <div className={`filters-modal${isOpen ? " filters-modal--open" : ""}`}>
       <div
