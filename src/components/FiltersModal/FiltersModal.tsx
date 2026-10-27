@@ -14,6 +14,8 @@ export const FiltersModal = ({
   onClose,
   title,
   children,
+  onReset,
+  onApply,
 }: FiltersModalProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -83,9 +85,21 @@ export const FiltersModal = ({
         aria-label={title}
       >
         <div className="filters-modal__header">
-          <TitleElem level={2} className="filters-modal__title">
-            {title}
-          </TitleElem>
+          <div className="filters-modal__title-group">
+            <TitleElem level={2} className="filters-modal__title">
+              {title}
+            </TitleElem>
+
+            {onReset && (
+              <button
+                type="button"
+                className="filters-modal__reset"
+                onClick={onReset}
+              >
+                Очистить
+              </button>
+            )}
+          </div>
 
           <button
             ref={closeButtonRef}
@@ -99,6 +113,18 @@ export const FiltersModal = ({
         </div>
 
         <div className="filters-modal__content">{children}</div>
+
+        {onApply && (
+          <div className="filters-modal__footer">
+            <button
+              type="button"
+              className="filters-modal__button filters-modal__button--primary"
+              onClick={onApply}
+            >
+              Применить
+            </button>
+          </div>
+        )}
       </div>
     </div>,
     document.body,

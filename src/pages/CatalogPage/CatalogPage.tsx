@@ -1,27 +1,29 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { RiArrowUpLine, RiFilterLine, RiSearchLine } from "react-icons/ri";
 import { useSearchParams } from "react-router";
 
+import "./CatalogPage.scss";
+import { CatalogFilters } from "./CatalogFilters";
+import {
+  createGroupOpenState,
+  filterMentors,
+  getSelectedSkillLabels,
+  sortMentors,
+  toggleGroupOpenState,
+} from "./catalogFiltersUtils";
 import {
   getMentors,
   getMentorsErrorMessage,
   mapMentorListItem,
 } from "../../api/mentors";
-import "./CatalogPage.scss";
-import { FilterGroup } from "../../components/FilterGroup/FilterGroup";
 import { FiltersModal } from "../../components/FiltersModal/FiltersModal";
-import { MatchModeSelect } from "../../components/MatchModeSelect/MatchModeSelect";
 import type { MatchMode } from "../../components/MatchModeSelect/types";
 import { MentorCard } from "../../components/MentorCard/MentorCard";
 import { SortSelect } from "../../components/SortSelect/SortSelect";
 import type { SortOption } from "../../components/SortSelect/types";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
-import {
-  FILTER_GROUPS,
-  TOP_FILTER_GROUPS,
-  type FilterGroupData,
-} from "../../data/FilterGroupsData";
+import { FILTER_GROUPS, TOP_FILTER_GROUPS } from "../../data/FilterGroupsData";
 import { MOCK_MENTORS, USE_MOCK_MENTORS } from "../../data/MentorsData";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import type { Mentor } from "../../types/mentor";
@@ -44,12 +46,13 @@ export const CatalogPage = () => {
   // Видимость фильтров на мобильных (на десктопе панель всегда видна)
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
-  // Раскрытие групп фильтров общее для сайдбара и модалки
-  const [openFilterGroups, setOpenFilterGroups] = useState<
+  const [openSidebarFilterGroups, setOpenSidebarFilterGroups] = useState<
     Record<string, boolean>
-  >(() =>
-    Object.fromEntries(FILTER_GROUPS.map((group) => [group.title, false])),
-  );
+  >(() => createGroupOpenState(FILTER_GROUPS, false));
+
+  const [openModalFilterGroups, setOpenModalFilterGroups] = useState<
+    Record<string, boolean>
+  >(() => createGroupOpenState(FILTER_GROUPS, false));
 
   // Поиск по имени и фамилии
   const [searchQuery, setSearchQuery] = useState(initialQuery);
@@ -151,11 +154,12 @@ export const CatalogPage = () => {
 
   const handleToggleFilters = () => setIsFiltersOpen((prev) => !prev);
   const handleCloseFilters = () => setIsFiltersOpen(false);
-  const handleToggleFilterGroup = (title: string) => {
-    setOpenFilterGroups((prev) => ({
-      ...prev,
-      [title]: !(prev[title] ?? true),
-    }));
+  const handleToggleSidebarFilterGroup = (title: string) => {
+    setOpenSidebarFilterGroups((prev) => toggleGroupOpenState(prev, title));
+  };
+
+  const handleToggleModalFilterGroup = (title: string) => {
+    setOpenModalFilterGroups((prev) => toggleGroupOpenState(prev, title));
   };
   const handleScrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -202,47 +206,31 @@ export const CatalogPage = () => {
     resetPagination();
   };
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  const selectedSkillLabels = Array.from(
-    new Set(
-      FILTER_GROUPS.flatMap((group) => group.options)
-        .filter((option) => selectedFilters.includes(option.value))
-        .map((option) => option.label.toLowerCase()),
-    ),
+  const selectedSkillLabels = useMemo(
+    () => getSelectedSkillLabels(FILTER_GROUPS, selectedFilters),
+    [selectedFilters],
   );
 
-  const filteredMentors = mentors.filter((mentor) => {
-    const fullName = `${mentor.firstName} ${mentor.lastName}`.toLowerCase();
+  const filteredMentors = useMemo(
+    () =>
+      filterMentors(mentors, {
+        query: searchQuery,
+        skillLabels: selectedSkillLabels,
+        matchMode,
+      }),
+    [mentors, searchQuery, selectedSkillLabels, matchMode],
+  );
 
-    if (normalizedQuery && !fullName.includes(normalizedQuery)) return false;
+  const sortedMentors = useMemo(
+    () => sortMentors(filteredMentors, sortBy),
+    [filteredMentors, sortBy],
+  );
 
-    if (selectedSkillLabels.length === 0) return true;
+  const visibleMentors = useMemo(
+    () => sortedMentors.slice(0, visibleMentorsCount),
+    [sortedMentors, visibleMentorsCount],
+  );
 
-    const mentorSkills = new Set(
-      mentor.skills.map((skill) => skill.toLowerCase()),
-    );
-
-    return matchMode === "all"
-      ? selectedSkillLabels.every((label) => mentorSkills.has(label))
-      : selectedSkillLabels.some((label) => mentorSkills.has(label));
-  });
-
-  const sortedMentors = [...filteredMentors].sort((first, second) => {
-    if (sortBy === "rating") {
-      return (
-        second.rating - first.rating ||
-        second.completedWorks - first.completedWorks
-      );
-    }
-
-    return (
-      second.completedWorks - first.completedWorks ||
-      second.rating - first.rating
-    );
-  });
-
-  const visibleMentors = sortedMentors.slice(0, visibleMentorsCount);
   const hasMoreMentors = visibleMentorsCount < sortedMentors.length;
 
   useEffect(() => {
@@ -283,93 +271,10 @@ export const CatalogPage = () => {
     return () => observer.disconnect();
   }, [hasMoreMentors, isLoadingMore, sortedMentors.length]);
 
-  const normalizedFilterSearch = filterSearch.trim().toLowerCase();
-  const isSearchingFilters = normalizedFilterSearch.length > 0;
-
-  const filterGroupsByQuery = (groups: FilterGroupData[]) => {
-    if (!isSearchingFilters) return groups;
-
-    return groups
-      .map((group) => ({
-        ...group,
-        options: group.options.filter(
-          (option) =>
-            option.label.toLowerCase().includes(normalizedFilterSearch) ||
-            option.value.toLowerCase().includes(normalizedFilterSearch),
-        ),
-      }))
-      .filter((group) => group.options.length > 0);
-  };
-
-  const renderFilterGroups = (groups: FilterGroupData[]) =>
-    groups.map((group) => (
-      <FilterGroup
-        key={group.title}
-        title={group.title}
-        options={group.options}
-        selected={selectedFilters}
-        onChange={handleFiltersChange}
-        isOpen={isSearchingFilters || (openFilterGroups[group.title] ?? false)}
-        onToggle={() => handleToggleFilterGroup(group.title)}
-      />
-    ));
-
-  const sidebarFilterGroups = filterGroupsByQuery(
-    isSearchingFilters ? FILTER_GROUPS : TOP_FILTER_GROUPS,
-  );
-  const modalFilterGroups = filterGroupsByQuery(FILTER_GROUPS);
-
-  const renderFiltersContent = (
-    groups: FilterGroupData[],
-    withActions = false,
-  ) => (
-    <>
-      <div className="catalog__filter-search">
-        <RiSearchLine
-          className="catalog__filter-search-icon"
-          size={18}
-          aria-hidden="true"
-        />
-        <input
-          type="search"
-          className="catalog__filter-search-input"
-          placeholder="Найти навык"
-          aria-label="Найти навык"
-          value={filterSearch}
-          onChange={(event) => setFilterSearch(event.target.value)}
-        />
-      </div>
-
-      <MatchModeSelect value={matchMode} onChange={handleMatchModeChange} />
-
-      {groups.length > 0 ? (
-        renderFilterGroups(groups)
-      ) : (
-        <DescriptionElem className="catalog__filters-empty">
-          Ничего не найдено
-        </DescriptionElem>
-      )}
-
-      {withActions && (
-        <div className="catalog__filters-actions">
-          <button
-            type="button"
-            className="catalog__filters-action catalog__filters-action--primary"
-            onClick={() => setIsFiltersOpen(true)}
-          >
-            Показать все фильтры
-          </button>
-          <button
-            type="button"
-            className="catalog__filters-action"
-            onClick={handleResetFilters}
-          >
-            Сбросить все
-          </button>
-        </div>
-      )}
-    </>
-  );
+  const isSearchingFilters = filterSearch.trim().length > 0;
+  const sidebarFilterGroups = isSearchingFilters
+    ? FILTER_GROUPS
+    : TOP_FILTER_GROUPS;
 
   return (
     <section className="catalog">
@@ -377,11 +282,32 @@ export const CatalogPage = () => {
         <div className="catalog__wrapper">
           {!isMobileFilters && (
             <aside className="catalog__filters">
-              <TitleElem level={2} className="catalog__filters-title">
-                Параметры поиска
-              </TitleElem>
+              <div className="catalog__filters-head">
+                <TitleElem level={2} className="catalog__filters-title">
+                  Фильтры
+                </TitleElem>
 
-              {renderFiltersContent(sidebarFilterGroups, true)}
+                <button
+                  type="button"
+                  className="catalog__filters-clear"
+                  onClick={handleResetFilters}
+                >
+                  Очистить
+                </button>
+              </div>
+
+              <CatalogFilters
+                groups={sidebarFilterGroups}
+                searchValue={filterSearch}
+                onSearchChange={setFilterSearch}
+                matchMode={matchMode}
+                onMatchModeChange={handleMatchModeChange}
+                selectedFilters={selectedFilters}
+                onFiltersChange={handleFiltersChange}
+                openGroups={openSidebarFilterGroups}
+                onToggleGroup={handleToggleSidebarFilterGroup}
+                onShowAll={() => setIsFiltersOpen(true)}
+              />
             </aside>
           )}
 
@@ -495,8 +421,22 @@ export const CatalogPage = () => {
         isOpen={isFiltersOpen}
         onClose={handleCloseFilters}
         title="Все фильтры"
+        onReset={handleResetFilters}
+        onApply={handleCloseFilters}
       >
-        {isFiltersOpen && renderFiltersContent(modalFilterGroups)}
+        {isFiltersOpen && (
+          <CatalogFilters
+            groups={FILTER_GROUPS}
+            searchValue={filterSearch}
+            onSearchChange={setFilterSearch}
+            matchMode={matchMode}
+            onMatchModeChange={handleMatchModeChange}
+            selectedFilters={selectedFilters}
+            onFiltersChange={handleFiltersChange}
+            openGroups={openModalFilterGroups}
+            onToggleGroup={handleToggleModalFilterGroup}
+          />
+        )}
       </FiltersModal>
 
       <button

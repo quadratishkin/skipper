@@ -5,4 +5,6 @@ export interface FiltersModalProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
+  onReset?: () => void;
+  onApply?: () => void;
 }

@@ -11,7 +11,14 @@ export const MOCK_MENTORS: Mentor[] = [
     rating: 4.9,
     completedWorks: 42,
     industries: ["Продуктовый аналитик", "Аналитик данных"],
-    skills: ["SQL", "Python", "ClickHouse", "A/B тесты", "Power BI"],
+    skills: [
+      "SQL",
+      "Python",
+      "ClickHouse",
+      "A/B-тестирование",
+      "Power BI",
+      "Продуктовая аналитика",
+    ],
   },
   {
     id: "2",
@@ -38,7 +45,13 @@ export const MOCK_MENTORS: Mentor[] = [
     rating: 4.9,
     completedWorks: 51,
     industries: ["UI/UX-дизайнер"],
-    skills: ["Figma", "User Research", "Prototyping", "Design Systems"],
+    skills: [
+      "Figma",
+      "Пользовательские интервью и опросы",
+      "Прототипирование",
+      "Дизайн-системы",
+      "Карта пути пользователя (CJM)",
+    ],
   },
   {
     id: "5",
@@ -75,12 +88,12 @@ export const MOCK_MENTORS: Mentor[] = [
     completedWorks: 47,
     industries: ["Менеджер продукта"],
     skills: [
-      "Product Strategy",
-      "Unit Economics",
-      "Discovery",
-      "Roadmap",
+      "Продуктовая стратегия",
+      "Юнит-экономика",
       "OKR",
-      "Customer Development",
+      "Исследование потребностей клиентов (Customer Development)",
+      "Тестирование продуктовых гипотез",
+      "Продуктовая аналитика",
     ],
   },
   {
@@ -90,7 +103,13 @@ export const MOCK_MENTORS: Mentor[] = [
     rating: 4.7,
     completedWorks: 25,
     industries: ["Специалист по машинному обучению и Data Science"],
-    skills: ["Python", "TensorFlow", "LLM", "NLP", "SQL"],
+    skills: [
+      "Python",
+      "TensorFlow",
+      "Большие языковые модели (LLM)",
+      "Обработка естественного языка (NLP)",
+      "SQL",
+    ],
   },
   {
     id: "10",
