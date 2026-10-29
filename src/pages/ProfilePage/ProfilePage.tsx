@@ -12,7 +12,7 @@ import {
   RiUser3Line,
   RiUserStarLine,
 } from "react-icons/ri";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { profileSchema, type ProfileForm } from "./profileSchema";
@@ -60,6 +60,10 @@ const PROFILE_TABS = [
 ] as const;
 
 type ProfileTab = (typeof PROFILE_TABS)[number]["id"];
+
+type ProfileLocationState = {
+  profileTab?: ProfileTab;
+};
 
 const PROFILE_FIELDS: Array<{
   name: keyof ProfileForm;
@@ -210,7 +214,12 @@ const createAvatarPreviewUrl = async (file: File) => {
 export const ProfilePage = () => {
   const { user, setUser } = useAuth();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<ProfileTab>("overview");
+  const location = useLocation();
+  const initialTab = (location.state as ProfileLocationState | null)
+    ?.profileTab;
+  const [activeTab, setActiveTab] = useState<ProfileTab>(
+    initialTab === "mentorship" ? "mentorship" : "overview",
+  );
   const [avatarOverride, setAvatarOverride] = useState<string | null>(null);
   const [mentorRequests, setMentorRequests] = useState(PROFILE_MENTOR_REQUESTS);
   const [acceptingNewClients, setAcceptingNewClients] = useState(true);
@@ -344,8 +353,8 @@ export const ProfilePage = () => {
     }
   };
 
-  const handleEditRequest = () => {
-    toast.info("Редактирование заявки появится после подключения API");
+  const handleEditRequest = (requestId: number) => {
+    navigate(ROUTES.editMentorApplication(requestId));
   };
 
   const handleDeleteRequest = (requestId: number) => {
@@ -455,7 +464,7 @@ export const ProfilePage = () => {
                             <button
                               type="button"
                               className="profile-requests__action profile-requests__action--edit"
-                              onClick={handleEditRequest}
+                              onClick={() => handleEditRequest(request.id)}
                               title="Редактировать заявку"
                               aria-label="Редактировать заявку"
                             >

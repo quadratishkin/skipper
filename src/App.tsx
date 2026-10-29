@@ -99,6 +99,10 @@ export const App = () => {
                 path={ROUTES.mentorApplication}
                 element={<MentorApplicationPage />}
               />
+              <Route
+                path={ROUTE_PATTERNS.editMentorApplication}
+                element={<MentorApplicationPage />}
+              />
             </Routes>
           </Suspense>
         </ErrorBoundary>

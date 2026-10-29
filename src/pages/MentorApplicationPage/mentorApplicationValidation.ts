@@ -1,13 +1,7 @@
+import type { WorkExperienceValues } from "../../types/mentorApplication";
+
 export type Step = 1 | 2 | 3;
 export type FormErrors = Record<string, string>;
-
-export type WorkPeriodValues = {
-  company: string;
-  position: string;
-  startDate: string;
-  endDate: string;
-  isCurrentJob: boolean;
-};
 
 export const STEPS: Step[] = [1, 2, 3];
 
@@ -93,34 +87,38 @@ export const getStep2Errors = (skills: string[]): FormErrors => {
   return errors;
 };
 
-export const getStep3Errors = ({
-  company,
-  position,
-  startDate,
-  endDate,
-  isCurrentJob,
-}: WorkPeriodValues): FormErrors => {
+export const getStep3Errors = (
+  experiences: WorkExperienceValues[],
+): FormErrors => {
   const errors: FormErrors = {};
 
-  if (!company.trim()) {
-    errors.company = "Укажите место работы";
-  }
+  experiences.forEach(
+    ({ id, company, position, startDate, endDate, isCurrentJob }) => {
+      const prefix = id;
 
-  if (!position.trim()) {
-    errors.position = "Укажите должность";
-  }
+      if (!company.trim()) {
+        errors[`${prefix}.company`] = "Укажите место работы";
+      }
 
-  if (!startDate) {
-    errors.startDate = "Укажите начало работы";
-  }
+      if (!position.trim()) {
+        errors[`${prefix}.position`] = "Укажите должность";
+      }
 
-  if (!isCurrentJob) {
-    if (!endDate) {
-      errors.endDate = "Укажите конец работы или отметьте «Работаю сейчас»";
-    } else if (startDate && endDate < startDate) {
-      errors.endDate = "Дата окончания не может быть раньше начала";
-    }
-  }
+      if (!startDate) {
+        errors[`${prefix}.startDate`] = "Укажите начало работы";
+      }
+
+      if (!isCurrentJob) {
+        if (!endDate) {
+          errors[`${prefix}.endDate`] =
+            "Укажите конец работы или отметьте «Работаю сейчас»";
+        } else if (startDate && endDate < startDate) {
+          errors[`${prefix}.endDate`] =
+            "Дата окончания не может быть раньше начала";
+        }
+      }
+    },
+  );
 
   return errors;
 };

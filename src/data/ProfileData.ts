@@ -80,22 +80,22 @@ export const PROFILE_PUBLIC_MOCK: PublicProfile = {
 export const PROFILE_MENTOR_REQUESTS: ProfileMentorRequest[] = [
   {
     id: 1,
-    industry: "Продуктовая аналитика",
+    industry: "Аналитик данных",
     status: "pending",
   },
   {
     id: 2,
-    industry: "Backend-разработка",
+    industry: "Бэкенд-разработчик",
     status: "approved",
   },
   {
     id: 3,
-    industry: "UX/UI-дизайн",
+    industry: "UI/UX-дизайнер",
     status: "rejected",
   },
   {
     id: 4,
-    industry: "Data Science",
+    industry: "Специалист по машинному обучению и Data Science",
     status: "pending",
   },
 ];

@@ -13,6 +13,7 @@ import { getMentorPublicProfile } from "../../data/MentorProfileData";
 import { getMockMentorById, USE_MOCK_MENTORS } from "../../data/MentorsData";
 import { getMentorReviews } from "../../data/ReviewsData";
 import type { Mentor } from "../../types/mentor";
+import "../ProfilePage/ProfilePage.scss";
 import "./MentorPage.scss";
 
 export const MentorPage = () => {
