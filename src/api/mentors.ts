@@ -31,6 +31,14 @@ type MentorsResponse = {
   items: MentorListItem[];
 };
 
+const INVALID_RESPONSE_MESSAGE = "Сервер вернул некорректный ответ";
+
+const isMentorsResponse = (value: unknown): value is MentorsResponse => {
+  if (typeof value !== "object" || value === null) return false;
+
+  return Array.isArray((value as Partial<MentorsResponse>).items);
+};
+
 export const getMentorsErrorMessage = (error: unknown): string => {
   if (
     error instanceof ApiError &&
@@ -45,14 +53,19 @@ export const getMentorsErrorMessage = (error: unknown): string => {
 export const getMentors = async (): Promise<MentorListItem[]> => {
   const response = await fetch(`${API_URL}/mentors`, {
     method: "GET",
-    credentials: "include",
+    // Каталог публичный: авторизация и cookies не нужны
+    credentials: "omit",
   });
 
   await validateResponse(response);
 
-  const data = (await response.json()) as MentorsResponse;
+  const data: unknown = await response.json();
 
-  return Array.isArray(data.items) ? data.items : [];
+  if (!isMentorsResponse(data)) {
+    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
+  }
+
+  return data.items;
 };
 
 export const mapMentorListItem = (item: MentorListItem): Mentor => ({

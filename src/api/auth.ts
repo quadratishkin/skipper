@@ -15,6 +15,45 @@ type TokenResponse = {
   expires_in: number;
 };
 
+const INVALID_RESPONSE_MESSAGE = "Сервер вернул некорректный ответ";
+
+const isTokenResponse = (value: unknown): value is TokenResponse => {
+  if (typeof value !== "object" || value === null) return false;
+
+  const data = value as Partial<TokenResponse>;
+
+  return typeof data.access_token === "string" && data.access_token.length > 0;
+};
+
+const isUser = (value: unknown): value is User => {
+  if (typeof value !== "object" || value === null) return false;
+
+  const user = value as Partial<User>;
+
+  return (
+    typeof user.id === "number" &&
+    typeof user.name === "string" &&
+    typeof user.last_name === "string" &&
+    typeof user.email === "string"
+  );
+};
+
+const isAvatarResponse = (value: unknown): value is AvatarResponse => {
+  if (typeof value !== "object" || value === null) return false;
+
+  return typeof (value as Partial<AvatarResponse>).avatar_url === "string";
+};
+
+const parseTokenResponse = async (response: Response): Promise<void> => {
+  const data: unknown = await response.json();
+
+  if (!isTokenResponse(data)) {
+    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
+  }
+
+  setAccessToken(data.access_token);
+};
+
 export type User = {
   id: number;
   name: string;
@@ -46,9 +85,7 @@ export const login = async ({ email, password }: LoginForm): Promise<void> => {
   });
 
   await validateResponse(response);
-
-  const data = (await response.json()) as TokenResponse;
-  setAccessToken(data.access_token);
+  await parseTokenResponse(response);
 };
 
 /* ============================================================
@@ -91,10 +128,13 @@ const requestRefresh = async (): Promise<void> => {
     credentials: "include",
   });
 
-  await validateResponse(response);
-
-  const data = (await response.json()) as TokenResponse;
-  setAccessToken(data.access_token);
+  try {
+    await validateResponse(response);
+    await parseTokenResponse(response);
+  } catch (error) {
+    setAccessToken(null);
+    throw error;
+  }
 };
 
 export const refresh = (force = false): Promise<void> => {
@@ -159,7 +199,14 @@ export const getMe = async (): Promise<User> => {
   const response = await authFetch("/user/me", { method: "GET" });
 
   await validateResponse(response);
-  return response.json();
+
+  const data: unknown = await response.json();
+
+  if (!isUser(data)) {
+    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
+  }
+
+  return data;
 };
 
 export const updateMe = async (
@@ -178,7 +225,22 @@ export const updateMe = async (
   }
 
   const text = await response.text();
-  return text ? (JSON.parse(text) as User) : null;
+
+  if (!text) return null;
+
+  let data: unknown;
+
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
+  }
+
+  if (!isUser(data)) {
+    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
+  }
+
+  return data;
 };
 
 /* ============================================================
@@ -216,7 +278,11 @@ export const uploadAvatar = async (file: File): Promise<string> => {
 
   await validateResponse(response);
 
-  const data = (await response.json()) as AvatarResponse;
+  const data: unknown = await response.json();
+
+  if (!isAvatarResponse(data)) {
+    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
+  }
 
   return data.avatar_url;
 };

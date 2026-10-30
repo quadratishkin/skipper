@@ -57,8 +57,13 @@ export const Header = () => {
     if (isLoading) return;
 
     if (isAuthenticated) {
-      await logout();
-      navigate(ROUTES.home);
+      try {
+        await logout();
+      } catch {
+        // AuthProvider уже очистил пользователя, даже если запрос logout упал
+      } finally {
+        navigate(ROUTES.home);
+      }
     } else {
       navigate(ROUTES.auth);
     }

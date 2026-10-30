@@ -13,7 +13,7 @@ import {
   type AuthFieldName,
 } from "./consts";
 import type { AuthMode } from "./types";
-import { ApiError } from "../../api/ApiError";
+import { ApiError, type ApiErrorFields } from "../../api/ApiError";
 import { getMe, login, register as registerUser } from "../../api/auth";
 import {
   loginSchema,
@@ -22,12 +22,21 @@ import {
   type LoginForm,
   type RegisterForm,
 } from "../../api/authSchema";
+import { setAccessToken } from "../../api/token";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
 import { AUTH_ERROR_MESSAGES } from "../../data/AuthErrors";
 import { useAuth } from "../../hooks/useAuth";
 import "./AuthPage.scss";
+
+const SERVER_FIELD_MAP: Partial<Record<string, AuthFieldName>> = {
+  email: "email",
+  phone_number: "email",
+  name: "name",
+  last_name: "last_name",
+  password: "password",
+};
 
 export const AuthPage = () => {
   const [mode, setMode] = useState<AuthMode>(DEFAULT_MODE);
@@ -50,6 +59,8 @@ export const AuthPage = () => {
     register,
     handleSubmit,
     reset,
+    setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<AuthFormData>({
     resolver: zodResolver(isLogin ? loginSchema : registerSchema),
@@ -72,13 +83,39 @@ export const AuthPage = () => {
 
   const completeLogin = async ({ email, password }: LoginForm) => {
     await login({ email, password });
-    const me = await getMe();
-    setUser(me);
-    toast.success("Добро пожаловать!");
+
+    try {
+      const me = await getMe();
+      setUser(me);
+      toast.success("Добро пожаловать!");
+    } catch (error) {
+      // Не оставляем access-токен, если пользователя получить не удалось
+      setAccessToken(null);
+      throw error;
+    }
+  };
+
+  const applyServerFieldErrors = (fields?: ApiErrorFields): boolean => {
+    if (!fields) return false;
+
+    let applied = false;
+
+    Object.entries(fields).forEach(([serverField, value]) => {
+      const field = SERVER_FIELD_MAP[serverField];
+      const message = Array.isArray(value) ? value[0] : value;
+
+      if (!field || !message) return;
+
+      setError(field, { type: "server", message });
+      applied = true;
+    });
+
+    return applied;
   };
 
   const onSubmit = async (data: AuthFormData) => {
     setAuthError(null);
+    clearErrors();
 
     try {
       if (isLogin) {
@@ -90,6 +127,10 @@ export const AuthPage = () => {
         await completeLogin({ email, password });
       }
     } catch (error) {
+      if (error instanceof ApiError && applyServerFieldErrors(error.fields)) {
+        return;
+      }
+
       const message =
         error instanceof ApiError
           ? (AUTH_ERROR_MESSAGES[error.code] ?? "Что-то пошло не так")

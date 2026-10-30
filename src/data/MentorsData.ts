@@ -1,7 +1,9 @@
 import type { Mentor } from "../types/mentor";
 
-// Для демо без бэкенда. Когда API будет готов — переключить на false.
-export const USE_MOCK_MENTORS: boolean = true;
+// true (или переменная не задана) — моки; false — запрос GET /api/mentors.
+// Значение задаётся через VITE_USE_MOCK_MENTORS в .env.local / .env.production.
+export const USE_MOCK_MENTORS =
+  import.meta.env.VITE_USE_MOCK_MENTORS !== "false";
 
 export const MOCK_MENTORS: Mentor[] = [
   {
