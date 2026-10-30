@@ -2,7 +2,7 @@
 @use "../../global/mixins" as *;
 
 .catalog {
-  padding: 40px 0;
+  padding: $page-top-gap 0 40px;
 
   &__wrapper {
     display: grid;
@@ -20,7 +20,7 @@
     position: sticky;
     background-color: $white;
     padding: 20px;
-    top: 90px;
+    top: calc(var(--header-height, #{$header-height}) + #{$page-top-gap});
     align-self: start;
     border: 1px solid $border-bottom-header;
     border-radius: 12px;

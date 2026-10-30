@@ -1,7 +1,7 @@
 @use "../../global/variables" as *;
 
 .request-list {
-  padding: 40px 0;
+  padding: $page-top-gap 0 40px;
 
   &__wrapper {
     width: 100%;

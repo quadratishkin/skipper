@@ -2,7 +2,7 @@
 @use "../../global/mixins" as *;
 
 .profile {
-  padding: 32px 0 64px;
+  padding: $page-top-gap 0 64px;
 
   &__layout {
     display: grid;
@@ -36,7 +36,7 @@
   }
 
   @include vp-768 {
-    padding: 24px 0 48px;
+    padding: $page-top-gap 0 48px;
   }
 }
 
@@ -46,7 +46,7 @@
 
 .profile-sidebar {
   position: sticky;
-  top: 92px;
+  top: calc(var(--header-height, #{$header-height}) + #{$page-top-gap});
   grid-column: 2;
   grid-row: 1;
   align-self: start;

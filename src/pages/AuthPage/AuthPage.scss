@@ -3,7 +3,7 @@
 .auth {
   display: flex;
   justify-content: center;
-  padding: 30px 0;
+  padding: $page-top-gap 0;
 
   &__wrapper {
     width: 400px;

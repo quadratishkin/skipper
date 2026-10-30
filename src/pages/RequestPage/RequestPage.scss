@@ -1,6 +1,8 @@
 @use "../../global/variables" as *;
 
 .request-page {
+  padding: $page-top-gap 0 40px;
+
   &__wrapper {
     background-color: $main-color;
     border-radius: 24px;

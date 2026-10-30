@@ -1,7 +1,7 @@
 @use "../../global/variables" as *;
 
 .messenger {
-  padding: 40px 0 64px;
+  padding: $page-top-gap 0 64px;
 
   &__wrapper {
     max-width: 892px;
