@@ -161,7 +161,9 @@ export const authFetch = async (
     const token = getAccessToken();
     const headers = new Headers(init.headers);
 
-    if (token) headers.set("Authorization", `Bearer ${token}`);
+    // nginx uses Authorization for Basic Auth, so the JWT goes in a separate
+    // header and is mapped to Authorization: Bearer on the server.
+    if (token) headers.set("X-App-Authorization", `Bearer ${token}`);
 
     return fetch(`${API_URL}${path}`, {
       ...init,
