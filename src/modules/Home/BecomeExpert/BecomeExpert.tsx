@@ -24,26 +24,24 @@ export const BecomeExpert = () => {
         <div className="become-expert__wrapper">
           <div className="become-expert__content">
             <TitleElem level={2} className="become-expert__title">
-              РўРѕ, С‡С‚Рѕ РІС‹ Р·РЅР°РµС‚Рµ, РєРѕРјСѓ-С‚Рѕ РЅСѓР¶РЅРѕ
-              РїСЂСЏРјРѕ СЃРµР№С‡Р°СЃ.
+              То, что вы знаете, кому-то нужно прямо сейчас.
             </TitleElem>
             <DescriptionElem className="become-expert__lead">
-              Р—Р°СЂР°Р±Р°С‚С‹РІР°Р№С‚Рµ РЅР° РєРѕРЅСЃСѓР»СЊС‚Р°С†РёСЏС…,
-              РґРµР»РёС‚РµСЃСЊ РїСЂРѕС„РµСЃСЃРёРѕРЅР°Р»СЊРЅС‹Рј РѕРїС‹С‚РѕРј Рё
-              РїРѕРјРѕРіР°Р№С‚Рµ СЂРµС€Р°С‚СЊ Р·Р°РґР°С‡Рё.
+              Зарабатывайте на консультациях, делитесь профессиональным опытом и
+              помогайте решать задачи.
             </DescriptionElem>
             <button
               type="button"
               className="become-expert__btn"
               onClick={handleBecomeExpert}
             >
-              РЎС‚Р°С‚СЊ СЌРєСЃРїРµСЂС‚РѕРј
+              Стать экспертом
             </button>
           </div>
 
           <div className="become-expert__card">
             <TitleElem level={3} className="become-expert__card-title">
-              РљР°Рє СЃС‚Р°С‚СЊ СЌРєСЃРїРµСЂС‚РѕРј
+              Как стать экспертом
             </TitleElem>
 
             <ol className="become-expert__list">
@@ -53,9 +51,8 @@ export const BecomeExpert = () => {
             </ol>
 
             <DescriptionElem className="become-expert__note">
-              Р Р°Р±РѕС‚Р°РµС‚Рµ РІ РЅРµСЃРєРѕР»СЊРєРёС… СЃС„РµСЂР°С…? Р”Р»СЏ
-              РєР°Р¶РґРѕР№ РјРѕР¶РЅРѕ РїРѕРґР°С‚СЊ РѕС‚РґРµР»СЊРЅСѓСЋ
-              Р·Р°СЏРІРєСѓ.
+              Работаете в нескольких сферах? Для каждой можно подать отдельную
+              заявку.
             </DescriptionElem>
           </div>
         </div>

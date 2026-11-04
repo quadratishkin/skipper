@@ -20,7 +20,7 @@ export const FindExpertCard = ({
   return (
     <article className={cardClassName}>
       {recommended && (
-        <span className="find-expert-card__badge">Р РµРєРѕРјРµРЅРґСѓРµРј</span>
+        <span className="find-expert-card__badge">Рекомендуем</span>
       )}
 
       <TitleElem level={2} className="find-expert-card__title">

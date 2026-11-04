@@ -2,15 +2,8 @@
 
 Единая точка включения моков — `USE_MOCKS` из `src/mocks/config.ts`.
 
-## Как включить
-
-В `.env.local`:
-
-```env
-VITE_USE_MOCKS=true
-```
-
-После изменения переменной перезапустить dev-сервер или пересобрать проект.
+- В production по умолчанию моки отключены: `.env.production` содержит `VITE_USE_MOCKS=false`, запросы идут в API. Для ручного включения моков поставить `true` и пересобрать проект.
+- В development режим задаётся константой `USE_MOCKS_IN_DEV` в `src/mocks/config.ts`: `true` — моки, `false` — API.
 
 ## Как добавить новый мок
 

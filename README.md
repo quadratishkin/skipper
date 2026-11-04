@@ -26,13 +26,14 @@
 
 ## Моки
 
-Единый переключатель — `VITE_USE_MOCKS`. В `.env.local`:
+В development режим задаётся константой `USE_MOCKS_IN_DEV` в `src/mocks/config.ts`:
 
-```env
-VITE_USE_MOCKS=true
-```
+- `true` — все разделы, для которых есть моки, берут данные из `src/mocks`;
+- `false` — запросы идут в API.
 
-Тогда каталог, страница ментора и активные сессии берут данные из `src/mocks`. При `false` выполняются запросы к API. Новые моки добавляются в `src/mocks` и подключаются через `USE_MOCKS` из `src/mocks/config.ts`.
+В production моки по умолчанию отключены: в `.env.production` стоит `VITE_USE_MOCKS=false`, поэтому идут запросы к API. При необходимости моки можно включить вручную, поставив `true` и пересобрав проект.
+
+Новые моки добавляются в `src/mocks` и подключаются через `USE_MOCKS` из `src/mocks/config.ts`.
 
 ## Структура
 
@@ -40,6 +41,6 @@ VITE_USE_MOCKS=true
 - `src/components/` — переиспользуемые компоненты
 - `src/pages/` — страницы
 - `src/data/` — статические данные для страниц
-- `src/mocks/` — мок-данные и единый переключатель `VITE_USE_MOCKS`
+- `src/mocks/` — мок-данные и переключатель `USE_MOCKS_IN_DEV` для development
 - `src/global/` — глобальные стили, SCSS-переменные и миксины
 - `src/images/` — статические ассеты

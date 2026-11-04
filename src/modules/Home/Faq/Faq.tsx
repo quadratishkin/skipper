@@ -17,7 +17,7 @@ export const Faq = () => {
       <div className="container">
         <div className="faq__wrapper">
           <TitleElem level={2} className="faq__title">
-            Р§Р°СЃС‚Рѕ Р·Р°РґР°РІР°РµРјС‹Рµ РІРѕРїСЂРѕСЃС‹
+            Часто задаваемые вопросы
           </TitleElem>
 
           <ul className="faq__list">

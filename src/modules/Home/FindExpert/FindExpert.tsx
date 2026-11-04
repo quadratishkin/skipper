@@ -9,25 +9,25 @@ export const FindExpert = () => {
     <section className="find-expert">
       <div className="container">
         <TitleElem level={1} className="find-expert__title">
-          РќР°Р№РґРёС‚Рµ СЌРєСЃРїРµСЂС‚Р° РїРѕРґ СЃРІРѕСЋ Р·Р°РґР°С‡Сѓ
+          Найдите эксперта под свою задачу
         </TitleElem>
 
         <DescriptionElem className="find-expert__subtitle">
-          Р”РІР° СЃРїРѕСЃРѕР±Р° вЂ” РІС‹Р±РµСЂРёС‚Рµ, РєР°РєРѕР№ СѓРґРѕР±РЅРµРµ.
+          Два способа — выберите, какой удобнее.
         </DescriptionElem>
 
         <div className="find-expert__grid">
           <FindExpertCard
-            title="РћРїРёС€РёС‚Рµ Р·Р°РґР°С‡Сѓ"
-            text="Р­РєСЃРїРµСЂС‚С‹ СЃР°РјРё РїСЂРµРґР»РѕР¶Р°С‚ РїРѕРјРѕС‰СЊ. Р’С‹ РІС‹Р±РµСЂРµС‚Рµ, СЃ РєРµРј СЂР°Р±РѕС‚Р°С‚СЊ."
-            buttonText="РЎРѕСЃС‚Р°РІРёС‚СЊ Р·Р°СЏРІРєСѓ"
+            title="Опишите задачу"
+            text="Эксперты сами предложат помощь. Вы выберете, с кем работать."
+            buttonText="Составить заявку"
             to={ROUTES.createRequest}
           />
 
           <FindExpertCard
-            title="РќР°Р№РґРёС‚Рµ СЌРєСЃРїРµСЂС‚Р°"
-            text="РР·СѓС‡РёС‚Рµ РїСЂРѕС„РёР»Рё, РѕРїС‹С‚ Рё РѕС‚Р·С‹РІС‹. РќР°РїРёС€РёС‚Рµ РЅР°РїСЂСЏРјСѓСЋ С‚РѕРјСѓ, РєС‚Рѕ РїРѕРґС…РѕРґРёС‚."
-            buttonText="РџРµСЂРµР№С‚Рё РІ РєР°С‚Р°Р»РѕРі"
+            title="Найдите эксперта"
+            text="Изучите профили, опыт и отзывы. Напишите напрямую тому, кто подходит."
+            buttonText="Перейти в каталог"
             to={ROUTES.catalog}
             accent
             recommended

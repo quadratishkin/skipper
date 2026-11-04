@@ -81,7 +81,9 @@
     align-items: center;
 
     .create-request__input {
-      flex: 1;
+      flex: 0 0 auto;
+      width: auto;
+      max-width: 100%;
       min-width: 0;
     }
   }
