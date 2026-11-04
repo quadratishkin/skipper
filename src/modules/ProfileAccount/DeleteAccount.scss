@@ -1,0 +1,237 @@
+@use "../../global/mixins" as *;
+@use "../../global/variables" as *;
+
+.profile-danger {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 24px;
+  margin-top: 20px;
+  background-color: $white;
+  border: 1px solid $color-error-soft;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 41, 0.04);
+
+  &__info {
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0 0 6px;
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  &__text {
+    max-width: 620px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: $color-text-muted;
+  }
+
+  &__button {
+    flex-shrink: 0;
+  }
+
+  @include vp-768 {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  @include vp-560 {
+    padding: 20px;
+
+    &__button {
+      width: 100%;
+    }
+  }
+}
+
+.delete-account-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(15, 23, 41, 0.45);
+  }
+
+  &__panel {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 460px);
+    max-height: calc(100vh - 48px);
+    padding: 26px 28px;
+    overflow-y: auto;
+    background-color: $white;
+    border-radius: 20px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.24);
+  }
+
+  &__header {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  &__close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    color: inherit;
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background-color: $header-bc-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  &__text {
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: $color-text-muted;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__input-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 11px 46px 11px 14px;
+    font-family: $font-family-base;
+    font-size: 16px;
+    line-height: 1.4;
+    color: $input-text-color;
+    background-color: $white;
+    border: 1px solid $color-disabled;
+    border-radius: 10px;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &:focus {
+      border-color: $hero-accent;
+      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    &[aria-invalid="true"] {
+      background-color: $input-field-error-bc;
+      border-color: $input-field-error-border-color;
+    }
+  }
+
+  &__password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: $color-text-muted;
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+
+    &:hover:not(:disabled) {
+      color: $hero-accent;
+      background-color: $header-bc-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 1px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  &__error {
+    font-size: 13px;
+    line-height: 18px;
+    color: $error-color;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  @include vp-560 {
+    padding: 16px;
+
+    &__panel {
+      padding: 20px;
+      border-radius: 16px;
+    }
+
+    &__actions {
+      flex-direction: column;
+    }
+
+    &__actions .form-button {
+      width: 100%;
+    }
+  }
+}

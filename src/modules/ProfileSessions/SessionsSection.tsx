@@ -5,8 +5,10 @@ import { ApiError } from "../../api/ApiError";
 import {
   deleteAuthSession,
   getAuthSessions,
+  getLogoutAllErrorMessage,
   getSessionDeleteErrorMessage,
   getSessionsErrorMessage,
+  logoutAllSessions,
   type AuthSession,
 } from "../../api/sessions";
 import { setAccessToken } from "../../api/token";
@@ -25,6 +27,7 @@ export const SessionsSection = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [isLoggingOutAll, setIsLoggingOutAll] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -54,6 +57,29 @@ export const SessionsSection = () => {
 
   const handleRetry = () => {
     setReloadKey((prev) => prev + 1);
+  };
+
+  const handleLogoutAll = async () => {
+    if (
+      !window.confirm(
+        "Завершить все сессии, включая текущую? Для продолжения работы потребуется войти снова.",
+      )
+    ) {
+      return;
+    }
+
+    setIsLoggingOutAll(true);
+
+    try {
+      await logoutAllSessions();
+      setAccessToken(null);
+      setUser(null);
+      toast.success("Все сессии завершены");
+    } catch (logoutError) {
+      toast.error(getLogoutAllErrorMessage(logoutError));
+    } finally {
+      setIsLoggingOutAll(false);
+    }
   };
 
   const handleDelete = async (session: AuthSession) => {
@@ -99,10 +125,18 @@ export const SessionsSection = () => {
 
   return (
     <div className="profile-tab-content">
-      <div className="profile-page-head">
+      <div className="profile-page-head profile-page-head--with-action">
         <TitleElem level={1} className="profile-page-head__title">
           Устройства и сеансы
         </TitleElem>
+
+        <DeleteButton
+          className="profile-sessions__logout-all"
+          onClick={handleLogoutAll}
+          disabled={isLoggingOutAll || deletingId !== null}
+        >
+          {isLoggingOutAll ? "Завершаем..." : "Выйти со всех устройств"}
+        </DeleteButton>
       </div>
 
       <section className="profile-sessions" aria-label="Активные сессии">
@@ -177,7 +211,7 @@ export const SessionsSection = () => {
                 <DeleteButton
                   className="session-card__action"
                   onClick={() => handleDelete(session)}
-                  disabled={deletingId !== null}
+                  disabled={deletingId !== null || isLoggingOutAll}
                   aria-label={`Завершить сессию: ${getDeviceLabel(session.device)}`}
                 >
                   {deletingId === session.id ? "Завершение..." : "Завершить"}

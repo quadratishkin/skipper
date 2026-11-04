@@ -45,6 +45,7 @@ import {
 } from "../../data/ProfileData";
 import { useAuth } from "../../hooks/useAuth";
 import { MenteeRequestsTab } from "../../modules/MenteeRequests";
+import { DeleteAccountSection } from "../../modules/ProfileAccount";
 import { ProfileOverview } from "../../modules/ProfileOverview";
 import { SessionsSection } from "../../modules/ProfileSessions";
 import "./ProfilePage.scss";
@@ -735,6 +736,8 @@ export const ProfilePage = () => {
                     </div>
                   </form>
                 </section>
+
+                <DeleteAccountSection />
               </div>
             )}
 

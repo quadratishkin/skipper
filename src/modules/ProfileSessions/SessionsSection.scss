@@ -1,6 +1,10 @@
 @use "../../global/mixins" as *;
 @use "../../global/variables" as *;
 
+.profile-sessions__logout-all {
+  flex-shrink: 0;
+}
+
 .profile-sessions {
   &__state {
     display: flex;
@@ -127,5 +131,11 @@
       grid-template-columns: 1fr;
       gap: 8px;
     }
+  }
+}
+
+@include vp-560 {
+  .profile-sessions__logout-all {
+    width: 100%;
   }
 }

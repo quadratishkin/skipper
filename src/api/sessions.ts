@@ -2,7 +2,12 @@ import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
 import { validateResponse } from "./validateResponse";
-import { deleteMockSession, getMockSessions, USE_MOCKS } from "../mocks";
+import {
+  deleteMockSession,
+  getMockSessions,
+  logoutAllMockSessions,
+  USE_MOCKS,
+} from "../mocks";
 
 export type AuthSession = {
   id: number;
@@ -74,8 +79,22 @@ export const deleteAuthSession = async (id: number): Promise<void> => {
   await validateResponse(response);
 };
 
+export const logoutAllSessions = async (): Promise<void> => {
+  if (USE_MOCKS) {
+    logoutAllMockSessions();
+    return;
+  }
+
+  const response = await authFetch("/auth/logout-all", { method: "POST" });
+
+  await validateResponse(response);
+};
+
 export const getSessionsErrorMessage = (error: unknown): string =>
   getApiErrorMessage(error, "Не удалось загрузить сессии");
 
 export const getSessionDeleteErrorMessage = (error: unknown): string =>
   getApiErrorMessage(error, "Не удалось завершить сессию");
+
+export const getLogoutAllErrorMessage = (error: unknown): string =>
+  getApiErrorMessage(error, "Не удалось завершить все сессии");

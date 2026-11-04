@@ -54,3 +54,7 @@ export const deleteMockSession = (id: number): boolean => {
 
   return true;
 };
+
+export const logoutAllMockSessions = (): void => {
+  sessions = createMockSessions();
+};

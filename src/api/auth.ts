@@ -4,6 +4,7 @@ import { isEmail, type LoginForm, type RegisterForm } from "./authSchema";
 import { API_URL } from "./consts";
 import { getAccessToken, setAccessToken } from "./token";
 import { validateResponse } from "./validateResponse";
+import { USE_MOCKS } from "../mocks/config";
 
 /* ============================================================
    ТИПЫ
@@ -243,6 +244,30 @@ export const updateMe = async (
   }
 
   return data;
+};
+
+/* ============================================================
+   УДАЛЕНИЕ АККАУНТА
+   ============================================================ */
+
+export const deleteAccount = async (currentPassword: string): Promise<void> => {
+  if (USE_MOCKS) return;
+
+  const response = await authFetch("/user/me", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ current_password: currentPassword }),
+  });
+
+  await validateResponse(response);
+};
+
+export const getDeleteAccountErrorMessage = (error: unknown): string => {
+  if (error instanceof ApiError && error.code === "invalid_current_password") {
+    return "Неверный текущий пароль";
+  }
+
+  return getApiErrorMessage(error, "Не удалось удалить аккаунт");
 };
 
 /* ============================================================
