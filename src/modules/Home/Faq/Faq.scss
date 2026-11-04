@@ -1,5 +1,5 @@
-@use "../../global/variables" as *;
-@use "../../global/mixins" as *;
+﻿@use "../../../global/variables" as *;
+@use "../../../global/mixins" as *;
 
 .faq {
   @include vp-768 {
@@ -23,11 +23,11 @@
     }
   }
 
-  /* ===== Заголовок ===== */
+  /* ===== Р—Р°РіРѕР»РѕРІРѕРє ===== */
   &__title {
     margin: 0;
 
-    /* На mobile — центрируем */
+    /* РќР° mobile вЂ” С†РµРЅС‚СЂРёСЂСѓРµРј */
     @include vp-768 {
       text-align: center;
     }

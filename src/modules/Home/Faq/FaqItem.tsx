@@ -1,7 +1,7 @@
-import { RiArrowDownSLine, RiArrowUpSLine } from "react-icons/ri";
+﻿import { RiArrowDownSLine, RiArrowUpSLine } from "react-icons/ri";
 
 import type { FaqItemData } from "./types";
-import { DescriptionElem } from "../TextElem/Description/DescriptionElem";
+import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
 import "./FaqItem.scss";
 
 interface Props extends FaqItemData {

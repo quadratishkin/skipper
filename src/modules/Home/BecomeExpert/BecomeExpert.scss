@@ -1,5 +1,5 @@
-@use "../../global/variables" as *;
-@use "../../global/mixins" as *;
+﻿@use "../../../global/variables" as *;
+@use "../../../global/mixins" as *;
 
 .become-expert {
   padding: 0;
@@ -21,7 +21,7 @@
     }
   }
 
-  /* ===== Левая часть ===== */
+  /* ===== Р›РµРІР°СЏ С‡Р°СЃС‚СЊ ===== */
 
   &__content {
     display: flex;
@@ -73,7 +73,7 @@
     }
   }
 
-  /* ===== Правая карточка ===== */
+  /* ===== РџСЂР°РІР°СЏ РєР°СЂС‚РѕС‡РєР° ===== */
 
   &__card {
     padding: 40px 32px;

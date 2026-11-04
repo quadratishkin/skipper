@@ -27,7 +27,7 @@ import {
   type User,
 } from "../../api/auth";
 import type { PublicProfile } from "../../api/profile";
-import { ProfileOverview } from "../../components/ProfileOverview/ProfileOverview";
+import { ExtraButton, MainActiveButton } from "../../components/FormButtons";
 import { StepItem } from "../../components/StepItem/StepItem";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
@@ -43,6 +43,8 @@ import {
   type ProfileMentorRequestStatus,
 } from "../../data/ProfileData";
 import { useAuth } from "../../hooks/useAuth";
+import { MenteeRequestsTab } from "../../modules/MenteeRequests";
+import { ProfileOverview } from "../../modules/ProfileOverview";
 import "./ProfilePage.scss";
 
 const PROFILE_TABS = [
@@ -161,40 +163,6 @@ const hasProfileFieldValue = (
     default:
       return true;
   }
-};
-
-const formatRequestDate = (value: string): string =>
-  new Intl.DateTimeFormat("ru-RU", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(new Date(value));
-
-const formatBudget = (request: MenteeRequest): string => {
-  if (
-    request.budgetUnknown ||
-    (request.budgetFrom == null && request.budgetTo == null)
-  ) {
-    return "Затрудняюсь указать";
-  }
-
-  const formatter = new Intl.NumberFormat("ru-RU", {
-    style: "currency",
-    currency: "RUB",
-    maximumFractionDigits: 0,
-  });
-
-  if (request.budgetFrom != null && request.budgetTo != null) {
-    return `${formatter.format(request.budgetFrom)} — ${formatter.format(
-      request.budgetTo,
-    )}`;
-  }
-
-  if (request.budgetFrom != null) {
-    return `от ${formatter.format(request.budgetFrom)}`;
-  }
-
-  return `до ${formatter.format(request.budgetTo ?? 0)}`;
 };
 
 const getProfilePatch = (
@@ -615,104 +583,12 @@ export const ProfilePage = () => {
             )}
 
             {activeTab === "requests" && (
-              <div className="profile-tab-content">
-                <div className="profile-page-head profile-page-head--with-action">
-                  <TitleElem level={1} className="profile-page-head__title">
-                    Мои заявки
-                  </TitleElem>
-
-                  <button
-                    type="button"
-                    className="profile-page-head__action"
-                    onClick={() => navigate(ROUTES.createRequest)}
-                  >
-                    Создать заявку
-                  </button>
-                </div>
-
-                {menteeRequests.length === 0 ? (
-                  <section className="profile-block mentee-requests__empty">
-                    <TitleElem level={2} className="profile-block__title">
-                      Заявок пока нет
-                    </TitleElem>
-
-                    <DescriptionElem className="mentee-requests__empty-text">
-                      Создайте заявку — менторы с подходящим опытом смогут
-                      откликнуться на вашу задачу.
-                    </DescriptionElem>
-                  </section>
-                ) : (
-                  <div className="mentee-requests">
-                    {menteeRequests.map((request) => (
-                      <article className="mentee-request" key={request.id}>
-                        <div className="mentee-request__head">
-                          <div className="mentee-request__heading">
-                            <TitleElem
-                              level={3}
-                              className="mentee-request__title"
-                            >
-                              {request.title}
-                            </TitleElem>
-                            <DescriptionElem className="mentee-request__industry">
-                              {request.industry}
-                            </DescriptionElem>
-                          </div>
-
-                          {request.deadline && (
-                            <span className="mentee-request__deadline">
-                              Актуальна до {formatRequestDate(request.deadline)}
-                            </span>
-                          )}
-                        </div>
-
-                        {request.skills.length > 0 && (
-                          <ul className="mentee-request__skills">
-                            {request.skills.map((skill) => (
-                              <li className="mentee-request__skill" key={skill}>
-                                {skill}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-
-                        <DescriptionElem className="mentee-request__description">
-                          {request.description}
-                        </DescriptionElem>
-
-                        <span className="mentee-request__budget">
-                          Бюджет: {formatBudget(request)}
-                        </span>
-
-                        <span className="mentee-request__created">
-                          Создана {formatRequestDate(request.createdAt)}
-                        </span>
-
-                        <div className="mentee-request__actions">
-                          <button
-                            type="button"
-                            className="mentee-request__action mentee-request__action--edit"
-                            onClick={() => handleEditMenteeRequest(request.id)}
-                          >
-                            <RiPencilLine size={16} aria-hidden="true" />
-                            Редактировать
-                          </button>
-
-                          <button
-                            type="button"
-                            className="mentee-request__action mentee-request__action--delete"
-                            onClick={() =>
-                              handleDeleteMenteeRequest(request.id)
-                            }
-                          >
-                            <RiCloseLine size={16} aria-hidden="true" />
-                            Удалить
-                          </button>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <MenteeRequestsTab
+                requests={menteeRequests}
+                onCreate={() => navigate(ROUTES.createRequest)}
+                onEdit={handleEditMenteeRequest}
+                onDelete={handleDeleteMenteeRequest}
+              />
             )}
 
             {activeTab === "settings" && (
@@ -842,21 +718,11 @@ export const ProfilePage = () => {
                     </div>
 
                     <div className="profile-form__actions">
-                      <button
-                        type="button"
-                        className="profile-form__btn profile-form__btn--cancel"
-                        onClick={handleCancel}
-                      >
-                        Отмена
-                      </button>
+                      <ExtraButton onClick={handleCancel}>Отмена</ExtraButton>
 
-                      <button
-                        type="submit"
-                        className="profile-form__btn profile-form__btn--save"
-                        disabled={isSubmitting}
-                      >
+                      <MainActiveButton type="submit" disabled={isSubmitting}>
                         {isSubmitting ? "Сохранение..." : "Сохранить"}
-                      </button>
+                      </MainActiveButton>
                     </div>
                   </form>
                 </section>

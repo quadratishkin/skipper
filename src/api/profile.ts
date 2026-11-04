@@ -1,7 +1,6 @@
 import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
-import { API_URL } from "./consts";
-import { validateResponse } from "./validateResponse";
+import { getJson } from "./getJson";
 
 export type PublicProfileReference = {
   id: number;
@@ -57,8 +56,6 @@ export type PublicProfile = {
   mentor_profile?: PublicMentorProfile | null;
 };
 
-const INVALID_RESPONSE_MESSAGE = "Сервер вернул некорректный ответ";
-
 const isPublicProfileReference = (
   value: unknown,
 ): value is PublicProfileReference => {
@@ -97,19 +94,11 @@ const isPublicProfile = (value: unknown): value is PublicProfile => {
 };
 
 export const getUserProfile = async (id: number): Promise<PublicProfile> => {
-  const response = await fetch(`${API_URL}/user/profile/${id}`, {
+  const data = await getJson(`/user/profile/${id}`, isPublicProfile, {
     method: "GET",
     // Публичный endpoint, но cookies нужны для Basic Auth на dev-стенде
     credentials: "include",
   });
-
-  await validateResponse(response);
-
-  const data: unknown = await response.json();
-
-  if (!isPublicProfile(data)) {
-    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
-  }
 
   if (!data.mentor_profile) return data;
 

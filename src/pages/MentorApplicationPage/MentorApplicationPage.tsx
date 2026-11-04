@@ -19,6 +19,7 @@ import {
   type Step,
 } from "./mentorApplicationValidation";
 import { Autocomplete } from "../../components/Autocomplete/Autocomplete";
+import { ExtraButton, MainActiveButton } from "../../components/FormButtons";
 import { TextArea } from "../../components/TextArea/TextArea";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
@@ -300,9 +301,8 @@ export const MentorApplicationPage = () => {
             </div>
 
             <div className="mentor-application__nav">
-              <button
-                type="button"
-                className="mentor-application__btn"
+              <MainActiveButton
+                className="mentor-application__nav-btn"
                 onClick={handleBack}
                 disabled={step === 1}
                 aria-label="Назад"
@@ -313,11 +313,10 @@ export const MentorApplicationPage = () => {
                   aria-hidden="true"
                 />
                 <span className="mentor-application__btn-text">Назад</span>
-              </button>
+              </MainActiveButton>
 
-              <button
-                type="button"
-                className="mentor-application__btn"
+              <MainActiveButton
+                className="mentor-application__nav-btn"
                 onClick={handleNext}
                 disabled={step === 3}
                 aria-label="Вперёд"
@@ -328,7 +327,7 @@ export const MentorApplicationPage = () => {
                   aria-hidden="true"
                 />
                 <span className="mentor-application__btn-text">Вперёд</span>
-              </button>
+              </MainActiveButton>
             </div>
           </div>
 
@@ -770,9 +769,7 @@ export const MentorApplicationPage = () => {
 
             <div className="mentor-application__submit">
               {isEditMode && (
-                <button
-                  type="button"
-                  className="mentor-application__btn mentor-application__btn--secondary"
+                <ExtraButton
                   onClick={() =>
                     navigate(ROUTES.profile, {
                       state: { profileTab: "mentorship" },
@@ -780,15 +777,12 @@ export const MentorApplicationPage = () => {
                   }
                 >
                   Отмена
-                </button>
+                </ExtraButton>
               )}
 
-              <button
-                type="submit"
-                className="mentor-application__btn mentor-application__btn--submit"
-              >
+              <MainActiveButton type="submit">
                 {isEditMode ? "Редактировать" : "Оставить заявку"}
-              </button>
+              </MainActiveButton>
             </div>
           </form>
         </div>

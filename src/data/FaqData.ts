@@ -1,4 +1,4 @@
-import type { FaqItemData } from "../components/Faq/types";
+import type { FaqItemData } from "../modules/Home/Faq/types";
 
 export const FAQ_ITEMS: FaqItemData[] = [
   {

@@ -1,7 +1,4 @@
-import { BecomeExpert } from "../../components/BecomeExpert/BecomeExpert";
-import { Faq } from "../../components/Faq/Faq";
-import { FindExpert } from "../../components/FindExpert/FindExpert";
-import { Process } from "../../components/Process/Process";
+import { BecomeExpert, Faq, FindExpert, Process } from "../../modules/Home";
 
 export const MainPage = () => {
   return (

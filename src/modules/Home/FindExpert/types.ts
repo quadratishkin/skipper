@@ -1,4 +1,4 @@
-export interface FindExpertCardProps {
+﻿export interface FindExpertCardProps {
   title: string;
   text: string;
   buttonText: string;

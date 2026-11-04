@@ -1,4 +1,4 @@
-@use "../../global/variables" as *;
+﻿@use "../../global/variables" as *;
 @use "../../global/mixins" as *;
 
 .profile {
@@ -181,33 +181,6 @@
     line-height: 42px;
   }
 
-  &__action {
-    flex-shrink: 0;
-    padding: 10px 16px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 20px;
-    color: $white;
-    background-color: $hero-accent;
-    border: 1px solid $hero-accent;
-    border-radius: 10px;
-    cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease;
-
-    &:hover {
-      background-color: $hero-accent-hover;
-      border-color: $hero-accent-hover;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $hero-accent;
-      outline-offset: 2px;
-    }
-  }
-
   @include vp-560 {
     &__title {
       font-size: 30px;
@@ -218,10 +191,6 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 12px;
-    }
-
-    &__action {
-      width: 100%;
     }
   }
 }
@@ -737,183 +706,6 @@
 
     &__action-label {
       display: none;
-    }
-  }
-}
-
-/* ============================================================
-   MENTEE REQUESTS
-   ============================================================ */
-
-.mentee-requests {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-
-  &__empty {
-    margin-top: 0;
-  }
-
-  &__empty-text {
-    max-width: 620px;
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.55;
-    color: $color-text-muted;
-  }
-}
-
-.mentee-request {
-  padding: 22px 24px;
-  background-color: $white;
-  border: 1px solid $border-bottom-header;
-  border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(15, 23, 41, 0.04);
-
-  &__head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 12px;
-  }
-
-  &__heading {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  &__title {
-    margin: 0;
-    font-family: $font-family-base;
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 26px;
-    color: $black;
-  }
-
-  &__industry {
-    margin: 0;
-    font-size: 13px;
-    line-height: 18px;
-    color: $color-text-muted;
-  }
-
-  &__deadline {
-    font-size: 13px;
-    line-height: 18px;
-    color: $color-text-muted;
-    white-space: nowrap;
-  }
-
-  &__skills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 0;
-    margin: 0 0 14px;
-    list-style: none;
-  }
-
-  &__skill {
-    padding: 5px 10px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 18px;
-    color: $color-chip-text;
-    background-color: $color-accent-soft-bg;
-    border: 1px solid $color-chip-border;
-    border-radius: 999px;
-  }
-
-  &__description {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.6;
-    color: $color-text-body;
-    white-space: pre-line;
-  }
-
-  &__budget {
-    display: block;
-    margin-top: 12px;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    color: $black;
-  }
-
-  &__created {
-    display: block;
-    margin-top: 6px;
-    font-size: 12px;
-    line-height: 16px;
-    color: $color-text-muted;
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 14px;
-  }
-
-  &__action {
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    padding: 7px 10px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 18px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease;
-
-    &:focus-visible {
-      outline: 2px solid $hero-accent;
-      outline-offset: 2px;
-    }
-
-    &--edit {
-      color: $hero-accent;
-      background-color: $hero-example-bg;
-      border-color: $hero-example-border;
-
-      &:hover {
-        border-color: $hero-accent;
-      }
-    }
-
-    &--delete {
-      color: $error-color;
-      background-color: $input-field-error-bc;
-      border-color: $color-error-soft;
-
-      &:hover {
-        border-color: $error-color;
-      }
-    }
-  }
-
-  @include vp-560 {
-    padding: 18px;
-
-    &__head {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
-    }
-
-    &__deadline {
-      white-space: normal;
     }
   }
 }

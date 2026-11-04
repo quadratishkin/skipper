@@ -10,6 +10,7 @@ import {
   type CreateRequestForm,
 } from "./createRequestSchema";
 import { Autocomplete } from "../../components/Autocomplete/Autocomplete";
+import { ExtraButton, MainActiveButton } from "../../components/FormButtons";
 import { TextArea } from "../../components/TextArea/TextArea";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
@@ -152,15 +153,13 @@ export const CreateRequestPage = () => {
             <TitleElem level={1} className="create-request__title">
               Заявка не найдена
             </TitleElem>
-            <button
-              type="button"
-              className="create-request__btn"
+            <MainActiveButton
               onClick={() =>
                 navigate(ROUTES.profile, { state: { profileTab: "requests" } })
               }
             >
               К моим заявкам
-            </button>
+            </MainActiveButton>
           </div>
         </div>
       </section>
@@ -411,17 +410,25 @@ export const CreateRequestPage = () => {
             </div>
 
             <div className="create-request__actions">
-              <button
-                type="submit"
-                className="create-request__btn"
-                disabled={isSubmitting}
-              >
+              {isEditMode && (
+                <ExtraButton
+                  onClick={() =>
+                    navigate(ROUTES.profile, {
+                      state: { profileTab: "requests" },
+                    })
+                  }
+                >
+                  Отмена
+                </ExtraButton>
+              )}
+
+              <MainActiveButton type="submit" disabled={isSubmitting}>
                 {isSubmitting
                   ? "Сохранение..."
                   : isEditMode
-                    ? "Сохранить изменения"
+                    ? "Редактировать"
                     : "Опубликовать заявку"}
-              </button>
+              </MainActiveButton>
             </div>
           </form>
         </div>

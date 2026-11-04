@@ -18,10 +18,12 @@ import {
 } from "react-icons/ri";
 
 import type { PublicProfile } from "../../api/profile";
+import { MainActiveButton } from "../../components/FormButtons";
+import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { useDropdown } from "../../hooks/useDropdown";
 import type { ProfileReview } from "../../types/review";
-import { DescriptionElem } from "../TextElem/Description/DescriptionElem";
-import { TitleElem } from "../TextElem/Title/TitleElem";
+import { formatCurrency, formatDate } from "../../utils/formatters";
 import "./ProfileOverview.scss";
 
 type ProfileOverviewProps = {
@@ -42,11 +44,7 @@ const formatLastSeenDate = (value?: string | null): string | null => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
 
-  return new Intl.DateTimeFormat("ru-RU", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(date);
+  return formatDate(date);
 };
 
 const formatMonth = (value?: string | null): string => {
@@ -109,21 +107,8 @@ const formatReviewsCount = (count?: number): string | null => {
   return `${count} ${getWordForm(count, ["отзыв", "отзыва", "отзывов"])}`;
 };
 
-const formatPrice = (amount?: number, currency?: string): string | null => {
-  if (typeof amount !== "number") return null;
-
-  const currencyCode = currency || "RUB";
-
-  try {
-    return new Intl.NumberFormat("ru-RU", {
-      style: "currency",
-      currency: currencyCode,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  } catch {
-    return `${amount} ${currencyCode}`;
-  }
-};
+const formatPrice = (amount?: number, currency?: string): string | null =>
+  typeof amount === "number" ? formatCurrency(amount, currency || "RUB") : null;
 
 const renderFormattedText = (
   text: string,
@@ -624,13 +609,9 @@ export const ProfileOverview = ({
             </DescriptionElem>
           </div>
 
-          <button
-            type="button"
-            className="profile-onboarding__btn"
-            onClick={onBecomeMentor}
-          >
+          <MainActiveButton onClick={onBecomeMentor}>
             Стать ментором
-          </button>
+          </MainActiveButton>
         </section>
       )}
 

@@ -1,19 +1,11 @@
 import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
-import { API_URL } from "./consts";
-import { validateResponse } from "./validateResponse";
+import { getJson } from "./getJson";
+import type { PublicProfileReference, PublicProfileStats } from "./profile";
 import type { Mentor } from "../types/mentor";
 
-export type MentorReference = {
-  id: number;
-  name: string;
-};
-
-export type MentorStats = {
-  completed_sessions_count?: number;
-  reviews_count?: number;
-  rating_average?: number;
-};
+export type MentorReference = PublicProfileReference;
+export type MentorStats = PublicProfileStats;
 
 export type MentorListItem = {
   id: number;
@@ -30,8 +22,6 @@ export type MentorListItem = {
 type MentorsResponse = {
   items: MentorListItem[];
 };
-
-const INVALID_RESPONSE_MESSAGE = "Сервер вернул некорректный ответ";
 
 const isMentorsResponse = (value: unknown): value is MentorsResponse => {
   if (typeof value !== "object" || value === null) return false;
@@ -51,19 +41,11 @@ export const getMentorsErrorMessage = (error: unknown): string => {
 };
 
 export const getMentors = async (): Promise<MentorListItem[]> => {
-  const response = await fetch(`${API_URL}/mentors`, {
+  const data = await getJson("/mentors", isMentorsResponse, {
     method: "GET",
     // Публичный endpoint, но cookies нужны для Basic Auth на dev-стенде
     credentials: "include",
   });
-
-  await validateResponse(response);
-
-  const data: unknown = await response.json();
-
-  if (!isMentorsResponse(data)) {
-    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
-  }
 
   return data.items;
 };

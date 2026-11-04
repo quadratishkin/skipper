@@ -1,5 +1,5 @@
-@use "../../global/variables" as *;
-@use "../../global/mixins" as *;
+﻿@use "../../../global/variables" as *;
+@use "../../../global/mixins" as *;
 
 .faq__item {
   border-bottom: 1px solid $find-expert-card-border;
@@ -48,14 +48,14 @@
   }
 }
 
-/* ===== Иконка «вверх» / «вниз» ===== */
+/* ===== РРєРѕРЅРєР° В«РІРІРµСЂС…В» / В«РІРЅРёР·В» ===== */
 .faq__icon {
   flex-shrink: 0;
   color: $hero-accent;
   transition: color 0.2s ease;
 }
 
-/* ===== Ответ ===== */
+/* ===== РћС‚РІРµС‚ ===== */
 .faq__answer {
   padding: 0 0 24px;
 

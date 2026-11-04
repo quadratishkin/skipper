@@ -1,5 +1,5 @@
-@use "../../global/variables" as *;
-@use "../../global/mixins" as *;
+﻿@use "../../../global/variables" as *;
+@use "../../../global/mixins" as *;
 
 .find-expert-card {
   position: relative;
@@ -19,7 +19,7 @@
     transform: translateY(-2px);
   }
 
-  /* ===== Бейдж «Рекомендуем» ===== */
+  /* ===== Р‘РµР№РґР¶ В«Р РµРєРѕРјРµРЅРґСѓРµРјВ» ===== */
   &__badge {
     position: absolute;
     top: 16px;
@@ -42,7 +42,7 @@
     }
   }
 
-  /* ===== Акцентная карточка ===== */
+  /* ===== РђРєС†РµРЅС‚РЅР°СЏ РєР°СЂС‚РѕС‡РєР° ===== */
   &--accent {
     background-color: $hero-accent;
     border-color: $hero-accent;
@@ -80,7 +80,7 @@
     }
   }
 
-  /* ===== Элементы ===== */
+  /* ===== Р­Р»РµРјРµРЅС‚С‹ ===== */
 
   &__title {
     margin: 0 0 12px;

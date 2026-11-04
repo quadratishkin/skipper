@@ -7,11 +7,11 @@ import {
   getUserProfileErrorMessage,
   type PublicProfile,
 } from "../../api/profile";
-import { ProfileOverview } from "../../components/ProfileOverview/ProfileOverview";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { getMentorPublicProfile } from "../../data/MentorProfileData";
 import { getMockMentorById, USE_MOCK_MENTORS } from "../../data/MentorsData";
 import { getMentorReviews } from "../../data/ReviewsData";
+import { ProfileOverview } from "../../modules/ProfileOverview";
 import "../ProfilePage/ProfilePage.scss";
 import "./MentorPage.scss";
 

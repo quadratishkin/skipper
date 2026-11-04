@@ -1,8 +1,8 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 import { FaqItem } from "./FaqItem";
-import { FAQ_ITEMS } from "../../data/FaqData";
-import { TitleElem } from "../TextElem/Title/TitleElem";
+import { TitleElem } from "../../../components/TextElem/Title/TitleElem";
+import { FAQ_ITEMS } from "../../../data/FaqData";
 import "./Faq.scss";
 
 export const Faq = () => {
@@ -17,7 +17,7 @@ export const Faq = () => {
       <div className="container">
         <div className="faq__wrapper">
           <TitleElem level={2} className="faq__title">
-            Часто задаваемые вопросы
+            Р§Р°СЃС‚Рѕ Р·Р°РґР°РІР°РµРјС‹Рµ РІРѕРїСЂРѕСЃС‹
           </TitleElem>
 
           <ul className="faq__list">

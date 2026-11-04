@@ -1,9 +1,9 @@
 import type { Mentor } from "../types/mentor";
 
-// true (или переменная не задана) — моки; false — запрос GET /api/mentors.
+// true — моки; false или переменная не задана — запрос GET /api/mentors.
 // Значение задаётся через VITE_USE_MOCK_MENTORS в .env.local / .env.production.
 export const USE_MOCK_MENTORS =
-  import.meta.env.VITE_USE_MOCK_MENTORS !== "false";
+  import.meta.env.VITE_USE_MOCK_MENTORS === "true";
 
 export const MOCK_MENTORS: Mentor[] = [
   {

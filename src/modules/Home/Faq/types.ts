@@ -1,4 +1,4 @@
-export interface FaqItemData {
+﻿export interface FaqItemData {
   question: string;
   answer: string;
 }
