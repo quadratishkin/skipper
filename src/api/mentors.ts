@@ -53,8 +53,8 @@ export const getMentorsErrorMessage = (error: unknown): string => {
 export const getMentors = async (): Promise<MentorListItem[]> => {
   const response = await fetch(`${API_URL}/mentors`, {
     method: "GET",
-    // Каталог публичный: авторизация и cookies не нужны
-    credentials: "omit",
+    // Публичный endpoint, но cookies нужны для Basic Auth на dev-стенде
+    credentials: "include",
   });
 
   await validateResponse(response);

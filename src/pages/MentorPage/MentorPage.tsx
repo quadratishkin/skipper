@@ -3,30 +3,39 @@ import { useParams } from "react-router";
 import { toast } from "sonner";
 
 import {
-  getMentors,
-  getMentorsErrorMessage,
-  mapMentorListItem,
-} from "../../api/mentors";
+  getUserProfile,
+  getUserProfileErrorMessage,
+  type PublicProfile,
+} from "../../api/profile";
 import { ProfileOverview } from "../../components/ProfileOverview/ProfileOverview";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { getMentorPublicProfile } from "../../data/MentorProfileData";
 import { getMockMentorById, USE_MOCK_MENTORS } from "../../data/MentorsData";
 import { getMentorReviews } from "../../data/ReviewsData";
-import type { Mentor } from "../../types/mentor";
 import "../ProfilePage/ProfilePage.scss";
 import "./MentorPage.scss";
 
 export const MentorPage = () => {
   const { mentorId } = useParams();
-  const [apiMentor, setApiMentor] = useState<Mentor | null>(null);
-  const [isLoading, setIsLoading] = useState(!USE_MOCK_MENTORS);
+  const profileId = Number(mentorId);
+  const isValidProfileId =
+    !USE_MOCK_MENTORS && Number.isInteger(profileId) && profileId > 0;
+  const [apiProfile, setApiProfile] = useState<PublicProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(isValidProfileId);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const mentor = USE_MOCK_MENTORS ? getMockMentorById(mentorId) : apiMentor;
+
+  const mockMentor = USE_MOCK_MENTORS ? getMockMentorById(mentorId) : null;
+  const profile =
+    USE_MOCK_MENTORS && mockMentor
+      ? getMentorPublicProfile(mockMentor)
+      : isValidProfileId
+        ? apiProfile
+        : null;
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
 
-    if (USE_MOCK_MENTORS) return;
+    if (!isValidProfileId) return;
 
     let isCancelled = false;
 
@@ -35,17 +44,14 @@ export const MentorPage = () => {
       setLoadError(null);
 
       try {
-        const items = await getMentors();
-        const item = items.find(
-          (candidate) => String(candidate.id) === mentorId,
-        );
+        const data = await getUserProfile(profileId);
 
         if (!isCancelled) {
-          setApiMentor(item ? mapMentorListItem(item) : null);
+          setApiProfile(data.mentor_profile ? data : null);
         }
       } catch (error) {
         if (!isCancelled) {
-          setLoadError(getMentorsErrorMessage(error));
+          setLoadError(getUserProfileErrorMessage(error));
         }
       } finally {
         if (!isCancelled) setIsLoading(false);
@@ -57,9 +63,9 @@ export const MentorPage = () => {
     return () => {
       isCancelled = true;
     };
-  }, [mentorId]);
+  }, [isValidProfileId, profileId]);
 
-  if (isLoading) {
+  if (isValidProfileId && isLoading) {
     return (
       <div className="profile">
         <div className="container">
@@ -83,7 +89,7 @@ export const MentorPage = () => {
     );
   }
 
-  if (!mentor) {
+  if (!profile) {
     return (
       <div className="profile">
         <div className="container">
@@ -95,8 +101,6 @@ export const MentorPage = () => {
     );
   }
 
-  const profile = getMentorPublicProfile(mentor);
-
   return (
     <div className="profile profile--public">
       <div className="container">
@@ -105,7 +109,11 @@ export const MentorPage = () => {
             <ProfileOverview
               key={profile.id}
               profile={profile}
-              reviews={getMentorReviews(mentor.id)}
+              reviews={
+                USE_MOCK_MENTORS && mockMentor
+                  ? getMentorReviews(mockMentor.id)
+                  : []
+              }
               isGuest
               onWriteClick={() =>
                 toast.info(

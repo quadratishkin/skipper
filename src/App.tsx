@@ -1,11 +1,12 @@
-import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router";
+import { lazy, Suspense, type ReactNode } from "react";
+import { Navigate, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 
 import { ErrorBoundary } from "./components/ErrorBoundary/ErrorBoundary";
 import { Footer } from "./components/Footer/Footer";
 import { Header } from "./components/Header/Header";
 import { ROUTES, ROUTE_PATTERNS } from "./constants/routes";
+import { useAuth } from "./hooks/useAuth";
 
 const MainPage = lazy(() =>
   import("./pages/MainPage/MainPage").then((module) => ({
@@ -60,6 +61,24 @@ const MentorApplicationPage = lazy(() =>
   ),
 );
 
+const ProtectedRoute = ({ children }: { children: ReactNode }) => {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="app-loader" role="status" aria-live="polite">
+        Загрузка…
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to={ROUTES.auth} replace />;
+  }
+
+  return <>{children}</>;
+};
+
 export const App = () => {
   return (
     <div className="app">
@@ -83,18 +102,33 @@ export const App = () => {
               {/* ============ ЗАЯВКИ НА КОНСУЛЬТАЦИЮ (Request) ============ */}
               <Route
                 path={ROUTES.createRequest}
-                element={<CreateRequestPage />}
+                element={
+                  <ProtectedRoute>
+                    <CreateRequestPage />
+                  </ProtectedRoute>
+                }
               />
               <Route
                 path={ROUTE_PATTERNS.editRequest}
-                element={<CreateRequestPage />}
+                element={
+                  <ProtectedRoute>
+                    <CreateRequestPage />
+                  </ProtectedRoute>
+                }
               />
               <Route path={ROUTE_PATTERNS.request} element={<RequestPage />} />
               <Route path={ROUTES.requestList} element={<RequestListPage />} />
 
               {/* ============ МЕНТОР ============ */}
               <Route path={ROUTES.messenger} element={<MessengerPage />} />
-              <Route path={ROUTES.profile} element={<ProfilePage />} />
+              <Route
+                path={ROUTES.profile}
+                element={
+                  <ProtectedRoute>
+                    <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path={ROUTES.mentorApplication}
                 element={<MentorApplicationPage />}

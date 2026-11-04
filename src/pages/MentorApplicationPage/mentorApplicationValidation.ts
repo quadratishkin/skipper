@@ -88,9 +88,15 @@ export const getStep2Errors = (skills: string[]): FormErrors => {
 };
 
 export const getStep3Errors = (
+  generalExperience: string,
   experiences: WorkExperienceValues[],
 ): FormErrors => {
   const errors: FormErrors = {};
+
+  if (!generalExperience.trim()) {
+    errors.generalExperience =
+      "Расскажите об опыте, обучении или проектах по направлению";
+  }
 
   experiences.forEach(
     ({ id, company, position, startDate, endDate, isCurrentJob }) => {

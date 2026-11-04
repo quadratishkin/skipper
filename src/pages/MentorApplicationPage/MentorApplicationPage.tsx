@@ -53,13 +53,17 @@ export const MentorApplicationPage = () => {
     () => initialApplication?.skills ?? [],
   );
   const [skillQuery, setSkillQuery] = useState("");
+  const [generalExperience, setGeneralExperience] = useState(
+    initialApplication?.generalExperience ?? "",
+  );
   const [workExperiences, setWorkExperiences] = useState<
     WorkExperienceValues[]
   >(
     () =>
-      initialApplication?.workExperiences.map((item) => ({ ...item })) ?? [
-        createWorkExperience("experience-1"),
-      ],
+      initialApplication?.workExperiences.map((item) => ({ ...item })) ?? [],
+  );
+  const [isWorkExperienceOpen, setIsWorkExperienceOpen] = useState(
+    () => (initialApplication?.workExperiences.length ?? 0) > 0,
   );
   const [existingFileName, setExistingFileName] = useState<string | null>(
     initialApplication?.fileName ?? null,
@@ -70,13 +74,13 @@ export const MentorApplicationPage = () => {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const experienceIdRef = useRef(
-    initialApplication
+    initialApplication && initialApplication.workExperiences.length > 0
       ? Math.max(
           ...initialApplication.workExperiences.map(
             (item) => Number(item.id.replace(/\D/g, "")) || 0,
           ),
         ) + 1
-      : 2,
+      : 1,
   );
 
   const maxBirthDate = getMaxBirthDate();
@@ -155,11 +159,28 @@ export const MentorApplicationPage = () => {
   const handleAddWorkExperience = () => {
     const id = `experience-${experienceIdRef.current}`;
     experienceIdRef.current += 1;
+    setIsWorkExperienceOpen(true);
     setWorkExperiences((prev) => [...prev, createWorkExperience(id)]);
   };
 
+  const handleToggleWorkExperience = () => {
+    if (isWorkExperienceOpen) {
+      setIsWorkExperienceOpen(false);
+      return;
+    }
+
+    setIsWorkExperienceOpen(true);
+    const id = `experience-${experienceIdRef.current}`;
+    experienceIdRef.current += 1;
+    setWorkExperiences((prev) =>
+      prev.length > 0 ? prev : [createWorkExperience(id)],
+    );
+  };
+
   const handleRemoveWorkExperience = (id: string) => {
-    if (workExperiences.length === 1) return;
+    if (workExperiences.length === 1) {
+      setIsWorkExperienceOpen(false);
+    }
 
     setWorkExperiences((prev) => prev.filter((item) => item.id !== id));
     setErrors((prev) => {
@@ -207,7 +228,10 @@ export const MentorApplicationPage = () => {
       industriesWithSkills.map((item) => item.industry),
     );
     const step2Errors = getStep2Errors(skills);
-    const step3Errors = getStep3Errors(workExperiences);
+    const step3Errors = getStep3Errors(
+      generalExperience,
+      isWorkExperienceOpen ? workExperiences : [],
+    );
 
     setErrors({ ...step1Errors, ...step2Errors, ...step3Errors });
 
@@ -446,201 +470,259 @@ export const MentorApplicationPage = () => {
 
             {step === 3 && (
               <div className="mentor-application__step">
-                {workExperiences.map((item, index) => {
-                  const prefix = item.id;
+                <div className="mentor-application__field">
+                  <label
+                    className="mentor-application__label"
+                    htmlFor="mentor-general-experience"
+                  >
+                    Укажите опыт
+                  </label>
 
-                  return (
-                    <div
-                      key={item.id}
-                      className={`mentor-application__experience${
-                        workExperiences.length > 1
-                          ? " mentor-application__experience--multiple"
-                          : ""
-                      }`}
-                    >
-                      {workExperiences.length > 1 && (
-                        <div className="mentor-application__experience-head">
-                          <span className="mentor-application__experience-title">
-                            Место работы {index + 1}
-                          </span>
-                          <button
-                            type="button"
-                            className="mentor-application__experience-remove"
-                            onClick={() => handleRemoveWorkExperience(item.id)}
-                          >
-                            Удалить
-                          </button>
-                        </div>
-                      )}
+                  <TextArea
+                    id="mentor-general-experience"
+                    className="mentor-application__textarea"
+                    value={generalExperience}
+                    ariaLabel="Укажите опыт"
+                    placeholder="Расскажите об опыте, обучении, курсах или проектах по направлению..."
+                    onChange={(value) => {
+                      setGeneralExperience(value);
+                      clearError("generalExperience");
+                    }}
+                  />
 
-                      <div className="mentor-application__field">
-                        <label
-                          className="mentor-application__label"
-                          htmlFor={`${prefix}-company`}
-                        >
-                          Укажите место работы
-                        </label>
+                  {errors.generalExperience && (
+                    <span className="mentor-application__error">
+                      {errors.generalExperience}
+                    </span>
+                  )}
+                </div>
 
-                        <input
-                          id={`${prefix}-company`}
-                          type="text"
-                          className="mentor-application__input"
-                          value={item.company}
-                          placeholder="Например: Яндекс"
-                          onChange={(event) =>
-                            updateWorkExperience(
-                              item.id,
-                              { company: event.target.value },
-                              `${prefix}.company`,
-                            )
-                          }
-                        />
-
-                        {errors[`${prefix}.company`] && (
-                          <span className="mentor-application__error">
-                            {errors[`${prefix}.company`]}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="mentor-application__field">
-                        <span className="mentor-application__label">
-                          Укажите период
-                        </span>
-
-                        <div className="mentor-application__period">
-                          <label className="mentor-application__period-field">
-                            <span className="mentor-application__period-label">
-                              Начало работы
-                            </span>
-                            <input
-                              type="month"
-                              className="mentor-application__input"
-                              value={item.startDate}
-                              max={currentMonth}
-                              onChange={(event) =>
-                                updateWorkExperience(
-                                  item.id,
-                                  { startDate: event.target.value },
-                                  `${prefix}.startDate`,
-                                )
-                              }
-                            />
-                          </label>
-
-                          <label className="mentor-application__period-field">
-                            <span className="mentor-application__period-label">
-                              Конец работы
-                            </span>
-                            <input
-                              type="month"
-                              className="mentor-application__input"
-                              value={item.endDate}
-                              min={item.startDate || undefined}
-                              max={currentMonth}
-                              disabled={item.isCurrentJob}
-                              onChange={(event) =>
-                                updateWorkExperience(
-                                  item.id,
-                                  { endDate: event.target.value },
-                                  `${prefix}.endDate`,
-                                )
-                              }
-                            />
-                          </label>
-
-                          <label className="mentor-application__checkbox">
-                            <input
-                              type="checkbox"
-                              checked={item.isCurrentJob}
-                              onChange={(event) => {
-                                const isCurrentJob = event.target.checked;
-
-                                updateWorkExperience(
-                                  item.id,
-                                  {
-                                    isCurrentJob,
-                                    ...(isCurrentJob ? { endDate: "" } : {}),
-                                  },
-                                  `${prefix}.endDate`,
-                                );
-                              }}
-                            />
-                            Работаю сейчас
-                          </label>
-                        </div>
-
-                        {(errors[`${prefix}.startDate`] ||
-                          errors[`${prefix}.endDate`]) && (
-                          <span className="mentor-application__error">
-                            {errors[`${prefix}.startDate`] ??
-                              errors[`${prefix}.endDate`]}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="mentor-application__field">
-                        <label
-                          className="mentor-application__label"
-                          htmlFor={`${prefix}-position`}
-                        >
-                          Укажите должность
-                        </label>
-
-                        <input
-                          id={`${prefix}-position`}
-                          type="text"
-                          className="mentor-application__input"
-                          value={item.position}
-                          placeholder="Например: Senior Frontend Developer"
-                          onChange={(event) =>
-                            updateWorkExperience(
-                              item.id,
-                              { position: event.target.value },
-                              `${prefix}.position`,
-                            )
-                          }
-                        />
-
-                        {errors[`${prefix}.position`] && (
-                          <span className="mentor-application__error">
-                            {errors[`${prefix}.position`]}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="mentor-application__field">
-                        <label
-                          className="mentor-application__label"
-                          htmlFor={`${prefix}-experience`}
-                        >
-                          Опишите опыт и чем занимались
-                        </label>
-
-                        <TextArea
-                          id={`${prefix}-experience`}
-                          className="mentor-application__textarea"
-                          value={item.experience}
-                          ariaLabel="Опишите опыт и чем занимались"
-                          placeholder="Введите текст..."
-                          onChange={(value) =>
-                            updateWorkExperience(item.id, {
-                              experience: value,
-                            })
-                          }
-                        />
-                      </div>
+                <div className="mentor-application__work-section">
+                  <div className="mentor-application__work-head">
+                    <div>
+                      <span className="mentor-application__label">
+                        Места работы
+                      </span>
+                      <DescriptionElem className="mentor-application__hint">
+                        Если у вас имеется опыт работы, укажите его здесь.
+                      </DescriptionElem>
                     </div>
-                  );
-                })}
 
-                <button
-                  type="button"
-                  className="mentor-application__add-experience"
-                  onClick={handleAddWorkExperience}
-                >
-                  + Добавить ещё место работы
-                </button>
+                    <button
+                      type="button"
+                      className="mentor-application__toggle-experience"
+                      onClick={handleToggleWorkExperience}
+                    >
+                      {isWorkExperienceOpen
+                        ? "Скрыть"
+                        : "Добавить место работы"}
+                    </button>
+                  </div>
+
+                  {isWorkExperienceOpen && (
+                    <>
+                      {workExperiences.map((item, index) => {
+                        const prefix = item.id;
+
+                        return (
+                          <div
+                            key={item.id}
+                            className={`mentor-application__experience${
+                              workExperiences.length > 1
+                                ? " mentor-application__experience--multiple"
+                                : ""
+                            }`}
+                          >
+                            {workExperiences.length > 1 && (
+                              <div className="mentor-application__experience-head">
+                                <span className="mentor-application__experience-title">
+                                  Место работы {index + 1}
+                                </span>
+                                <button
+                                  type="button"
+                                  className="mentor-application__experience-remove"
+                                  onClick={() =>
+                                    handleRemoveWorkExperience(item.id)
+                                  }
+                                >
+                                  Удалить
+                                </button>
+                              </div>
+                            )}
+
+                            <div className="mentor-application__field">
+                              <label
+                                className="mentor-application__label"
+                                htmlFor={`${prefix}-company`}
+                              >
+                                Укажите место работы
+                              </label>
+
+                              <input
+                                id={`${prefix}-company`}
+                                type="text"
+                                className="mentor-application__input"
+                                value={item.company}
+                                placeholder="Например: Яндекс"
+                                onChange={(event) =>
+                                  updateWorkExperience(
+                                    item.id,
+                                    { company: event.target.value },
+                                    `${prefix}.company`,
+                                  )
+                                }
+                              />
+
+                              {errors[`${prefix}.company`] && (
+                                <span className="mentor-application__error">
+                                  {errors[`${prefix}.company`]}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="mentor-application__field">
+                              <span className="mentor-application__label">
+                                Укажите период
+                              </span>
+
+                              <div className="mentor-application__period">
+                                <label className="mentor-application__period-field">
+                                  <span className="mentor-application__period-label">
+                                    Начало работы
+                                  </span>
+                                  <input
+                                    type="month"
+                                    className="mentor-application__input"
+                                    value={item.startDate}
+                                    max={currentMonth}
+                                    onChange={(event) =>
+                                      updateWorkExperience(
+                                        item.id,
+                                        { startDate: event.target.value },
+                                        `${prefix}.startDate`,
+                                      )
+                                    }
+                                  />
+                                </label>
+
+                                <label className="mentor-application__period-field">
+                                  <span className="mentor-application__period-label">
+                                    Конец работы
+                                  </span>
+                                  <input
+                                    type="month"
+                                    className="mentor-application__input"
+                                    value={item.endDate}
+                                    min={item.startDate || undefined}
+                                    max={currentMonth}
+                                    disabled={item.isCurrentJob}
+                                    onChange={(event) =>
+                                      updateWorkExperience(
+                                        item.id,
+                                        { endDate: event.target.value },
+                                        `${prefix}.endDate`,
+                                      )
+                                    }
+                                  />
+                                </label>
+
+                                <label className="mentor-application__checkbox">
+                                  <input
+                                    type="checkbox"
+                                    checked={item.isCurrentJob}
+                                    onChange={(event) => {
+                                      const isCurrentJob = event.target.checked;
+
+                                      updateWorkExperience(
+                                        item.id,
+                                        {
+                                          isCurrentJob,
+                                          ...(isCurrentJob
+                                            ? { endDate: "" }
+                                            : {}),
+                                        },
+                                        `${prefix}.endDate`,
+                                      );
+                                    }}
+                                  />
+                                  Работаю сейчас
+                                </label>
+                              </div>
+
+                              {(errors[`${prefix}.startDate`] ||
+                                errors[`${prefix}.endDate`]) && (
+                                <span className="mentor-application__error">
+                                  {errors[`${prefix}.startDate`] ??
+                                    errors[`${prefix}.endDate`]}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="mentor-application__field">
+                              <label
+                                className="mentor-application__label"
+                                htmlFor={`${prefix}-position`}
+                              >
+                                Укажите должность
+                              </label>
+
+                              <input
+                                id={`${prefix}-position`}
+                                type="text"
+                                className="mentor-application__input"
+                                value={item.position}
+                                placeholder="Например: Senior Frontend Developer"
+                                onChange={(event) =>
+                                  updateWorkExperience(
+                                    item.id,
+                                    { position: event.target.value },
+                                    `${prefix}.position`,
+                                  )
+                                }
+                              />
+
+                              {errors[`${prefix}.position`] && (
+                                <span className="mentor-application__error">
+                                  {errors[`${prefix}.position`]}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="mentor-application__field">
+                              <label
+                                className="mentor-application__label"
+                                htmlFor={`${prefix}-experience`}
+                              >
+                                Опишите опыт и чем занимались
+                              </label>
+
+                              <TextArea
+                                id={`${prefix}-experience`}
+                                className="mentor-application__textarea"
+                                value={item.experience}
+                                ariaLabel="Опишите опыт и чем занимались"
+                                placeholder="Введите текст..."
+                                onChange={(value) =>
+                                  updateWorkExperience(item.id, {
+                                    experience: value,
+                                  })
+                                }
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+
+                      <button
+                        type="button"
+                        className="mentor-application__add-experience"
+                        onClick={handleAddWorkExperience}
+                      >
+                        + Добавить ещё место работы
+                      </button>
+                    </>
+                  )}
+                </div>
 
                 <div className="mentor-application__field">
                   <input

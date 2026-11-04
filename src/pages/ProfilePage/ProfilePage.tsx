@@ -4,6 +4,7 @@ import { useForm, useWatch } from "react-hook-form";
 import {
   RiCheckLine,
   RiCloseLine,
+  RiFileList3Line,
   RiInformationLine,
   RiPencilLine,
   RiSettings3Line,
@@ -33,11 +34,14 @@ import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
 import { BECOME_EXPERT_STEPS } from "../../data/BecomeExpertData";
 import {
+  deleteMenteeRequest,
+  getMenteeRequests,
+  type MenteeRequest,
+} from "../../data/MenteeRequestsData";
+import {
   PROFILE_MENTOR_REQUESTS,
-  PROFILE_PUBLIC_MOCK,
   type ProfileMentorRequestStatus,
 } from "../../data/ProfileData";
-import { PROFILE_REVIEWS } from "../../data/ReviewsData";
 import { useAuth } from "../../hooks/useAuth";
 import "./ProfilePage.scss";
 
@@ -51,6 +55,11 @@ const PROFILE_TABS = [
     id: "mentorship",
     label: "Менторство",
     icon: RiUserStarLine,
+  },
+  {
+    id: "requests",
+    label: "Мои заявки",
+    icon: RiFileList3Line,
   },
   {
     id: "settings",
@@ -121,24 +130,72 @@ const MENTOR_REQUEST_STATUS_LABELS: Record<ProfileMentorRequestStatus, string> =
     rejected: "Отклонено",
   };
 
-// Демо-значения для полей, которые пока нельзя изменить.
-// Email будет редактироваться отдельно позже, дата рождения — только readOnly.
-const PROFILE_READONLY_VALUES = {
-  date: "2000-01-01",
-  email: "skipper@mail.com",
-} as const;
-
+// Email и дата рождения пока доступны только для чтения.
 const getProfileValues = (
   user: User | null,
   acceptingNewClients = true,
 ): ProfileForm => ({
   name: user?.name ?? "",
   surname: user?.last_name ?? "",
-  date: user?.date_of_birth || PROFILE_READONLY_VALUES.date,
-  email: PROFILE_READONLY_VALUES.email,
+  date: user?.date_of_birth ?? "",
+  email: user?.email ?? "",
   phone: user?.phone_number ?? "",
   acceptingNewClients,
 });
+
+const hasProfileFieldValue = (
+  user: User | null,
+  field: keyof ProfileForm,
+): boolean => {
+  switch (field) {
+    case "name":
+      return Boolean(user?.name.trim());
+    case "surname":
+      return Boolean(user?.last_name.trim());
+    case "date":
+      return Boolean(user?.date_of_birth);
+    case "email":
+      return Boolean(user?.email.trim());
+    case "phone":
+      return true;
+    default:
+      return true;
+  }
+};
+
+const formatRequestDate = (value: string): string =>
+  new Intl.DateTimeFormat("ru-RU", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(new Date(value));
+
+const formatBudget = (request: MenteeRequest): string => {
+  if (
+    request.budgetUnknown ||
+    (request.budgetFrom == null && request.budgetTo == null)
+  ) {
+    return "Затрудняюсь указать";
+  }
+
+  const formatter = new Intl.NumberFormat("ru-RU", {
+    style: "currency",
+    currency: "RUB",
+    maximumFractionDigits: 0,
+  });
+
+  if (request.budgetFrom != null && request.budgetTo != null) {
+    return `${formatter.format(request.budgetFrom)} — ${formatter.format(
+      request.budgetTo,
+    )}`;
+  }
+
+  if (request.budgetFrom != null) {
+    return `от ${formatter.format(request.budgetFrom)}`;
+  }
+
+  return `до ${formatter.format(request.budgetTo ?? 0)}`;
+};
 
 const getProfilePatch = (
   user: User | null,
@@ -217,11 +274,18 @@ export const ProfilePage = () => {
   const location = useLocation();
   const initialTab = (location.state as ProfileLocationState | null)
     ?.profileTab;
-  const [activeTab, setActiveTab] = useState<ProfileTab>(
-    initialTab === "mentorship" ? "mentorship" : "overview",
-  );
+  const [activeTab, setActiveTab] = useState<ProfileTab>(() => {
+    if (initialTab && PROFILE_TABS.some(({ id }) => id === initialTab)) {
+      return initialTab;
+    }
+
+    return "overview";
+  });
   const [avatarOverride, setAvatarOverride] = useState<string | null>(null);
   const [mentorRequests, setMentorRequests] = useState(PROFILE_MENTOR_REQUESTS);
+  const [menteeRequests, setMenteeRequests] = useState<MenteeRequest[]>(() =>
+    user ? getMenteeRequests(user.id) : [],
+  );
   const [acceptingNewClients, setAcceptingNewClients] = useState(true);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -239,6 +303,9 @@ export const ProfilePage = () => {
   });
 
   const phoneValue = useWatch({ control, name: "phone" });
+  const visibleProfileFields = PROFILE_FIELDS.filter(({ name }) =>
+    hasProfileFieldValue(user, name),
+  );
 
   useEffect(() => {
     reset((values) => getProfileValues(user, values.acceptingNewClients));
@@ -252,13 +319,11 @@ export const ProfilePage = () => {
   }, [avatarOverride]);
 
   const publicProfile: PublicProfile = {
-    ...PROFILE_PUBLIC_MOCK,
-    mentor_profile: PROFILE_PUBLIC_MOCK.mentor_profile
-      ? {
-          ...PROFILE_PUBLIC_MOCK.mentor_profile,
-          accepting_new_clients: acceptingNewClients,
-        }
-      : PROFILE_PUBLIC_MOCK.mentor_profile,
+    id: user?.id ?? 0,
+    name: user?.name ?? "",
+    last_name: user?.last_name ?? "",
+    avatar_url: user?.avatar_url ?? null,
+    mentor_profile: null,
   };
 
   const authName = [user?.name, user?.last_name].filter(Boolean).join(" ");
@@ -364,6 +429,26 @@ export const ProfilePage = () => {
     toast.success("Заявка удалена (демо-режим)");
   };
 
+  const handleEditMenteeRequest = (requestId: string) => {
+    navigate(ROUTES.editRequest(requestId));
+  };
+
+  const handleDeleteMenteeRequest = (requestId: string) => {
+    if (!user) return;
+
+    if (!window.confirm("Удалить заявку?")) return;
+
+    deleteMenteeRequest(user.id, requestId);
+    setMenteeRequests((prev) =>
+      prev.filter((request) => request.id !== requestId),
+    );
+    toast.success("Заявка удалена");
+  };
+
+  const handleBecomeMentor = () => {
+    navigate(ROUTES.mentorApplication);
+  };
+
   return (
     <div className="profile">
       <div className="container">
@@ -402,11 +487,11 @@ export const ProfilePage = () => {
             {activeTab === "overview" && (
               <ProfileOverview
                 profile={publicProfile}
-                reviews={PROFILE_REVIEWS}
                 displayName={displayName}
                 avatarSrc={avatarPreview}
                 onAvatarChange={() => fileInputRef.current?.click()}
                 onAvatarDelete={handleDeleteAvatar}
+                onBecomeMentor={handleBecomeMentor}
               />
             )}
 
@@ -529,6 +614,107 @@ export const ProfilePage = () => {
               </div>
             )}
 
+            {activeTab === "requests" && (
+              <div className="profile-tab-content">
+                <div className="profile-page-head profile-page-head--with-action">
+                  <TitleElem level={1} className="profile-page-head__title">
+                    Мои заявки
+                  </TitleElem>
+
+                  <button
+                    type="button"
+                    className="profile-page-head__action"
+                    onClick={() => navigate(ROUTES.createRequest)}
+                  >
+                    Создать заявку
+                  </button>
+                </div>
+
+                {menteeRequests.length === 0 ? (
+                  <section className="profile-block mentee-requests__empty">
+                    <TitleElem level={2} className="profile-block__title">
+                      Заявок пока нет
+                    </TitleElem>
+
+                    <DescriptionElem className="mentee-requests__empty-text">
+                      Создайте заявку — менторы с подходящим опытом смогут
+                      откликнуться на вашу задачу.
+                    </DescriptionElem>
+                  </section>
+                ) : (
+                  <div className="mentee-requests">
+                    {menteeRequests.map((request) => (
+                      <article className="mentee-request" key={request.id}>
+                        <div className="mentee-request__head">
+                          <div className="mentee-request__heading">
+                            <TitleElem
+                              level={3}
+                              className="mentee-request__title"
+                            >
+                              {request.title}
+                            </TitleElem>
+                            <DescriptionElem className="mentee-request__industry">
+                              {request.industry}
+                            </DescriptionElem>
+                          </div>
+
+                          {request.deadline && (
+                            <span className="mentee-request__deadline">
+                              Актуальна до {formatRequestDate(request.deadline)}
+                            </span>
+                          )}
+                        </div>
+
+                        {request.skills.length > 0 && (
+                          <ul className="mentee-request__skills">
+                            {request.skills.map((skill) => (
+                              <li className="mentee-request__skill" key={skill}>
+                                {skill}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                        <DescriptionElem className="mentee-request__description">
+                          {request.description}
+                        </DescriptionElem>
+
+                        <span className="mentee-request__budget">
+                          Бюджет: {formatBudget(request)}
+                        </span>
+
+                        <span className="mentee-request__created">
+                          Создана {formatRequestDate(request.createdAt)}
+                        </span>
+
+                        <div className="mentee-request__actions">
+                          <button
+                            type="button"
+                            className="mentee-request__action mentee-request__action--edit"
+                            onClick={() => handleEditMenteeRequest(request.id)}
+                          >
+                            <RiPencilLine size={16} aria-hidden="true" />
+                            Редактировать
+                          </button>
+
+                          <button
+                            type="button"
+                            className="mentee-request__action mentee-request__action--delete"
+                            onClick={() =>
+                              handleDeleteMenteeRequest(request.id)
+                            }
+                          >
+                            <RiCloseLine size={16} aria-hidden="true" />
+                            Удалить
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             {activeTab === "settings" && (
               <div className="profile-tab-content">
                 <div className="profile-page-head">
@@ -547,7 +733,7 @@ export const ProfilePage = () => {
                     noValidate
                   >
                     <div className="profile-form__fields">
-                      {PROFILE_FIELDS.map(
+                      {visibleProfileFields.map(
                         ({
                           name,
                           label,

@@ -33,6 +33,7 @@ type ProfileOverviewProps = {
   onAvatarChange?: () => void;
   onAvatarDelete?: () => void;
   onWriteClick?: () => void;
+  onBecomeMentor?: () => void;
 };
 
 const formatLastSeenDate = (value?: string | null): string | null => {
@@ -224,6 +225,7 @@ export const ProfileOverview = ({
   onAvatarChange,
   onAvatarDelete,
   onWriteClick,
+  onBecomeMentor,
 }: ProfileOverviewProps) => {
   const {
     isOpen: isAvatarMenuOpen,
@@ -398,8 +400,10 @@ export const ProfileOverview = ({
   const isAvatarEditable = !isGuest && typeof onAvatarChange === "function";
   const hasWriteButton = isGuest && typeof onWriteClick === "function";
   const hasMeta = completedWorks != null || Boolean(lastSeenDate);
+  const isEmptyProfile = !mentorProfile;
   const cardClassName = [
     "profile-card",
+    isEmptyProfile && "profile-card--empty",
     !hasWriteButton && "profile-card--no-write",
     !hasMeta && "profile-card--no-meta",
     !hasWriteButton && !hasMeta && "profile-card--no-footer",
@@ -604,6 +608,31 @@ export const ProfileOverview = ({
           </button>
         )}
       </article>
+
+      {!isGuest && isEmptyProfile && onBecomeMentor && (
+        <section
+          className="profile-block profile-onboarding"
+          aria-label="Стать ментором"
+        >
+          <div className="profile-onboarding__content">
+            <TitleElem level={2} className="profile-block__title">
+              Вы сейчас менти
+            </TitleElem>
+
+            <DescriptionElem className="profile-onboarding__text">
+              Хотите зарабатывать на своих знаниях и консультациях?
+            </DescriptionElem>
+          </div>
+
+          <button
+            type="button"
+            className="profile-onboarding__btn"
+            onClick={onBecomeMentor}
+          >
+            Стать ментором
+          </button>
+        </section>
+      )}
 
       {hasProfileDetails && (
         <div className="profile-block profile-details">

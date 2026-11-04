@@ -13,6 +13,7 @@ export type MentorApplicationDraft = {
   industry: string;
   birthDate: string;
   skills: string[];
+  generalExperience?: string;
   workExperiences: WorkExperienceValues[];
   fileName?: string;
 };

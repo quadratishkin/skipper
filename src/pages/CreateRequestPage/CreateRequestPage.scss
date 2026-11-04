@@ -1,3 +1,4 @@
+@use "../../global/mixins" as *;
 @use "../../global/variables" as *;
 
 .create-request {
@@ -22,11 +23,17 @@
   &__form {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 18px;
     padding: 24px;
     background-color: $white;
     border: 1px solid $border-bottom-header;
     border-radius: 16px;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
 
   &__label {
@@ -35,8 +42,188 @@
     color: $black;
   }
 
+  &__input {
+    width: 100%;
+    padding: 11px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    color: $input-text-color;
+    background-color: $white;
+    border: 1px solid $input-field-border-color;
+    border-radius: 8px;
+
+    &::placeholder {
+      color: $input-placeholder-color;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 1px;
+      border-color: $hero-accent;
+    }
+
+    &:disabled {
+      color: $color-disabled;
+      background-color: $color-surface-muted;
+      cursor: not-allowed;
+    }
+
+    &[aria-invalid="true"] {
+      border-color: $input-field-error-border-color;
+      background-color: $input-field-error-bc;
+    }
+  }
+
+  &__deadline-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+
+    .create-request__input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__checkbox {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    line-height: 18px;
+    color: $black;
+    white-space: nowrap;
+    cursor: pointer;
+
+    input {
+      width: 18px;
+      height: 18px;
+      accent-color: $hero-accent;
+      cursor: pointer;
+    }
+  }
+
+  &__budget-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  &__budget-field {
+    display: flex;
+    flex: 1 1 160px;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  &__budget-label {
+    font-size: 12px;
+    line-height: 16px;
+    color: $color-text-muted;
+  }
+
+  &__budget-row .create-request__checkbox {
+    align-self: center;
+    margin-top: 18px;
+  }
+
+  @include vp-560 {
+    &__deadline-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    &__checkbox {
+      white-space: normal;
+    }
+
+    &__budget-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    &__budget-field {
+      flex: none;
+    }
+
+    &__budget-row .create-request__checkbox {
+      align-self: flex-start;
+      margin-top: 0;
+    }
+  }
+
   &__textarea {
     height: 160px;
+  }
+
+  &__add-skill {
+    align-self: flex-start;
+    padding: 0;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: $hero-accent;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+
+    &:hover {
+      color: $hero-accent-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px 7px 12px;
+    font-size: 14px;
+    line-height: 1.3;
+    color: $color-error-text;
+    background-color: $color-error-soft;
+    border-radius: 999px;
+  }
+
+  &__chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  &__hint {
+    font-size: 12px;
+    line-height: 16px;
+    color: $color-text-muted;
+  }
+
+  &__error {
+    font-size: 12px;
+    line-height: 16px;
+    color: $error-color;
   }
 
   &__actions {
@@ -56,7 +243,7 @@
     border-radius: 10px;
     cursor: pointer;
 
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: $hero-accent-hover;
     }
 
@@ -64,10 +251,15 @@
       outline: 2px solid $hero-accent;
       outline-offset: 3px;
     }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
   }
 
   &__note {
-    margin: 14px 0 0;
+    margin: 0;
     font-size: 13px;
     color: $color-text-muted;
   }
