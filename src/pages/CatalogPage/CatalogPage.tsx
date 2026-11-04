@@ -24,7 +24,6 @@ import type { SortOption } from "../../components/SortSelect/types";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { FILTER_GROUPS, TOP_FILTER_GROUPS } from "../../data/FilterGroupsData";
-import { MOCK_MENTORS, USE_MOCK_MENTORS } from "../../data/MentorsData";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import type { Mentor } from "../../types/mentor";
 
@@ -74,10 +73,8 @@ export const CatalogPage = () => {
   const [visibleMentorsCount, setVisibleMentorsCount] =
     useState(MENTORS_PAGE_SIZE);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [mentors, setMentors] = useState<Mentor[]>(() =>
-    USE_MOCK_MENTORS ? MOCK_MENTORS : [],
-  );
-  const [isMentorsLoading, setIsMentorsLoading] = useState(!USE_MOCK_MENTORS);
+  const [mentors, setMentors] = useState<Mentor[]>([]);
+  const [isMentorsLoading, setIsMentorsLoading] = useState(true);
   const [mentorsError, setMentorsError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [isScrollTopVisible, setIsScrollTopVisible] = useState(
@@ -91,17 +88,6 @@ export const CatalogPage = () => {
 
     const loadMentors = async () => {
       setMentorsError(null);
-
-      if (USE_MOCK_MENTORS) {
-        if (!isCancelled) {
-          setMentors(MOCK_MENTORS);
-          setVisibleMentorsCount(MENTORS_PAGE_SIZE);
-          setIsMentorsLoading(false);
-        }
-
-        return;
-      }
-
       setIsMentorsLoading(true);
 
       try {

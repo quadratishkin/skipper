@@ -9,8 +9,8 @@ import {
 } from "../../api/profile";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { getMentorPublicProfile } from "../../data/MentorProfileData";
-import { getMockMentorById, USE_MOCK_MENTORS } from "../../data/MentorsData";
 import { getMentorReviews } from "../../data/ReviewsData";
+import { getMockMentorById, USE_MOCKS } from "../../mocks";
 import { ProfileOverview } from "../../modules/ProfileOverview";
 import "../ProfilePage/ProfilePage.scss";
 import "./MentorPage.scss";
@@ -19,14 +19,14 @@ export const MentorPage = () => {
   const { mentorId } = useParams();
   const profileId = Number(mentorId);
   const isValidProfileId =
-    !USE_MOCK_MENTORS && Number.isInteger(profileId) && profileId > 0;
+    !USE_MOCKS && Number.isInteger(profileId) && profileId > 0;
   const [apiProfile, setApiProfile] = useState<PublicProfile | null>(null);
   const [isLoading, setIsLoading] = useState(isValidProfileId);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const mockMentor = USE_MOCK_MENTORS ? getMockMentorById(mentorId) : null;
+  const mockMentor = USE_MOCKS ? getMockMentorById(mentorId) : null;
   const profile =
-    USE_MOCK_MENTORS && mockMentor
+    USE_MOCKS && mockMentor
       ? getMentorPublicProfile(mockMentor)
       : isValidProfileId
         ? apiProfile
@@ -110,9 +110,7 @@ export const MentorPage = () => {
               key={profile.id}
               profile={profile}
               reviews={
-                USE_MOCK_MENTORS && mockMentor
-                  ? getMentorReviews(mockMentor.id)
-                  : []
+                USE_MOCKS && mockMentor ? getMentorReviews(mockMentor.id) : []
               }
               isGuest
               onWriteClick={() =>

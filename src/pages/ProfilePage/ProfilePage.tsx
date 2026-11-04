@@ -4,6 +4,7 @@ import { useForm, useWatch } from "react-hook-form";
 import {
   RiCheckLine,
   RiCloseLine,
+  RiComputerLine,
   RiFileList3Line,
   RiInformationLine,
   RiPencilLine,
@@ -45,6 +46,7 @@ import {
 import { useAuth } from "../../hooks/useAuth";
 import { MenteeRequestsTab } from "../../modules/MenteeRequests";
 import { ProfileOverview } from "../../modules/ProfileOverview";
+import { SessionsSection } from "../../modules/ProfileSessions";
 import "./ProfilePage.scss";
 
 const PROFILE_TABS = [
@@ -54,19 +56,24 @@ const PROFILE_TABS = [
     icon: RiUser3Line,
   },
   {
-    id: "mentorship",
-    label: "Менторство",
-    icon: RiUserStarLine,
-  },
-  {
     id: "requests",
     label: "Мои заявки",
     icon: RiFileList3Line,
   },
   {
+    id: "mentorship",
+    label: "Менторство",
+    icon: RiUserStarLine,
+  },
+  {
     id: "settings",
     label: "Личные данные",
     icon: RiSettings3Line,
+  },
+  {
+    id: "sessions",
+    label: "Устройства и сеансы",
+    icon: RiComputerLine,
   },
 ] as const;
 
@@ -442,6 +449,8 @@ export const ProfilePage = () => {
                     }`}
                     onClick={() => handleTabChange(id)}
                     aria-current={isActive ? "page" : undefined}
+                    aria-label={label}
+                    title={label}
                   >
                     <Icon size={18} aria-hidden="true" />
                     <span>{label}</span>
@@ -728,6 +737,8 @@ export const ProfilePage = () => {
                 </section>
               </div>
             )}
+
+            {activeTab === "sessions" && <SessionsSection />}
           </div>
         </div>
       </div>

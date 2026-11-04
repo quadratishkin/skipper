@@ -146,6 +146,22 @@
     }
   }
 
+  @include vp-768 {
+    &__nav {
+      gap: 4px;
+    }
+
+    &__item {
+      gap: 0;
+      min-height: 44px;
+      padding: 12px;
+
+      span {
+        display: none;
+      }
+    }
+  }
+
   @include vp-560 {
     &__item {
       flex-direction: column;

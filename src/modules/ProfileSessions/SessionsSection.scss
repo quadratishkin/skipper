@@ -1,0 +1,131 @@
+@use "../../global/mixins" as *;
+@use "../../global/variables" as *;
+
+.profile-sessions {
+  &__state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 22px 24px;
+    background-color: $white;
+    border: 1px solid $border-bottom-header;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 41, 0.04);
+  }
+
+  &__state-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: $color-text-muted;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+.session-card {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 22px 24px;
+  background-color: $white;
+  border: 1px solid $border-bottom-header;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 41, 0.04);
+
+  &--current {
+    border-color: $hero-example-border;
+    box-shadow: 0 4px 18px rgba(30, 79, 216, 0.08);
+  }
+
+  &__info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  &__device {
+    margin: 0;
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  &__current {
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    color: $color-success;
+    white-space: nowrap;
+    background-color: $color-success-bg;
+    border: 1px solid $color-success-border;
+    border-radius: 999px;
+  }
+
+  &__meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 24px;
+    margin: 0;
+  }
+
+  &__meta-item {
+    min-width: 0;
+  }
+
+  &__meta dt {
+    margin-bottom: 3px;
+    font-size: 12px;
+    line-height: 16px;
+    color: $color-text-muted;
+  }
+
+  &__meta dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $black;
+  }
+
+  &__action {
+    align-self: flex-end;
+    flex-shrink: 0;
+  }
+
+  @include vp-900 {
+    &__meta {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @include vp-768 {
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px;
+
+    &__action {
+      width: 100%;
+    }
+  }
+
+  @include vp-560 {
+    &__meta {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+}

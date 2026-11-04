@@ -2,6 +2,7 @@ import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
 import { getJson } from "./getJson";
 import type { PublicProfileReference, PublicProfileStats } from "./profile";
+import { MOCK_MENTORS, USE_MOCKS } from "../mocks";
 import type { Mentor } from "../types/mentor";
 
 export type MentorReference = PublicProfileReference;
@@ -41,6 +42,10 @@ export const getMentorsErrorMessage = (error: unknown): string => {
 };
 
 export const getMentors = async (): Promise<MentorListItem[]> => {
+  if (USE_MOCKS) {
+    return MOCK_MENTORS.map(mapMockMentorToList);
+  }
+
   const data = await getJson("/mentors", isMentorsResponse, {
     method: "GET",
     // Публичный endpoint, но cookies нужны для Basic Auth на dev-стенде
@@ -49,6 +54,30 @@ export const getMentors = async (): Promise<MentorListItem[]> => {
 
   return data.items;
 };
+
+const toMentorReference = (
+  name: string,
+  index: number,
+): PublicProfileReference => ({
+  id: index + 1,
+  name,
+});
+
+const mapMockMentorToList = (mentor: Mentor): MentorListItem => ({
+  id: Number(mentor.id),
+  name: mentor.firstName,
+  last_name: mentor.lastName,
+  avatar_url: mentor.avatar ?? null,
+  headline: mentor.industries[0] ?? null,
+  industries: mentor.industries.map(toMentorReference),
+  skills: mentor.skills.map(toMentorReference),
+  accepting_new_clients: true,
+  stats: {
+    completed_sessions_count: mentor.completedWorks,
+    reviews_count: 0,
+    rating_average: mentor.rating,
+  },
+});
 
 export const mapMentorListItem = (item: MentorListItem): Mentor => ({
   id: String(item.id),
