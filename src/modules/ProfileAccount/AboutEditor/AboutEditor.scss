@@ -1,0 +1,283 @@
+@use "../../../global/mixins" as *;
+@use "../../../global/variables" as *;
+
+.profile-about {
+  padding: 24px 28px;
+  background-color: $white;
+  border: 1px solid $border-bottom-header;
+  border-radius: 20px;
+  box-shadow: 0 4px 18px rgba(15, 23, 41, 0.05);
+
+  &__head {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  &__intro {
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0 0 8px;
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__label {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $black;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 11px 14px;
+    font-family: $font-family-base;
+    font-size: 15px;
+    line-height: 1.4;
+    color: $input-text-color;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+    border-radius: 10px;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &::placeholder {
+      color: $input-placeholder-color;
+    }
+
+    &:focus {
+      border-color: $hero-accent;
+      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
+    }
+  }
+
+  &__textarea {
+    min-height: 160px;
+  }
+
+  &__textarea-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  &__markdown-editor {
+    --md-editor-font-family: #{$font-family-base};
+    width: 100%;
+    overflow: hidden;
+    font-family: $font-family-base;
+    font-size: 15px;
+    letter-spacing: normal;
+    border-radius: 10px;
+    box-shadow: none;
+
+    .w-md-editor-text {
+      padding: 14px 16px;
+    }
+
+    .w-md-editor-toolbar {
+      flex-wrap: wrap;
+      padding: 6px;
+    }
+
+    .w-md-editor-toolbar li {
+      font-size: 16px;
+    }
+
+    .w-md-editor-toolbar li > button {
+      height: 28px;
+      padding: 6px;
+      border-radius: 6px;
+    }
+
+    .w-md-editor-toolbar li > button svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .w-md-editor-text,
+    .w-md-editor-text-pre > code,
+    .w-md-editor-text-input {
+      font-family: $font-family-base !important;
+      font-size: 15px !important;
+      line-height: 1.5 !important;
+      letter-spacing: normal !important;
+    }
+
+    .w-md-editor-text-input::placeholder {
+      color: $input-placeholder-color;
+      font-family: $font-family-base;
+      font-size: 15px;
+      letter-spacing: normal;
+      opacity: 1;
+      -webkit-text-fill-color: $input-placeholder-color;
+    }
+  }
+
+  &__upload {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 10;
+    min-width: 120px;
+    padding: 10px 16px;
+    font-size: 14px;
+    line-height: 20px;
+    border-radius: 8px;
+  }
+
+  &__switch {
+    display: inline-flex;
+    gap: 12px;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    cursor: pointer;
+  }
+
+  &__switch-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  &__switch-control {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: $white;
+    background-color: $white;
+    border: 1px solid $color-switch-border;
+    border-radius: 6px;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      margin-top: -2px;
+      border-right: 2px solid $white;
+      border-bottom: 2px solid $white;
+      opacity: 0;
+      transform: rotate(45deg) scale(0.8);
+      transition:
+        opacity 0.15s ease,
+        transform 0.15s ease;
+    }
+  }
+
+  &__switch-input:checked + &__switch-control {
+    background-color: $hero-accent;
+    border-color: $hero-accent;
+
+    &::after {
+      opacity: 1;
+      transform: rotate(45deg) scale(1);
+    }
+  }
+
+  &__switch-input:focus-visible + &__switch-control {
+    outline: 2px solid $hero-accent;
+    outline-offset: 2px;
+  }
+
+  &__switch-text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $black;
+  }
+
+  &__switch-info {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: $color-text-muted;
+    cursor: default;
+
+    svg {
+      display: block;
+    }
+  }
+
+  &__state {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+    margin: 0;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: $color-text-muted;
+    background-color: $color-surface-muted;
+    border-radius: 12px;
+  }
+
+  &__error {
+    font-size: 13px;
+    line-height: 18px;
+    color: $error-color;
+  }
+
+  @include vp-768 {
+    padding: 20px;
+
+    &__head {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    &__actions {
+      width: 100%;
+    }
+
+    &__actions .form-button {
+      flex: 1;
+    }
+  }
+
+  @include vp-560 {
+    &__actions {
+      flex-direction: column;
+    }
+
+    &__actions .form-button {
+      width: 100%;
+    }
+  }
+}

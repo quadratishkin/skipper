@@ -1,8 +1,6 @@
 import { ApiError } from "./ApiError";
-import { API_URL } from "./consts";
+import { API_URL, INVALID_RESPONSE_MESSAGE } from "./consts";
 import { validateResponse } from "./validateResponse";
-
-const INVALID_RESPONSE_MESSAGE = "Сервер вернул некорректный ответ";
 
 type JsonGuard<T> = (value: unknown) => value is T;
 

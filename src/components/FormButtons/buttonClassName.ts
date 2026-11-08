@@ -1,4 +1,4 @@
-type ButtonVariant = "primary" | "secondary" | "edit" | "delete";
+import type { ButtonVariant } from "./types";
 
 export const getButtonClassName = (
   variant: ButtonVariant,

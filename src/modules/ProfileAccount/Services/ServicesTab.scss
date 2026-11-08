@@ -1,0 +1,38 @@
+@use "../../../global/mixins" as *;
+@use "../../../global/variables" as *;
+
+.profile-services-page {
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+
+    @include vp-768 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__empty {
+    margin-top: 0;
+  }
+
+  &__empty-text {
+    max-width: 620px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: $color-text-muted;
+  }
+
+  @include vp-768 {
+    .profile-page-head--with-action {
+      align-items: flex-start;
+    }
+  }
+
+  @include vp-560 {
+    .profile-page-head--with-action .form-button {
+      width: 100%;
+    }
+  }
+}

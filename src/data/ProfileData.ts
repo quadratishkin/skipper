@@ -7,11 +7,11 @@ import type { PublicProfile } from "../api/profile";
 
 export type ProfileMentorRequestStatus = "pending" | "approved" | "rejected";
 
-interface ProfileMentorRequest {
+type ProfileMentorRequest = {
   id: number;
   industry: string;
   status: ProfileMentorRequestStatus;
-}
+};
 
 // Мок ответа GET /user/profile/{id}. Структура совпадает с публичным API.
 export const PROFILE_PUBLIC_MOCK: PublicProfile = {

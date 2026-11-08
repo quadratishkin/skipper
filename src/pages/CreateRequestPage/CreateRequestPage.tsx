@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { RiCloseLine } from "react-icons/ri";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
@@ -9,8 +8,10 @@ import {
   createRequestSchema,
   type CreateRequestForm,
 } from "./createRequestSchema";
-import { Autocomplete } from "../../components/Autocomplete/Autocomplete";
 import { ExtraButton, MainActiveButton } from "../../components/FormButtons";
+import { FormField } from "../../components/FormField/FormField";
+import { IndustrySelect } from "../../components/IndustrySelect/IndustrySelect";
+import { SkillSelect } from "../../components/SkillSelect/SkillSelect";
 import { TextArea } from "../../components/TextArea/TextArea";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
@@ -68,42 +69,10 @@ export const CreateRequestPage = () => {
   const [skillQuery, setSkillQuery] = useState("");
   const industry = useWatch({ control, name: "industry" });
   const budgetUnknown = useWatch({ control, name: "budgetUnknown" });
-  const industryOptions = INDUSTRIES_WITH_SKILLS.map((item) => item.industry);
   const selectedIndustry = INDUSTRIES_WITH_SKILLS.find(
     (item) => item.industry.toLowerCase() === industry.trim().toLowerCase(),
   );
   const availableSkills = selectedIndustry?.skills ?? [];
-  const normalizedSkillQuery = skillQuery.trim();
-  const canCreateCustomSkill =
-    normalizedSkillQuery.length > 0 &&
-    !availableSkills.some(
-      (skill) => skill.toLowerCase() === normalizedSkillQuery.toLowerCase(),
-    ) &&
-    !selectedSkills.some(
-      (skill) => skill.toLowerCase() === normalizedSkillQuery.toLowerCase(),
-    );
-
-  const handleAddSkill = (skill: string) => {
-    const normalizedSkill = skill.trim();
-
-    if (!normalizedSkill) return;
-
-    if (
-      selectedSkills.some(
-        (item) => item.toLowerCase() === normalizedSkill.toLowerCase(),
-      )
-    ) {
-      setSkillQuery("");
-      return;
-    }
-
-    setSelectedSkills((prev) => [...prev, normalizedSkill]);
-    setSkillQuery("");
-  };
-
-  const handleRemoveSkill = (skill: string) => {
-    setSelectedSkills((prev) => prev.filter((item) => item !== skill));
-  };
 
   const onSubmit = (values: CreateRequestForm) => {
     if (!user) return;
@@ -179,10 +148,16 @@ export const CreateRequestPage = () => {
             onSubmit={handleSubmit(onSubmit)}
             noValidate
           >
-            <div className="create-request__field">
-              <label className="create-request__label" htmlFor="request-title">
-                Название заявки <span aria-hidden="true">*</span>
-              </label>
+            <FormField
+              label="Название заявки"
+              htmlFor="request-title"
+              className="create-request__field"
+              labelClassName="create-request__label"
+              error={errors.title?.message}
+              errorClassName="create-request__error"
+              errorId="request-title-error"
+              required
+            >
               <input
                 id="request-title"
                 type="text"
@@ -194,99 +169,57 @@ export const CreateRequestPage = () => {
                 }
                 {...register("title")}
               />
-              {errors.title && (
-                <span
-                  id="request-title-error"
-                  className="create-request__error"
-                >
-                  {errors.title.message}
-                </span>
-              )}
-            </div>
+            </FormField>
 
-            <div className="create-request__field">
-              <label
-                className="create-request__label"
-                htmlFor="request-industry"
-              >
-                Отрасль / направление <span aria-hidden="true">*</span>
-              </label>
+            <FormField
+              label="Отрасль / направление"
+              htmlFor="request-industry"
+              className="create-request__field"
+              labelClassName="create-request__label"
+              error={errors.industry?.message}
+              errorClassName="create-request__error"
+              errorId="request-industry-error"
+              required
+            >
               <Controller
                 control={control}
                 name="industry"
                 render={({ field }) => (
-                  <Autocomplete
+                  <IndustrySelect
                     id="request-industry"
                     value={field.value}
-                    options={industryOptions}
-                    placeholder="Введите отрасль или направление..."
-                    ariaLabel="Отрасль или направление"
                     onChange={field.onChange}
-                    onSelect={field.onChange}
                   />
                 )}
               />
-              {errors.industry && (
-                <span
-                  id="request-industry-error"
-                  className="create-request__error"
-                >
-                  {errors.industry.message}
-                </span>
-              )}
-            </div>
+            </FormField>
 
-            <div className="create-request__field">
-              <label className="create-request__label" htmlFor="request-skill">
-                Необходимые технологии и навыки
-              </label>
-              <Autocomplete
+            <FormField
+              label="Необходимые технологии и навыки"
+              htmlFor="request-skill"
+              className="create-request__field"
+              labelClassName="create-request__label"
+            >
+              <SkillSelect
                 id="request-skill"
-                value={skillQuery}
-                options={availableSkills.filter(
-                  (skill) => !selectedSkills.includes(skill),
-                )}
-                placeholder="Введите название навыка..."
-                onChange={setSkillQuery}
-                onSelect={handleAddSkill}
+                query={skillQuery}
+                options={availableSkills}
+                selected={selectedSkills}
+                onQueryChange={setSkillQuery}
+                onSelectedChange={setSelectedSkills}
               />
+            </FormField>
 
-              {canCreateCustomSkill && (
-                <button
-                  type="button"
-                  className="create-request__add-skill"
-                  onClick={() => handleAddSkill(normalizedSkillQuery)}
-                >
-                  Добавить навык «{normalizedSkillQuery}»
-                </button>
-              )}
-
-              {selectedSkills.length > 0 && (
-                <div className="create-request__chips">
-                  {selectedSkills.map((skill) => (
-                    <span className="create-request__chip" key={skill}>
-                      {skill}
-                      <button
-                        type="button"
-                        className="create-request__chip-remove"
-                        onClick={() => handleRemoveSkill(skill)}
-                        aria-label={`Удалить навык ${skill}`}
-                      >
-                        <RiCloseLine size={14} aria-hidden="true" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="create-request__field">
-              <label
-                className="create-request__label"
-                htmlFor="request-description"
-              >
-                Подробное описание задачи <span aria-hidden="true">*</span>
-              </label>
+            <FormField
+              label="Подробное описание задачи"
+              htmlFor="request-description"
+              className="create-request__field"
+              labelClassName="create-request__label"
+              error={errors.description?.message}
+              errorClassName="create-request__error"
+              errorId="request-description-error"
+              required
+            >
               <Controller
                 control={control}
                 name="description"
@@ -294,7 +227,6 @@ export const CreateRequestPage = () => {
                   <TextArea
                     id="request-description"
                     name={field.name}
-                    className="create-request__textarea"
                     value={field.value}
                     onChange={field.onChange}
                     ariaLabel="Подробное описание задачи"
@@ -302,24 +234,14 @@ export const CreateRequestPage = () => {
                   />
                 )}
               />
-              {errors.description && (
-                <span
-                  id="request-description-error"
-                  className="create-request__error"
-                >
-                  {errors.description.message}
-                </span>
-              )}
-            </div>
+            </FormField>
 
-            <div className="create-request__field">
-              <label
-                className="create-request__label"
-                htmlFor="request-deadline"
-              >
-                Заявка актуальна до
-              </label>
-
+            <FormField
+              label="Заявка актуальна до"
+              htmlFor="request-deadline"
+              className="create-request__field"
+              labelClassName="create-request__label"
+            >
               <div className="create-request__deadline-row">
                 <input
                   id="request-deadline"
@@ -346,16 +268,19 @@ export const CreateRequestPage = () => {
                   Дедлайн отсутствует
                 </label>
               </div>
-            </div>
+            </FormField>
 
-            <div className="create-request__field">
-              <span className="create-request__label">Границы оплаты</span>
-
+            <FormField
+              label="Границы оплаты"
+              className="create-request__field"
+              labelClassName="create-request__label"
+            >
               <div className="create-request__budget-row">
-                <label className="create-request__budget-field">
-                  <span className="create-request__budget-label">
-                    Стоимость от
-                  </span>
+                <FormField
+                  label="Стоимость от"
+                  className="create-request__budget-field"
+                  labelClassName="create-request__budget-label"
+                >
                   <input
                     type="number"
                     min="0"
@@ -365,12 +290,13 @@ export const CreateRequestPage = () => {
                     disabled={budgetUnknown}
                     {...register("budgetFrom")}
                   />
-                </label>
+                </FormField>
 
-                <label className="create-request__budget-field">
-                  <span className="create-request__budget-label">
-                    Стоимость до
-                  </span>
+                <FormField
+                  label="Стоимость до"
+                  className="create-request__budget-field"
+                  labelClassName="create-request__budget-label"
+                >
                   <input
                     type="number"
                     min="0"
@@ -380,7 +306,7 @@ export const CreateRequestPage = () => {
                     disabled={budgetUnknown}
                     {...register("budgetTo")}
                   />
-                </label>
+                </FormField>
 
                 <label className="create-request__checkbox">
                   <input
@@ -407,7 +333,7 @@ export const CreateRequestPage = () => {
                   {errors.budgetFrom?.message ?? errors.budgetTo?.message}
                 </span>
               )}
-            </div>
+            </FormField>
 
             <div className="create-request__actions">
               {isEditMode && (

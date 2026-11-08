@@ -1,4 +1,4 @@
-import type { MatchMode } from "../../components/MatchModeSelect/types";
+import type { MentorFilterOptions } from "./types";
 import type { SortOption } from "../../components/SortSelect/types";
 import type { FilterGroupData } from "../../data/FilterGroupsData";
 import type { Mentor } from "../../types/mentor";
@@ -50,12 +50,6 @@ export const getSelectedSkillLabels = (
         .map((option) => option.label.toLowerCase()),
     ),
   );
-
-type MentorFilterOptions = {
-  query: string;
-  skillLabels: string[];
-  matchMode: MatchMode;
-};
 
 export const filterMentors = (
   mentors: Mentor[],

@@ -1,10 +1,10 @@
 import { ROUTES } from "../constants/routes";
 
-interface NavItem {
+type NavItem = {
   page: Pages;
   to: string;
   label: string;
-}
+};
 
 export enum Pages {
   MAIN,

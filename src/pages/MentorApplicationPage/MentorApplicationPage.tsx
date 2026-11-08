@@ -18,8 +18,9 @@ import {
   type FormErrors,
   type Step,
 } from "./mentorApplicationValidation";
-import { Autocomplete } from "../../components/Autocomplete/Autocomplete";
 import { ExtraButton, MainActiveButton } from "../../components/FormButtons";
+import { IndustrySelect } from "../../components/IndustrySelect/IndustrySelect";
+import { SkillSelect } from "../../components/SkillSelect/SkillSelect";
 import { TextArea } from "../../components/TextArea/TextArea";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
@@ -90,16 +91,6 @@ export const MentorApplicationPage = () => {
     (item) => item.industry.toLowerCase() === industry.trim().toLowerCase(),
   );
   const availableSkills = selectedIndustry?.skills ?? [];
-  const normalizedSkillQuery = skillQuery.trim();
-  const canCreateCustomSkill =
-    Boolean(selectedIndustry) &&
-    normalizedSkillQuery.length > 0 &&
-    !availableSkills.some(
-      (skill) => skill.toLowerCase() === normalizedSkillQuery.toLowerCase(),
-    ) &&
-    !skills.some(
-      (skill) => skill.toLowerCase() === normalizedSkillQuery.toLowerCase(),
-    );
 
   const clearError = (field: string) => {
     setErrors((prev) => {
@@ -132,29 +123,6 @@ export const MentorApplicationPage = () => {
       setSkillQuery("");
       clearError("skills");
     }
-  };
-
-  const handleAddSkill = (skill: string) => {
-    const normalizedSkill = skill.trim();
-
-    if (!normalizedSkill) return;
-
-    if (
-      skills.some(
-        (item) => item.toLowerCase() === normalizedSkill.toLowerCase(),
-      )
-    ) {
-      setSkillQuery("");
-      return;
-    }
-
-    setSkills((prev) => [...prev, normalizedSkill]);
-    setSkillQuery("");
-    clearError("skills");
-  };
-
-  const handleRemoveSkill = (skill: string) => {
-    setSkills((prev) => prev.filter((item) => item !== skill));
   };
 
   const handleAddWorkExperience = () => {
@@ -348,13 +316,10 @@ export const MentorApplicationPage = () => {
                     Выберите отрасль
                   </label>
 
-                  <Autocomplete
+                  <IndustrySelect
                     id="mentor-industry"
                     value={industry}
-                    options={industriesWithSkills.map((item) => item.industry)}
-                    placeholder="Введите название отрасли..."
                     onChange={handleIndustryUpdate}
-                    onSelect={handleIndustryUpdate}
                   />
 
                   {errors.industry && (
@@ -406,31 +371,21 @@ export const MentorApplicationPage = () => {
 
                   {selectedIndustry ? (
                     <>
-                      <Autocomplete
+                      <SkillSelect
                         id="mentor-skill"
-                        value={skillQuery}
-                        options={availableSkills.filter(
-                          (option) => !skills.includes(option),
-                        )}
-                        placeholder="Введите название навыка..."
-                        onChange={setSkillQuery}
-                        onSelect={handleAddSkill}
+                        query={skillQuery}
+                        options={availableSkills}
+                        selected={skills}
+                        onQueryChange={setSkillQuery}
+                        onSelectedChange={(nextSkills) => {
+                          setSkills(nextSkills);
+                          clearError("skills");
+                        }}
                       />
-
-                      {canCreateCustomSkill && (
-                        <button
-                          type="button"
-                          className="mentor-application__add-skill"
-                          onClick={() => handleAddSkill(normalizedSkillQuery)}
-                        >
-                          Добавить навык «{normalizedSkillQuery}»
-                        </button>
-                      )}
 
                       {availableSkills.length === 0 && (
                         <DescriptionElem className="mentor-application__hint">
-                          Список навыков для этой отрасли пуст — можно добавить
-                          свой навык вручную.
+                          Для этой отрасли пока нет доступных навыков.
                         </DescriptionElem>
                       )}
                     </>
@@ -444,24 +399,6 @@ export const MentorApplicationPage = () => {
                     <span className="mentor-application__error">
                       {errors.skills}
                     </span>
-                  )}
-
-                  {skills.length > 0 && (
-                    <div className="mentor-application__chips">
-                      {skills.map((skill) => (
-                        <span className="mentor-application__chip" key={skill}>
-                          {skill}
-                          <button
-                            type="button"
-                            className="mentor-application__chip-remove"
-                            onClick={() => handleRemoveSkill(skill)}
-                            aria-label={`Удалить навык ${skill}`}
-                          >
-                            <RiCloseLine size={14} aria-hidden="true" />
-                          </button>
-                        </span>
-                      ))}
-                    </div>
                   )}
                 </div>
               </div>
@@ -479,7 +416,6 @@ export const MentorApplicationPage = () => {
 
                   <TextArea
                     id="mentor-general-experience"
-                    className="mentor-application__textarea"
                     value={generalExperience}
                     ariaLabel="Укажите опыт"
                     placeholder="Расскажите об опыте, обучении, курсах или проектах по направлению..."
@@ -697,7 +633,6 @@ export const MentorApplicationPage = () => {
 
                               <TextArea
                                 id={`${prefix}-experience`}
-                                className="mentor-application__textarea"
                                 value={item.experience}
                                 ariaLabel="Опишите опыт и чем занимались"
                                 placeholder="Введите текст..."

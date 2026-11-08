@@ -1,9 +1,9 @@
 import { INDUSTRIES_WITH_SKILLS } from "./industriesWithSkills";
 
-export interface FilterGroupData {
+export type FilterGroupData = {
   title: string;
   options: Array<{ value: string; label: string }>;
-}
+};
 
 // Единый список фильтров из справочника отраслей и навыков.
 export const FILTER_GROUPS: FilterGroupData[] = INDUSTRIES_WITH_SKILLS.map(

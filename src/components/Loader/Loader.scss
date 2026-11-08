@@ -1,0 +1,24 @@
+@use "../../global/variables" as *;
+
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $color-text-muted;
+  text-align: center;
+
+  &--page {
+    min-height: 40vh;
+    padding: 40px 20px;
+    font-size: 16px;
+  }
+
+  &--inline {
+    min-height: 420px;
+    padding: 20px;
+    font-size: 14px;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+    border-radius: 10px;
+  }
+}

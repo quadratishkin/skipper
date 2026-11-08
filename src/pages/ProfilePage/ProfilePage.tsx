@@ -4,20 +4,21 @@ import { useForm, useWatch } from "react-hook-form";
 import {
   RiCheckLine,
   RiCloseLine,
-  RiComputerLine,
-  RiFileList3Line,
-  RiInformationLine,
   RiPencilLine,
-  RiSettings3Line,
   RiSubtractLine,
   RiTimeLine,
-  RiUser3Line,
-  RiUserStarLine,
 } from "react-icons/ri";
 import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import {
+  ACCOUNT_TABS,
+  MENTOR_REQUEST_STATUS_LABELS,
+  PROFILE_FIELDS,
+  PROFILE_TABS,
+} from "./consts";
 import { profileSchema, type ProfileForm } from "./profileSchema";
+import type { AccountTab, ProfileLocationState, ProfileTab } from "./types";
 import { ApiError } from "../../api/ApiError";
 import {
   deleteAvatar,
@@ -29,6 +30,7 @@ import {
 } from "../../api/auth";
 import type { PublicProfile } from "../../api/profile";
 import { ExtraButton, MainActiveButton } from "../../components/FormButtons";
+import { FormField } from "../../components/FormField/FormField";
 import { StepItem } from "../../components/StepItem/StepItem";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
@@ -39,118 +41,25 @@ import {
   getMenteeRequests,
   type MenteeRequest,
 } from "../../data/MenteeRequestsData";
-import {
-  PROFILE_MENTOR_REQUESTS,
-  type ProfileMentorRequestStatus,
-} from "../../data/ProfileData";
+import { PROFILE_MENTOR_REQUESTS } from "../../data/ProfileData";
 import { useAuth } from "../../hooks/useAuth";
 import { MenteeRequestsTab } from "../../modules/MenteeRequests";
-import { DeleteAccountSection } from "../../modules/ProfileAccount";
+import {
+  AboutEditor,
+  DeleteAccountSection,
+  ServicesTab,
+} from "../../modules/ProfileAccount";
 import { ProfileOverview } from "../../modules/ProfileOverview";
 import { SessionsSection } from "../../modules/ProfileSessions";
 import "./ProfilePage.scss";
 
-const PROFILE_TABS = [
-  {
-    id: "overview",
-    label: "Моя страница",
-    icon: RiUser3Line,
-  },
-  {
-    id: "requests",
-    label: "Мои заявки",
-    icon: RiFileList3Line,
-  },
-  {
-    id: "mentorship",
-    label: "Менторство",
-    icon: RiUserStarLine,
-  },
-  {
-    id: "settings",
-    label: "Личные данные",
-    icon: RiSettings3Line,
-  },
-  {
-    id: "sessions",
-    label: "Устройства и сеансы",
-    icon: RiComputerLine,
-  },
-] as const;
-
-type ProfileTab = (typeof PROFILE_TABS)[number]["id"];
-
-type ProfileLocationState = {
-  profileTab?: ProfileTab;
-};
-
-const PROFILE_FIELDS: Array<{
-  name: keyof ProfileForm;
-  label: string;
-  type: "text" | "email" | "tel" | "date";
-  placeholder: string;
-  autoComplete: string;
-  wide?: boolean;
-  readOnly?: boolean;
-}> = [
-  {
-    name: "name",
-    label: "Имя",
-    type: "text",
-    placeholder: "Иван",
-    autoComplete: "given-name",
-  },
-  {
-    name: "surname",
-    label: "Фамилия",
-    type: "text",
-    placeholder: "Иванов",
-    autoComplete: "family-name",
-  },
-  {
-    name: "date",
-    label: "Дата рождения",
-    type: "date",
-    placeholder: "",
-    autoComplete: "bday",
-    readOnly: true,
-  },
-  {
-    name: "phone",
-    label: "Телефон",
-    type: "tel",
-    placeholder: "+79991234567",
-    autoComplete: "tel",
-  },
-  {
-    name: "email",
-    label: "Email",
-    type: "email",
-    placeholder: "ivan@example.com",
-    autoComplete: "email",
-    wide: true,
-    readOnly: true,
-  },
-];
-
-const MENTOR_REQUEST_STATUS_LABELS: Record<ProfileMentorRequestStatus, string> =
-  {
-    pending: "На рассмотрении",
-    approved: "Принято",
-    rejected: "Отклонено",
-  };
-
 // Email и дата рождения пока доступны только для чтения.
-const getProfileValues = (
-  user: User | null,
-  acceptingNewClients = true,
-): ProfileForm => ({
+const getProfileValues = (user: User | null): ProfileForm => ({
   name: user?.name ?? "",
   surname: user?.last_name ?? "",
   date: user?.date_of_birth ?? "",
   email: user?.email ?? "",
   phone: user?.phone_number ?? "",
-  acceptingNewClients,
 });
 
 const hasProfileFieldValue = (
@@ -257,12 +166,13 @@ export const ProfilePage = () => {
 
     return "overview";
   });
+  const [activeAccountTab, setActiveAccountTab] =
+    useState<AccountTab>("personal");
   const [avatarOverride, setAvatarOverride] = useState<string | null>(null);
   const [mentorRequests, setMentorRequests] = useState(PROFILE_MENTOR_REQUESTS);
   const [menteeRequests, setMenteeRequests] = useState<MenteeRequest[]>(() =>
     user ? getMenteeRequests(user.id) : [],
   );
-  const [acceptingNewClients, setAcceptingNewClients] = useState(true);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -275,7 +185,7 @@ export const ProfilePage = () => {
     formState: { errors, isSubmitting },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
-    defaultValues: getProfileValues(user, acceptingNewClients),
+    defaultValues: getProfileValues(user),
   });
 
   const phoneValue = useWatch({ control, name: "phone" });
@@ -284,7 +194,7 @@ export const ProfilePage = () => {
   );
 
   useEffect(() => {
-    reset((values) => getProfileValues(user, values.acceptingNewClients));
+    reset(getProfileValues(user));
   }, [user, reset]);
 
   // Освобождаем blob-URL превью при замене или размонтировании
@@ -359,31 +269,27 @@ export const ProfilePage = () => {
   };
 
   const handleCancel = () => {
-    reset(getProfileValues(user, acceptingNewClients));
+    reset(getProfileValues(user));
   };
 
   const onSubmit = async (values: ProfileForm) => {
     const patch = getProfilePatch(user, values);
     const hasProfileChanges = Object.keys(patch).length > 0;
-    const hasStatusChanges = values.acceptingNewClients !== acceptingNewClients;
 
-    if (!hasProfileChanges && !hasStatusChanges) {
+    if (!hasProfileChanges) {
       toast.info("Изменений нет");
       return;
     }
 
     try {
-      if (hasProfileChanges) {
-        const updatedUser = await updateMe(patch);
+      const updatedUser = await updateMe(patch);
 
-        if (user) {
-          setUser({ ...user, ...patch, ...(updatedUser ?? {}) });
-        } else if (updatedUser) {
-          setUser(updatedUser);
-        }
+      if (user) {
+        setUser({ ...user, ...patch, ...(updatedUser ?? {}) });
+      } else if (updatedUser) {
+        setUser(updatedUser);
       }
 
-      setAcceptingNewClients(values.acceptingNewClients);
       toast.success("Изменения сохранены");
     } catch (error) {
       toast.error(
@@ -601,143 +507,145 @@ export const ProfilePage = () => {
               />
             )}
 
-            {activeTab === "settings" && (
+            {activeTab === "account" && (
               <div className="profile-tab-content">
                 <div className="profile-page-head">
                   <TitleElem level={1} className="profile-page-head__title">
-                    Личные данные
+                    Аккаунт
                   </TitleElem>
                 </div>
 
-                <section
-                  className="profile-settings"
-                  aria-label="Личные данные"
+                <nav
+                  className="profile-account__nav"
+                  aria-label="Разделы аккаунта"
                 >
-                  <form
-                    className="profile-form"
-                    onSubmit={handleSubmit(onSubmit)}
-                    noValidate
-                  >
-                    <div className="profile-form__fields">
-                      {visibleProfileFields.map(
-                        ({
-                          name,
-                          label,
-                          type,
-                          placeholder,
-                          autoComplete,
-                          wide,
-                          readOnly,
-                        }) => {
-                          const error = errors[name];
+                  {ACCOUNT_TABS.map(({ id, label, icon: Icon }) => {
+                    const isActive = activeAccountTab === id;
 
-                          return (
-                            <div
-                              key={name}
-                              className={`profile-form__input${
-                                wide ? " profile-form__input--wide" : ""
-                              }`}
-                            >
-                              <div className="profile-form__label-row">
-                                <label
-                                  className="profile-form__label"
-                                  htmlFor={`profile-${name}`}
-                                >
-                                  {label}
-                                </label>
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        className={`profile-account__tab${
+                          isActive ? " profile-account__tab--active" : ""
+                        }`}
+                        onClick={() => setActiveAccountTab(id)}
+                        aria-current={isActive ? "page" : undefined}
+                      >
+                        <Icon size={18} aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
 
-                                {name === "phone" && (
-                                  <button
-                                    type="button"
-                                    className="profile-form__clear"
-                                    onClick={() =>
-                                      setValue("phone", "", {
-                                        shouldDirty: true,
-                                        shouldValidate: true,
-                                      })
+                <div className="profile-account__content">
+                  {activeAccountTab === "personal" && (
+                    <>
+                      <section
+                        className="profile-settings"
+                        aria-label="Личные данные"
+                      >
+                        <form
+                          className="profile-form"
+                          onSubmit={handleSubmit(onSubmit)}
+                          noValidate
+                        >
+                          <div className="profile-form__fields">
+                            {visibleProfileFields.map(
+                              ({
+                                name,
+                                label,
+                                type,
+                                placeholder,
+                                autoComplete,
+                                wide,
+                                readOnly,
+                              }) => {
+                                const error = errors[name];
+
+                                return (
+                                  <FormField
+                                    key={name}
+                                    label={label}
+                                    htmlFor={`profile-${name}`}
+                                    className={`profile-form__input${
+                                      wide ? " profile-form__input--wide" : ""
+                                    }`}
+                                    labelClassName="profile-form__label"
+                                    labelRowClassName="profile-form__label-row"
+                                    error={error?.message}
+                                    errorClassName="profile-form__error"
+                                    errorId={`profile-${name}-error`}
+                                    labelAction={
+                                      name === "phone" ? (
+                                        <button
+                                          type="button"
+                                          className="profile-form__clear"
+                                          onClick={() =>
+                                            setValue("phone", "", {
+                                              shouldDirty: true,
+                                              shouldValidate: true,
+                                            })
+                                          }
+                                          disabled={!phoneValue}
+                                          title="Очистить телефон"
+                                          aria-label="Очистить телефон"
+                                        >
+                                          Очистить
+                                        </button>
+                                      ) : undefined
                                     }
-                                    disabled={!phoneValue}
-                                    title="Очистить телефон"
-                                    aria-label="Очистить телефон"
                                   >
-                                    Очистить
-                                  </button>
-                                )}
-                              </div>
+                                    <input
+                                      id={`profile-${name}`}
+                                      type={type}
+                                      className="profile-form__field"
+                                      placeholder={placeholder}
+                                      autoComplete={autoComplete}
+                                      readOnly={readOnly}
+                                      title={
+                                        readOnly
+                                          ? "Это поле пока нельзя изменить"
+                                          : undefined
+                                      }
+                                      aria-invalid={!!error}
+                                      aria-describedby={
+                                        error
+                                          ? `profile-${name}-error`
+                                          : undefined
+                                      }
+                                      {...register(name)}
+                                    />
+                                  </FormField>
+                                );
+                              },
+                            )}
+                          </div>
 
-                              <input
-                                id={`profile-${name}`}
-                                type={type}
-                                className="profile-form__field"
-                                placeholder={placeholder}
-                                autoComplete={autoComplete}
-                                readOnly={readOnly}
-                                title={
-                                  readOnly
-                                    ? "Это поле пока нельзя изменить"
-                                    : undefined
-                                }
-                                aria-invalid={!!error}
-                                aria-describedby={
-                                  error ? `profile-${name}-error` : undefined
-                                }
-                                {...register(name)}
-                              />
+                          <div className="profile-form__actions">
+                            <ExtraButton onClick={handleCancel}>
+                              Отмена
+                            </ExtraButton>
 
-                              {error && (
-                                <span
-                                  id={`profile-${name}-error`}
-                                  className="profile-form__error"
-                                >
-                                  {error.message}
-                                </span>
-                              )}
-                            </div>
-                          );
-                        },
-                      )}
-                      <label className="profile-form__switch">
-                        <input
-                          type="checkbox"
-                          className="profile-form__switch-input"
-                          {...register("acceptingNewClients")}
-                        />
-
-                        <span
-                          className="profile-form__switch-control"
-                          aria-hidden="true"
-                        />
-
-                        <span className="profile-form__switch-text">
-                          <span className="profile-form__switch-title-row">
-                            <span className="profile-form__switch-title">
-                              Открыт к новым клиентам
-                            </span>
-                            <span
-                              className="profile-form__switch-info"
-                              title="Если выключить, в профиле появится статус «Новых работ не принимает»."
-                              role="img"
-                              aria-label="Если выключить, в профиле появится статус «Новых работ не принимает»."
-                              onClick={(event) => event.preventDefault()}
+                            <MainActiveButton
+                              type="submit"
+                              disabled={isSubmitting}
                             >
-                              <RiInformationLine size={16} aria-hidden="true" />
-                            </span>
-                          </span>
-                        </span>
-                      </label>
-                    </div>
+                              {isSubmitting ? "Сохранение..." : "Сохранить"}
+                            </MainActiveButton>
+                          </div>
+                        </form>
+                      </section>
 
-                    <div className="profile-form__actions">
-                      <ExtraButton onClick={handleCancel}>Отмена</ExtraButton>
+                      <DeleteAccountSection />
+                    </>
+                  )}
 
-                      <MainActiveButton type="submit" disabled={isSubmitting}>
-                        {isSubmitting ? "Сохранение..." : "Сохранить"}
-                      </MainActiveButton>
-                    </div>
-                  </form>
-                </section>
+                  {activeAccountTab === "profile" && <AboutEditor />}
 
-                <DeleteAccountSection />
+                  {activeAccountTab === "services" && <ServicesTab />}
+                </div>
               </div>
             )}
 

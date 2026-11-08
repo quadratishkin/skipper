@@ -1,4 +1,4 @@
-export interface Mentor {
+export type Mentor = {
   id: string;
   firstName: string;
   lastName: string;
@@ -7,4 +7,4 @@ export interface Mentor {
   completedWorks: number;
   industries: string[];
   skills: string[];
-}
+};

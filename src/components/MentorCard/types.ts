@@ -1,5 +1,5 @@
 import type { Mentor } from "../../types/mentor";
 
-export interface MentorCardProps {
+export type MentorCardProps = {
   mentor: Mentor;
-}
+};

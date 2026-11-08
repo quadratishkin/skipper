@@ -1,0 +1,102 @@
+@use "../../../global/mixins" as *;
+@use "../../../global/variables" as *;
+
+.work-experience-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background-color: $color-surface-muted;
+    border: 1px solid $border-bottom-header;
+    border-radius: 14px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__item-title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: $black;
+  }
+
+  &__remove.form-button {
+    flex-shrink: 0;
+    min-width: 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 8px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: 13px;
+    line-height: 18px;
+    color: $color-text-muted;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: $font-family-base;
+    font-size: 14px;
+    line-height: 20px;
+    color: $input-text-color;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+    border-radius: 10px;
+    outline: none;
+
+    &::placeholder {
+      color: $input-placeholder-color;
+    }
+
+    &:focus {
+      border-color: $hero-accent;
+      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
+    }
+  }
+
+  &__textarea {
+    min-height: 96px;
+  }
+
+  &__add {
+    align-self: flex-start;
+  }
+
+  @include vp-768 {
+    &__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @include vp-560 {
+    &__add {
+      width: 100%;
+    }
+  }
+}

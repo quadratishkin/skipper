@@ -1,7 +1,7 @@
 import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
 import { isEmail, type LoginForm, type RegisterForm } from "./authSchema";
-import { API_URL } from "./consts";
+import { API_URL, INVALID_RESPONSE_MESSAGE } from "./consts";
 import { getAccessToken, setAccessToken } from "./token";
 import { validateResponse } from "./validateResponse";
 import { USE_MOCKS } from "../mocks/config";
@@ -15,8 +15,6 @@ type TokenResponse = {
   token_type: string;
   expires_in: number;
 };
-
-const INVALID_RESPONSE_MESSAGE = "Сервер вернул некорректный ответ";
 
 const isTokenResponse = (value: unknown): value is TokenResponse => {
   if (typeof value !== "object" || value === null) return false;
@@ -162,8 +160,6 @@ export const authFetch = async (
     const token = getAccessToken();
     const headers = new Headers(init.headers);
 
-    // nginx uses Authorization for Basic Auth, so the JWT goes in a separate
-    // header and is mapped to Authorization: Bearer on the server.
     if (token) headers.set("X-App-Authorization", `Bearer ${token}`);
 
     return fetch(`${API_URL}${path}`, {

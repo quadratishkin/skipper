@@ -4,7 +4,6 @@ import {
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
-  type ReactNode,
 } from "react";
 import {
   RiArrowLeftSLine,
@@ -17,26 +16,19 @@ import {
   RiUserLine,
 } from "react-icons/ri";
 
-import type { PublicProfile } from "../../api/profile";
+import type {
+  ProfileOverviewProps,
+  ProfileReviewCardProps,
+  ReviewsHeadProps,
+} from "./types";
 import { MainActiveButton } from "../../components/FormButtons";
+import { MarkdownText } from "../../components/MarkdownText/MarkdownText";
+import { ServiceCard } from "../../components/ServiceCard/ServiceCard";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { useDropdown } from "../../hooks/useDropdown";
-import type { ProfileReview } from "../../types/review";
-import { formatCurrency, formatDate } from "../../utils/formatters";
+import { formatDate, formatReviewsCount } from "../../utils/formatters";
 import "./ProfileOverview.scss";
-
-type ProfileOverviewProps = {
-  profile: PublicProfile;
-  reviews?: ProfileReview[];
-  displayName?: string;
-  avatarSrc?: string | null;
-  isGuest?: boolean;
-  onAvatarChange?: () => void;
-  onAvatarDelete?: () => void;
-  onWriteClick?: () => void;
-  onBecomeMentor?: () => void;
-};
 
 const formatLastSeenDate = (value?: string | null): string | null => {
   if (!value) return null;
@@ -81,53 +73,6 @@ const formatWorkPeriod = (
   return `${startLabel} — ${endLabel}`;
 };
 
-const getWordForm = (
-  value: number,
-  forms: [string, string, string],
-): string => {
-  const abs = Math.abs(value) % 100;
-  const lastDigit = abs % 10;
-
-  if (abs > 10 && abs < 20) return forms[2];
-  if (lastDigit > 1 && lastDigit < 5) return forms[1];
-  if (lastDigit === 1) return forms[0];
-
-  return forms[2];
-};
-
-const formatSessionsCount = (count?: number): string | null => {
-  if (typeof count !== "number") return null;
-
-  return `${count} ${getWordForm(count, ["сессия", "сессии", "сессий"])}`;
-};
-
-const formatReviewsCount = (count?: number): string | null => {
-  if (typeof count !== "number") return null;
-
-  return `${count} ${getWordForm(count, ["отзыв", "отзыва", "отзывов"])}`;
-};
-
-const formatPrice = (amount?: number, currency?: string): string | null =>
-  typeof amount === "number" ? formatCurrency(amount, currency || "RUB") : null;
-
-const renderFormattedText = (
-  text: string,
-  paragraphClassName: string,
-): ReactNode =>
-  text.split(/\n{2,}/).map((paragraph, paragraphIndex) => (
-    <DescriptionElem key={paragraphIndex} className={paragraphClassName}>
-      {paragraph
-        .split(/(\*\*[^*]+\*\*)/g)
-        .map((part, partIndex) =>
-          part.startsWith("**") && part.endsWith("**") ? (
-            <strong key={partIndex}>{part.slice(2, -2)}</strong>
-          ) : (
-            part
-          ),
-        )}
-    </DescriptionElem>
-  ));
-
 const parseReviewDate = (value: string): number => {
   const dottedDate = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value);
 
@@ -140,7 +85,7 @@ const parseReviewDate = (value: string): number => {
   return Number.isNaN(date.getTime()) ? 0 : date.getTime();
 };
 
-const ProfileReviewCard = ({ review }: { review: ProfileReview }) => (
+const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => (
   <article className="profile-review">
     <div className="profile-review__head">
       <div
@@ -176,11 +121,6 @@ const ProfileReviewCard = ({ review }: { review: ProfileReview }) => (
     </div>
   </article>
 );
-
-type ReviewsHeadProps = {
-  ratingLabel: string | null;
-  children?: ReactNode;
-};
 
 const ReviewsHead = ({ ratingLabel, children }: ReviewsHeadProps) => (
   <div className="profile-reviews-head">
@@ -624,7 +564,7 @@ export const ProfileOverview = ({
               </TitleElem>
 
               <div className="profile-block__text">
-                {renderFormattedText(aboutContent, "profile-block__paragraph")}
+                <MarkdownText source={aboutContent} />
               </div>
             </section>
           )}
@@ -706,10 +646,7 @@ export const ProfileOverview = ({
 
                         {job.description?.trim() && (
                           <div className="profile-work__description">
-                            {renderFormattedText(
-                              job.description,
-                              "profile-work__paragraph",
-                            )}
+                            <MarkdownText source={job.description} />
                           </div>
                         )}
                       </div>
@@ -729,46 +666,9 @@ export const ProfileOverview = ({
           </TitleElem>
 
           <div className="profile-services">
-            {services.map((service) => {
-              const sessionsLabel = formatSessionsCount(service.sessions_count);
-              const durationLabel =
-                service.session_duration_minutes != null
-                  ? `${service.session_duration_minutes} мин`
-                  : null;
-              const meta = [sessionsLabel, durationLabel]
-                .filter(Boolean)
-                .join(" · ");
-              const price = formatPrice(service.price_amount, service.currency);
-
-              return (
-                <article className="profile-service" key={service.id}>
-                  <div className="profile-service__head">
-                    <TitleElem level={3} className="profile-service__title">
-                      {service.title}
-                    </TitleElem>
-
-                    {price && (
-                      <span className="profile-service__price">{price}</span>
-                    )}
-                  </div>
-
-                  {service.description?.trim() && (
-                    <div className="profile-service__description">
-                      {renderFormattedText(
-                        service.description,
-                        "profile-service__paragraph",
-                      )}
-                    </div>
-                  )}
-
-                  {meta && (
-                    <DescriptionElem className="profile-service__meta">
-                      {meta}
-                    </DescriptionElem>
-                  )}
-                </article>
-              );
-            })}
+            {services.map((service) => (
+              <ServiceCard key={service.id} service={service} />
+            ))}
           </div>
         </section>
       )}

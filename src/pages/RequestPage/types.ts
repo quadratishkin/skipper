@@ -1,17 +1,17 @@
-interface WorkExperience {
+type WorkExperience = {
   startAt: string;
   endAt: string;
   placeWork: string;
   worker: string;
   description: string;
-}
+};
 
-export interface RequestRecord {
+export type RequestRecord = {
   id: string;
   industry: string;
   skills?: string[];
   work?: WorkExperience[];
-}
+};
 
 export type SkillState = "plus" | "minus" | null;
 

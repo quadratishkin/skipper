@@ -1,10 +1,11 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, type PropsWithChildren } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 
 import { ErrorBoundary } from "./components/ErrorBoundary/ErrorBoundary";
 import { Footer } from "./components/Footer/Footer";
 import { Header } from "./components/Header/Header";
+import { Loader } from "./components/Loader/Loader";
 import { ROUTES, ROUTE_PATTERNS } from "./constants/routes";
 import { useAuth } from "./hooks/useAuth";
 
@@ -61,15 +62,11 @@ const MentorApplicationPage = lazy(() =>
   ),
 );
 
-const ProtectedRoute = ({ children }: { children: ReactNode }) => {
+const ProtectedRoute = ({ children }: PropsWithChildren) => {
   const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
-    return (
-      <div className="app-loader" role="status" aria-live="polite">
-        Загрузка…
-      </div>
-    );
+    return <Loader />;
   }
 
   if (!isAuthenticated) {
@@ -85,13 +82,7 @@ export const App = () => {
       <Header />
       <main className="main">
         <ErrorBoundary>
-          <Suspense
-            fallback={
-              <div className="app-loader" role="status" aria-live="polite">
-                Загрузка…
-              </div>
-            }
-          >
+          <Suspense fallback={<Loader />}>
             <Routes>
               {/* ============ ОБЩИЕ ============ */}
               <Route path={ROUTES.home} element={<MainPage />} />

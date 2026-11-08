@@ -1,5 +1,5 @@
-export interface StepData {
+export type StepData = {
   number: string;
   title: string;
   text: string;
-}
+};

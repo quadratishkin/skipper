@@ -1,16 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { FONT_FAMILY } from "./consts";
-import type { TextFont } from "./types";
-
-type TextStyleOptions = {
-  align?: "left" | "center" | "right";
-  fontWeight?: number;
-  fontSize?: string | number;
-  lineHeight?: string | number;
-  font?: TextFont;
-  letterSpacing?: string;
-};
+import type { TextStyleOptions } from "./types";
 
 export const buildTextStyle = ({
   align,

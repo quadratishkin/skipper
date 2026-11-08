@@ -1,16 +1,9 @@
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, type ErrorInfo } from "react";
 
+import type { ErrorBoundaryProps, ErrorBoundaryState } from "./types";
 import { DescriptionElem } from "../TextElem/Description/DescriptionElem";
 import { TitleElem } from "../TextElem/Title/TitleElem";
 import "./ErrorBoundary.scss";
-
-type ErrorBoundaryProps = {
-  children: ReactNode;
-};
-
-type ErrorBoundaryState = {
-  hasError: boolean;
-};
 
 export class ErrorBoundary extends Component<
   ErrorBoundaryProps,

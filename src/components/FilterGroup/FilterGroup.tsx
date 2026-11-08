@@ -11,6 +11,7 @@ export const FilterGroup = ({
   onChange,
   isOpen,
   onToggle,
+  isLast = false,
 }: FilterGroupProps) => {
   const headerCheckboxRef = useRef<HTMLInputElement>(null);
 
@@ -51,7 +52,7 @@ export const FilterGroup = ({
   };
 
   return (
-    <div className="filter-group">
+    <div className={`filter-group${isLast ? " filter-group--last" : ""}`}>
       <div className="filter-group__header">
         <input
           ref={headerCheckboxRef}

@@ -1,6 +1,7 @@
 import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
+import { INVALID_RESPONSE_MESSAGE } from "./consts";
 import { validateResponse } from "./validateResponse";
 import {
   deleteMockSession,
@@ -21,8 +22,6 @@ export type AuthSession = {
 type SessionsResponse = {
   sessions: AuthSession[];
 };
-
-const INVALID_RESPONSE_MESSAGE = "Сервер вернул некорректный ответ";
 
 const isAuthSession = (value: unknown): value is AuthSession => {
   if (typeof value !== "object" || value === null) return false;

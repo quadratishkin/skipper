@@ -1,16 +1,13 @@
-import type { ButtonHTMLAttributes } from "react";
-
 import { getButtonClassName } from "./buttonClassName";
+import type { FormButtonProps } from "./types";
 import "./FormButtons.scss";
-
-type MainActiveButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
 
 export const MainActiveButton = ({
   type = "button",
   className,
   children,
   ...props
-}: MainActiveButtonProps) => (
+}: FormButtonProps) => (
   <button
     {...props}
     type={type}

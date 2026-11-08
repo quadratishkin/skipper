@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PropsWithChildren } from "react";
 
 import { AuthContext } from "./authContext";
 import { getMe, logout as apiLogout, refresh, type User } from "../api/auth";
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
+export const AuthProvider = ({ children }: PropsWithChildren) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const initStartedRef = useRef(false);

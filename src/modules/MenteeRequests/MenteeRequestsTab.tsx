@@ -1,16 +1,9 @@
 import { MenteeRequestCard } from "./MenteeRequestCard";
+import type { MenteeRequestsTabProps } from "./types";
 import { MainActiveButton } from "../../components/FormButtons";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
-import type { MenteeRequest } from "../../data/MenteeRequestsData";
 import "./MenteeRequests.scss";
-
-type MenteeRequestsTabProps = {
-  requests: MenteeRequest[];
-  onCreate: () => void;
-  onEdit: (requestId: string) => void;
-  onDelete: (requestId: string) => void;
-};
 
 export const MenteeRequestsTab = ({
   requests,

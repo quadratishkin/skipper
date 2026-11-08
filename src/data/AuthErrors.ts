@@ -1,3 +1,5 @@
+import { INVALID_RESPONSE_MESSAGE } from "../api/consts";
+
 export const AUTH_ERROR_MESSAGES: Record<string, string> = {
   invalid_credentials: "Неверный email или пароль",
   invalid_refresh_token: "Сессия истекла. Войдите снова",
@@ -10,5 +12,5 @@ export const AUTH_ERROR_MESSAGES: Record<string, string> = {
   internal_error: "Сервер не отвечает. Попробуйте позже",
   internal_server_error: "Сервер не отвечает. Попробуйте позже",
   service_unavailable: "Сервис временно недоступен. Попробуйте позже",
-  invalid_response: "Сервер вернул некорректный ответ",
+  invalid_response: INVALID_RESPONSE_MESSAGE,
 };

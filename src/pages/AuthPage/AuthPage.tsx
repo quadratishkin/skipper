@@ -10,9 +10,8 @@ import {
   AUTH_TOGGLE_ITEMS,
   DEFAULT_MODE,
   EMPTY_FORM,
-  type AuthFieldName,
 } from "./consts";
-import type { AuthMode } from "./types";
+import type { AuthFieldName, AuthMode } from "./types";
 import { ApiError, type ApiErrorFields } from "../../api/ApiError";
 import { getMe, login, register as registerUser } from "../../api/auth";
 import {

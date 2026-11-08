@@ -1,18 +1,8 @@
 import type { KeyboardEvent } from "react";
 
 import "./Autocomplete.scss";
+import type { AutocompleteProps } from "./types";
 import { useDropdown } from "../../hooks/useDropdown";
-
-export interface AutocompleteProps {
-  id: string;
-  value: string;
-  options: string[];
-  placeholder: string;
-  ariaLabel?: string;
-  maxSuggestions?: number;
-  onChange: (value: string) => void;
-  onSelect: (value: string) => void;
-}
 
 export const Autocomplete = ({
   id,

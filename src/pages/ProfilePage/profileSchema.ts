@@ -16,8 +16,6 @@ export const profileSchema = z.object({
       (value) => value === "" || /^(\+7|8)\d{10}$/.test(value),
       "Формат: +7XXXXXXXXXX или 8XXXXXXXXXX",
     ),
-
-  acceptingNewClients: z.boolean(),
 });
 
 export type ProfileForm = z.infer<typeof profileSchema>;

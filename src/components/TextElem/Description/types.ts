@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import type { TextFont } from "../types";
 
-export interface DescriptionElemProps {
+export type DescriptionElemProps = {
   children: ReactNode;
   align?: "left" | "center" | "right";
   fontWeight?: number;
@@ -11,4 +11,4 @@ export interface DescriptionElemProps {
   font?: TextFont;
   letterSpacing?: string;
   className?: string;
-}
+};

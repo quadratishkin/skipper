@@ -40,3 +40,8 @@ export const createArchivedConsultationService = (
   currency: "RUB",
   is_active: false,
 });
+
+export const PROFILE_SERVICES_MOCK: PublicProfileService[] = [
+  createCareerConsultationService(101, "Фронтенд-разработчик"),
+  createResumeReviewService(102),
+];

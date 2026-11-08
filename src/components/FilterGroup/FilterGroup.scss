@@ -6,6 +6,10 @@
   padding: 16px 0;
   max-width: 300px;
 
+  &--last {
+    border-bottom: none;
+  }
+
   @include vp-768 {
     font-size: 10px;
     max-width: none;

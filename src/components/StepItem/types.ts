@@ -2,6 +2,6 @@ import type { StepData } from "../../types/step";
 
 export type StepVariant = "process" | "become-expert";
 
-export interface StepItemProps extends StepData {
+export type StepItemProps = StepData & {
   variant: StepVariant;
-}
+};

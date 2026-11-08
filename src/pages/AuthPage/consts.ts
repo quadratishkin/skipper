@@ -1,7 +1,6 @@
 import { RiLockLine, RiMailLine, RiUser3Line } from "react-icons/ri";
 
-import type { AuthMode } from "./types";
-import type { RegisterForm } from "../../api/authSchema";
+import type { AuthField, AuthMode } from "./types";
 
 export const DEFAULT_MODE: AuthMode = "login";
 
@@ -17,18 +16,6 @@ export const EMPTY_FORM = {
   password: "",
   passwordRepeat: "",
 };
-
-export type AuthFieldName = keyof RegisterForm;
-
-interface AuthField {
-  name: AuthFieldName;
-  label: string;
-  type: "text" | "email" | "password";
-  placeholder: string;
-  icon: typeof RiMailLine;
-  autoComplete?: string;
-  registerOnly?: boolean;
-}
 
 export const AUTH_FIELDS: AuthField[] = [
   {

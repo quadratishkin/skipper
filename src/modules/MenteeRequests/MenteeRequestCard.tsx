@@ -1,3 +1,4 @@
+import type { MenteeRequestCardProps } from "./types";
 import { DeleteButton, EditButton } from "../../components/FormButtons";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
@@ -23,12 +24,6 @@ const formatBudget = (request: MenteeRequest): string => {
   }
 
   return `до ${formatCurrency(request.budgetTo ?? 0)}`;
-};
-
-type MenteeRequestCardProps = {
-  request: MenteeRequest;
-  onEdit: (requestId: string) => void;
-  onDelete: (requestId: string) => void;
 };
 
 export const MenteeRequestCard = ({

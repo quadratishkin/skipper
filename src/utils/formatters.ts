@@ -10,6 +10,32 @@ export const formatCurrency = (amount: number, currency = "RUB"): string => {
   }
 };
 
+export const pluralizeRu = (
+  value: number,
+  forms: [string, string, string],
+): string => {
+  const abs = Math.abs(value) % 100;
+  const lastDigit = abs % 10;
+
+  if (abs > 10 && abs < 20) return forms[2];
+  if (lastDigit > 1 && lastDigit < 5) return forms[1];
+  if (lastDigit === 1) return forms[0];
+
+  return forms[2];
+};
+
+export const formatSessionsCount = (count?: number): string | null => {
+  if (typeof count !== "number") return null;
+
+  return `${count} ${pluralizeRu(count, ["сессия", "сессии", "сессий"])}`;
+};
+
+export const formatReviewsCount = (count?: number): string | null => {
+  if (typeof count !== "number") return null;
+
+  return `${count} ${pluralizeRu(count, ["отзыв", "отзыва", "отзывов"])}`;
+};
+
 export const formatDate = (value: string | Date): string =>
   new Intl.DateTimeFormat("ru-RU", {
     day: "2-digit",

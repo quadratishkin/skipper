@@ -1,4 +1,4 @@
-export interface TextAreaProps {
+export type TextAreaProps = {
   id?: string;
   name?: string;
   value?: string;
@@ -7,4 +7,4 @@ export interface TextAreaProps {
   placeholder?: string;
   className?: string;
   onChange?: (value: string) => void;
-}
+};

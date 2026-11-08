@@ -2,19 +2,15 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { RiCloseLine, RiEyeLine, RiEyeOffLine } from "react-icons/ri";
 
-import { deleteAccount, getDeleteAccountErrorMessage } from "../../api/auth";
-import { DeleteButton, ExtraButton } from "../../components/FormButtons";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import type { DeleteAccountModalProps } from "./types";
+import { deleteAccount, getDeleteAccountErrorMessage } from "../../../api/auth";
+import { DeleteButton, ExtraButton } from "../../../components/FormButtons";
+import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../../components/TextElem/Title/TitleElem";
 import "./DeleteAccount.scss";
 
 const FOCUSABLE_SELECTOR =
   'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
-
-type DeleteAccountModalProps = {
-  onClose: () => void;
-  onDeleted: () => void;
-};
 
 export const DeleteAccountModal = ({
   onClose,

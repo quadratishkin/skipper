@@ -2,24 +2,10 @@ import { useMemo } from "react";
 import { RiSearchLine } from "react-icons/ri";
 
 import { filterGroupsByQuery } from "./catalogFiltersUtils";
+import type { CatalogFiltersProps } from "./types";
 import { FilterGroup } from "../../components/FilterGroup/FilterGroup";
 import { MatchModeSelect } from "../../components/MatchModeSelect/MatchModeSelect";
-import type { MatchMode } from "../../components/MatchModeSelect/types";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
-import type { FilterGroupData } from "../../data/FilterGroupsData";
-
-type CatalogFiltersProps = {
-  groups: FilterGroupData[];
-  searchValue: string;
-  onSearchChange: (value: string) => void;
-  matchMode: MatchMode;
-  onMatchModeChange: (mode: MatchMode) => void;
-  selectedFilters: string[];
-  onFiltersChange: (filters: string[]) => void;
-  openGroups: Record<string, boolean>;
-  onToggleGroup: (title: string) => void;
-  onShowAll?: () => void;
-};
 
 export const CatalogFilters = ({
   groups,
@@ -60,7 +46,7 @@ export const CatalogFilters = ({
       <MatchModeSelect value={matchMode} onChange={onMatchModeChange} />
 
       {filteredGroups.length > 0 ? (
-        filteredGroups.map((group) => (
+        filteredGroups.map((group, index) => (
           <FilterGroup
             key={group.title}
             title={group.title}
@@ -69,6 +55,7 @@ export const CatalogFilters = ({
             onChange={onFiltersChange}
             isOpen={isSearching || (openGroups[group.title] ?? false)}
             onToggle={() => onToggleGroup(group.title)}
+            isLast={index === filteredGroups.length - 1}
           />
         ))
       ) : (

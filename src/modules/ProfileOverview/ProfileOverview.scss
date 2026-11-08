@@ -652,23 +652,6 @@
   &__text {
     max-width: 760px;
     margin: 0;
-
-    .profile-block__paragraph {
-      margin: 0 0 12px;
-      font-size: 15px;
-      line-height: 1.65;
-      color: $color-text-body;
-      white-space: pre-line;
-
-      &:last-child {
-        margin-bottom: 0;
-      }
-
-      strong {
-        font-weight: 600;
-        color: $black;
-      }
-    }
   }
 
   @include vp-560 {
@@ -867,21 +850,18 @@
   &__description {
     margin: 0;
 
-    .profile-work__paragraph {
-      margin: 0 0 8px;
+    .markdown-text.wmde-markdown {
       font-size: 14px;
       line-height: 1.6;
       color: $color-text-secondary;
-      white-space: pre-line;
+    }
 
-      &:last-child {
-        margin-bottom: 0;
-      }
+    .markdown-text.wmde-markdown p {
+      margin: 0 0 8px;
+    }
 
-      strong {
-        font-weight: 600;
-        color: $black;
-      }
+    .markdown-text.wmde-markdown p:last-child {
+      margin-bottom: 0;
     }
   }
 
@@ -904,88 +884,6 @@
 
   @include vp-768 {
     grid-template-columns: 1fr;
-  }
-}
-
-.profile-service {
-  display: flex;
-  flex-direction: column;
-  padding: 20px;
-  background-color: $color-surface;
-  border: 1px solid $border-bottom-header;
-  border-radius: 14px;
-  transition: border-color 0.2s ease;
-
-  &:hover {
-    border-color: $color-accent-soft;
-  }
-
-  &__head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 8px;
-  }
-
-  &__title {
-    margin: 0;
-    font-family: $font-family-base;
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 24px;
-    color: $black;
-  }
-
-  &__price {
-    flex-shrink: 0;
-    padding: 4px 9px;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 18px;
-    color: $hero-accent;
-    white-space: nowrap;
-    background-color: $hero-example-bg;
-    border-radius: 8px;
-  }
-
-  &__description {
-    margin: 0 0 16px;
-
-    .profile-service__paragraph {
-      margin: 0 0 8px;
-      font-size: 14px;
-      line-height: 1.55;
-      color: $color-text-secondary;
-      white-space: pre-line;
-
-      &:last-child {
-        margin-bottom: 0;
-      }
-
-      strong {
-        font-weight: 600;
-        color: $black;
-      }
-    }
-  }
-
-  &__meta {
-    padding-top: 14px;
-    margin: auto 0 0;
-    font-size: 13px;
-    line-height: 18px;
-    color: $color-text-muted;
-    border-top: 1px solid $border-bottom-header;
-  }
-
-  @include vp-560 {
-    padding: 16px;
-
-    &__head {
-      flex-direction: column;
-      gap: 8px;
-    }
   }
 }
 /* ============================================================

@@ -1,0 +1,33 @@
+@use "../../global/variables" as *;
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  &__label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__label {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $black;
+  }
+
+  &__required {
+    margin-left: 2px;
+    color: $error-color;
+  }
+
+  &__error {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 16px;
+    color: $error-color;
+  }
+}

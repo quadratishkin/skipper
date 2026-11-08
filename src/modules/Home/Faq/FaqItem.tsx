@@ -1,15 +1,15 @@
 ﻿import { RiArrowDownSLine, RiArrowUpSLine } from "react-icons/ri";
 
-import type { FaqItemData } from "./types";
+import type { FaqItemProps } from "./types";
 import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
 import "./FaqItem.scss";
 
-interface Props extends FaqItemData {
-  isOpen: boolean;
-  onToggle: () => void;
-}
-
-export const FaqItem = ({ question, answer, isOpen, onToggle }: Props) => {
+export const FaqItem = ({
+  question,
+  answer,
+  isOpen,
+  onToggle,
+}: FaqItemProps) => {
   return (
     <li className={`faq__item${isOpen ? " faq__item--open" : ""}`}>
       <button

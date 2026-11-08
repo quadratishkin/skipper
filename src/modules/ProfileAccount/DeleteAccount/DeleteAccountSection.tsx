@@ -2,11 +2,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { DeleteAccountModal } from "./DeleteAccountModal";
-import { setAccessToken } from "../../api/token";
-import { DeleteButton } from "../../components/FormButtons";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
-import { useAuth } from "../../hooks/useAuth";
+import { setAccessToken } from "../../../api/token";
+import { DeleteButton } from "../../../components/FormButtons";
+import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../../components/TextElem/Title/TitleElem";
+import { useAuth } from "../../../hooks/useAuth";
 import "./DeleteAccount.scss";
 
 export const DeleteAccountSection = () => {

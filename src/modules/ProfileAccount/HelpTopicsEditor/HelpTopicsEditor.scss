@@ -1,0 +1,137 @@
+@use "../../../global/mixins" as *;
+@use "../../../global/variables" as *;
+
+.help-topics-editor {
+  &__top {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: $color-text-muted;
+  }
+
+  &__counter {
+    flex-shrink: 0;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    color: $color-chip-text;
+    background-color: $color-accent-soft-bg;
+    border: 1px solid $color-chip-border;
+    border-radius: 999px;
+  }
+
+  &__form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 14px;
+    font-family: $font-family-base;
+    font-size: 15px;
+    line-height: 20px;
+    color: $input-text-color;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+    border-radius: 10px;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &::placeholder {
+      color: $input-placeholder-color;
+    }
+
+    &:focus {
+      border-color: $hero-accent;
+      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
+    }
+
+    &:disabled {
+      color: $color-text-muted;
+      background-color: $color-surface-muted;
+      cursor: not-allowed;
+    }
+
+    &[aria-invalid="true"] {
+      background-color: $input-field-error-bc;
+      border-color: $input-field-error-border-color;
+    }
+  }
+
+  &__error {
+    display: block;
+    margin: -4px 0 10px;
+    font-size: 13px;
+    line-height: 18px;
+    color: $error-color;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px 8px 12px;
+    font-size: 14px;
+    line-height: 1.3;
+    color: $color-chip-text;
+    background-color: $color-accent-soft-bg;
+    border: 1px solid $color-chip-border;
+    border-radius: 999px;
+  }
+
+  &__chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+
+  &__limit {
+    margin: 10px 0 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: $color-text-muted;
+  }
+
+  @include vp-560 {
+    &__form {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    &__form .form-button {
+      width: 100%;
+    }
+  }
+}

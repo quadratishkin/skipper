@@ -1,8 +1,5 @@
+import type { RequestItemProps } from "./types";
 import "./RequestItem.scss";
-
-interface RequestItemProps {
-  industry: string;
-}
 
 export const RequestItem = ({ industry }: RequestItemProps) => {
   return (
