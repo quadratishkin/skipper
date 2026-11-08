@@ -27,6 +27,14 @@
     box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
   }
 
+  &[aria-invalid="true"] {
+    border-color: $error-color;
+
+    &:focus {
+      border-color: $error-color;
+    }
+  }
+
   &:disabled {
     color: $color-text-muted;
     background-color: $color-surface-muted;

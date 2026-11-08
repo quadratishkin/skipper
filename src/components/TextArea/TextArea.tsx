@@ -7,6 +7,8 @@ export const TextArea = ({
   value,
   defaultValue,
   ariaLabel,
+  ariaInvalid,
+  ariaDescribedBy,
   placeholder,
   className,
   onChange,
@@ -22,6 +24,8 @@ export const TextArea = ({
       value={value}
       defaultValue={defaultValue}
       aria-label={ariaLabel}
+      aria-invalid={ariaInvalid}
+      aria-describedby={ariaDescribedBy}
       onChange={(event) => onChange?.(event.target.value)}
     />
   );

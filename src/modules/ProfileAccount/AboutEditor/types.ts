@@ -8,3 +8,8 @@ export type AboutFormState = {
   workExperiences: PublicProfileWorkExperience[];
   acceptingNewClients: boolean;
 };
+
+export type AboutFormErrors = {
+  headline?: string;
+  helpDescription?: string;
+};

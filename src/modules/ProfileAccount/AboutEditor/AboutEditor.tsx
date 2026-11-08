@@ -12,7 +12,7 @@ import { toast } from "sonner";
 
 const MarkdownEditor = lazy(() => import("@uiw/react-md-editor"));
 
-import type { AboutFormState } from "./types";
+import type { AboutFormErrors, AboutFormState } from "./types";
 import {
   getUpdateProfileErrorMessage,
   getUserProfile,
@@ -42,6 +42,23 @@ const getFormState = (profile: PublicProfile): AboutFormState => ({
   acceptingNewClients: profile.mentor_profile?.accepting_new_clients ?? true,
 });
 
+const getFormErrors = (
+  headline: string,
+  helpDescription: string,
+): AboutFormErrors => {
+  const errors: AboutFormErrors = {};
+
+  if (!headline.trim()) {
+    errors.headline = "Укажите заголовок профиля";
+  }
+
+  if (!helpDescription.trim()) {
+    errors.helpDescription = "Опишите, с чем вы помогаете";
+  }
+
+  return errors;
+};
+
 export const AboutEditor = () => {
   const { user } = useAuth();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
@@ -57,6 +74,7 @@ export const AboutEditor = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [formErrors, setFormErrors] = useState<AboutFormErrors>({});
   const [savedState, setSavedState] = useState<AboutFormState | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -68,6 +86,23 @@ export const AboutEditor = () => {
     setHelpTopics(state.helpTopics);
     setWorkExperiences(state.workExperiences);
     setAcceptingNewClients(state.acceptingNewClients);
+    setFormErrors({});
+  };
+
+  const handleHeadlineChange = (value: string) => {
+    setHeadline(value);
+
+    if (formErrors.headline) {
+      setFormErrors((prev) => ({ ...prev, headline: undefined }));
+    }
+  };
+
+  const handleHelpDescriptionChange = (value: string) => {
+    setHelpDescription(value);
+
+    if (formErrors.helpDescription) {
+      setFormErrors((prev) => ({ ...prev, helpDescription: undefined }));
+    }
   };
 
   useEffect(() => {
@@ -95,6 +130,7 @@ export const AboutEditor = () => {
         setAcceptingNewClients(
           data.mentor_profile?.accepting_new_clients ?? true,
         );
+        setFormErrors({});
         setSavedState(getFormState(data));
       } catch (error) {
         if (!isCancelled) setLoadError(getUserProfileErrorMessage(error));
@@ -137,15 +173,20 @@ export const AboutEditor = () => {
 
     if (!profile) return;
 
-    setIsSaving(true);
+    const nextErrors = getFormErrors(headline, helpDescription);
     setSaveError(null);
+    setFormErrors(nextErrors);
+
+    if (nextErrors.headline || nextErrors.helpDescription) return;
+
+    setIsSaving(true);
 
     try {
       const updatedProfile = await updateMyProfile({
         mentor_profile: {
           headline: headline.trim(),
           about,
-          help_description: helpDescription,
+          help_description: helpDescription.trim(),
           work_experience: workExperiences
             .map((item) => ({
               ...item,
@@ -178,6 +219,7 @@ export const AboutEditor = () => {
       setAcceptingNewClients(
         updatedProfile.mentor_profile?.accepting_new_clients ?? true,
       );
+      setFormErrors({});
       setSavedState(getFormState(updatedProfile));
       toast.success("Профиль сохранён");
     } catch (error) {
@@ -224,14 +266,21 @@ export const AboutEditor = () => {
             htmlFor="profile-headline"
             className="profile-about__field"
             labelClassName="profile-about__label"
+            required
+            error={formErrors.headline}
+            errorId="profile-headline-error"
           >
             <input
               id="profile-headline"
               type="text"
               className="profile-about__input"
               value={headline}
-              onChange={(event) => setHeadline(event.target.value)}
+              onChange={(event) => handleHeadlineChange(event.target.value)}
               placeholder="Например: Senior Product Analyst"
+              aria-invalid={Boolean(formErrors.headline)}
+              aria-describedby={
+                formErrors.headline ? "profile-headline-error" : undefined
+              }
             />
           </FormField>
 
@@ -279,13 +328,22 @@ export const AboutEditor = () => {
             htmlFor="profile-help-description"
             className="profile-about__field"
             labelClassName="profile-about__label"
+            required
+            error={formErrors.helpDescription}
+            errorId="profile-help-description-error"
           >
             <TextArea
               id="profile-help-description"
               className="profile-about__textarea"
               value={helpDescription}
-              onChange={setHelpDescription}
+              onChange={handleHelpDescriptionChange}
               ariaLabel="Чем помогаю"
+              ariaInvalid={Boolean(formErrors.helpDescription)}
+              ariaDescribedBy={
+                formErrors.helpDescription
+                  ? "profile-help-description-error"
+                  : undefined
+              }
               placeholder="Опишите, с какими задачами вы помогаете..."
             />
           </FormField>

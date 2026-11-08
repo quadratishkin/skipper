@@ -4,6 +4,8 @@ export type TextAreaProps = {
   value?: string;
   defaultValue?: string;
   ariaLabel?: string;
+  ariaInvalid?: boolean;
+  ariaDescribedBy?: string;
   placeholder?: string;
   className?: string;
   onChange?: (value: string) => void;
