@@ -1,28 +1,97 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { ServiceForm } from "./ServiceForm/ServiceForm";
 import type { PublicProfileService } from "../../../api/profile";
+import {
+  deleteMyService,
+  getMyServiceDeleteErrorMessage,
+  getMyServices,
+  getMyServicesErrorMessage,
+} from "../../../api/services";
 import { MainActiveButton } from "../../../components/FormButtons";
+import { Loader } from "../../../components/Loader/Loader";
 import { ServiceCard } from "../../../components/ServiceCard/ServiceCard";
 import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../../components/TextElem/Title/TitleElem";
-import { PROFILE_SERVICES_MOCK } from "../../../data/ProfileServicesData";
 import "./ServicesTab.scss";
 
 export const ServicesTab = () => {
-  const [services, setServices] = useState<PublicProfileService[]>(() =>
-    PROFILE_SERVICES_MOCK.filter((service) => service.is_active !== false),
-  );
+  const [services, setServices] = useState<PublicProfileService[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingService, setEditingService] =
+    useState<PublicProfileService | null>(null);
 
-  const handleEdit = (service: PublicProfileService) => {
-    toast.info(`Редактирование услуги «${service.title}» появится позже`);
+  useEffect(() => {
+    let isCancelled = false;
+
+    const loadServices = async () => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const items = await getMyServices();
+
+        if (!isCancelled) setServices(items);
+      } catch (loadError) {
+        if (!isCancelled) setError(getMyServicesErrorMessage(loadError));
+      } finally {
+        if (!isCancelled) setIsLoading(false);
+      }
+    };
+
+    loadServices();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [reloadKey]);
+
+  const handleRetry = () => {
+    setReloadKey((prev) => prev + 1);
   };
 
-  const handleDelete = (service: PublicProfileService) => {
+  const openCreateForm = () => {
+    setEditingService(null);
+    setIsFormOpen(true);
+  };
+
+  const openEditForm = (service: PublicProfileService) => {
+    setEditingService(service);
+    setIsFormOpen(true);
+  };
+
+  const closeForm = () => {
+    setIsFormOpen(false);
+    setEditingService(null);
+  };
+
+  const handleSaved = (savedService: PublicProfileService) => {
+    setServices((prev) => {
+      const exists = prev.some((service) => service.id === savedService.id);
+
+      return exists
+        ? prev.map((service) =>
+            service.id === savedService.id ? savedService : service,
+          )
+        : [...prev, savedService];
+    });
+    closeForm();
+  };
+
+  const handleDelete = async (service: PublicProfileService) => {
     if (!window.confirm(`Удалить услугу «${service.title}»?`)) return;
 
-    setServices((prev) => prev.filter((item) => item.id !== service.id));
-    toast.success("Услуга удалена");
+    try {
+      await deleteMyService(service.id);
+      setServices((prev) => prev.filter((item) => item.id !== service.id));
+      toast.success("Услуга удалена");
+    } catch (deleteError) {
+      toast.error(getMyServiceDeleteErrorMessage(deleteError));
+    }
   };
 
   return (
@@ -32,34 +101,65 @@ export const ServicesTab = () => {
           Услуги
         </TitleElem>
 
-        <MainActiveButton
-          onClick={() => toast.info("Создание услуг появится позже")}
-        >
+        <MainActiveButton onClick={openCreateForm}>
           Добавить услугу
         </MainActiveButton>
       </div>
 
-      {services.length === 0 ? (
-        <section className="profile-block profile-services-page__empty">
-          <TitleElem level={2} className="profile-block__title">
-            Услуг пока нет
-          </TitleElem>
-
-          <DescriptionElem className="profile-services-page__empty-text">
-            Добавьте первую услугу, чтобы клиенты могли найти вас в каталоге.
-          </DescriptionElem>
-        </section>
+      {isFormOpen ? (
+        <ServiceForm
+          service={editingService ?? undefined}
+          onCancel={closeForm}
+          onSaved={handleSaved}
+        />
       ) : (
-        <div className="profile-services-page__list">
-          {services.map((service) => (
-            <ServiceCard
-              key={service.id}
-              service={service}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          ))}
-        </div>
+        <>
+          {isLoading && (
+            <section className="profile-block profile-services-page__state">
+              <Loader label="Загружаем услуги…" variant="inline" />
+            </section>
+          )}
+
+          {!isLoading && error && (
+            <section
+              className="profile-block profile-services-page__state"
+              role="alert"
+            >
+              <DescriptionElem className="profile-services-page__state-text">
+                {error}
+              </DescriptionElem>
+              <MainActiveButton onClick={handleRetry}>
+                Повторить
+              </MainActiveButton>
+            </section>
+          )}
+
+          {!isLoading && !error && services.length === 0 && (
+            <section className="profile-block profile-services-page__empty">
+              <TitleElem level={2} className="profile-block__title">
+                Услуг пока нет
+              </TitleElem>
+
+              <DescriptionElem className="profile-services-page__empty-text">
+                Добавьте первую услугу, чтобы клиенты могли записаться к вам на
+                консультацию.
+              </DescriptionElem>
+            </section>
+          )}
+
+          {!isLoading && !error && services.length > 0 && (
+            <div className="profile-services-page__list">
+              {services.map((service) => (
+                <ServiceCard
+                  key={service.id}
+                  service={service}
+                  onEdit={openEditForm}
+                  onDelete={handleDelete}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

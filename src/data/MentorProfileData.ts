@@ -2,7 +2,11 @@ import {
   createCareerConsultationService,
   createResumeReviewService,
 } from "./ProfileServicesData";
-import type { PublicProfile, PublicProfileReference } from "../api/profile";
+import type {
+  PublicProfile,
+  PublicProfileReference,
+  PublicProfileSkill,
+} from "../api/profile";
 import type { Mentor } from "../types/mentor";
 
 const COMPANIES = ["Яндекс", "Ozon", "Сбер", "Тинькофф", "VK", "Skyeng"];
@@ -19,6 +23,14 @@ const toReferences = (values: string[]): PublicProfileReference[] =>
     name,
   }));
 
+const toSkills = (values: string[]): PublicProfileSkill[] =>
+  values.map((name, index) => ({
+    id: index + 1,
+    name,
+    industry: null,
+    synonyms: [],
+  }));
+
 export const getMentorPublicProfile = (mentor: Mentor): PublicProfile => {
   const numericId = Number(mentor.id);
   const seed = Number.isFinite(numericId) ? numericId : 1;
@@ -27,15 +39,9 @@ export const getMentorPublicProfile = (mentor: Mentor): PublicProfile => {
   const secondaryRole = mentor.industries[1] ?? primaryRole;
   const company = COMPANIES[(seed - 1) % COMPANIES.length];
   const previousCompany = COMPANIES[(seed + 2) % COMPANIES.length];
-  const skills = mentor.skills.slice(0, 3);
   const lastSeenDay = String(10 + (seed % 9)).padStart(2, "0");
 
   const about = `${fullName} — ${primaryRole}. Работаю над реальными задачами, развиваю профессиональную экспертизу и делюсь практическим опытом с коллегами.`;
-
-  const helpDescription =
-    skills.length > 0
-      ? `Помогаю с **${skills.join("**, **")}**. Разбираю реальные кейсы и подсказываю, какие шаги помогут продвинуться в профессии.`
-      : "Помогаю разобраться в карьерных целях и составить понятный план развития.";
 
   return {
     id: seed,
@@ -47,9 +53,8 @@ export const getMentorPublicProfile = (mentor: Mentor): PublicProfile => {
     mentor_profile: {
       headline: primaryRole,
       about,
-      help_description: helpDescription,
-      skills: toReferences(mentor.skills),
-      help_topics: toReferences(HELP_TOPICS),
+      skills: toSkills(mentor.skills),
+      help_topics: HELP_TOPICS,
       industries: toReferences(mentor.industries),
       work_experience: [
         {

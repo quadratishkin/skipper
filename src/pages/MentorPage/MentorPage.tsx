@@ -110,7 +110,9 @@ export const MentorPage = () => {
               key={profile.id}
               profile={profile}
               reviews={
-                USE_MOCKS && mockMentor ? getMentorReviews(mockMentor.id) : []
+                USE_MOCKS && mockMentor
+                  ? getMentorReviews(mockMentor.id)
+                  : (profile.mentor_profile?.reviews ?? [])
               }
               isGuest
               onWriteClick={() =>

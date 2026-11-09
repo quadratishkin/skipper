@@ -8,6 +8,7 @@ import {
   createRequestSchema,
   type CreateRequestForm,
 } from "./createRequestSchema";
+import { CalendarInput } from "../../components/CalendarInput/CalendarInput";
 import { ExtraButton, MainActiveButton } from "../../components/FormButtons";
 import { FormField } from "../../components/FormField/FormField";
 import { IndustrySelect } from "../../components/IndustrySelect/IndustrySelect";
@@ -243,13 +244,22 @@ export const CreateRequestPage = () => {
               labelClassName="create-request__label"
             >
               <div className="create-request__deadline-row">
-                <input
-                  id="request-deadline"
-                  type="date"
-                  className="create-request__input"
-                  min={getToday()}
-                  disabled={hasNoDeadline}
-                  {...register("deadline")}
+                <Controller
+                  control={control}
+                  name="deadline"
+                  render={({ field }) => (
+                    <CalendarInput
+                      id="request-deadline"
+                      name={field.name}
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      min={getToday()}
+                      disabled={hasNoDeadline}
+                      className="create-request__input"
+                      ariaLabel="Дедлайн выполнения заявки"
+                      placeholder="дд.мм.гггг"
+                    />
+                  )}
                 />
 
                 <label className="create-request__checkbox">

@@ -4,6 +4,7 @@ import { useForm, useWatch } from "react-hook-form";
 import {
   RiCheckLine,
   RiCloseLine,
+  RiFileAddLine,
   RiPencilLine,
   RiSubtractLine,
   RiTimeLine,
@@ -41,7 +42,10 @@ import {
   getMenteeRequests,
   type MenteeRequest,
 } from "../../data/MenteeRequestsData";
-import { PROFILE_MENTOR_REQUESTS } from "../../data/ProfileData";
+import {
+  PROFILE_MENTOR_REQUESTS,
+  type ProfileMentorRequestStatus,
+} from "../../data/ProfileData";
 import { useAuth } from "../../hooks/useAuth";
 import { MenteeRequestsTab } from "../../modules/MenteeRequests";
 import {
@@ -51,7 +55,11 @@ import {
 } from "../../modules/ProfileAccount";
 import { ProfileOverview } from "../../modules/ProfileOverview";
 import { SessionsSection } from "../../modules/ProfileSessions";
+import { formatDate } from "../../utils/formatters";
 import "./ProfilePage.scss";
+
+const canEditMentorRequest = (status: ProfileMentorRequestStatus): boolean =>
+  status === "new" || status === "rejected";
 
 // Email и дата рождения пока доступны только для чтения.
 const getProfileValues = (user: User | null): ProfileForm => ({
@@ -106,52 +114,30 @@ const getProfilePatch = (
   return patch;
 };
 
-const createAvatarPreviewUrl = async (file: File) => {
-  const isSvg =
-    file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg");
+const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
+const AVATAR_ALLOWED_TYPES = ["image/jpeg", "image/png"];
+const AVATAR_MAX_DIMENSION = 4096;
+const AVATAR_MAX_PIXELS = 4_000_000;
 
-  if (!isSvg) {
-    return URL.createObjectURL(file);
-  }
+const getImageDimensions = (
+  file: File,
+): Promise<{ width: number; height: number }> =>
+  new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
 
-  try {
-    const source = await file.text();
-    const document = new DOMParser().parseFromString(source, "image/svg+xml");
-    const svg = document.documentElement;
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve({ width: image.naturalWidth, height: image.naturalHeight });
+    };
 
-    if (
-      svg.tagName.toLowerCase() !== "svg" ||
-      document.querySelector("parsererror")
-    ) {
-      return URL.createObjectURL(file);
-    }
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("image decode failed"));
+    };
 
-    // У SVG без viewBox контент не масштабируется вместе с <img>.
-    if (!svg.getAttribute("viewBox")) {
-      const width = Number.parseFloat(svg.getAttribute("width") ?? "");
-      const height = Number.parseFloat(svg.getAttribute("height") ?? "");
-
-      if (
-        Number.isFinite(width) &&
-        Number.isFinite(height) &&
-        width > 0 &&
-        height > 0
-      ) {
-        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-      }
-    }
-
-    svg.removeAttribute("width");
-    svg.removeAttribute("height");
-
-    const normalizedSvg = new XMLSerializer().serializeToString(svg);
-    return URL.createObjectURL(
-      new Blob([normalizedSvg], { type: "image/svg+xml" }),
-    );
-  } catch {
-    return URL.createObjectURL(file);
-  }
-};
+    image.src = url;
+  });
 
 export const ProfilePage = () => {
   const { user, setUser } = useAuth();
@@ -225,7 +211,41 @@ export const ProfilePage = () => {
     const file = input.files?.[0];
     if (!file) return;
 
-    const previewUrl = await createAvatarPreviewUrl(file);
+    if (!AVATAR_ALLOWED_TYPES.includes(file.type)) {
+      toast.error("Поддерживаются только изображения JPEG или PNG");
+      input.value = "";
+      return;
+    }
+
+    if (file.size > AVATAR_MAX_BYTES) {
+      toast.error("Файл больше 5 МБ. Выберите изображение меньше.");
+      input.value = "";
+      return;
+    }
+
+    let dimensions: { width: number; height: number };
+
+    try {
+      dimensions = await getImageDimensions(file);
+    } catch {
+      toast.error("Не удалось прочитать изображение. Выберите JPEG или PNG.");
+      input.value = "";
+      return;
+    }
+
+    if (
+      dimensions.width > AVATAR_MAX_DIMENSION ||
+      dimensions.height > AVATAR_MAX_DIMENSION ||
+      dimensions.width * dimensions.height > AVATAR_MAX_PIXELS
+    ) {
+      toast.error(
+        "Изображение слишком большое. Максимум 4096×4096 и 4 млн пикселей.",
+      );
+      input.value = "";
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
     setAvatarOverride(previewUrl);
 
     const toastId = toast.loading("Загружаем фото…");
@@ -300,11 +320,26 @@ export const ProfilePage = () => {
     }
   };
 
-  const handleEditRequest = (requestId: number) => {
+  const handleEditRequest = (
+    requestId: number,
+    status: ProfileMentorRequestStatus,
+  ) => {
+    if (!canEditMentorRequest(status)) return;
+
     navigate(ROUTES.editMentorApplication(requestId));
   };
 
-  const handleDeleteRequest = (requestId: number) => {
+  const handleDeleteRequest = (
+    requestId: number,
+    status: ProfileMentorRequestStatus,
+  ) => {
+    if (
+      status === "approved" &&
+      !window.confirm("Удалить принятую заявку? Это действие нельзя отменить.")
+    ) {
+      return;
+    }
+
     setMentorRequests((prev) =>
       prev.filter((request) => request.id !== requestId),
     );
@@ -420,6 +455,8 @@ export const ProfilePage = () => {
                                 <RiCheckLine size={14} />
                               ) : request.status === "rejected" ? (
                                 <RiSubtractLine size={14} />
+                              ) : request.status === "new" ? (
+                                <RiFileAddLine size={14} />
                               ) : (
                                 <RiTimeLine size={14} />
                               )}
@@ -430,22 +467,28 @@ export const ProfilePage = () => {
                           </span>
 
                           <div className="profile-requests__actions">
-                            <button
-                              type="button"
-                              className="profile-requests__action profile-requests__action--edit"
-                              onClick={() => handleEditRequest(request.id)}
-                              title="Редактировать заявку"
-                              aria-label="Редактировать заявку"
-                            >
-                              <RiPencilLine size={16} aria-hidden="true" />
-                              <span className="profile-requests__action-label">
-                                Редактировать
-                              </span>
-                            </button>
+                            {canEditMentorRequest(request.status) && (
+                              <button
+                                type="button"
+                                className="profile-requests__action profile-requests__action--edit"
+                                onClick={() =>
+                                  handleEditRequest(request.id, request.status)
+                                }
+                                title="Редактировать заявку"
+                                aria-label="Редактировать заявку"
+                              >
+                                <RiPencilLine size={16} aria-hidden="true" />
+                                <span className="profile-requests__action-label">
+                                  Редактировать
+                                </span>
+                              </button>
+                            )}
                             <button
                               type="button"
                               className="profile-requests__action profile-requests__action--delete"
-                              onClick={() => handleDeleteRequest(request.id)}
+                              onClick={() =>
+                                handleDeleteRequest(request.id, request.status)
+                              }
                               title="Удалить заявку"
                               aria-label="Удалить заявку"
                             >
@@ -597,26 +640,47 @@ export const ProfilePage = () => {
                                       ) : undefined
                                     }
                                   >
-                                    <input
-                                      id={`profile-${name}`}
-                                      type={type}
-                                      className="profile-form__field"
-                                      placeholder={placeholder}
-                                      autoComplete={autoComplete}
-                                      readOnly={readOnly}
-                                      title={
+                                    {type === "date" ? (
+                                      <input
+                                        id={`profile-${name}`}
+                                        type="text"
+                                        className="profile-form__field"
+                                        value={
+                                          user?.date_of_birth
+                                            ? formatDate(user.date_of_birth)
+                                            : ""
+                                        }
                                         readOnly
-                                          ? "Это поле пока нельзя изменить"
-                                          : undefined
-                                      }
-                                      aria-invalid={!!error}
-                                      aria-describedby={
-                                        error
-                                          ? `profile-${name}-error`
-                                          : undefined
-                                      }
-                                      {...register(name)}
-                                    />
+                                        title="Это поле пока нельзя изменить"
+                                        aria-invalid={!!error}
+                                        aria-describedby={
+                                          error
+                                            ? `profile-${name}-error`
+                                            : undefined
+                                        }
+                                      />
+                                    ) : (
+                                      <input
+                                        id={`profile-${name}`}
+                                        type={type}
+                                        className="profile-form__field"
+                                        placeholder={placeholder}
+                                        autoComplete={autoComplete}
+                                        readOnly={readOnly}
+                                        title={
+                                          readOnly
+                                            ? "Это поле пока нельзя изменить"
+                                            : undefined
+                                        }
+                                        aria-invalid={!!error}
+                                        aria-describedby={
+                                          error
+                                            ? `profile-${name}-error`
+                                            : undefined
+                                        }
+                                        {...register(name)}
+                                      />
+                                    )}
                                   </FormField>
                                 );
                               },
@@ -656,7 +720,7 @@ export const ProfilePage = () => {
 
       <input
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png"
         ref={fileInputRef}
         onChange={handleFileChange}
         className="visually-hidden"

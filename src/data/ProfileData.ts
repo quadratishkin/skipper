@@ -5,7 +5,8 @@ import {
 } from "./ProfileServicesData";
 import type { PublicProfile } from "../api/profile";
 
-export type ProfileMentorRequestStatus = "pending" | "approved" | "rejected";
+export type ProfileMentorRequestStatus =
+  "new" | "pending" | "approved" | "rejected";
 
 type ProfileMentorRequest = {
   id: number;
@@ -25,20 +26,18 @@ export const PROFILE_PUBLIC_MOCK: PublicProfile = {
     headline: "Senior Product Analyst",
     about:
       "Продуктовый аналитик с опытом работы в продуктовых командах и запуске аналитики с нуля. Помогаю переводить бизнес-задачи в понятные метрики и принимать решения на основе данных.",
-    help_description:
-      "Помогаю с **SQL**, построением дашбордов и подготовкой к собеседованиям. Разбираю реальные кейсы и даю практические следующие шаги.",
     skills: [
-      { id: 1, name: "SQL" },
-      { id: 2, name: "Python" },
-      { id: 3, name: "ClickHouse" },
-      { id: 4, name: "A/B-тесты" },
-      { id: 5, name: "Tableau" },
-      { id: 6, name: "Airflow" },
+      { id: 1, name: "SQL", industry: null, synonyms: [] },
+      { id: 2, name: "Python", industry: null, synonyms: [] },
+      { id: 3, name: "ClickHouse", industry: null, synonyms: [] },
+      { id: 4, name: "A/B-тесты", industry: null, synonyms: [] },
+      { id: 5, name: "Tableau", industry: null, synonyms: [] },
+      { id: 6, name: "Airflow", industry: null, synonyms: [] },
     ],
     help_topics: [
-      { id: 1, name: "Переход в аналитику" },
-      { id: 2, name: "Подготовка к собеседованию" },
-      { id: 3, name: "Построение дашбордов" },
+      "Переход в аналитику",
+      "Подготовка к собеседованию",
+      "Построение дашбордов",
     ],
     industries: [
       { id: 1, name: "Продуктовая аналитика" },
@@ -81,7 +80,7 @@ export const PROFILE_MENTOR_REQUESTS: ProfileMentorRequest[] = [
   {
     id: 1,
     industry: "Аналитик данных",
-    status: "pending",
+    status: "new",
   },
   {
     id: 2,

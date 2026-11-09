@@ -9,7 +9,7 @@ export const createCareerConsultationService = (
   description: `Разберём карьерные цели, текущие навыки и составим план развития в направлении «${direction}».`,
   sessions_count: 1,
   session_duration_minutes: 60,
-  price_amount: 1500,
+  price_amount: 150000,
   currency: "RUB",
   is_active: true,
 });
@@ -23,7 +23,7 @@ export const createResumeReviewService = (
     "Посмотрю резюме и проекты, подскажу, что усилить перед откликом на вакансии.",
   sessions_count: 1,
   session_duration_minutes: 45,
-  price_amount: 1000,
+  price_amount: 100000,
   currency: "RUB",
   is_active: true,
 });
@@ -36,7 +36,7 @@ export const createArchivedConsultationService = (
   description: "Эта услуга недоступна и не должна отображаться.",
   sessions_count: 1,
   session_duration_minutes: 30,
-  price_amount: 500,
+  price_amount: 50000,
   currency: "RUB",
   is_active: false,
 });

@@ -9,6 +9,7 @@ export const TextArea = ({
   ariaLabel,
   ariaInvalid,
   ariaDescribedBy,
+  maxLength,
   placeholder,
   className,
   onChange,
@@ -26,6 +27,7 @@ export const TextArea = ({
       aria-label={ariaLabel}
       aria-invalid={ariaInvalid}
       aria-describedby={ariaDescribedBy}
+      maxLength={maxLength}
       onChange={(event) => onChange?.(event.target.value)}
     />
   );

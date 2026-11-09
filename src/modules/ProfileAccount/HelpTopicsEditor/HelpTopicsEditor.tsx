@@ -61,6 +61,7 @@ export const HelpTopicsEditor = ({
           type="text"
           className="help-topics-editor__input"
           value={value}
+          maxLength={30}
           onChange={(event) => {
             setValue(event.target.value);
             if (error) setError(null);

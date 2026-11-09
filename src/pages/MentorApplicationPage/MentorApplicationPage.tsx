@@ -18,6 +18,7 @@ import {
   type FormErrors,
   type Step,
 } from "./mentorApplicationValidation";
+import { CalendarInput } from "../../components/CalendarInput/CalendarInput";
 import { ExtraButton, MainActiveButton } from "../../components/FormButtons";
 import { IndustrySelect } from "../../components/IndustrySelect/IndustrySelect";
 import { SkillSelect } from "../../components/SkillSelect/SkillSelect";
@@ -337,16 +338,18 @@ export const MentorApplicationPage = () => {
                     Укажите дату рождения
                   </label>
 
-                  <input
+                  <CalendarInput
                     id="mentor-birth-date"
-                    type="date"
+                    mode="date"
                     className="mentor-application__input"
                     value={birthDate}
                     max={maxBirthDate}
-                    onChange={(event) => {
-                      setBirthDate(event.target.value);
+                    onChange={(value) => {
+                      setBirthDate(value);
                       clearError("birthDate");
                     }}
+                    ariaLabel="Дата рождения"
+                    placeholder="дд.мм.гггг"
                   />
 
                   {errors.birthDate && (
@@ -525,18 +528,21 @@ export const MentorApplicationPage = () => {
                                   <span className="mentor-application__period-label">
                                     Начало работы
                                   </span>
-                                  <input
-                                    type="month"
+                                  <CalendarInput
+                                    id={`${prefix}-start-date`}
+                                    mode="month"
                                     className="mentor-application__input"
                                     value={item.startDate}
                                     max={currentMonth}
-                                    onChange={(event) =>
+                                    onChange={(value) =>
                                       updateWorkExperience(
                                         item.id,
-                                        { startDate: event.target.value },
+                                        { startDate: value },
                                         `${prefix}.startDate`,
                                       )
                                     }
+                                    ariaLabel="Начало работы"
+                                    placeholder="мм.гггг"
                                   />
                                 </label>
 
@@ -544,20 +550,23 @@ export const MentorApplicationPage = () => {
                                   <span className="mentor-application__period-label">
                                     Конец работы
                                   </span>
-                                  <input
-                                    type="month"
+                                  <CalendarInput
+                                    id={`${prefix}-end-date`}
+                                    mode="month"
                                     className="mentor-application__input"
                                     value={item.endDate}
                                     min={item.startDate || undefined}
                                     max={currentMonth}
                                     disabled={item.isCurrentJob}
-                                    onChange={(event) =>
+                                    onChange={(value) =>
                                       updateWorkExperience(
                                         item.id,
-                                        { endDate: event.target.value },
+                                        { endDate: value },
                                         `${prefix}.endDate`,
                                       )
                                     }
+                                    ariaLabel="Окончание работы"
+                                    placeholder="мм.гггг"
                                   />
                                 </label>
 

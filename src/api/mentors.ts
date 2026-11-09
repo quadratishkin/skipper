@@ -1,7 +1,11 @@
 import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
 import { getJson } from "./getJson";
-import type { PublicProfileReference, PublicProfileStats } from "./profile";
+import type {
+  PublicProfileReference,
+  PublicProfileSkill,
+  PublicProfileStats,
+} from "./profile";
 import { MOCK_MENTORS, USE_MOCKS } from "../mocks";
 import type { Mentor } from "../types/mentor";
 
@@ -15,7 +19,7 @@ export type MentorListItem = {
   avatar_url?: string | null;
   headline?: string | null;
   industries: MentorReference[];
-  skills: MentorReference[];
+  skills: PublicProfileSkill[];
   accepting_new_clients?: boolean;
   stats?: MentorStats | null;
 };
@@ -63,6 +67,13 @@ const toMentorReference = (
   name,
 });
 
+const toSkill = (name: string, index: number): PublicProfileSkill => ({
+  id: index + 1,
+  name,
+  industry: null,
+  synonyms: [],
+});
+
 const mapMockMentorToList = (mentor: Mentor): MentorListItem => ({
   id: Number(mentor.id),
   name: mentor.firstName,
@@ -70,7 +81,7 @@ const mapMockMentorToList = (mentor: Mentor): MentorListItem => ({
   avatar_url: mentor.avatar ?? null,
   headline: mentor.industries[0] ?? null,
   industries: mentor.industries.map(toMentorReference),
-  skills: mentor.skills.map(toMentorReference),
+  skills: mentor.skills.map(toSkill),
   accepting_new_clients: true,
   stats: {
     completed_sessions_count: mentor.completedWorks,

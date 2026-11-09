@@ -1,6 +1,14 @@
 import type { ProfileReview } from "../types/review";
 
-const REVIEWS_POOL: ProfileReview[] = [
+type ReviewSeed = {
+  id: number;
+  author: string;
+  date: string;
+  rating: number;
+  text: string;
+};
+
+const REVIEWS_POOL: ReviewSeed[] = [
   {
     id: 1,
     author: "Сергей Иванов",
@@ -73,7 +81,36 @@ const REVIEWS_POOL: ProfileReview[] = [
   },
 ];
 
-export const PROFILE_REVIEWS: ProfileReview[] = REVIEWS_POOL.slice(0, 6);
+const toCreatedAt = (value: string): string => {
+  const [day, month, year] = value.split(".");
+
+  return new Date(Number(year), Number(month) - 1, Number(day)).toISOString();
+};
+
+const toProfileReview = (
+  review: ReviewSeed,
+  mentorId: number,
+): ProfileReview => {
+  const [name, ...lastName] = review.author.split(" ");
+
+  return {
+    id: review.id,
+    mentor_id: mentorId,
+    author: {
+      id: review.id,
+      name,
+      last_name: lastName.join(" "),
+      avatar_url: null,
+    },
+    rating: review.rating,
+    text: review.text,
+    created_at: toCreatedAt(review.date),
+  };
+};
+
+export const PROFILE_REVIEWS: ProfileReview[] = REVIEWS_POOL.slice(0, 6).map(
+  (review) => toProfileReview(review, 1),
+);
 
 const MENTOR_REVIEWS_MIN = 4;
 const MENTOR_REVIEWS_MAX = 6;
@@ -87,9 +124,10 @@ export const getMentorReviews = (mentorId: string): ProfileReview[] => {
 
   return Array.from({ length: count }, (_, index) => {
     const review = REVIEWS_POOL[(start + index) % REVIEWS_POOL.length];
+    const profileReview = toProfileReview(review, seed);
 
     return {
-      ...review,
+      ...profileReview,
       id: seed * 100 + index + 1,
     };
   });

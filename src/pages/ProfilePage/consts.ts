@@ -102,6 +102,7 @@ export const MENTOR_REQUEST_STATUS_LABELS: Record<
   ProfileMentorRequestStatus,
   string
 > = {
+  new: "Новая",
   pending: "На рассмотрении",
   approved: "Принято",
   rejected: "Отклонено",

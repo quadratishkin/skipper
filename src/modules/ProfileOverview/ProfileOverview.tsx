@@ -73,54 +73,52 @@ const formatWorkPeriod = (
   return `${startLabel} — ${endLabel}`;
 };
 
-const parseReviewDate = (value: string): number => {
-  const dottedDate = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value);
+const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
+  const authorName = [review.author.name, review.author.last_name]
+    .filter(Boolean)
+    .join(" ");
 
-  if (dottedDate) {
-    const [, day, month, year] = dottedDate;
-    return new Date(Number(year), Number(month) - 1, Number(day)).getTime();
-  }
+  return (
+    <article className="profile-review">
+      <div className="profile-review__head">
+        <div
+          className="profile-review__rating"
+          role="img"
+          aria-label={`Оценка ${review.rating} из 5`}
+        >
+          {Array.from({ length: 5 }, (_, index) => (
+            <RiStarFill
+              key={index}
+              size={16}
+              aria-hidden="true"
+              className={`profile-review__star${
+                index < Math.round(review.rating)
+                  ? " profile-review__star--filled"
+                  : ""
+              }`}
+            />
+          ))}
+        </div>
 
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 0 : date.getTime();
-};
-
-const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => (
-  <article className="profile-review">
-    <div className="profile-review__head">
-      <div
-        className="profile-review__rating"
-        role="img"
-        aria-label={`Оценка ${review.rating} из 5`}
-      >
-        {Array.from({ length: 5 }, (_, index) => (
-          <RiStarFill
-            key={index}
-            size={16}
-            aria-hidden="true"
-            className={`profile-review__star${
-              index < Math.round(review.rating)
-                ? " profile-review__star--filled"
-                : ""
-            }`}
-          />
-        ))}
+        <span className="profile-review__score">
+          {review.rating.toFixed(1)}
+        </span>
       </div>
 
-      <span className="profile-review__score">{review.rating.toFixed(1)}</span>
-    </div>
+      <DescriptionElem className="profile-review__text">
+        {review.text}
+      </DescriptionElem>
 
-    <DescriptionElem className="profile-review__text">
-      {review.text}
-    </DescriptionElem>
+      <div className="profile-review__footer">
+        <span className="profile-review__author">{authorName}</span>
 
-    <div className="profile-review__footer">
-      <span className="profile-review__author">{review.author}</span>
-
-      <span className="profile-review__date">{review.date}</span>
-    </div>
-  </article>
-);
+        <span className="profile-review__date">
+          {formatDate(review.created_at)}
+        </span>
+      </div>
+    </article>
+  );
+};
 
 const ReviewsHead = ({ ratingLabel, children }: ReviewsHeadProps) => (
   <div className="profile-reviews-head">
@@ -179,18 +177,12 @@ export const ProfileOverview = ({
   const lastSeenDate = formatLastSeenDate(profile.last_seen_at);
 
   const aboutText = mentorProfile?.about?.trim() ?? "";
-  const helpText = mentorProfile?.help_description?.trim() ?? "";
-  const isHelpEqualToAbout =
-    aboutText !== "" && helpText !== "" && aboutText === helpText;
-  const aboutContent = [aboutText, isHelpEqualToAbout ? "" : helpText]
-    .filter(Boolean)
-    .join("\n\n");
 
   const expertiseGroups = mentorProfile
     ? [
         {
           title: "Отрасли",
-          items: mentorProfile.industries ?? [],
+          items: (mentorProfile.industries ?? []).map((item) => item.name),
         },
         {
           title: "Темы помощи",
@@ -198,12 +190,12 @@ export const ProfileOverview = ({
         },
         {
           title: "Навыки",
-          items: mentorProfile.skills ?? [],
+          items: (mentorProfile.skills ?? []).map((item) => item.name),
         },
       ]
         .map((group) => ({
           ...group,
-          items: group.items.filter((item) => item.name.trim()),
+          items: group.items.map((item) => item.trim()).filter(Boolean),
         }))
         .filter((group) => group.items.length > 0)
     : [];
@@ -216,9 +208,7 @@ export const ProfileOverview = ({
   );
 
   const hasProfileDetails =
-    aboutContent !== "" ||
-    expertiseGroups.length > 0 ||
-    workExperience.length > 0;
+    aboutText !== "" || expertiseGroups.length > 0 || workExperience.length > 0;
 
   const services = (mentorProfile?.services ?? []).filter(
     (service) => service.is_active !== false && service.title.trim(),
@@ -239,7 +229,8 @@ export const ProfileOverview = ({
 
   const reviewsByNewest = [...reviews].sort(
     (first, second) =>
-      parseReviewDate(second.date) - parseReviewDate(first.date),
+      new Date(second.created_at).getTime() -
+      new Date(first.created_at).getTime(),
   );
 
   const handleSliderScroll = (direction: -1 | 1) => {
@@ -557,14 +548,14 @@ export const ProfileOverview = ({
 
       {hasProfileDetails && (
         <div className="profile-block profile-details">
-          {aboutContent && (
+          {aboutText && (
             <section className="profile-details__section" aria-label="О себе">
               <TitleElem level={2} className="profile-block__title">
                 О себе
               </TitleElem>
 
               <div className="profile-block__text">
-                <MarkdownText source={aboutContent} />
+                <MarkdownText source={aboutText} />
               </div>
             </section>
           )}
@@ -586,9 +577,12 @@ export const ProfileOverview = ({
                     </TitleElem>
 
                     <ul className="profile-tags">
-                      {group.items.map((item) => (
-                        <li className="profile-tags__item" key={item.id}>
-                          {item.name}
+                      {group.items.map((item, index) => (
+                        <li
+                          className="profile-tags__item"
+                          key={`${group.title}-${index}`}
+                        >
+                          {item}
                         </li>
                       ))}
                     </ul>

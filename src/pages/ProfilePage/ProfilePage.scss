@@ -646,6 +646,12 @@
     display: inline;
   }
 
+  &__status--new {
+    color: $hero-accent;
+    background-color: $hero-example-bg;
+    border-color: $hero-example-border;
+  }
+
   &__status--pending {
     color: $mentor-card-rating-text;
     background-color: $mentor-card-rating-bg;

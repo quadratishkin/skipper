@@ -20,7 +20,7 @@ export const ServiceCard = ({
   const meta = [sessionsLabel, durationLabel].filter(Boolean).join(" · ");
   const price =
     service.price_amount != null
-      ? formatCurrency(service.price_amount, service.currency || "RUB")
+      ? formatCurrency(service.price_amount / 100, service.currency || "RUB")
       : null;
   const hasActions = Boolean(onEdit || onDelete);
 

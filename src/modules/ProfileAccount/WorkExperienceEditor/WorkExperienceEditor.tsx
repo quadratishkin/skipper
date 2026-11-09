@@ -2,10 +2,13 @@ import { RiDeleteBinLine } from "react-icons/ri";
 
 import type { WorkExperienceEditorProps } from "./types";
 import type { PublicProfileWorkExperience } from "../../../api/profile";
+import { CalendarInput } from "../../../components/CalendarInput/CalendarInput";
 import { DeleteButton, ExtraButton } from "../../../components/FormButtons";
 import { FormField } from "../../../components/FormField/FormField";
 import { TextArea } from "../../../components/TextArea/TextArea";
 import "./WorkExperienceEditor.scss";
+
+const MAX_EXPERIENCES = 20;
 
 const createEmptyExperience = (): PublicProfileWorkExperience => ({
   company_name: "",
@@ -96,14 +99,14 @@ export const WorkExperienceEditor = ({
               className="work-experience-editor__field"
               labelClassName="work-experience-editor__label"
             >
-              <input
+              <CalendarInput
                 id={`work-start-${index}`}
-                type="month"
+                mode="month"
                 className="work-experience-editor__input"
                 value={item.start_date}
-                onChange={(event) =>
-                  updateItem(index, { start_date: event.target.value })
-                }
+                onChange={(value) => updateItem(index, { start_date: value })}
+                ariaLabel={`Начало работы ${index + 1}`}
+                placeholder="мм.гггг"
               />
             </FormField>
 
@@ -113,14 +116,16 @@ export const WorkExperienceEditor = ({
               className="work-experience-editor__field"
               labelClassName="work-experience-editor__label"
             >
-              <input
+              <CalendarInput
                 id={`work-end-${index}`}
-                type="month"
+                mode="month"
                 className="work-experience-editor__input"
                 value={item.end_date ?? ""}
-                onChange={(event) =>
-                  updateItem(index, { end_date: event.target.value || null })
+                onChange={(value) =>
+                  updateItem(index, { end_date: value || null })
                 }
+                ariaLabel={`Окончание работы ${index + 1}`}
+                placeholder="мм.гггг"
               />
             </FormField>
           </div>
@@ -146,6 +151,7 @@ export const WorkExperienceEditor = ({
       <ExtraButton
         className="work-experience-editor__add"
         onClick={() => onChange([...items, createEmptyExperience()])}
+        disabled={items.length >= MAX_EXPERIENCES}
       >
         Добавить место работы
       </ExtraButton>

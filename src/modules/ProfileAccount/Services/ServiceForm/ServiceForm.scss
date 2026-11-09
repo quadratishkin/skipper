@@ -1,0 +1,183 @@
+@use "../../../../global/mixins" as *;
+@use "../../../../global/variables" as *;
+
+.service-form {
+  margin-bottom: 16px;
+
+  &__head {
+    margin-bottom: 16px;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-base;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 26px;
+    color: $black;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__label {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $black;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: $font-family-base;
+    font-size: 15px;
+    line-height: 1.4;
+    color: $input-text-color;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+    border-radius: 10px;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &::placeholder {
+      color: $input-placeholder-color;
+    }
+
+    &:focus {
+      border-color: $hero-accent;
+      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
+    }
+
+    &[aria-invalid="true"] {
+      border-color: $error-color;
+    }
+  }
+
+  &__textarea {
+    min-height: 130px;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+
+    @include vp-768 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__switch {
+    display: inline-flex;
+    gap: 12px;
+    align-items: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    cursor: pointer;
+  }
+
+  &__switch-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  &__switch-control {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    color: $white;
+    background-color: $white;
+    border: 1px solid $color-switch-border;
+    border-radius: 6px;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      margin-top: -2px;
+      border-right: 2px solid $white;
+      border-bottom: 2px solid $white;
+      opacity: 0;
+      transform: rotate(45deg) scale(0.8);
+      transition:
+        opacity 0.15s ease,
+        transform 0.15s ease;
+    }
+  }
+
+  &__switch-input:checked + &__switch-control {
+    background-color: $hero-accent;
+    border-color: $hero-accent;
+
+    &::after {
+      opacity: 1;
+      transform: rotate(45deg) scale(1);
+    }
+  }
+
+  &__switch-input:focus-visible + &__switch-control {
+    outline: 2px solid $hero-accent;
+    outline-offset: 2px;
+  }
+
+  &__switch-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 14px;
+    line-height: 20px;
+    color: $black;
+  }
+
+  &__switch-title {
+    font-weight: 500;
+  }
+
+  &__switch-hint {
+    font-size: 12px;
+    line-height: 16px;
+    color: $color-text-muted;
+  }
+
+  &__error {
+    font-size: 13px;
+    line-height: 18px;
+    color: $error-color;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 4px;
+
+    @include vp-560 {
+      flex-direction: column-reverse;
+
+      .form-button {
+        width: 100%;
+      }
+    }
+  }
+}

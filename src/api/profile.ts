@@ -3,10 +3,16 @@ import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
 import { getJson } from "./getJson";
 import { validateResponse } from "./validateResponse";
+import type { ProfileReview } from "../types/review";
 
 export type PublicProfileReference = {
   id: number;
   name: string;
+};
+
+export type PublicProfileSkill = PublicProfileReference & {
+  industry: string | null;
+  synonyms: string[];
 };
 
 export type PublicProfileWorkExperience = {
@@ -26,26 +32,26 @@ export type PublicProfileStats = {
 export type PublicProfileService = {
   id: number;
   title: string;
-  description?: string | null;
-  sessions_count?: number;
-  session_duration_minutes?: number;
+  description: string;
+  sessions_count: number;
+  session_duration_minutes: number;
   /** Стоимость сессии в рублях */
-  price_amount?: number;
-  currency?: string;
-  is_active?: boolean;
+  price_amount: number;
+  currency: string;
+  is_active: boolean;
 };
 
 export type PublicMentorProfile = {
   headline?: string | null;
   about?: string | null;
-  help_description?: string | null;
-  skills?: PublicProfileReference[] | null;
-  help_topics?: PublicProfileReference[] | null;
+  skills?: PublicProfileSkill[] | null;
+  help_topics?: string[] | null;
   industries?: PublicProfileReference[] | null;
   work_experience?: PublicProfileWorkExperience[] | null;
   accepting_new_clients?: boolean;
   stats?: PublicProfileStats | null;
   services?: PublicProfileService[] | null;
+  reviews?: ProfileReview[] | null;
 };
 
 export type PublicProfile = {
@@ -53,7 +59,7 @@ export type PublicProfile = {
   name: string;
   last_name: string;
   avatar_url?: string | null;
-  is_online?: boolean;
+  is_online?: boolean | null;
   last_seen_at?: string | null;
   mentor_profile?: PublicMentorProfile | null;
 };
@@ -62,36 +68,10 @@ export type UpdateMentorProfilePayload = {
   mentor_profile: {
     headline?: string;
     about?: string;
-    help_description?: string;
     work_experience?: PublicProfileWorkExperience[];
     accepting_new_clients?: boolean;
     help_topics?: string[];
   };
-};
-
-const isPublicProfileReference = (
-  value: unknown,
-): value is PublicProfileReference => {
-  if (typeof value !== "object" || value === null) return false;
-
-  const reference = value as Partial<PublicProfileReference>;
-
-  return typeof reference.id === "number" && typeof reference.name === "string";
-};
-
-const normalizeHelpTopics = (
-  value: unknown,
-): PublicProfileReference[] | null | undefined => {
-  if (value == null) return value as null | undefined;
-  if (!Array.isArray(value)) return undefined;
-
-  return value.flatMap((item, index) => {
-    if (typeof item === "string") {
-      return item.trim() ? [{ id: -(index + 1), name: item }] : [];
-    }
-
-    return isPublicProfileReference(item) ? [item] : [];
-  });
 };
 
 const isPublicProfile = (value: unknown): value is PublicProfile => {
@@ -106,18 +86,6 @@ const isPublicProfile = (value: unknown): value is PublicProfile => {
   );
 };
 
-const normalizePublicProfile = (data: PublicProfile): PublicProfile => {
-  if (!data.mentor_profile) return data;
-
-  return {
-    ...data,
-    mentor_profile: {
-      ...data.mentor_profile,
-      help_topics: normalizeHelpTopics(data.mentor_profile.help_topics),
-    },
-  };
-};
-
 export const getUserProfile = async (id: number): Promise<PublicProfile> => {
   const data = await getJson(`/user/profile/${id}`, isPublicProfile, {
     method: "GET",
@@ -125,7 +93,7 @@ export const getUserProfile = async (id: number): Promise<PublicProfile> => {
     credentials: "include",
   });
 
-  return normalizePublicProfile(data);
+  return data;
 };
 
 export const updateMyProfile = async (
@@ -148,7 +116,7 @@ export const updateMyProfile = async (
     );
   }
 
-  return normalizePublicProfile(data);
+  return data;
 };
 
 export const getUserProfileErrorMessage = (error: unknown): string => {

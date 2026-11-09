@@ -24,7 +24,6 @@ import {
 import { ExtraButton, MainActiveButton } from "../../../components/FormButtons";
 import { FormField } from "../../../components/FormField/FormField";
 import { Loader } from "../../../components/Loader/Loader";
-import { TextArea } from "../../../components/TextArea/TextArea";
 import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../../components/TextElem/Title/TitleElem";
 import { useAuth } from "../../../hooks/useAuth";
@@ -35,25 +34,16 @@ import "./AboutEditor.scss";
 const getFormState = (profile: PublicProfile): AboutFormState => ({
   headline: profile.mentor_profile?.headline ?? "",
   about: profile.mentor_profile?.about ?? "",
-  helpDescription: profile.mentor_profile?.help_description ?? "",
-  helpTopics:
-    profile.mentor_profile?.help_topics?.map((topic) => topic.name) ?? [],
+  helpTopics: profile.mentor_profile?.help_topics ?? [],
   workExperiences: profile.mentor_profile?.work_experience ?? [],
   acceptingNewClients: profile.mentor_profile?.accepting_new_clients ?? true,
 });
 
-const getFormErrors = (
-  headline: string,
-  helpDescription: string,
-): AboutFormErrors => {
+const getFormErrors = (headline: string): AboutFormErrors => {
   const errors: AboutFormErrors = {};
 
   if (!headline.trim()) {
     errors.headline = "Укажите заголовок профиля";
-  }
-
-  if (!helpDescription.trim()) {
-    errors.helpDescription = "Опишите, с чем вы помогаете";
   }
 
   return errors;
@@ -64,7 +54,6 @@ export const AboutEditor = () => {
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [headline, setHeadline] = useState("");
   const [about, setAbout] = useState("");
-  const [helpDescription, setHelpDescription] = useState("");
   const [helpTopics, setHelpTopics] = useState<string[]>([]);
   const [workExperiences, setWorkExperiences] = useState<
     PublicProfileWorkExperience[]
@@ -82,7 +71,6 @@ export const AboutEditor = () => {
   const applyFormState = (state: AboutFormState) => {
     setHeadline(state.headline);
     setAbout(state.about);
-    setHelpDescription(state.helpDescription);
     setHelpTopics(state.helpTopics);
     setWorkExperiences(state.workExperiences);
     setAcceptingNewClients(state.acceptingNewClients);
@@ -94,14 +82,6 @@ export const AboutEditor = () => {
 
     if (formErrors.headline) {
       setFormErrors((prev) => ({ ...prev, headline: undefined }));
-    }
-  };
-
-  const handleHelpDescriptionChange = (value: string) => {
-    setHelpDescription(value);
-
-    if (formErrors.helpDescription) {
-      setFormErrors((prev) => ({ ...prev, helpDescription: undefined }));
     }
   };
 
@@ -122,10 +102,7 @@ export const AboutEditor = () => {
         setProfile(data);
         setHeadline(data.mentor_profile?.headline ?? "");
         setAbout(data.mentor_profile?.about ?? "");
-        setHelpDescription(data.mentor_profile?.help_description ?? "");
-        setHelpTopics(
-          data.mentor_profile?.help_topics?.map((topic) => topic.name) ?? [],
-        );
+        setHelpTopics(data.mentor_profile?.help_topics ?? []);
         setWorkExperiences(data.mentor_profile?.work_experience ?? []);
         setAcceptingNewClients(
           data.mentor_profile?.accepting_new_clients ?? true,
@@ -173,11 +150,11 @@ export const AboutEditor = () => {
 
     if (!profile) return;
 
-    const nextErrors = getFormErrors(headline, helpDescription);
+    const nextErrors = getFormErrors(headline);
     setSaveError(null);
     setFormErrors(nextErrors);
 
-    if (nextErrors.headline || nextErrors.helpDescription) return;
+    if (nextErrors.headline) return;
 
     setIsSaving(true);
 
@@ -185,8 +162,7 @@ export const AboutEditor = () => {
       const updatedProfile = await updateMyProfile({
         mentor_profile: {
           headline: headline.trim(),
-          about,
-          help_description: helpDescription.trim(),
+          ...(about.trim() ? { about } : {}),
           work_experience: workExperiences
             .map((item) => ({
               ...item,
@@ -195,11 +171,7 @@ export const AboutEditor = () => {
               description: item.description?.trim() || null,
             }))
             .filter(
-              (item) =>
-                item.company_name ||
-                item.position ||
-                item.start_date ||
-                item.description,
+              (item) => item.company_name && item.position && item.start_date,
             ),
           accepting_new_clients: acceptingNewClients,
           help_topics: helpTopics,
@@ -209,12 +181,7 @@ export const AboutEditor = () => {
       setProfile(updatedProfile);
       setHeadline(updatedProfile.mentor_profile?.headline ?? "");
       setAbout(updatedProfile.mentor_profile?.about ?? "");
-      setHelpDescription(updatedProfile.mentor_profile?.help_description ?? "");
-      setHelpTopics(
-        updatedProfile.mentor_profile?.help_topics?.map(
-          (topic) => topic.name,
-        ) ?? [],
-      );
+      setHelpTopics(updatedProfile.mentor_profile?.help_topics ?? []);
       setWorkExperiences(updatedProfile.mentor_profile?.work_experience ?? []);
       setAcceptingNewClients(
         updatedProfile.mentor_profile?.accepting_new_clients ?? true,
@@ -277,6 +244,7 @@ export const AboutEditor = () => {
               value={headline}
               onChange={(event) => handleHeadlineChange(event.target.value)}
               placeholder="Например: Senior Product Analyst"
+              maxLength={150}
               aria-invalid={Boolean(formErrors.headline)}
               aria-describedby={
                 formErrors.headline ? "profile-headline-error" : undefined
@@ -308,6 +276,7 @@ export const AboutEditor = () => {
                     id: "profile-about",
                     placeholder: "Расскажите о себе...",
                     "aria-label": "Текст раздела Обо мне",
+                    maxLength: 5500,
                     style: { paddingBottom: 62 },
                   }}
                 />
@@ -321,31 +290,6 @@ export const AboutEditor = () => {
                 Загрузить .md
               </ExtraButton>
             </div>
-          </FormField>
-
-          <FormField
-            label="Чем помогаю"
-            htmlFor="profile-help-description"
-            className="profile-about__field"
-            labelClassName="profile-about__label"
-            required
-            error={formErrors.helpDescription}
-            errorId="profile-help-description-error"
-          >
-            <TextArea
-              id="profile-help-description"
-              className="profile-about__textarea"
-              value={helpDescription}
-              onChange={handleHelpDescriptionChange}
-              ariaLabel="Чем помогаю"
-              ariaInvalid={Boolean(formErrors.helpDescription)}
-              ariaDescribedBy={
-                formErrors.helpDescription
-                  ? "profile-help-description-error"
-                  : undefined
-              }
-              placeholder="Опишите, с какими задачами вы помогаете..."
-            />
           </FormField>
 
           <FormField

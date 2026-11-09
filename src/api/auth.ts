@@ -33,7 +33,8 @@ const isUser = (value: unknown): value is User => {
     typeof user.id === "number" &&
     typeof user.name === "string" &&
     typeof user.last_name === "string" &&
-    typeof user.email === "string"
+    typeof user.email === "string" &&
+    (user.role === undefined || typeof user.role === "string")
   );
 };
 
@@ -59,6 +60,7 @@ export type User = {
   last_name: string;
   date_of_birth?: string;
   email: string;
+  role?: string;
   phone_number?: string;
   avatar_url?: string;
 };
@@ -271,13 +273,12 @@ export const getDeleteAccountErrorMessage = (error: unknown): string => {
    ============================================================ */
 
 const AVATAR_ERROR_MESSAGES: Record<string, string> = {
-  validation_error: "Некорректный файл. Попробуйте выбрать другое изображение.",
+  validation_error: "Некорректное изображение. Выберите JPEG или PNG.",
   unauthorized: "Требуется авторизация. Войдите в аккаунт.",
   invalid_refresh_token: "Требуется авторизация. Войдите в аккаунт.",
   user_not_found: "Пользователь не найден. Попробуйте войти заново.",
-  payload_too_large: "Файл слишком большой. Выберите файл поменьше.",
-  invalid_request:
-    "Неподдерживаемый формат изображения. Выберите JPG, PNG или WebP.",
+  payload_too_large: "Файл больше 5 МБ. Выберите изображение меньше.",
+  invalid_request: "Неподдерживаемый формат. Выберите JPEG или PNG.",
 };
 
 export const getAvatarErrorMessage = (error: unknown): string => {

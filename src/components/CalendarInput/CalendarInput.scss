@@ -1,0 +1,52 @@
+@use "../../global/variables" as *;
+
+.calendar-input {
+  width: 100%;
+
+  .react-datepicker-wrapper,
+  .react-datepicker__input-container {
+    display: block;
+    width: 100%;
+  }
+}
+
+.react-datepicker-popper {
+  z-index: 50;
+}
+
+.calendar-input__popup {
+  font-family: $font-family-base;
+  border-color: $border-bottom-header;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 41, 0.12);
+
+  .react-datepicker__header {
+    background-color: $color-surface-muted;
+    border-bottom-color: $border-bottom-header;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .react-datepicker__current-month,
+  .react-datepicker__navigation,
+  .react-datepicker__day-name,
+  .react-datepicker__day,
+  .react-datepicker__month-text,
+  .react-datepicker__year-text {
+    font-family: $font-family-base;
+  }
+
+  .react-datepicker__day--selected,
+  .react-datepicker__day--keyboard-selected,
+  .react-datepicker__month-text--selected,
+  .react-datepicker__year-text--selected {
+    color: $white;
+    background-color: $hero-accent;
+  }
+
+  .react-datepicker__day:hover,
+  .react-datepicker__month-text:hover,
+  .react-datepicker__year-text:hover {
+    border-radius: 6px;
+    background-color: $color-accent-soft-bg;
+  }
+}
