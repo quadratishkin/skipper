@@ -3,6 +3,11 @@ import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
 import { getJson } from "./getJson";
 import { validateResponse } from "./validateResponse";
+import { USE_MOCKS } from "../mocks/config";
+import {
+  getMockPublicProfile,
+  updateMockPublicProfile,
+} from "../mocks/profile";
 import type { ProfileReview } from "../types/review";
 
 export type PublicProfileReference = {
@@ -87,6 +92,8 @@ const isPublicProfile = (value: unknown): value is PublicProfile => {
 };
 
 export const getUserProfile = async (id: number): Promise<PublicProfile> => {
+  if (USE_MOCKS) return getMockPublicProfile(id);
+
   const data = await getJson(`/user/profile/${id}`, isPublicProfile, {
     method: "GET",
     // Публичный endpoint, но cookies нужны для Basic Auth на dev-стенде
@@ -99,6 +106,8 @@ export const getUserProfile = async (id: number): Promise<PublicProfile> => {
 export const updateMyProfile = async (
   payload: UpdateMentorProfilePayload,
 ): Promise<PublicProfile> => {
+  if (USE_MOCKS) return updateMockPublicProfile(payload);
+
   const response = await authFetch("/user/profile/me", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },

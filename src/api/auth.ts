@@ -4,6 +4,7 @@ import { isEmail, type LoginForm, type RegisterForm } from "./authSchema";
 import { API_URL, INVALID_RESPONSE_MESSAGE } from "./consts";
 import { getAccessToken, setAccessToken } from "./token";
 import { validateResponse } from "./validateResponse";
+import { getMockUser } from "../mocks/auth";
 import { USE_MOCKS } from "../mocks/config";
 
 /* ============================================================
@@ -78,6 +79,8 @@ export type AvatarResponse = {
    ============================================================ */
 
 export const login = async ({ email, password }: LoginForm): Promise<void> => {
+  if (USE_MOCKS) return;
+
   const response = await fetch(`${API_URL}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -99,6 +102,8 @@ export const register = async ({
   name,
   last_name,
 }: Omit<RegisterForm, "passwordRepeat">): Promise<void> => {
+  if (USE_MOCKS) return;
+
   const isEmailValue = isEmail(email);
 
   const response = await fetch(`${API_URL}/auth/register`, {
@@ -124,6 +129,8 @@ export const register = async ({
 let refreshPromise: Promise<void> | null = null;
 
 const requestRefresh = async (): Promise<void> => {
+  if (USE_MOCKS) return;
+
   const response = await fetch(`${API_URL}/auth/refresh`, {
     method: "POST",
     credentials: "include",
@@ -197,6 +204,8 @@ export const authFetch = async (
    ============================================================ */
 
 export const getMe = async (): Promise<User> => {
+  if (USE_MOCKS) return getMockUser();
+
   const response = await authFetch("/user/me", { method: "GET" });
 
   await validateResponse(response);
@@ -213,6 +222,8 @@ export const getMe = async (): Promise<User> => {
 export const updateMe = async (
   payload: UpdateUserPayload,
 ): Promise<User | null> => {
+  if (USE_MOCKS) return null;
+
   const response = await authFetch("/user/me", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -292,6 +303,8 @@ export const getAvatarErrorMessage = (error: unknown): string => {
 };
 
 export const uploadAvatar = async (file: File): Promise<string> => {
+  if (USE_MOCKS) return URL.createObjectURL(file);
+
   const formData = new FormData();
   formData.append("file", file);
 
@@ -312,6 +325,8 @@ export const uploadAvatar = async (file: File): Promise<string> => {
 };
 
 export const deleteAvatar = async (): Promise<void> => {
+  if (USE_MOCKS) return;
+
   const response = await authFetch("/user/avatar", {
     method: "DELETE",
   });
@@ -324,6 +339,11 @@ export const deleteAvatar = async (): Promise<void> => {
    ============================================================ */
 
 export const logout = async (): Promise<void> => {
+  if (USE_MOCKS) {
+    setAccessToken(null);
+    return;
+  }
+
   try {
     const response = await fetch(`${API_URL}/auth/logout`, {
       method: "POST",

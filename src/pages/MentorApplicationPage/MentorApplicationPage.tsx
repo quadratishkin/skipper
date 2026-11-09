@@ -421,6 +421,12 @@ export const MentorApplicationPage = () => {
                     id="mentor-general-experience"
                     value={generalExperience}
                     ariaLabel="Укажите опыт"
+                    ariaInvalid={Boolean(errors.generalExperience)}
+                    ariaDescribedBy={
+                      errors.generalExperience
+                        ? "mentor-general-experience-error"
+                        : undefined
+                    }
                     placeholder="Расскажите об опыте, обучении, курсах или проектах по направлению..."
                     onChange={(value) => {
                       setGeneralExperience(value);
@@ -429,7 +435,10 @@ export const MentorApplicationPage = () => {
                   />
 
                   {errors.generalExperience && (
-                    <span className="mentor-application__error">
+                    <span
+                      id="mentor-general-experience-error"
+                      className="mentor-application__error"
+                    >
                       {errors.generalExperience}
                     </span>
                   )}

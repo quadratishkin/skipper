@@ -231,6 +231,12 @@ export const CreateRequestPage = () => {
                     value={field.value}
                     onChange={field.onChange}
                     ariaLabel="Подробное описание задачи"
+                    ariaInvalid={Boolean(errors.description)}
+                    ariaDescribedBy={
+                      errors.description
+                        ? "request-description-error"
+                        : undefined
+                    }
                     placeholder="Опишите текущий контекст, возникшие сложности и результат, который хотите получить."
                   />
                 )}

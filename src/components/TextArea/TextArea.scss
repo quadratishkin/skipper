@@ -28,10 +28,12 @@
   }
 
   &[aria-invalid="true"] {
-    border-color: $error-color;
+    border-color: $input-field-error-border-color;
+    background-color: $input-field-error-bc;
 
     &:focus {
-      border-color: $error-color;
+      border-color: $input-field-error-border-color;
+      box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.1);
     }
   }
 
