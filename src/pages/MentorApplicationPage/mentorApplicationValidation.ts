@@ -70,7 +70,7 @@ export const getStep1Errors = (
     if (Number.isNaN(age)) {
       errors.birthDate = "Некорректная дата рождения";
     } else if (age < MIN_AGE) {
-      errors.birthDate = `Возраст должен быть не меньше ${MIN_AGE} лет`;
+      errors.birthDate = `Регистрация возможна только с ${MIN_AGE} лет`;
     }
   }
 

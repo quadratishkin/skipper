@@ -7,10 +7,8 @@ export type CalendarInputProps = {
   min?: string;
   max?: string;
   disabled?: boolean;
-  readOnly?: boolean;
   placeholder?: string;
   ariaLabel?: string;
-  ariaDescribedBy?: string;
-  ariaInvalid?: boolean;
+  showDropdowns?: boolean;
   className?: string;
 };

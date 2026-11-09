@@ -11,7 +11,6 @@ import { toast } from "sonner";
 import {
   STEPS,
   getCurrentMonth,
-  getMaxBirthDate,
   getStep1Errors,
   getStep2Errors,
   getStep3Errors,
@@ -86,7 +85,6 @@ export const MentorApplicationPage = () => {
       : 1,
   );
 
-  const maxBirthDate = getMaxBirthDate();
   const currentMonth = getCurrentMonth();
   const selectedIndustry = industriesWithSkills.find(
     (item) => item.industry.toLowerCase() === industry.trim().toLowerCase(),
@@ -124,6 +122,28 @@ export const MentorApplicationPage = () => {
       setSkillQuery("");
       clearError("skills");
     }
+  };
+
+  const handleBirthDateChange = (value: string) => {
+    setBirthDate(value);
+
+    const nextErrors = getStep1Errors(
+      industry,
+      value,
+      industriesWithSkills.map((item) => item.industry),
+    );
+
+    setErrors((prev) => {
+      const next = { ...prev };
+
+      if (nextErrors.birthDate) {
+        next.birthDate = nextErrors.birthDate;
+      } else {
+        delete next.birthDate;
+      }
+
+      return next;
+    });
   };
 
   const handleAddWorkExperience = () => {
@@ -343,12 +363,9 @@ export const MentorApplicationPage = () => {
                     mode="date"
                     className="mentor-application__input"
                     value={birthDate}
-                    max={maxBirthDate}
-                    onChange={(value) => {
-                      setBirthDate(value);
-                      clearError("birthDate");
-                    }}
+                    onChange={handleBirthDateChange}
                     ariaLabel="Дата рождения"
+                    showDropdowns
                     placeholder="дд.мм.гггг"
                   />
 

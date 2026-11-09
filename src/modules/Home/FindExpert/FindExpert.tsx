@@ -9,11 +9,12 @@ export const FindExpert = () => {
     <section className="find-expert">
       <div className="container">
         <TitleElem level={1} className="find-expert__title">
-          Найдите эксперта под свою задачу
+          Доведите задачу до решения вместе с экспертом
         </TitleElem>
 
         <DescriptionElem className="find-expert__subtitle">
-          Два способа — выберите, какой удобнее.
+          Опишите ситуацию или найдите эксперта в каталоге — начните удобным
+          способом.
         </DescriptionElem>
 
         <div className="find-expert__grid">
