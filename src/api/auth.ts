@@ -35,7 +35,8 @@ const isUser = (value: unknown): value is User => {
     typeof user.name === "string" &&
     typeof user.last_name === "string" &&
     typeof user.email === "string" &&
-    (user.role === undefined || typeof user.role === "string")
+    typeof user.role === "string" &&
+    user.role.length > 0
   );
 };
 
@@ -61,7 +62,7 @@ export type User = {
   last_name: string;
   date_of_birth?: string;
   email: string;
-  role?: string;
+  role: string;
   phone_number?: string;
   avatar_url?: string;
 };
