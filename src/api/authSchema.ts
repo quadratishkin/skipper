@@ -4,22 +4,21 @@ import { z } from "zod";
    ПРОВЕРКИ
    ============================================================ */
 
-export const isEmail = (value: string) =>
+const isEmail = (value: string) =>
   /^[\w.%+-]+@[\w.-]+\.[a-z]{2,}$/i.test(value);
 
-const isPhone = (value: string) => /^(\+7|8)\d{10}$/.test(value);
-
-const isEmailOrPhone = (value: string) => isEmail(value) || isPhone(value);
+const emailSchema = z
+  .string()
+  .trim()
+  .min(1, "Введите email")
+  .refine(isEmail, "Некорректный email");
 
 /* ============================================================
    ВХОД
    ============================================================ */
 
 export const loginSchema = z.object({
-  email: z
-    .string()
-    .min(1, "Введите email или телефон")
-    .refine(isEmailOrPhone, "Некорректный email или телефон"),
+  email: emailSchema,
 
   password: z.string().min(1, "Введите пароль").min(8, "Минимум 8 символов"),
 });
@@ -32,10 +31,7 @@ export type LoginForm = z.infer<typeof loginSchema>;
 
 export const registerSchema = z
   .object({
-    email: z
-      .string()
-      .min(1, "Введите email или телефон")
-      .refine(isEmailOrPhone, "Некорректный email или телефон"),
+    email: emailSchema,
 
     name: z.string().trim().min(1, "Введите имя"),
 
@@ -44,6 +40,17 @@ export const registerSchema = z
     password: z.string().min(1, "Введите пароль").min(8, "Минимум 8 символов"),
 
     passwordRepeat: z.string().min(1, "Повторите пароль"),
+
+    agreement: z
+      .boolean()
+      .refine((value) => value, "Необходимо согласиться с документами"),
+
+    distributionAgreement: z
+      .boolean()
+      .refine(
+        (value) => value,
+        "Необходимо согласие на распространение данных",
+      ),
   })
   .refine((data) => data.password === data.passwordRepeat, {
     message: "Пароли не совпадают",

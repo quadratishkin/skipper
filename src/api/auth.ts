@@ -1,15 +1,21 @@
 import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
-import { isEmail, type LoginForm, type RegisterForm } from "./authSchema";
+import type { LoginForm, RegisterForm } from "./authSchema";
 import { API_URL, INVALID_RESPONSE_MESSAGE } from "./consts";
 import { getAccessToken, setAccessToken } from "./token";
 import { validateResponse } from "./validateResponse";
 import { getMockUser } from "../mocks/auth";
 import { USE_MOCKS } from "../mocks/config";
+import { UserRole } from "../types/user";
 
 /* ============================================================
    ТИПЫ
    ============================================================ */
+
+const isUserRole = (value: unknown): value is UserRole =>
+  value === UserRole.MENTOR ||
+  value === UserRole.MENTEE ||
+  value === UserRole.ADMIN;
 
 type TokenResponse = {
   access_token: string;
@@ -35,8 +41,7 @@ const isUser = (value: unknown): value is User => {
     typeof user.name === "string" &&
     typeof user.last_name === "string" &&
     typeof user.email === "string" &&
-    typeof user.role === "string" &&
-    user.role.length > 0
+    isUserRole(user.role)
   );
 };
 
@@ -62,7 +67,7 @@ export type User = {
   last_name: string;
   date_of_birth?: string;
   email: string;
-  role: string;
+  role: UserRole;
   phone_number?: string;
   avatar_url?: string;
 };
@@ -102,18 +107,18 @@ export const register = async ({
   password,
   name,
   last_name,
-}: Omit<RegisterForm, "passwordRepeat">): Promise<void> => {
+}: Omit<
+  RegisterForm,
+  "passwordRepeat" | "agreement" | "distributionAgreement"
+>): Promise<void> => {
   if (USE_MOCKS) return;
-
-  const isEmailValue = isEmail(email);
 
   const response = await fetch(`${API_URL}/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
     body: JSON.stringify({
-      email: isEmailValue ? email : "",
-      phone_number: isEmailValue ? "" : email,
+      email,
       name,
       last_name,
       password,

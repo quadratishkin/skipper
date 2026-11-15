@@ -1,8 +1,8 @@
 import type { IndustrySelectProps } from "./types";
-import { INDUSTRIES_WITH_SKILLS } from "../../data/industriesWithSkills";
+import { INDUSTRIES } from "../../data/industries";
 import { Autocomplete } from "../Autocomplete/Autocomplete";
 
-const INDUSTRY_OPTIONS = INDUSTRIES_WITH_SKILLS.map(({ industry }) => industry);
+const INDUSTRY_OPTIONS = INDUSTRIES.map(({ name }) => name);
 
 export const IndustrySelect = ({
   id,

@@ -1,11 +1,11 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
   RiArrowLeftSLine,
   RiArrowRightSLine,
   RiAttachmentLine,
   RiCloseLine,
 } from "react-icons/ri";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import {
@@ -17,6 +17,13 @@ import {
   type FormErrors,
   type Step,
 } from "./mentorApplicationValidation";
+import { getApiErrorMessage } from "../../api/apiErrorMessage";
+import {
+  createMentorApplication,
+  getMentorApplication,
+  updateMentorApplication,
+  type UpdateMentorApplicationPayload,
+} from "../../api/mentorApplications";
 import { CalendarInput } from "../../components/CalendarInput/CalendarInput";
 import { ExtraButton, MainActiveButton } from "../../components/FormButtons";
 import { IndustrySelect } from "../../components/IndustrySelect/IndustrySelect";
@@ -25,9 +32,14 @@ import { TextArea } from "../../components/TextArea/TextArea";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
-import { INDUSTRIES_WITH_SKILLS } from "../../data/industriesWithSkills";
+import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
 import { getMentorApplicationById } from "../../data/MentorApplicationsData";
-import type { WorkExperienceValues } from "../../types/mentorApplication";
+import { USE_MOCKS } from "../../mocks";
+import type {
+  MentorApplicationFormState,
+  WorkExperienceValues,
+} from "../../types/mentorApplication";
+import { toMentorApplicationFormState } from "../../utils/mentorApplication";
 import "./MentorApplicationPage.scss";
 
 const createWorkExperience = (id: string): WorkExperienceValues => ({
@@ -43,42 +55,56 @@ const createWorkExperience = (id: string): WorkExperienceValues => ({
 export const MentorApplicationPage = () => {
   const { applicationId } = useParams<{ applicationId?: string }>();
   const navigate = useNavigate();
-  const initialApplication = getMentorApplicationById(applicationId);
+  const location = useLocation();
+  const initialApplication = USE_MOCKS
+    ? getMentorApplicationById(applicationId)
+    : null;
+  const draft = location.state as MentorApplicationFormState | null;
   const isEditMode = Boolean(applicationId);
+  const applicationIdNumber = Number(applicationId);
+  const isValidApplicationId =
+    Number.isInteger(applicationIdNumber) && applicationIdNumber > 0;
+  const initialIndustry = draft?.industry ?? initialApplication?.industry ?? "";
+  const initialBirthDate =
+    draft?.birthDate ?? initialApplication?.birthDate ?? "";
+  const initialSkills = draft?.skills ?? initialApplication?.skills ?? [];
+  const initialGeneralExperience =
+    draft?.generalExperience ?? initialApplication?.generalExperience ?? "";
+  const initialWorkExperiences =
+    draft?.workExperiences ?? initialApplication?.workExperiences ?? [];
+  const initialFileName = draft ? null : (initialApplication?.fileName ?? null);
 
   const [step, setStep] = useState<Step>(1);
-  const [industry, setIndustry] = useState(initialApplication?.industry ?? "");
-  const [birthDate, setBirthDate] = useState(
-    initialApplication?.birthDate ?? "",
-  );
-  const [skills, setSkills] = useState<string[]>(
-    () => initialApplication?.skills ?? [],
-  );
+  const [industry, setIndustry] = useState(initialIndustry);
+  const [birthDate, setBirthDate] = useState(initialBirthDate);
+  const [skills, setSkills] = useState<string[]>(() => initialSkills);
   const [skillQuery, setSkillQuery] = useState("");
   const [generalExperience, setGeneralExperience] = useState(
-    initialApplication?.generalExperience ?? "",
+    initialGeneralExperience,
   );
   const [workExperiences, setWorkExperiences] = useState<
     WorkExperienceValues[]
-  >(
-    () =>
-      initialApplication?.workExperiences.map((item) => ({ ...item })) ?? [],
-  );
+  >(() => initialWorkExperiences.map((item) => ({ ...item })));
   const [isWorkExperienceOpen, setIsWorkExperienceOpen] = useState(
-    () => (initialApplication?.workExperiences.length ?? 0) > 0,
+    () => initialWorkExperiences.length > 0,
   );
   const [existingFileName, setExistingFileName] = useState<string | null>(
-    initialApplication?.fileName ?? null,
+    initialFileName,
   );
   const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<FormErrors>({});
-  const industriesWithSkills = INDUSTRIES_WITH_SKILLS;
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isApplicationLoading, setIsApplicationLoading] = useState(
+    isEditMode && !USE_MOCKS && isValidApplicationId,
+  );
+  const industriesWithSkills = INDUSTRIES_WITH_SKILLS_DATA;
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const submitInFlightRef = useRef(false);
   const experienceIdRef = useRef(
-    initialApplication && initialApplication.workExperiences.length > 0
+    initialWorkExperiences.length > 0
       ? Math.max(
-          ...initialApplication.workExperiences.map(
+          ...initialWorkExperiences.map(
             (item) => Number(item.id.replace(/\D/g, "")) || 0,
           ),
         ) + 1
@@ -89,7 +115,63 @@ export const MentorApplicationPage = () => {
   const selectedIndustry = industriesWithSkills.find(
     (item) => item.industry.toLowerCase() === industry.trim().toLowerCase(),
   );
-  const availableSkills = selectedIndustry?.skills ?? [];
+  const availableSkills =
+    selectedIndustry?.skills.map((skill) => skill.name) ?? [];
+
+  useEffect(() => {
+    if (!isEditMode || USE_MOCKS) return;
+
+    if (!isValidApplicationId) {
+      toast.error("Некорректный ID заявки");
+      return;
+    }
+
+    let isCancelled = false;
+
+    const loadApplication = async () => {
+      setIsApplicationLoading(true);
+
+      try {
+        const application = await getMentorApplication(applicationIdNumber);
+
+        if (isCancelled) return;
+
+        if (application.status !== "new") {
+          toast.error("В текущем статусе редактирование запрещено");
+          navigate(ROUTES.profile, { state: { profileTab: "mentorship" } });
+          return;
+        }
+
+        const formState = toMentorApplicationFormState(application);
+
+        setIndustry(formState.industry);
+        setSkills(formState.skills);
+        setGeneralExperience(formState.generalExperience ?? "");
+        setWorkExperiences(formState.workExperiences);
+        setIsWorkExperienceOpen(formState.workExperiences.length > 0);
+        experienceIdRef.current =
+          formState.workExperiences.length > 0
+            ? Math.max(
+                ...formState.workExperiences.map(
+                  (item) => Number(item.id.replace(/\D/g, "")) || 0,
+                ),
+              ) + 1
+            : 1;
+      } catch (error) {
+        if (!isCancelled) {
+          toast.error(getApiErrorMessage(error, "Не удалось загрузить заявку"));
+        }
+      } finally {
+        if (!isCancelled) setIsApplicationLoading(false);
+      }
+    };
+
+    void loadApplication();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [applicationIdNumber, isEditMode, isValidApplicationId, navigate]);
 
   const clearError = (field: string) => {
     setErrors((prev) => {
@@ -211,7 +293,7 @@ export const MentorApplicationPage = () => {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const step1Errors = getStep1Errors(
       industry,
       birthDate,
@@ -240,14 +322,101 @@ export const MentorApplicationPage = () => {
       return;
     }
 
-    // TODO: заменить на API, когда появится создание/редактирование заявок
-    if (isEditMode) {
-      toast.success("Изменения сохранены (демо-режим)");
-      navigate(ROUTES.profile, { state: { profileTab: "mentorship" } });
+    const currentIndustry = industriesWithSkills.find(
+      (item) => item.industry.toLowerCase() === industry.trim().toLowerCase(),
+    );
+
+    if (!currentIndustry) {
+      setErrors({ industry: "Выберите отрасль из списка" });
+      setStep(1);
       return;
     }
 
-    toast.success("Заявка отправлена (демо-режим)");
+    const industryId = currentIndustry.id;
+
+    const skillIds = skills
+      .map(
+        (skill) =>
+          currentIndustry.skills.find(
+            (option) =>
+              option.name.toLowerCase() === skill.trim().toLowerCase(),
+          )?.id,
+      )
+      .filter((id): id is number => typeof id === "number");
+
+    if (skillIds.length !== skills.length) {
+      setErrors({ skills: "Выберите навыки из списка" });
+      setStep(2);
+      return;
+    }
+
+    const details: UpdateMentorApplicationPayload = {
+      industry_id: industryId,
+      skill_ids: skillIds,
+      work_experience: (isWorkExperienceOpen ? workExperiences : []).map(
+        ({
+          company,
+          position,
+          startDate,
+          endDate,
+          isCurrentJob,
+          experience,
+        }) => ({
+          company_name: company.trim(),
+          position: position.trim(),
+          start_date: startDate,
+          end_date: isCurrentJob ? null : endDate || null,
+          description: experience.trim() || null,
+        }),
+      ),
+    };
+
+    if (submitInFlightRef.current) return;
+
+    try {
+      submitInFlightRef.current = true;
+      setIsSubmitting(true);
+
+      if (isEditMode) {
+        if (USE_MOCKS) {
+          toast.success("Изменения сохранены (демо-режим)");
+        } else {
+          if (!isValidApplicationId) {
+            toast.error("Некорректный ID заявки");
+            return;
+          }
+
+          await updateMentorApplication(applicationIdNumber, details);
+          toast.success("Изменения сохранены");
+        }
+      } else {
+        if (!USE_MOCKS) {
+          await createMentorApplication({
+            ...details,
+            date_of_birth: birthDate,
+            applicant_comment: generalExperience.trim(),
+          });
+        }
+
+        toast.success(
+          USE_MOCKS ? "Заявка отправлена (демо-режим)" : "Заявка отправлена",
+        );
+      }
+
+      navigate(ROUTES.profile, { state: { profileTab: "mentorship" } });
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          isEditMode
+            ? "Не удалось сохранить изменения"
+            : "Не удалось отправить заявку",
+        ),
+      );
+    } finally {
+      submitInFlightRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -324,7 +493,7 @@ export const MentorApplicationPage = () => {
             className="mentor-application__form"
             onSubmit={(event) => {
               event.preventDefault();
-              handleSubmit();
+              void handleSubmit();
             }}
           >
             {step === 1 && (
@@ -750,8 +919,17 @@ export const MentorApplicationPage = () => {
                 </ExtraButton>
               )}
 
-              <MainActiveButton type="submit">
-                {isEditMode ? "Редактировать" : "Оставить заявку"}
+              <MainActiveButton
+                type="submit"
+                disabled={isSubmitting || isApplicationLoading}
+              >
+                {isSubmitting
+                  ? "Отправка..."
+                  : isApplicationLoading
+                    ? "Загрузка..."
+                    : isEditMode
+                      ? "Редактировать"
+                      : "Оставить заявку"}
               </MainActiveButton>
             </div>
           </form>

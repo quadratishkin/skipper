@@ -16,7 +16,7 @@ import { SkillSelect } from "../../components/SkillSelect/SkillSelect";
 import { TextArea } from "../../components/TextArea/TextArea";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
-import { INDUSTRIES_WITH_SKILLS } from "../../data/industriesWithSkills";
+import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
 import {
   addMenteeRequest,
   createMenteeRequest,
@@ -70,10 +70,11 @@ export const CreateRequestPage = () => {
   const [skillQuery, setSkillQuery] = useState("");
   const industry = useWatch({ control, name: "industry" });
   const budgetUnknown = useWatch({ control, name: "budgetUnknown" });
-  const selectedIndustry = INDUSTRIES_WITH_SKILLS.find(
+  const selectedIndustry = INDUSTRIES_WITH_SKILLS_DATA.find(
     (item) => item.industry.toLowerCase() === industry.trim().toLowerCase(),
   );
-  const availableSkills = selectedIndustry?.skills ?? [];
+  const availableSkills =
+    selectedIndustry?.skills.map((skill) => skill.name) ?? [];
 
   const onSubmit = (values: CreateRequestForm) => {
     if (!user) return;

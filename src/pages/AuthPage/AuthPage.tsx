@@ -24,6 +24,7 @@ import {
 import { setAccessToken } from "../../api/token";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { DOCUMENTS } from "../../constants/documents";
 import { ROUTES } from "../../constants/routes";
 import { AUTH_ERROR_MESSAGES } from "../../data/AuthErrors";
 import { useAuth } from "../../hooks/useAuth";
@@ -31,7 +32,6 @@ import "./AuthPage.scss";
 
 const SERVER_FIELD_MAP: Partial<Record<string, AuthFieldName>> = {
   email: "email",
-  phone_number: "email",
   name: "name",
   last_name: "last_name",
   password: "password",
@@ -262,6 +262,101 @@ export const AuthPage = () => {
                 );
               })}
             </div>
+
+            {!isLogin && (
+              <>
+                <div className="auth-form__agreement">
+                  <div className="auth-form__checkbox-row">
+                    <input
+                      id="auth-agreement"
+                      type="checkbox"
+                      className="auth-form__checkbox"
+                      aria-invalid={Boolean(fieldErrors.agreement)}
+                      aria-describedby={
+                        fieldErrors.agreement
+                          ? "auth-agreement-error"
+                          : undefined
+                      }
+                      {...register("agreement")}
+                    />
+
+                    <label
+                      htmlFor="auth-agreement"
+                      className="auth-form__checkbox-label"
+                    >
+                      Я согласен с{" "}
+                      <a
+                        href={DOCUMENTS.privacy.href}
+                        download={DOCUMENTS.privacy.downloadName}
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        Политикой обработки персональных данных
+                      </a>{" "}
+                      и{" "}
+                      <a
+                        href={DOCUMENTS.terms.href}
+                        download={DOCUMENTS.terms.downloadName}
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        Пользовательским соглашением
+                      </a>
+                      .
+                    </label>
+                  </div>
+
+                  {fieldErrors.agreement?.message && (
+                    <span
+                      id="auth-agreement-error"
+                      className="auth-form__error"
+                    >
+                      {fieldErrors.agreement.message}
+                    </span>
+                  )}
+                </div>
+
+                <div className="auth-form__agreement auth-form__agreement--separate">
+                  <div className="auth-form__checkbox-row">
+                    <input
+                      id="auth-distribution-agreement"
+                      type="checkbox"
+                      className="auth-form__checkbox"
+                      aria-invalid={Boolean(fieldErrors.distributionAgreement)}
+                      aria-describedby={
+                        fieldErrors.distributionAgreement
+                          ? "auth-distribution-agreement-error"
+                          : undefined
+                      }
+                      {...register("distributionAgreement")}
+                    />
+
+                    <label
+                      htmlFor="auth-distribution-agreement"
+                      className="auth-form__checkbox-label"
+                    >
+                      Я даю отдельное согласие на распространение персональных
+                      данных в публичном профиле в соответствии с{" "}
+                      <a
+                        href={DOCUMENTS.distribution.href}
+                        download={DOCUMENTS.distribution.downloadName}
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        Согласием на распространение данных
+                      </a>
+                      .
+                    </label>
+                  </div>
+
+                  {fieldErrors.distributionAgreement?.message && (
+                    <span
+                      id="auth-distribution-agreement-error"
+                      className="auth-form__error"
+                    >
+                      {fieldErrors.distributionAgreement.message}
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
 
             <div className="auth-form__btns">
               <button

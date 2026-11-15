@@ -21,6 +21,7 @@ import {
 import { profileSchema, type ProfileForm } from "./profileSchema";
 import type { AccountTab, ProfileLocationState, ProfileTab } from "./types";
 import { ApiError } from "../../api/ApiError";
+import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
   deleteAvatar,
   getAvatarErrorMessage,
@@ -29,6 +30,12 @@ import {
   type UpdateUserPayload,
   type User,
 } from "../../api/auth";
+import {
+  deleteMentorApplication,
+  getMentorApplications,
+  type MentorApplication,
+  type MentorApplicationStatus,
+} from "../../api/mentorApplications";
 import type { PublicProfile } from "../../api/profile";
 import { ExtraButton, MainActiveButton } from "../../components/FormButtons";
 import { FormField } from "../../components/FormField/FormField";
@@ -42,11 +49,9 @@ import {
   getMenteeRequests,
   type MenteeRequest,
 } from "../../data/MenteeRequestsData";
-import {
-  PROFILE_MENTOR_REQUESTS,
-  type ProfileMentorRequestStatus,
-} from "../../data/ProfileData";
+import { PROFILE_MENTOR_REQUESTS } from "../../data/ProfileData";
 import { useAuth } from "../../hooks/useAuth";
+import { USE_MOCKS } from "../../mocks";
 import { MenteeRequestsTab } from "../../modules/MenteeRequests";
 import {
   AboutEditor,
@@ -55,11 +60,20 @@ import {
 } from "../../modules/ProfileAccount";
 import { ProfileOverview } from "../../modules/ProfileOverview";
 import { SessionsSection } from "../../modules/ProfileSessions";
+import { UserRole } from "../../types/user";
 import { formatDate } from "../../utils/formatters";
+import { toMentorApplicationFormState } from "../../utils/mentorApplication";
 import "./ProfilePage.scss";
 
-const canEditMentorRequest = (status: ProfileMentorRequestStatus): boolean =>
-  status === "new" || status === "rejected";
+type MentorRequestRow = {
+  id: number;
+  industry: string;
+  status: MentorApplicationStatus;
+  application?: MentorApplication;
+};
+
+const canEditMentorRequest = (status: MentorApplicationStatus): boolean =>
+  status === "new";
 
 // Email и дата рождения пока доступны только для чтения.
 const getProfileValues = (user: User | null): ProfileForm => ({
@@ -154,8 +168,20 @@ export const ProfilePage = () => {
   });
   const [activeAccountTab, setActiveAccountTab] =
     useState<AccountTab>("personal");
+  const isMentee = user?.role === UserRole.MENTEE;
+  const visibleAccountTabs = isMentee
+    ? ACCOUNT_TABS.filter(({ id }) => id === "personal")
+    : ACCOUNT_TABS;
+  const displayedAccountTab = isMentee ? "personal" : activeAccountTab;
   const [avatarOverride, setAvatarOverride] = useState<string | null>(null);
-  const [mentorRequests, setMentorRequests] = useState(PROFILE_MENTOR_REQUESTS);
+  const [mentorRequests, setMentorRequests] = useState<MentorRequestRow[]>(
+    () => (USE_MOCKS ? PROFILE_MENTOR_REQUESTS : []),
+  );
+  const [isMentorRequestsLoading, setIsMentorRequestsLoading] =
+    useState(!USE_MOCKS);
+  const [mentorRequestsError, setMentorRequestsError] = useState<string | null>(
+    null,
+  );
   const [menteeRequests, setMenteeRequests] = useState<MenteeRequest[]>(() =>
     user ? getMenteeRequests(user.id) : [],
   );
@@ -189,6 +215,46 @@ export const ProfilePage = () => {
 
     return () => URL.revokeObjectURL(avatarOverride);
   }, [avatarOverride]);
+
+  useEffect(() => {
+    if (USE_MOCKS) return;
+
+    let isCancelled = false;
+
+    const loadMentorRequests = async () => {
+      setIsMentorRequestsLoading(true);
+      setMentorRequestsError(null);
+
+      try {
+        const items = await getMentorApplications();
+
+        if (!isCancelled) {
+          setMentorRequests(
+            items.map((application) => ({
+              id: application.id,
+              industry: application.industry.name,
+              status: application.status,
+              application,
+            })),
+          );
+        }
+      } catch (error) {
+        if (!isCancelled) {
+          setMentorRequestsError(
+            getApiErrorMessage(error, "Не удалось загрузить заявки"),
+          );
+        }
+      } finally {
+        if (!isCancelled) setIsMentorRequestsLoading(false);
+      }
+    };
+
+    void loadMentorRequests();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   const publicProfile: PublicProfile = {
     id: user?.id ?? 0,
@@ -320,29 +386,47 @@ export const ProfilePage = () => {
     }
   };
 
-  const handleEditRequest = (
-    requestId: number,
-    status: ProfileMentorRequestStatus,
-  ) => {
-    if (!canEditMentorRequest(status)) return;
+  const handleEditRequest = (request: MentorRequestRow) => {
+    if (!canEditMentorRequest(request.status)) return;
 
-    navigate(ROUTES.editMentorApplication(requestId));
+    if (!USE_MOCKS && !request.application) {
+      toast.error("Не удалось загрузить заявку для редактирования");
+      return;
+    }
+
+    navigate(ROUTES.editMentorApplication(request.id), {
+      state: request.application
+        ? {
+            ...toMentorApplicationFormState(request.application),
+            birthDate: user?.date_of_birth ?? "",
+          }
+        : undefined,
+    });
   };
 
-  const handleDeleteRequest = (
-    requestId: number,
-    status: ProfileMentorRequestStatus,
-  ) => {
+  const handleDeleteRequest = async (request: MentorRequestRow) => {
     if (
-      status === "approved" &&
+      request.status === "approved" &&
       !window.confirm("Удалить принятую заявку? Это действие нельзя отменить.")
     ) {
       return;
     }
 
-    setMentorRequests((prev) =>
-      prev.filter((request) => request.id !== requestId),
-    );
+    if (!USE_MOCKS) {
+      try {
+        await deleteMentorApplication(request.id);
+        setMentorRequests((prev) =>
+          prev.filter((item) => item.id !== request.id),
+        );
+        toast.success("Заявка удалена");
+      } catch (error) {
+        toast.error(getApiErrorMessage(error, "Не удалось удалить заявку"));
+      }
+
+      return;
+    }
+
+    setMentorRequests((prev) => prev.filter((item) => item.id !== request.id));
     toast.success("Заявка удалена (демо-режим)");
   };
 
@@ -433,73 +517,117 @@ export const ProfilePage = () => {
                       <span>Действия</span>
                     </div>
 
-                    {mentorRequests.length > 0 ? (
-                      mentorRequests.map((request) => (
-                        <div className="profile-requests__row" key={request.id}>
-                          <span className="profile-requests__industry">
-                            {request.industry}
-                          </span>
+                    {isMentorRequestsLoading ? (
+                      <DescriptionElem className="profile-requests__empty">
+                        Загрузка заявок…
+                      </DescriptionElem>
+                    ) : mentorRequestsError ? (
+                      <DescriptionElem className="profile-requests__empty">
+                        {mentorRequestsError}
+                      </DescriptionElem>
+                    ) : mentorRequests.length > 0 ? (
+                      mentorRequests.map((request) => {
+                        const applicantComment =
+                          request.application?.applicant_comment?.trim();
+                        const adminComment =
+                          request.application?.comment?.trim();
 
-                          <span
-                            className={`profile-requests__status profile-requests__status--${request.status}`}
-                            title={MENTOR_REQUEST_STATUS_LABELS[request.status]}
-                            aria-label={
-                              MENTOR_REQUEST_STATUS_LABELS[request.status]
-                            }
+                        return (
+                          <div
+                            className="profile-requests__row"
+                            key={request.id}
                           >
-                            <span
-                              className="profile-requests__status-icon"
-                              aria-hidden="true"
-                            >
-                              {request.status === "approved" ? (
-                                <RiCheckLine size={14} />
-                              ) : request.status === "rejected" ? (
-                                <RiSubtractLine size={14} />
-                              ) : request.status === "new" ? (
-                                <RiFileAddLine size={14} />
-                              ) : (
-                                <RiTimeLine size={14} />
-                              )}
+                            <span className="profile-requests__industry">
+                              {request.industry}
                             </span>
-                            <span className="profile-requests__status-label">
-                              {MENTOR_REQUEST_STATUS_LABELS[request.status]}
-                            </span>
-                          </span>
 
-                          <div className="profile-requests__actions">
-                            {canEditMentorRequest(request.status) && (
+                            <span
+                              className={`profile-requests__status profile-requests__status--${request.status}`}
+                              title={
+                                MENTOR_REQUEST_STATUS_LABELS[request.status]
+                              }
+                              aria-label={
+                                MENTOR_REQUEST_STATUS_LABELS[request.status]
+                              }
+                            >
+                              <span
+                                className="profile-requests__status-icon"
+                                aria-hidden="true"
+                              >
+                                {request.status === "approved" ? (
+                                  <RiCheckLine size={14} />
+                                ) : request.status === "rejected" ? (
+                                  <RiSubtractLine size={14} />
+                                ) : request.status === "new" ? (
+                                  <RiFileAddLine size={14} />
+                                ) : (
+                                  <RiTimeLine size={14} />
+                                )}
+                              </span>
+                              <span className="profile-requests__status-label">
+                                {MENTOR_REQUEST_STATUS_LABELS[request.status]}
+                              </span>
+                            </span>
+
+                            <div className="profile-requests__actions">
+                              {canEditMentorRequest(request.status) && (
+                                <button
+                                  type="button"
+                                  className="profile-requests__action profile-requests__action--edit"
+                                  onClick={() =>
+                                    void handleEditRequest(request)
+                                  }
+                                  title="Редактировать заявку"
+                                  aria-label="Редактировать заявку"
+                                >
+                                  <RiPencilLine size={16} aria-hidden="true" />
+                                  <span className="profile-requests__action-label">
+                                    Редактировать
+                                  </span>
+                                </button>
+                              )}
                               <button
                                 type="button"
-                                className="profile-requests__action profile-requests__action--edit"
+                                className="profile-requests__action profile-requests__action--delete"
                                 onClick={() =>
-                                  handleEditRequest(request.id, request.status)
+                                  void handleDeleteRequest(request)
                                 }
-                                title="Редактировать заявку"
-                                aria-label="Редактировать заявку"
+                                title="Удалить заявку"
+                                aria-label="Удалить заявку"
                               >
-                                <RiPencilLine size={16} aria-hidden="true" />
+                                <RiCloseLine size={16} aria-hidden="true" />
                                 <span className="profile-requests__action-label">
-                                  Редактировать
+                                  Удалить
                                 </span>
                               </button>
+                            </div>
+
+                            {(applicantComment || adminComment) && (
+                              <div className="profile-requests__details">
+                                {applicantComment && (
+                                  <p className="profile-requests__detail">
+                                    <span className="profile-requests__detail-label">
+                                      Опыт:
+                                    </span>{" "}
+                                    {applicantComment}
+                                  </p>
+                                )}
+
+                                {adminComment && (
+                                  <p className="profile-requests__detail profile-requests__detail--admin">
+                                    <span className="profile-requests__detail-label">
+                                      {request.status === "rejected"
+                                        ? "Причина отказа:"
+                                        : "Комментарий администратора:"}
+                                    </span>{" "}
+                                    {adminComment}
+                                  </p>
+                                )}
+                              </div>
                             )}
-                            <button
-                              type="button"
-                              className="profile-requests__action profile-requests__action--delete"
-                              onClick={() =>
-                                handleDeleteRequest(request.id, request.status)
-                              }
-                              title="Удалить заявку"
-                              aria-label="Удалить заявку"
-                            >
-                              <RiCloseLine size={16} aria-hidden="true" />
-                              <span className="profile-requests__action-label">
-                                Удалить
-                              </span>
-                            </button>
                           </div>
-                        </div>
-                      ))
+                        );
+                      })
                     ) : (
                       <DescriptionElem className="profile-requests__empty">
                         Заявок на ментора пока нет.
@@ -562,8 +690,8 @@ export const ProfilePage = () => {
                   className="profile-account__nav"
                   aria-label="Разделы аккаунта"
                 >
-                  {ACCOUNT_TABS.map(({ id, label, icon: Icon }) => {
-                    const isActive = activeAccountTab === id;
+                  {visibleAccountTabs.map(({ id, label, icon: Icon }) => {
+                    const isActive = displayedAccountTab === id;
 
                     return (
                       <button
@@ -583,7 +711,7 @@ export const ProfilePage = () => {
                 </nav>
 
                 <div className="profile-account__content">
-                  {activeAccountTab === "personal" && (
+                  {displayedAccountTab === "personal" && (
                     <>
                       <section
                         className="profile-settings"
@@ -706,9 +834,13 @@ export const ProfilePage = () => {
                     </>
                   )}
 
-                  {activeAccountTab === "profile" && <AboutEditor />}
+                  {!isMentee && activeAccountTab === "profile" && (
+                    <AboutEditor />
+                  )}
 
-                  {activeAccountTab === "services" && <ServicesTab />}
+                  {!isMentee && activeAccountTab === "services" && (
+                    <ServicesTab />
+                  )}
                 </div>
               </div>
             )}

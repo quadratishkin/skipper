@@ -676,6 +676,35 @@
     gap: 8px;
   }
 
+  &__details {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 4px;
+    border-top: 1px dashed $border-bottom-header;
+  }
+
+  &__detail {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 20px;
+    color: $color-text-secondary;
+    white-space: pre-line;
+  }
+
+  &__detail-label {
+    font-weight: 600;
+    color: $black;
+  }
+
+  &__detail--admin {
+    padding: 8px 10px;
+    background-color: $color-surface-muted;
+    border-radius: 8px;
+  }
+
   &__action {
     display: inline-flex;
     align-items: center;

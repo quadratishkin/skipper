@@ -1,4 +1,4 @@
-import { INDUSTRIES_WITH_SKILLS } from "./industriesWithSkills";
+import { INDUSTRIES_WITH_SKILLS_DATA } from "./industriesWithSkills";
 
 export type FilterGroupData = {
   title: string;
@@ -6,12 +6,12 @@ export type FilterGroupData = {
 };
 
 // Единый список фильтров из справочника отраслей и навыков.
-export const FILTER_GROUPS: FilterGroupData[] = INDUSTRIES_WITH_SKILLS.map(
+export const FILTER_GROUPS: FilterGroupData[] = INDUSTRIES_WITH_SKILLS_DATA.map(
   ({ industry, skills }) => ({
     title: industry,
     options: skills.map((skill) => ({
-      value: `${industry}::${skill}`,
-      label: skill,
+      value: `${industry}::${skill.name}`,
+      label: skill.name,
     })),
   }),
 );

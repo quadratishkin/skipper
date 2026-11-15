@@ -3,8 +3,7 @@ import { INVALID_RESPONSE_MESSAGE } from "../api/consts";
 export const AUTH_ERROR_MESSAGES: Record<string, string> = {
   invalid_credentials: "Неверный email или пароль",
   invalid_refresh_token: "Сессия истекла. Войдите снова",
-  account_already_exists:
-    "Пользователь с таким email или телефоном уже зарегистрирован",
+  account_already_exists: "Пользователь с таким email уже зарегистрирован",
   validation_error: "Проверьте правильность заполнения полей",
   unauthorized: "Нужно войти в систему",
   user_not_found: "Пользователь не найден",

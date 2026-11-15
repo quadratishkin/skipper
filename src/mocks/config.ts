@@ -1,11 +1,15 @@
 /**
  * Переключатель моков.
  *
- * true — в development брать данные из src/mocks.
+ * true — брать данные из src/mocks.
  * false — обращаться к API.
  *
- * В production моки не используются.
+ * В development используется USE_MOCKS_IN_DEV.
+ * В production — VITE_USE_MOCKS из .env.production:
+ * false по умолчанию, true включает моки вручную.
  */
-const USE_MOCKS_IN_DEV = true;
+const USE_MOCKS_IN_DEV = false;
 
-export const USE_MOCKS = import.meta.env.DEV && USE_MOCKS_IN_DEV;
+export const USE_MOCKS = import.meta.env.DEV
+  ? USE_MOCKS_IN_DEV
+  : import.meta.env.VITE_USE_MOCKS === "true";

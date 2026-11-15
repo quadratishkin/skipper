@@ -17,3 +17,11 @@ export type MentorApplicationDraft = {
   workExperiences: WorkExperienceValues[];
   fileName?: string;
 };
+
+export type MentorApplicationFormState = {
+  industry: string;
+  birthDate?: string;
+  skills: string[];
+  generalExperience?: string;
+  workExperiences: WorkExperienceValues[];
+};

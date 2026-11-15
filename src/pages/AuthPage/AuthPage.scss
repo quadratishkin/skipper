@@ -103,6 +103,51 @@
     margin: 0 0 20px;
   }
 
+  &__agreement {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 20px;
+  }
+
+  &__agreement--separate {
+    padding-top: 14px;
+    border-top: 1px solid $auth-field-border;
+  }
+
+  &__checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  &__checkbox {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    accent-color: $hero-accent;
+    cursor: pointer;
+  }
+
+  &__checkbox-label {
+    font-family: $font-family-base;
+    font-size: 13px;
+    line-height: 1.45;
+    color: $auth-field-text;
+    cursor: pointer;
+
+    a {
+      color: $hero-accent;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
+
   &__input {
     width: 100%;
     display: flex;

@@ -15,16 +15,18 @@ export const EMPTY_FORM = {
   last_name: "",
   password: "",
   passwordRepeat: "",
+  agreement: false,
+  distributionAgreement: false,
 };
 
 export const AUTH_FIELDS: AuthField[] = [
   {
     name: "email",
-    label: "Телефон или адрес почты",
-    type: "text",
+    label: "Электронная почта",
+    type: "email",
     placeholder: "name@example.ru",
     icon: RiMailLine,
-    autoComplete: "username",
+    autoComplete: "email",
   },
   {
     name: "name",
