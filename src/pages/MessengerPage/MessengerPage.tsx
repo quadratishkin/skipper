@@ -12,11 +12,17 @@ import {
   RiSearchLine,
   RiSendPlane2Line,
 } from "react-icons/ri";
+import { useLocation } from "react-router";
 import { toast } from "sonner";
 
 import { SHOW_MESSENGER_DEMO } from "./consts";
 import { ConsultationOfferModal } from "./ConsultationOfferModal";
-import type { ChatMessage, MessengerChat } from "./types";
+import type {
+  ChatMessage,
+  MessengerChat,
+  MessengerDraftMentor,
+  MessengerLocationState,
+} from "./types";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { MESSENGER_CHATS } from "../../data/MessengerData";
@@ -36,6 +42,13 @@ const getInitials = (name: string) =>
 
 const DEMO_CURRENT_USER_ID = 1;
 
+const createDraftChat = (mentor: MessengerDraftMentor): MessengerChat => ({
+  id: `draft-${mentor.id}`,
+  name: mentor.name,
+  lastMessage: "",
+  messages: [],
+});
+
 const createMessage = (
   text: string,
   senderId: number,
@@ -53,6 +66,9 @@ const createMessage = (
 
 export const MessengerPage = () => {
   const { user } = useAuth();
+  const location = useLocation();
+  const draftMentor =
+    (location.state as MessengerLocationState | null)?.draftMentor ?? null;
   const isDemoMessenger =
     USE_MOCKS || (import.meta.env.DEV && SHOW_MESSENGER_DEMO);
   const currentUserId = isDemoMessenger
@@ -61,7 +77,12 @@ export const MessengerPage = () => {
   const [chats, setChats] = useState<MessengerChat[]>(() =>
     isDemoMessenger ? MESSENGER_CHATS : [],
   );
-  const [activeChatId, setActiveChatId] = useState("");
+  const [draftChat, setDraftChat] = useState<MessengerChat | null>(() =>
+    draftMentor ? createDraftChat(draftMentor) : null,
+  );
+  const [activeChatId, setActiveChatId] = useState(
+    draftMentor ? `draft-${draftMentor.id}` : "",
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [message, setMessage] = useState("");
   const [hiddenPinnedChatIds, setHiddenPinnedChatIds] = useState<string[]>([]);
@@ -77,7 +98,9 @@ export const MessengerPage = () => {
   const scrollbarTimeoutRef = useRef<number | null>(null);
   const lastScrollTopRef = useRef(0);
 
-  const activeChat = chats.find((chat) => chat.id === activeChatId) ?? null;
+  const activeChat =
+    chats.find((chat) => chat.id === activeChatId) ??
+    (draftChat?.id === activeChatId ? draftChat : null);
   const isMentor = user?.role === UserRole.MENTOR;
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredChats = chats.filter(
@@ -104,24 +127,41 @@ export const MessengerPage = () => {
     event.preventDefault();
 
     const text = message.trim();
-    const recipientId = activeChat ? getChatPartnerId(activeChat) : null;
+    const isDraftChat = Boolean(activeChat && draftChat?.id === activeChat.id);
+    const recipientId = activeChat
+      ? isDraftChat
+        ? (draftMentor?.id ?? null)
+        : getChatPartnerId(activeChat)
+      : null;
 
     if (!text || !activeChat || recipientId === null) return;
 
-    setChats((prev) =>
-      prev.map((chat) =>
-        chat.id === activeChat.id
+    const nextMessage = createMessage(text, currentUserId, recipientId);
+
+    if (isDraftChat) {
+      setDraftChat((prev) =>
+        prev
           ? {
-              ...chat,
+              ...prev,
               lastMessage: text,
-              messages: [
-                ...chat.messages,
-                createMessage(text, currentUserId, recipientId),
-              ],
+              messages: [...prev.messages, nextMessage],
             }
-          : chat,
-      ),
-    );
+          : prev,
+      );
+    } else {
+      setChats((prev) =>
+        prev.map((chat) =>
+          chat.id === activeChat.id
+            ? {
+                ...chat,
+                lastMessage: text,
+                messages: [...chat.messages, nextMessage],
+              }
+            : chat,
+        ),
+      );
+    }
+
     setMessage("");
 
     window.requestAnimationFrame(() => {
@@ -493,7 +533,7 @@ export const MessengerPage = () => {
 
       {isOfferOpen && activeChat && (
         <ConsultationOfferModal
-          chatId={activeChat.id}
+          chatName={activeChat.name}
           onClose={() => setIsOfferOpen(false)}
           onDemoSubmit={() => {
             setIsOfferOpen(false);

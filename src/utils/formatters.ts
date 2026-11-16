@@ -51,3 +51,20 @@ export const formatDateTime = (value: string | Date): string =>
     hour: "2-digit",
     minute: "2-digit",
   }).format(typeof value === "string" ? new Date(value) : value);
+
+/**
+ * Показывает время в локальном часовом поясе пользователя.
+ * ISO-строка от API должна приходить в UTC.
+ */
+export const formatTime = (value: string | Date): string =>
+  new Intl.DateTimeFormat("ru-RU", {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(typeof value === "string" ? new Date(value) : value);
+
+/**
+ * Переводит локальное время из формы или Date в UTC ISO 8601.
+ * Именно в таком виде даты отправляются на бэкенд.
+ */
+export const toUtcIsoString = (value: string | Date): string =>
+  new Date(value).toISOString();

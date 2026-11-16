@@ -49,6 +49,13 @@ const MessengerPage = lazy(() =>
     default: module.MessengerPage,
   })),
 );
+const ConsultationOffersPage = lazy(() =>
+  import("./pages/ConsultationOffersPage/ConsultationOffersPage").then(
+    (module) => ({
+      default: module.ConsultationOffersPage,
+    }),
+  ),
+);
 const ProfilePage = lazy(() =>
   import("./pages/ProfilePage/ProfilePage").then((module) => ({
     default: module.ProfilePage,
@@ -122,6 +129,14 @@ export const App = () => {
 
               {/* ============ МЕНТОР ============ */}
               <Route path={ROUTES.messenger} element={<MessengerPage />} />
+              <Route
+                path={ROUTES.consultationOffers}
+                element={
+                  <ProtectedRoute>
+                    <ConsultationOffersPage />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path={ROUTES.profile}
                 element={

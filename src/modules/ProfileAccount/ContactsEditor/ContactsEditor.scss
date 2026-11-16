@@ -1,0 +1,140 @@
+@use "../../../global/mixins" as *;
+@use "../../../global/variables" as *;
+
+.contacts-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__hint,
+  &__empty,
+  &__limit {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: $color-text-muted;
+  }
+
+  &__empty {
+    padding: 14px 16px;
+    background-color: $color-surface-muted;
+    border: 1px dashed $border-bottom-header;
+    border-radius: 12px;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 36px minmax(140px, 180px) minmax(0, 1fr) 32px;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 12px;
+    background-color: $color-surface-muted;
+    border: 1px solid $border-bottom-header;
+    border-radius: 12px;
+
+    &--custom {
+      grid-template-columns:
+        36px minmax(140px, 180px) minmax(120px, 160px)
+        minmax(0, 1fr) 32px;
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    color: $hero-accent;
+  }
+
+  &__select-wrap {
+    min-width: 0;
+  }
+
+  &__select,
+  &__input {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    font-family: $font-family-base;
+    font-size: 14px;
+    line-height: 20px;
+    color: $input-text-color;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+    border-radius: 9px;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &:focus {
+      border-color: $hero-accent;
+      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
+    }
+  }
+
+  &__select {
+    cursor: pointer;
+  }
+
+  &__input::placeholder {
+    color: $input-placeholder-color;
+  }
+
+  &__remove.form-button {
+    flex-shrink: 0;
+    min-width: 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 8px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  &__add.form-button {
+    align-self: flex-start;
+  }
+
+  @include vp-768 {
+    &__row,
+    &__row--custom {
+      grid-template-columns: 36px minmax(0, 1fr) 32px;
+    }
+
+    &__select-wrap {
+      grid-column: 2 / 3;
+    }
+
+    &__input {
+      grid-column: 1 / 4;
+    }
+
+    &__remove {
+      grid-column: 3 / 4;
+      grid-row: 1 / 2;
+    }
+  }
+
+  @include vp-560 {
+    &__actions {
+      flex-direction: column;
+    }
+
+    &__add.form-button {
+      width: 100%;
+    }
+  }
+}

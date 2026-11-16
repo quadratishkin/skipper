@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
-import { toast } from "sonner";
+import { useNavigate, useParams } from "react-router";
 
 import {
   getUserProfile,
@@ -8,6 +7,7 @@ import {
   type PublicProfile,
 } from "../../api/profile";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
+import { ROUTES } from "../../constants/routes";
 import { getMentorPublicProfile } from "../../data/MentorProfileData";
 import { getMentorReviews } from "../../data/ReviewsData";
 import { getMockMentorById, USE_MOCKS } from "../../mocks";
@@ -17,6 +17,7 @@ import "./MentorPage.scss";
 
 export const MentorPage = () => {
   const { mentorId } = useParams();
+  const navigate = useNavigate();
   const profileId = Number(mentorId);
   const isValidProfileId =
     !USE_MOCKS && Number.isInteger(profileId) && profileId > 0;
@@ -116,9 +117,16 @@ export const MentorPage = () => {
               }
               isGuest
               onWriteClick={() =>
-                toast.info(
-                  "Чат с ментором появится после подключения мессенджера",
-                )
+                navigate(ROUTES.messenger, {
+                  state: {
+                    draftMentor: {
+                      id: profile.id,
+                      name: [profile.name, profile.last_name]
+                        .filter(Boolean)
+                        .join(" "),
+                    },
+                  },
+                })
               }
             />
           </div>

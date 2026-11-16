@@ -14,9 +14,21 @@ export type MessengerChat = {
   messages: ChatMessage[];
 };
 
+export type MessengerDraftMentor = {
+  id: number;
+  name: string;
+};
+
+export type MessengerLocationState = {
+  draftMentor?: MessengerDraftMentor;
+};
+
 export type ConsultationOfferDraft = {
   title: string;
   description: string;
   startsAt: string;
   durationMinutes: string;
+  price: string;
+  isMultiSession: boolean;
+  sessionsCount: string;
 };

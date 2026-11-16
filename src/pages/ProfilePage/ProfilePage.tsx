@@ -36,9 +36,10 @@ import {
   type MentorApplication,
   type MentorApplicationStatus,
 } from "../../api/mentorApplications";
-import type { PublicProfile } from "../../api/profile";
+import { getUserProfile, type PublicProfile } from "../../api/profile";
 import { ExtraButton, MainActiveButton } from "../../components/FormButtons";
 import { FormField } from "../../components/FormField/FormField";
+import { SidebarMenu } from "../../components/SidebarMenu/SidebarMenu";
 import { StepItem } from "../../components/StepItem/StepItem";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
@@ -173,6 +174,8 @@ export const ProfilePage = () => {
     ? ACCOUNT_TABS.filter(({ id }) => id === "personal")
     : ACCOUNT_TABS;
   const displayedAccountTab = isMentee ? "personal" : activeAccountTab;
+  const [ownPublicProfile, setOwnPublicProfile] =
+    useState<PublicProfile | null>(null);
   const [avatarOverride, setAvatarOverride] = useState<string | null>(null);
   const [mentorRequests, setMentorRequests] = useState<MentorRequestRow[]>(
     () => (USE_MOCKS ? PROFILE_MENTOR_REQUESTS : []),
@@ -208,6 +211,34 @@ export const ProfilePage = () => {
   useEffect(() => {
     reset(getProfileValues(user));
   }, [user, reset]);
+
+  useEffect(() => {
+    if (!user || user.role !== UserRole.MENTOR || activeTab !== "overview") {
+      return;
+    }
+
+    let isCancelled = false;
+
+    const loadOwnPublicProfile = async () => {
+      try {
+        const data = await getUserProfile(user.id);
+
+        if (!isCancelled) {
+          setOwnPublicProfile(data);
+        }
+      } catch {
+        if (!isCancelled) {
+          setOwnPublicProfile(null);
+        }
+      }
+    };
+
+    void loadOwnPublicProfile();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [user, activeTab]);
 
   // Освобождаем blob-URL превью при замене или размонтировании
   useEffect(() => {
@@ -256,12 +287,19 @@ export const ProfilePage = () => {
     };
   }, []);
 
+  const mentorProfile =
+    user?.role === UserRole.MENTOR
+      ? (ownPublicProfile?.mentor_profile ?? null)
+      : null;
+
   const publicProfile: PublicProfile = {
     id: user?.id ?? 0,
     name: user?.name ?? "",
     last_name: user?.last_name ?? "",
-    avatar_url: user?.avatar_url ?? null,
-    mentor_profile: null,
+    avatar_url: user?.avatar_url ?? ownPublicProfile?.avatar_url ?? null,
+    is_online: ownPublicProfile?.is_online,
+    last_seen_at: ownPublicProfile?.last_seen_at,
+    mentor_profile: mentorProfile,
   };
 
   const authName = [user?.name, user?.last_name].filter(Boolean).join(" ");
@@ -455,37 +493,13 @@ export const ProfilePage = () => {
     <div className="profile">
       <div className="container">
         <div className="profile__layout">
-          <aside className="profile-sidebar" aria-label="Разделы профиля">
-            <DescriptionElem className="profile-sidebar__title">
-              Меню
-            </DescriptionElem>
-
-            <nav
-              className="profile-sidebar__nav"
-              aria-label="Навигация по профилю"
-            >
-              {PROFILE_TABS.map(({ id, label, icon: Icon }) => {
-                const isActive = activeTab === id;
-
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`profile-sidebar__item${
-                      isActive ? " profile-sidebar__item--active" : ""
-                    }`}
-                    onClick={() => handleTabChange(id)}
-                    aria-current={isActive ? "page" : undefined}
-                    aria-label={label}
-                    title={label}
-                  >
-                    <Icon size={18} aria-hidden="true" />
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </aside>
+          <SidebarMenu
+            ariaLabel="Разделы профиля"
+            navAriaLabel="Навигация по профилю"
+            items={PROFILE_TABS}
+            activeId={activeTab}
+            onSelect={handleTabChange}
+          />
 
           <div className="profile__main">
             {activeTab === "overview" && (
@@ -495,7 +509,7 @@ export const ProfilePage = () => {
                 avatarSrc={avatarPreview}
                 onAvatarChange={() => fileInputRef.current?.click()}
                 onAvatarDelete={handleDeleteAvatar}
-                onBecomeMentor={handleBecomeMentor}
+                onBecomeMentor={isMentee ? handleBecomeMentor : undefined}
               />
             )}
 

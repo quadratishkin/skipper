@@ -55,6 +55,12 @@ export const getMentorPublicProfile = (mentor: Mentor): PublicProfile => {
       about,
       skills: toSkills(mentor.skills),
       help_topics: HELP_TOPICS,
+      contacts: [
+        { telegram: `@mentor_${seed}` },
+        { github: `https://github.com/mentor-${seed}` },
+        { linkedin: `https://www.linkedin.com/in/mentor-${seed}` },
+        { youtube: `https://www.youtube.com/@mentor-${seed}` },
+      ],
       industries: toReferences(mentor.industries),
       work_experience: [
         {

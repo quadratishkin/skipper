@@ -41,6 +41,16 @@ export const PROFILE_PUBLIC_MOCK: PublicProfile = {
       "Подготовка к собеседованию",
       "Построение дашбордов",
     ],
+    contacts: [
+      { vk: "https://vk.com/ivan" },
+      { telegram: "@ivan" },
+      { max: "https://max.ru/ivan" },
+      { github: "https://github.com/ivan" },
+      { gitlab: "https://gitlab.com/ivan" },
+      { habr_career: "https://career.habr.com/ivan" },
+      { linkedin: "https://www.linkedin.com/in/ivan" },
+      { youtube: "https://www.youtube.com/@ivan" },
+    ],
     industries: [
       { id: 1, name: "Продуктовая аналитика" },
       { id: 2, name: "BI и визуализация данных" },

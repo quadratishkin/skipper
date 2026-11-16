@@ -27,6 +27,7 @@ import { MarkdownText } from "../../components/MarkdownText/MarkdownText";
 import { ServiceCard } from "../../components/ServiceCard/ServiceCard";
 import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { getProfileContactLink } from "../../constants/profileContacts";
 import { useDropdown } from "../../hooks/useDropdown";
 import { formatDate, formatReviewsCount } from "../../utils/formatters";
 import "./ProfileOverview.scss";
@@ -261,6 +262,15 @@ export const ProfileOverview = ({
 
   const services = (mentorProfile?.services ?? []).filter(
     (service) => service.is_active !== false && service.title.trim(),
+  );
+
+  const contactItems = (mentorProfile?.contacts ?? []).flatMap((contact) =>
+    Object.entries(contact)
+      .map(([key, value]) => getProfileContactLink(key, value))
+      .filter(
+        (item): item is NonNullable<ReturnType<typeof getProfileContactLink>> =>
+          Boolean(item),
+      ),
   );
 
   const stats = mentorProfile?.stats;
@@ -704,6 +714,59 @@ export const ProfileOverview = ({
             </section>
           )}
         </div>
+      )}
+
+      {contactItems.length > 0 && (
+        <section className="profile-block" aria-label="Контакты">
+          <TitleElem level={2} className="profile-block__title">
+            Контакты
+          </TitleElem>
+
+          <div className="profile-contacts">
+            {contactItems.map((contact, index) => {
+              const Icon = contact.icon;
+              const content = (
+                <>
+                  {Icon && (
+                    <span
+                      className="profile-contacts__icon"
+                      style={{ color: contact.color }}
+                      aria-hidden="true"
+                    >
+                      <Icon size={20} />
+                    </span>
+                  )}
+                  <span className="profile-contacts__value">
+                    {contact.value}
+                  </span>
+                </>
+              );
+
+              return contact.href ? (
+                <a
+                  className="profile-contacts__item"
+                  href={contact.href}
+                  key={`${contact.key}-${index}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`${contact.label}: ${contact.value}`}
+                  aria-label={`${contact.label}: ${contact.value}`}
+                >
+                  {content}
+                </a>
+              ) : (
+                <span
+                  className="profile-contacts__item profile-contacts__item--plain"
+                  key={`${contact.key}-${index}`}
+                  title={`${contact.label}: ${contact.value}`}
+                  aria-label={`${contact.label}: ${contact.value}`}
+                >
+                  {content}
+                </span>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       {services.length > 0 && (

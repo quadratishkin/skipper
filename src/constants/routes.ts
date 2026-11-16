@@ -5,6 +5,7 @@ export const ROUTES = {
   createRequest: "/requests/new",
   requestList: "/request-list",
   messenger: "/messenger",
+  consultationOffers: "/consultation-offers",
   profile: "/profile",
   mentorApplication: "/mentor-applications/new",
   mentorApplicationDetails: (applicationId: number | string) =>

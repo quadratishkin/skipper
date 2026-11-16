@@ -12,6 +12,7 @@ import {
   MainActiveButton,
 } from "../../../../components/FormButtons";
 import { FormField } from "../../../../components/FormField/FormField";
+import { NumberInput } from "../../../../components/NumberInput/NumberInput";
 import { TextArea } from "../../../../components/TextArea/TextArea";
 import "./ServiceForm.scss";
 
@@ -207,19 +208,18 @@ export const ServiceForm = ({
             error={errors.sessionsCount}
             errorId="service-sessions-count-error"
           >
-            <input
+            <NumberInput
               id="service-sessions-count"
-              type="number"
-              min="0"
-              step="1"
+              min={0}
+              step={1}
               className="service-form__input"
               value={sessionsCount}
-              onChange={(event) => {
-                setSessionsCount(event.target.value);
+              onChange={(value) => {
+                setSessionsCount(value);
                 clearError("sessionsCount");
               }}
-              aria-invalid={Boolean(errors.sessionsCount)}
-              aria-describedby={
+              ariaInvalid={Boolean(errors.sessionsCount)}
+              ariaDescribedBy={
                 errors.sessionsCount
                   ? "service-sessions-count-error"
                   : undefined
@@ -235,19 +235,18 @@ export const ServiceForm = ({
             error={errors.durationMinutes}
             errorId="service-duration-error"
           >
-            <input
+            <NumberInput
               id="service-duration"
-              type="number"
-              min="0"
-              step="1"
+              min={0}
+              step={1}
               className="service-form__input"
               value={durationMinutes}
-              onChange={(event) => {
-                setDurationMinutes(event.target.value);
+              onChange={(value) => {
+                setDurationMinutes(value);
                 clearError("durationMinutes");
               }}
-              aria-invalid={Boolean(errors.durationMinutes)}
-              aria-describedby={
+              ariaInvalid={Boolean(errors.durationMinutes)}
+              ariaDescribedBy={
                 errors.durationMinutes ? "service-duration-error" : undefined
               }
             />
@@ -262,19 +261,18 @@ export const ServiceForm = ({
             error={errors.priceAmount}
             errorId="service-price-error"
           >
-            <input
+            <NumberInput
               id="service-price"
-              type="number"
-              min="0"
-              step="0.01"
+              min={0}
+              step={0.01}
               className="service-form__input"
               value={priceAmount}
-              onChange={(event) => {
-                setPriceAmount(event.target.value);
+              onChange={(value) => {
+                setPriceAmount(value);
                 clearError("priceAmount");
               }}
-              aria-invalid={Boolean(errors.priceAmount)}
-              aria-describedby={
+              ariaInvalid={Boolean(errors.priceAmount)}
+              ariaDescribedBy={
                 errors.priceAmount ? "service-price-error" : undefined
               }
             />

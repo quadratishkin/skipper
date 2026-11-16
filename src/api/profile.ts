@@ -46,6 +46,8 @@ export type PublicProfileService = {
   is_active: boolean;
 };
 
+export type ProfileContact = Record<string, string>;
+
 export type PublicMentorProfile = {
   headline?: string | null;
   about?: string | null;
@@ -53,6 +55,7 @@ export type PublicMentorProfile = {
   help_topics?: string[] | null;
   industries?: PublicProfileReference[] | null;
   work_experience?: PublicProfileWorkExperience[] | null;
+  contacts?: ProfileContact[] | null;
   accepting_new_clients?: boolean;
   stats?: PublicProfileStats | null;
   services?: PublicProfileService[] | null;
@@ -74,6 +77,7 @@ export type UpdateMentorProfilePayload = {
     headline?: string;
     about?: string;
     work_experience?: PublicProfileWorkExperience[];
+    contacts?: ProfileContact[];
     accepting_new_clients?: boolean;
     help_topics?: string[];
   };

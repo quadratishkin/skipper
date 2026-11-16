@@ -44,4 +44,15 @@ export const createArchivedConsultationService = (
 export const PROFILE_SERVICES_MOCK: PublicProfileService[] = [
   createCareerConsultationService(101, "Фронтенд-разработчик"),
   createResumeReviewService(102),
+  {
+    id: 103,
+    title: "Пакет консультаций по Go",
+    description:
+      "Пять встреч по 60 минут: разберём горутины, каналы, контекст, конкурентность и типовые задачи с собеседований. Составим план подготовки и будем двигаться по нему от встречи к встрече.",
+    sessions_count: 5,
+    session_duration_minutes: 60,
+    price_amount: 750000,
+    currency: "RUB",
+    is_active: true,
+  },
 ];

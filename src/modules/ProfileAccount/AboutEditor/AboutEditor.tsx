@@ -12,12 +12,13 @@ import { toast } from "sonner";
 
 const MarkdownEditor = lazy(() => import("@uiw/react-md-editor"));
 
-import type { AboutFormErrors, AboutFormState } from "./types";
+import type { AboutFormErrors, AboutFormState, ContactDraft } from "./types";
 import {
   getUpdateProfileErrorMessage,
   getUserProfile,
   getUserProfileErrorMessage,
   updateMyProfile,
+  type ProfileContact,
   type PublicProfile,
   type PublicProfileWorkExperience,
 } from "../../../api/profile";
@@ -26,24 +27,51 @@ import { FormField } from "../../../components/FormField/FormField";
 import { Loader } from "../../../components/Loader/Loader";
 import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../../components/TextElem/Title/TitleElem";
+import { getProfileContactPlatform } from "../../../constants/profileContacts";
 import { useAuth } from "../../../hooks/useAuth";
+import { ContactsEditor } from "../ContactsEditor/ContactsEditor";
 import { HelpTopicsEditor } from "../HelpTopicsEditor/HelpTopicsEditor";
 import { WorkExperienceEditor } from "../WorkExperienceEditor/WorkExperienceEditor";
 import "./AboutEditor.scss";
+
+const getContactDrafts = (
+  contacts: ProfileContact[] | null | undefined,
+): ContactDraft[] =>
+  (contacts ?? []).flatMap((contact) =>
+    Object.entries(contact)
+      .filter(([, value]) => typeof value === "string" && value.trim())
+      .map(([key, value]) => ({
+        key: key.trim(),
+        value: value.trim(),
+        isCustom: !getProfileContactPlatform(key),
+      })),
+  );
+
+const toProfileContacts = (drafts: ContactDraft[]): ProfileContact[] =>
+  drafts
+    .filter(({ key, value }) => key.trim() && value.trim())
+    .map(({ key, value }) => ({
+      [key.trim()]: value.trim(),
+    }));
 
 const getFormState = (profile: PublicProfile): AboutFormState => ({
   headline: profile.mentor_profile?.headline ?? "",
   about: profile.mentor_profile?.about ?? "",
   helpTopics: profile.mentor_profile?.help_topics ?? [],
   workExperiences: profile.mentor_profile?.work_experience ?? [],
+  contacts: getContactDrafts(profile.mentor_profile?.contacts),
   acceptingNewClients: profile.mentor_profile?.accepting_new_clients ?? true,
 });
 
-const getFormErrors = (headline: string): AboutFormErrors => {
+const getFormErrors = (headline: string, about: string): AboutFormErrors => {
   const errors: AboutFormErrors = {};
 
   if (!headline.trim()) {
     errors.headline = "Укажите заголовок профиля";
+  }
+
+  if (!about.trim()) {
+    errors.about = "Заполните раздел «Обо мне»";
   }
 
   return errors;
@@ -58,6 +86,7 @@ export const AboutEditor = () => {
   const [workExperiences, setWorkExperiences] = useState<
     PublicProfileWorkExperience[]
   >([]);
+  const [contacts, setContacts] = useState<ContactDraft[]>([]);
   const [acceptingNewClients, setAcceptingNewClients] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -73,6 +102,7 @@ export const AboutEditor = () => {
     setAbout(state.about);
     setHelpTopics(state.helpTopics);
     setWorkExperiences(state.workExperiences);
+    setContacts(state.contacts);
     setAcceptingNewClients(state.acceptingNewClients);
     setFormErrors({});
   };
@@ -82,6 +112,14 @@ export const AboutEditor = () => {
 
     if (formErrors.headline) {
       setFormErrors((prev) => ({ ...prev, headline: undefined }));
+    }
+  };
+
+  const handleAboutChange = (value: string) => {
+    setAbout(value);
+
+    if (formErrors.about && value.trim()) {
+      setFormErrors((prev) => ({ ...prev, about: undefined }));
     }
   };
 
@@ -104,6 +142,7 @@ export const AboutEditor = () => {
         setAbout(data.mentor_profile?.about ?? "");
         setHelpTopics(data.mentor_profile?.help_topics ?? []);
         setWorkExperiences(data.mentor_profile?.work_experience ?? []);
+        setContacts(getContactDrafts(data.mentor_profile?.contacts));
         setAcceptingNewClients(
           data.mentor_profile?.accepting_new_clients ?? true,
         );
@@ -129,7 +168,8 @@ export const AboutEditor = () => {
     if (!file) return;
 
     try {
-      setAbout(await file.text());
+      const text = await file.text();
+      handleAboutChange(text);
       toast.success("Markdown-файл загружен");
     } catch {
       toast.error("Не удалось прочитать файл");
@@ -150,11 +190,11 @@ export const AboutEditor = () => {
 
     if (!profile) return;
 
-    const nextErrors = getFormErrors(headline);
+    const nextErrors = getFormErrors(headline, about);
     setSaveError(null);
     setFormErrors(nextErrors);
 
-    if (nextErrors.headline) return;
+    if (Object.keys(nextErrors).length > 0) return;
 
     setIsSaving(true);
 
@@ -162,7 +202,7 @@ export const AboutEditor = () => {
       const updatedProfile = await updateMyProfile({
         mentor_profile: {
           headline: headline.trim(),
-          ...(about.trim() ? { about } : {}),
+          about: about.trim(),
           work_experience: workExperiences
             .map((item) => ({
               ...item,
@@ -175,6 +215,7 @@ export const AboutEditor = () => {
             ),
           accepting_new_clients: acceptingNewClients,
           help_topics: helpTopics,
+          contacts: toProfileContacts(contacts),
         },
       });
 
@@ -183,6 +224,7 @@ export const AboutEditor = () => {
       setAbout(updatedProfile.mentor_profile?.about ?? "");
       setHelpTopics(updatedProfile.mentor_profile?.help_topics ?? []);
       setWorkExperiences(updatedProfile.mentor_profile?.work_experience ?? []);
+      setContacts(getContactDrafts(updatedProfile.mentor_profile?.contacts));
       setAcceptingNewClients(
         updatedProfile.mentor_profile?.accepting_new_clients ?? true,
       );
@@ -257,6 +299,9 @@ export const AboutEditor = () => {
             htmlFor="profile-about"
             className="profile-about__field"
             labelClassName="profile-about__label"
+            required
+            error={formErrors.about}
+            errorId="profile-about-error"
           >
             <div className="profile-about__textarea-wrap">
               <Suspense
@@ -266,7 +311,7 @@ export const AboutEditor = () => {
               >
                 <MarkdownEditor
                   value={about}
-                  onChange={(value) => setAbout(value ?? "")}
+                  onChange={(value) => handleAboutChange(value ?? "")}
                   height={420}
                   preview="edit"
                   visibleDragbar={false}
@@ -276,6 +321,10 @@ export const AboutEditor = () => {
                     id: "profile-about",
                     placeholder: "Расскажите о себе...",
                     "aria-label": "Текст раздела Обо мне",
+                    "aria-invalid": Boolean(formErrors.about),
+                    "aria-describedby": formErrors.about
+                      ? "profile-about-error"
+                      : undefined,
                     maxLength: 5500,
                     style: { paddingBottom: 62 },
                   }}
@@ -309,6 +358,14 @@ export const AboutEditor = () => {
             labelClassName="profile-about__label"
           >
             <HelpTopicsEditor topics={helpTopics} onChange={setHelpTopics} />
+          </FormField>
+
+          <FormField
+            label="Контакты"
+            className="profile-about__field"
+            labelClassName="profile-about__label"
+          >
+            <ContactsEditor contacts={contacts} onChange={setContacts} />
           </FormField>
 
           <label className="profile-about__switch">

@@ -13,8 +13,38 @@ const cloneProfile = (): PublicProfile => ({
   mentor_profile: profile.mentor_profile ? { ...profile.mentor_profile } : null,
 });
 
-export const getMockPublicProfile = (_id: number): PublicProfile =>
-  cloneProfile();
+const OTHER_PUBLIC_PROFILES: Record<number, PublicProfile> = {
+  2: {
+    id: 2,
+    name: "Анна",
+    last_name: "Смирнова",
+    avatar_url: null,
+    is_online: true,
+    last_seen_at: null,
+    mentor_profile: null,
+  },
+  3: {
+    id: 3,
+    name: "Михаил",
+    last_name: "Орлов",
+    avatar_url: null,
+    is_online: false,
+    last_seen_at: null,
+    mentor_profile: null,
+  },
+  4: {
+    id: 4,
+    name: "Екатерина",
+    last_name: "Волкова",
+    avatar_url: null,
+    is_online: false,
+    last_seen_at: null,
+    mentor_profile: null,
+  },
+};
+
+export const getMockPublicProfile = (id: number): PublicProfile =>
+  OTHER_PUBLIC_PROFILES[id] ? { ...OTHER_PUBLIC_PROFILES[id] } : cloneProfile();
 
 export const updateMockPublicProfile = (
   payload: UpdateMentorProfilePayload,
