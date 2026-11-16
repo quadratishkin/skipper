@@ -1,5 +1,12 @@
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type SubmitEvent,
+} from "react";
+import {
+  RiArrowLeftLine,
   RiCloseLine,
   RiPushpin2Line,
   RiSearchLine,
@@ -64,6 +71,8 @@ export const MessengerPage = () => {
     string | null
   >(null);
   const messageRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const chatBodyRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const highlightTimeoutRef = useRef<number | null>(null);
   const scrollbarTimeoutRef = useRef<number | null>(null);
   const lastScrollTopRef = useRef(0);
@@ -114,6 +123,15 @@ export const MessengerPage = () => {
       ),
     );
     setMessage("");
+
+    window.requestAnimationFrame(() => {
+      const body = chatBodyRef.current;
+
+      if (!body) return;
+
+      body.scrollTop = body.scrollHeight;
+      lastScrollTopRef.current = body.scrollTop;
+    });
   };
 
   const handleHidePinned = () => {
@@ -164,6 +182,51 @@ export const MessengerPage = () => {
     lastScrollTopRef.current = -1;
   }, [activeChatId]);
 
+  useLayoutEffect(() => {
+    const composer = composerRef.current;
+
+    if (!composer) return;
+
+    const resizeComposer = () => {
+      const body = chatBodyRef.current;
+      const wasAtBottom = body
+        ? body.scrollHeight - body.scrollTop - body.clientHeight <= 2
+        : false;
+
+      composer.style.height = "auto";
+
+      const styles = window.getComputedStyle(composer);
+      const maxHeight = Number.parseFloat(styles.maxHeight);
+      const borders =
+        Number.parseFloat(styles.borderTopWidth) +
+        Number.parseFloat(styles.borderBottomWidth);
+      const contentHeight = composer.scrollHeight + borders;
+      const nextHeight = Number.isFinite(maxHeight)
+        ? Math.min(contentHeight, maxHeight)
+        : contentHeight;
+
+      composer.style.height = `${nextHeight}px`;
+      const isScrollable =
+        Number.isFinite(maxHeight) && contentHeight > maxHeight;
+
+      composer.style.overflowY = isScrollable ? "auto" : "hidden";
+
+      if (isScrollable) {
+        composer.scrollTop = composer.scrollHeight;
+      }
+
+      if (body && wasAtBottom) {
+        body.scrollTop = body.scrollHeight;
+        lastScrollTopRef.current = body.scrollTop;
+      }
+    };
+
+    resizeComposer();
+    window.addEventListener("resize", resizeComposer);
+
+    return () => window.removeEventListener("resize", resizeComposer);
+  }, [message, activeChatId]);
+
   useEffect(
     () => () => {
       if (highlightTimeoutRef.current !== null) {
@@ -180,7 +243,11 @@ export const MessengerPage = () => {
   return (
     <section className="messenger">
       <div className="container">
-        <div className="messenger__layout">
+        <div
+          className={`messenger__layout${
+            activeChat ? " messenger__layout--chat-open" : ""
+          }`}
+        >
           <aside className="messenger__sidebar" aria-label="Список чатов">
             <div className="messenger__sidebar-head">
               <TitleElem level={1} className="messenger__title">
@@ -248,6 +315,15 @@ export const MessengerPage = () => {
             <section className="messenger__chat" aria-label="Переписка">
               <header className="messenger__chat-header">
                 <div className="messenger__chat-person">
+                  <button
+                    type="button"
+                    className="messenger__chat-back"
+                    onClick={() => setActiveChatId("")}
+                    aria-label="Вернуться к списку чатов"
+                  >
+                    <RiArrowLeftLine size={24} aria-hidden="true" />
+                  </button>
+
                   <span
                     className="messenger__avatar messenger__avatar--header"
                     aria-hidden="true"
@@ -272,6 +348,7 @@ export const MessengerPage = () => {
               </header>
 
               <div
+                ref={chatBodyRef}
                 className={`messenger__chat-body${
                   isScrollbarVisible ? " messenger__chat-body--scrolling" : ""
                 }`}
@@ -282,28 +359,30 @@ export const MessengerPage = () => {
                 {activeChat.pinnedMessage &&
                   pinnedMessage &&
                   !hiddenPinnedChatIds.includes(activeChat.id) && (
-                    <div className="messenger__pinned">
-                      <button
-                        type="button"
-                        className="messenger__pinned-content"
-                        onClick={handleJumpToPinned}
-                        title="Перейти к закреплённому сообщению"
-                      >
-                        <span className="messenger__pinned-label">
-                          Закреплённое сообщение
-                        </span>
-                        <p className="messenger__pinned-text">
-                          {pinnedMessage.text}
-                        </p>
-                      </button>
-                      <button
-                        type="button"
-                        className="messenger__pinned-close"
-                        onClick={handleHidePinned}
-                        aria-label="Скрыть закреплённое сообщение"
-                      >
-                        <RiCloseLine size={20} aria-hidden="true" />
-                      </button>
+                    <div className="messenger__pinned-sticky">
+                      <div className="messenger__pinned">
+                        <button
+                          type="button"
+                          className="messenger__pinned-content"
+                          onClick={handleJumpToPinned}
+                          title="Перейти к закреплённому сообщению"
+                        >
+                          <span className="messenger__pinned-label">
+                            Закреплённое сообщение
+                          </span>
+                          <p className="messenger__pinned-text">
+                            {pinnedMessage.text}
+                          </p>
+                        </button>
+                        <button
+                          type="button"
+                          className="messenger__pinned-close"
+                          onClick={handleHidePinned}
+                          aria-label="Скрыть закреплённое сообщение"
+                        >
+                          <RiCloseLine size={20} aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
                   )}
 
@@ -367,10 +446,26 @@ export const MessengerPage = () => {
                 className="messenger__composer"
                 onSubmit={handleSendMessage}
               >
-                <input
+                <textarea
+                  ref={composerRef}
                   className="messenger__composer-input"
+                  rows={1}
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
+                  onKeyDown={(event) => {
+                    const isMobileLayout =
+                      window.matchMedia("(max-width: 768px)").matches;
+
+                    if (
+                      event.key === "Enter" &&
+                      !event.shiftKey &&
+                      !event.nativeEvent.isComposing &&
+                      !isMobileLayout
+                    ) {
+                      event.preventDefault();
+                      event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
                   placeholder="Сообщение"
                   aria-label="Сообщение"
                 />

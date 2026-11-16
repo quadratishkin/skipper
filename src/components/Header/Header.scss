@@ -35,7 +35,7 @@
   grid-template-columns: auto 1fr;
   align-items: center;
   justify-content: space-between;
-  gap: 30px;
+  gap: 80px;
   width: 100%;
 
   &__logo-link {
@@ -188,10 +188,10 @@
   &__links {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 4px;
+    justify-content: flex-start;
+    gap: 10px;
     list-style: none;
-    margin: 0 auto; // Центрируем на ПК
+    margin: 0;
     padding: 0;
     flex-wrap: wrap;
 
@@ -212,8 +212,8 @@
   &__text {
     display: inline-block;
     color: $header-text;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 20px;
+    line-height: 24px;
     font-weight: 500;
     padding: 8px 12px;
     border-radius: 8px;
@@ -234,7 +234,7 @@
     }
 
     @include vp-768 {
-      font-size: 16px; // Увеличиваем размер ссылок для удобного нажатия пальцем
+      font-size: 20px;
       width: 100%;
       text-align: left;
       padding: 12px;
@@ -250,9 +250,9 @@
   &__user-button {
     display: flex;
     align-items: center;
-    gap: 10px;
-    max-width: 210px;
-    padding: 4px 8px 4px 4px;
+    gap: 0;
+    max-width: none;
+    padding: 4px;
     font-family: $font-family-base;
     color: $header-text;
     background-color: transparent;
@@ -289,16 +289,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-
-  &__user-name {
-    max-width: 130px;
-    overflow: hidden;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   &__user-menu {
@@ -357,6 +347,10 @@
       opacity: 0.9;
     }
 
+    @media (min-width: 769px) and (max-width: 900px) {
+      width: 90px;
+    }
+
     @include vp-768 {
       align-self: center;
       width: 68px;
@@ -396,6 +390,7 @@
 
   // Изменяем сетку самого грида на мобильных устройствах
   @include vp-768 {
+    gap: 30px;
     grid-template-columns: 1fr auto; // Две колонки: Логотип и Бургер
 
     &__user {
@@ -403,7 +398,7 @@
     }
 
     &__user-button {
-      width: 100%;
+      width: auto;
       max-width: none;
       padding: 6px;
       justify-content: flex-start;
@@ -412,11 +407,6 @@
     &__user-avatar {
       width: 42px;
       height: 42px;
-    }
-
-    &__user-name {
-      max-width: none;
-      font-size: 16px;
     }
 
     &__user-menu {

@@ -191,6 +191,7 @@ export const Header = () => {
                   type="button"
                   className="nav-menu__user-button"
                   onClick={toggleUserMenu}
+                  aria-label={`Меню пользователя${user?.name ? `: ${user.name}` : ""}`}
                   aria-haspopup="menu"
                   aria-expanded={isUserMenuOpen}
                 >
@@ -205,7 +206,6 @@ export const Header = () => {
                       <RiUserLine size={22} aria-hidden="true" />
                     )}
                   </span>
-                  <span className="nav-menu__user-name">{user?.name}</span>
                 </button>
 
                 {isUserMenuOpen && (
@@ -216,7 +216,7 @@ export const Header = () => {
                       role="menuitem"
                       onClick={closeMenu}
                     >
-                      Мой профиль
+                      Профиль
                     </Link>
                     <button
                       type="button"
