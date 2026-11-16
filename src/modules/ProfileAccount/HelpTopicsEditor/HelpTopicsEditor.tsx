@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type SubmitEvent } from "react";
 import { RiCloseLine } from "react-icons/ri";
 
 import type { HelpTopicsEditorProps } from "./types";
@@ -18,7 +18,7 @@ export const HelpTopicsEditor = ({
 
   const isLimitReached = topics.length >= MAX_TOPICS;
 
-  const handleAdd = (event: FormEvent<HTMLFormElement>) => {
+  const handleAdd = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const nextValue = value.trim();

@@ -241,6 +241,100 @@
     }
   }
 
+  &__user {
+    position: relative;
+    flex-shrink: 0;
+    justify-self: end;
+  }
+
+  &__user-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 210px;
+    padding: 4px 8px 4px 4px;
+    font-family: $font-family-base;
+    color: $header-text;
+    background-color: transparent;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $header-bc-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+    }
+  }
+
+  &__user-avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    overflow: hidden;
+    color: $color-avatar-placeholder;
+    background-color: $color-avatar-placeholder-bg;
+    border-radius: 50%;
+  }
+
+  &__user-avatar-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__user-name {
+    max-width: 130px;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__user-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    min-width: 190px;
+    padding: 6px;
+    background-color: $white;
+    border: 1px solid $border-bottom-header;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(15, 23, 41, 0.16);
+  }
+
+  &__user-menu-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 9px 12px;
+    font-family: $font-family-base;
+    font-size: 14px;
+    line-height: 20px;
+    color: $header-text;
+    text-align: left;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: $header-bc-hover;
+    }
+  }
+
   &__button {
     display: inline-flex;
     align-items: center;
@@ -303,5 +397,34 @@
   // Изменяем сетку самого грида на мобильных устройствах
   @include vp-768 {
     grid-template-columns: 1fr auto; // Две колонки: Логотип и Бургер
+
+    &__user {
+      width: 100%;
+    }
+
+    &__user-button {
+      width: 100%;
+      max-width: none;
+      padding: 6px;
+      justify-content: flex-start;
+    }
+
+    &__user-avatar {
+      width: 42px;
+      height: 42px;
+    }
+
+    &__user-name {
+      max-width: none;
+      font-size: 16px;
+    }
+
+    &__user-menu {
+      position: static;
+      width: 100%;
+      min-width: 0;
+      margin-top: 6px;
+      box-shadow: none;
+    }
   }
 }

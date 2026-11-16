@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -74,9 +75,40 @@ const formatWorkPeriod = (
 };
 
 const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isLongReview, setIsLongReview] = useState(false);
+  const textRef = useRef<HTMLDivElement>(null);
   const authorName = [review.author.name, review.author.last_name]
     .filter(Boolean)
     .join(" ");
+
+  useLayoutEffect(() => {
+    if (isExpanded) return;
+
+    const textElement = textRef.current?.querySelector<HTMLElement>(
+      ".profile-review__text",
+    );
+
+    if (!textElement) return;
+
+    const measureLineCount = () => {
+      const lineHeight = Number.parseFloat(
+        window.getComputedStyle(textElement).lineHeight,
+      );
+
+      if (!lineHeight) return;
+
+      setIsLongReview(textElement.scrollHeight > lineHeight * 4 + 1);
+    };
+
+    measureLineCount();
+
+    const resizeObserver = new ResizeObserver(measureLineCount);
+
+    resizeObserver.observe(textElement);
+
+    return () => resizeObserver.disconnect();
+  }, [review.text, isExpanded]);
 
   return (
     <article className="profile-review">
@@ -105,9 +137,26 @@ const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
         </span>
       </div>
 
-      <DescriptionElem className="profile-review__text">
-        {review.text}
-      </DescriptionElem>
+      <div ref={textRef} className="profile-review__text-wrap">
+        <DescriptionElem
+          className={`profile-review__text${
+            isLongReview && !isExpanded ? " profile-review__text--clamped" : ""
+          }`}
+        >
+          {review.text}
+        </DescriptionElem>
+
+        {isLongReview && (
+          <button
+            type="button"
+            className="profile-review__more"
+            aria-expanded={isExpanded}
+            onClick={() => setIsExpanded((prev) => !prev)}
+          >
+            {isExpanded ? "Свернуть" : "Ещё"}
+          </button>
+        )}
+      </div>
 
       <div className="profile-review__footer">
         <span className="profile-review__author">{authorName}</span>
@@ -248,6 +297,10 @@ export const ProfileOverview = ({
   ) => {
     // Свайп на тач-устройствах обрабатывает сам браузер
     if (event.pointerType !== "mouse" || event.button !== 0) return;
+
+    // Не перехватываем клики по интерактивным элементам внутри карточки
+    const target = event.target as HTMLElement;
+    if (target.closest("button, a, input, textarea, select")) return;
 
     const slider = reviewsSliderRef.current;
     if (!slider) return;

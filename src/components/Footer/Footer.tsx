@@ -10,15 +10,17 @@ export const Footer = () => {
     <footer className="footer">
       <div className="container">
         <div className="footer__wrapper">
-          <Link
-            to={ROUTES.home}
-            className="footer__logo-link"
-            aria-label="На главную"
-          >
-            <Logo className="footer__logo" />
-          </Link>
+          <div className="footer__left">
+            <Link
+              to={ROUTES.home}
+              className="footer__logo-link"
+              aria-label="На главную"
+            >
+              <Logo className="footer__logo" />
+            </Link>
 
-          <span className="footer__copyright">© 2026 Skipper</span>
+            <span className="footer__copyright">© 2026 Skipper</span>
+          </div>
 
           <nav className="footer__legal" aria-label="Правовые документы">
             <a

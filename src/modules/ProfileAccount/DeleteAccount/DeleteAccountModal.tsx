@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { createPortal } from "react-dom";
 import { RiCloseLine, RiEyeLine, RiEyeOffLine } from "react-icons/ri";
 
@@ -75,7 +75,7 @@ export const DeleteAccountModal = ({
     if (!isSubmittingRef.current) onClose();
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!password) {

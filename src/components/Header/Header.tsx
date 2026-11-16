@@ -1,20 +1,27 @@
 import { useEffect, useRef, useState } from "react";
-import { RiCloseLine } from "react-icons/ri";
+import { RiCloseLine, RiUserLine } from "react-icons/ri";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import "./Header.scss";
 import { ROUTES } from "../../constants/routes";
 import { NAV_ITEMS } from "../../data/Pages";
 import { useAuth } from "../../hooks/useAuth";
+import { useDropdown } from "../../hooks/useDropdown";
 import Logo from "../../images/Logo.svg?react";
 
 export const Header = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { isAuthenticated, isLoading, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const {
+    isOpen: isUserMenuOpen,
+    toggle: toggleUserMenu,
+    close: closeUserMenu,
+    rootRef: userMenuRef,
+  } = useDropdown();
 
   useEffect(() => {
     const header = headerRef.current;
@@ -76,10 +83,14 @@ export const Header = () => {
   }, [isOpen]);
 
   const toggleMenu = () => setIsOpen((prev) => !prev);
-  const closeMenu = () => setIsOpen(false);
+  const closeMenu = () => {
+    setIsOpen(false);
+    closeUserMenu();
+  };
 
   const handleAuthClick = async () => {
     closeMenu();
+    closeUserMenu();
     if (isLoading) return;
 
     if (isAuthenticated) {
@@ -165,15 +176,68 @@ export const Header = () => {
               })}
             </ul>
 
-            <button
-              type="button"
-              className="nav-menu__button"
-              onClick={handleAuthClick}
-              disabled={isLoading}
-              aria-busy={isLoading}
-            >
-              {isLoading ? "Загрузка…" : isAuthenticated ? "Выход" : "Вход"}
-            </button>
+            {isLoading ? (
+              <button
+                type="button"
+                className="nav-menu__button"
+                disabled
+                aria-busy="true"
+              >
+                Загрузка…
+              </button>
+            ) : isAuthenticated ? (
+              <div className="nav-menu__user" ref={userMenuRef}>
+                <button
+                  type="button"
+                  className="nav-menu__user-button"
+                  onClick={toggleUserMenu}
+                  aria-haspopup="menu"
+                  aria-expanded={isUserMenuOpen}
+                >
+                  <span className="nav-menu__user-avatar" aria-hidden="true">
+                    {user?.avatar_url ? (
+                      <img
+                        className="nav-menu__user-avatar-image"
+                        src={user.avatar_url}
+                        alt=""
+                      />
+                    ) : (
+                      <RiUserLine size={22} aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="nav-menu__user-name">{user?.name}</span>
+                </button>
+
+                {isUserMenuOpen && (
+                  <div className="nav-menu__user-menu" role="menu">
+                    <Link
+                      to={ROUTES.profile}
+                      className="nav-menu__user-menu-item"
+                      role="menuitem"
+                      onClick={closeMenu}
+                    >
+                      Мой профиль
+                    </Link>
+                    <button
+                      type="button"
+                      className="nav-menu__user-menu-item"
+                      role="menuitem"
+                      onClick={handleAuthClick}
+                    >
+                      Выйти
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="nav-menu__button"
+                onClick={handleAuthClick}
+              >
+                Вход
+              </button>
+            )}
           </div>
         </nav>
       </div>

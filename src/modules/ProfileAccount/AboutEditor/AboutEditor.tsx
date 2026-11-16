@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
-  type FormEvent,
+  type SubmitEvent,
 } from "react";
 import { RiInformationLine } from "react-icons/ri";
 import { toast } from "sonner";
@@ -145,7 +145,7 @@ export const AboutEditor = () => {
     setSaveError(null);
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!profile) return;

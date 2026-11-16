@@ -11,16 +11,22 @@
   }
 
   &__wrapper {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    display: grid;
+    grid-template-columns:
+      minmax(180px, 1fr) minmax(280px, auto)
+      minmax(180px, 1fr);
+    grid-template-areas: "left legal description";
+    align-items: stretch;
     gap: 32px;
+  }
 
-    @include vp-560 {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 12px;
-    }
+  &__left {
+    display: flex;
+    grid-area: left;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
   }
 
   &__logo-link {
@@ -55,16 +61,13 @@
 
   &__legal {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
+    grid-area: legal;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
     font-family: $font-family-base;
     font-size: 13px;
     line-height: 1.5;
-
-    @include vp-560 {
-      flex-direction: column;
-      gap: 6px;
-    }
   }
 
   &__legal-link {
@@ -78,9 +81,52 @@
   }
 
   &__description {
-    margin-left: auto;
-    @include vp-560 {
-      margin: 0;
+    grid-area: description;
+    align-self: end;
+    justify-self: end;
+    margin: 0;
+    font-style: italic;
+    text-align: right;
+  }
+
+  @include vp-1024 {
+    &__wrapper {
+      grid-template-columns: minmax(160px, 0.8fr) minmax(260px, 1.2fr);
+      grid-template-areas:
+        "left legal"
+        "left description";
+      gap: 10px 40px;
+    }
+
+    &__left {
+      justify-content: center;
+      gap: 10px;
+    }
+
+    &__description {
+      align-self: start;
+      justify-self: start;
+      text-align: left;
+    }
+  }
+
+  @include vp-560 {
+    &__wrapper {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "left"
+        "description"
+        "legal";
+      gap: 12px;
+    }
+
+    &__left {
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    &__legal {
+      gap: 6px;
     }
   }
 }

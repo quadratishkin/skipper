@@ -1,5 +1,5 @@
 import { lazy, Suspense, type PropsWithChildren } from "react";
-import { Navigate, Route, Routes } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Toaster } from "sonner";
 
 import { ErrorBoundary } from "./components/ErrorBoundary/ErrorBoundary";
@@ -77,6 +77,9 @@ const ProtectedRoute = ({ children }: PropsWithChildren) => {
 };
 
 export const App = () => {
+  const { pathname } = useLocation();
+  const showFooter = !pathname.startsWith(ROUTES.messenger);
+
   return (
     <div className="app">
       <Header />
@@ -132,7 +135,7 @@ export const App = () => {
           </Suspense>
         </ErrorBoundary>
       </main>
-      <Footer />
+      {showFooter && <Footer />}
       <Toaster position="top-right" richColors closeButton />
     </div>
   );
