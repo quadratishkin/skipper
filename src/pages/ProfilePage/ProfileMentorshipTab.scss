@@ -1,0 +1,343 @@
+@use "../../global/variables" as *;
+@use "../../global/mixins" as *;
+
+/* ============================================================
+   MENTOR REQUESTS
+   ============================================================ */
+
+.profile-requests {
+  overflow: hidden;
+  background-color: $white;
+  border: 1px solid $border-bottom-header;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 41, 0.04);
+
+  &__head,
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 180px 170px;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+  }
+
+  &__head {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.04em;
+    color: $color-text-muted;
+    text-transform: uppercase;
+    background-color: $color-surface-muted;
+    border-bottom: 1px solid $border-bottom-header;
+  }
+
+  &__row {
+    border-bottom: 1px solid $border-bottom-header;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &--clickable {
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+
+      &:hover {
+        background-color: $color-surface-muted;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $hero-accent;
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  &__industry {
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 22px;
+    color: $black;
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+  }
+
+  &__status-icon {
+    display: none;
+  }
+
+  &__status-label {
+    display: inline;
+  }
+
+  &__status--new {
+    color: $hero-accent;
+    background-color: $hero-example-bg;
+    border-color: $hero-example-border;
+  }
+
+  &__status--pending {
+    color: $mentor-card-rating-text;
+    background-color: $mentor-card-rating-bg;
+    border-color: $color-warning-border;
+  }
+
+  &__status--approved {
+    color: $color-success;
+    background-color: $color-success-bg;
+    border-color: $color-success-border;
+  }
+
+  &__status--rejected {
+    color: $color-error-text;
+    background-color: $input-field-error-bc;
+    border-color: $color-error-soft;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  &__details {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 4px;
+    border-top: 1px dashed $border-bottom-header;
+  }
+
+  &__detail {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 20px;
+    color: $color-text-secondary;
+    white-space: pre-line;
+  }
+
+  &__detail-label {
+    font-weight: 600;
+    color: $black;
+  }
+
+  &__detail--admin {
+    padding: 8px 10px;
+    background-color: $color-surface-muted;
+    border-radius: 8px;
+  }
+
+  &__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    svg {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+    }
+  }
+
+  &__action--edit {
+    color: $hero-accent;
+    background-color: $hero-example-bg;
+    border-color: $hero-example-border;
+
+    &:hover {
+      border-color: $hero-accent;
+    }
+  }
+
+  &__action--delete {
+    color: $error-color;
+    background-color: $input-field-error-bc;
+    border-color: $color-error-soft;
+
+    &:hover {
+      border-color: $error-color;
+    }
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 20px;
+    font-size: 15px;
+    color: $color-text-muted;
+  }
+
+  @include vp-768 {
+    &__head {
+      display: none;
+    }
+
+    &__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px 16px;
+      padding: 16px;
+    }
+
+    &__actions {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+      padding-top: 4px;
+    }
+  }
+
+  @include vp-500 {
+    &__row {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 10px;
+      padding: 14px 16px;
+    }
+
+    &__status {
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    &__status-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &__status-label {
+      display: none;
+    }
+
+    &__actions {
+      grid-column: auto;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 0;
+    }
+
+    &__action {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 50%;
+
+      svg {
+        display: block;
+      }
+    }
+
+    &__action-label {
+      display: none;
+    }
+  }
+}
+
+/* ============================================================
+   BECOME EXPERT
+   ============================================================ */
+
+.profile-expert {
+  &__panel {
+    padding: 32px;
+    color: $white;
+    background-color: $become-expert-bc;
+    border-radius: 20px;
+  }
+
+  &__title {
+    margin-bottom: 24px;
+    font-size: 24px;
+    color: $white;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__note {
+    margin: 24px 0 0;
+    padding-top: 18px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: $become-expert-note;
+    border-top: 1px solid $become-expert-card-border;
+  }
+
+  &__btn {
+    display: block;
+    margin: 20px auto 0;
+    padding: 12px 28px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    color: $white;
+    background-color: $hero-accent;
+    border: 1px solid $hero-accent;
+    border-radius: 10px;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover {
+      background-color: $hero-accent-hover;
+      border-color: $hero-accent-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 3px;
+    }
+  }
+
+  @include vp-768 {
+    &__panel {
+      padding: 24px 20px;
+    }
+
+    &__title {
+      font-size: 21px;
+    }
+  }
+
+  @include vp-560 {
+    &__btn {
+      width: 100%;
+    }
+  }
+}

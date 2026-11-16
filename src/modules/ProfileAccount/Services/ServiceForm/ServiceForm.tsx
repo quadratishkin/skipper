@@ -10,10 +10,10 @@ import {
 import {
   ExtraButton,
   MainActiveButton,
-} from "../../../../components/FormButtons";
-import { FormField } from "../../../../components/FormField/FormField";
-import { NumberInput } from "../../../../components/NumberInput/NumberInput";
-import { TextArea } from "../../../../components/TextArea/TextArea";
+} from "../../../../components/ui/FormButtons";
+import { FormField } from "../../../../components/ui/FormField/FormField";
+import { NumberInput } from "../../../../components/ui/NumberInput/NumberInput";
+import { TextArea } from "../../../../components/ui/TextArea/TextArea";
 import "./ServiceForm.scss";
 
 const CURRENCY = "RUB";

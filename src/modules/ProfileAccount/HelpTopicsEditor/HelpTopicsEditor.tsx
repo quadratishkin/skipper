@@ -2,8 +2,8 @@ import { useRef, useState, type SubmitEvent } from "react";
 import { RiCloseLine } from "react-icons/ri";
 
 import type { HelpTopicsEditorProps } from "./types";
-import { MainActiveButton } from "../../../components/FormButtons";
-import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
+import { MainActiveButton } from "../../../components/ui/FormButtons";
+import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import "./HelpTopicsEditor.scss";
 
 const MAX_TOPICS = 15;

@@ -9,11 +9,11 @@ import {
   getMyServices,
   getMyServicesErrorMessage,
 } from "../../../api/services";
-import { MainActiveButton } from "../../../components/FormButtons";
-import { Loader } from "../../../components/Loader/Loader";
-import { ServiceCard } from "../../../components/ServiceCard/ServiceCard";
-import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../../components/TextElem/Title/TitleElem";
+import { ServiceCard } from "../../../components/domain/ServiceCard/ServiceCard";
+import { MainActiveButton } from "../../../components/ui/FormButtons";
+import { Loader } from "../../../components/ui/Loader/Loader";
+import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
 import "./ServicesTab.scss";
 
 export const ServicesTab = () => {

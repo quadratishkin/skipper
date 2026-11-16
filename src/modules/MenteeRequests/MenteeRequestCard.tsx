@@ -1,7 +1,7 @@
 import type { MenteeRequestCardProps } from "./types";
-import { DeleteButton, EditButton } from "../../components/FormButtons";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { DeleteButton, EditButton } from "../../components/ui/FormButtons";
+import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import type { MenteeRequest } from "../../data/MenteeRequestsData";
 import { formatCurrency, formatDate } from "../../utils/formatters";
 

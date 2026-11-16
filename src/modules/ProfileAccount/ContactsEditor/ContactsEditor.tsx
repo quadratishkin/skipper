@@ -1,11 +1,11 @@
 import { RiAddLine, RiDeleteBinLine } from "react-icons/ri";
 
-import { DeleteButton, ExtraButton } from "../../../components/FormButtons";
-import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
+import { DeleteButton, ExtraButton } from "../../../components/ui/FormButtons";
+import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import {
   PROFILE_CONTACT_PLATFORMS,
   getProfileContactPlatform,
-} from "../../../constants/profileContacts";
+} from "../../ProfileContacts";
 import type { ContactDraft } from "../AboutEditor/types";
 import "./ContactsEditor.scss";
 
@@ -35,12 +35,20 @@ export const ContactsEditor = ({ contacts, onChange }: ContactsEditorProps) => {
     if (nextPlatform) {
       onChange([
         ...contacts,
-        { key: nextPlatform.key, value: "", isCustom: false },
+        {
+          id: crypto.randomUUID(),
+          key: nextPlatform.key,
+          value: "",
+          isCustom: false,
+        },
       ]);
       return;
     }
 
-    onChange([...contacts, { key: "", value: "", isCustom: true }]);
+    onChange([
+      ...contacts,
+      { id: crypto.randomUUID(), key: "", value: "", isCustom: true },
+    ]);
   };
 
   const handleRemove = (index: number) => {
@@ -109,7 +117,7 @@ export const ContactsEditor = ({ contacts, onChange }: ContactsEditorProps) => {
               className={`contacts-editor__row${
                 contact.isCustom ? " contacts-editor__row--custom" : ""
               }`}
-              key={index}
+              key={contact.id}
             >
               <span
                 className="contacts-editor__icon"

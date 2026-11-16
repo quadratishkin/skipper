@@ -22,8 +22,8 @@ import {
   type RegisterForm,
 } from "../../api/authSchema";
 import { setAccessToken } from "../../api/token";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { DOCUMENTS } from "../../constants/documents";
 import { ROUTES } from "../../constants/routes";
 import { AUTH_ERROR_MESSAGES } from "../../data/AuthErrors";

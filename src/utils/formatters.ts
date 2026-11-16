@@ -43,6 +43,67 @@ export const formatDate = (value: string | Date): string =>
     year: "numeric",
   }).format(typeof value === "string" ? new Date(value) : value);
 
+export const formatDateOrNull = (value?: string | null): string | null => {
+  if (!value) return null;
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return null;
+
+  return formatDate(date);
+};
+
+export const formatMonthYear = (value?: string | null): string => {
+  if (!value) return "";
+
+  const match = /^(\d{4})-(\d{2})/.exec(value);
+
+  if (!match) return value;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+
+  if (!Number.isFinite(year) || month < 1 || month > 12) {
+    return value;
+  }
+
+  return new Intl.DateTimeFormat("ru-RU", {
+    month: "long",
+    year: "numeric",
+  })
+    .format(new Date(year, month - 1, 1))
+    .replace(/\s*г\.$/, "");
+};
+
+export const formatWorkPeriod = (
+  start?: string | null,
+  end?: string | null,
+): string => {
+  const startLabel = formatMonthYear(start);
+  const endLabel = end
+    ? formatMonthYear(end)
+    : startLabel
+      ? "настоящее время"
+      : "";
+
+  if (!startLabel) return endLabel;
+  if (!endLabel) return startLabel;
+
+  return `${startLabel} — ${endLabel}`;
+};
+
+export const getInitials = (name: string, lastName?: string): string => {
+  const parts = (lastName ? [name, lastName] : name.split(" "))
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  return parts
+    .map((part) => part.charAt(0))
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+};
+
 export const formatDateTime = (value: string | Date): string =>
   new Intl.DateTimeFormat("ru-RU", {
     day: "2-digit",

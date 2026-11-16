@@ -8,13 +8,13 @@ import {
   createRequestSchema,
   type CreateRequestForm,
 } from "./createRequestSchema";
-import { CalendarInput } from "../../components/CalendarInput/CalendarInput";
-import { ExtraButton, MainActiveButton } from "../../components/FormButtons";
-import { FormField } from "../../components/FormField/FormField";
-import { IndustrySelect } from "../../components/IndustrySelect/IndustrySelect";
-import { SkillSelect } from "../../components/SkillSelect/SkillSelect";
-import { TextArea } from "../../components/TextArea/TextArea";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { IndustrySelect } from "../../components/domain/IndustrySelect/IndustrySelect";
+import { SkillSelect } from "../../components/domain/SkillSelect/SkillSelect";
+import { CalendarInput } from "../../components/ui/CalendarInput/CalendarInput";
+import { ExtraButton, MainActiveButton } from "../../components/ui/FormButtons";
+import { FormField } from "../../components/ui/FormField/FormField";
+import { TextArea } from "../../components/ui/TextArea/TextArea";
+import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
 import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
 import {

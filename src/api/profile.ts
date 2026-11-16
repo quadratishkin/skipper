@@ -2,7 +2,7 @@ import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
 import { getJson } from "./getJson";
-import { validateResponse } from "./validateResponse";
+import { parseJsonResponse } from "./parseJsonResponse";
 import { USE_MOCKS } from "../mocks/config";
 import {
   getMockPublicProfile,
@@ -118,18 +118,7 @@ export const updateMyProfile = async (
     body: JSON.stringify(payload),
   });
 
-  await validateResponse(response);
-
-  const data: unknown = await response.json();
-
-  if (!isPublicProfile(data)) {
-    throw new ApiError(
-      "invalid_response",
-      "Сервер вернул некорректный профиль",
-    );
-  }
-
-  return data;
+  return parseJsonResponse(response, isPublicProfile);
 };
 
 export const getUserProfileErrorMessage = (error: unknown): string => {

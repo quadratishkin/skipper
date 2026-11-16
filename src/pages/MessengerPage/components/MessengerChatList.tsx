@@ -1,0 +1,84 @@
+import { RiSearchLine } from "react-icons/ri";
+
+import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
+import { getInitials } from "../../../utils/formatters";
+import type { MessengerChat } from "../types";
+
+type MessengerChatListProps = {
+  chats: MessengerChat[];
+  filteredChats: MessengerChat[];
+  activeChatId: string;
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  onSelect: (chatId: string) => void;
+};
+
+export const MessengerChatList = ({
+  chats,
+  filteredChats,
+  activeChatId,
+  searchQuery,
+  onSearchChange,
+  onSelect,
+}: MessengerChatListProps) => (
+  <aside className="messenger__sidebar" aria-label="Список чатов">
+    <div className="messenger__sidebar-head">
+      <TitleElem level={1} className="messenger__title">
+        Чаты
+      </TitleElem>
+
+      <label className="messenger__search">
+        <RiSearchLine
+          className="messenger__search-icon"
+          size={18}
+          aria-hidden="true"
+        />
+        <input
+          className="messenger__search-input"
+          value={searchQuery}
+          onChange={(event) => onSearchChange(event.target.value)}
+          placeholder="Поиск"
+          aria-label="Поиск по чатам"
+        />
+      </label>
+    </div>
+
+    {chats.length === 0 ? (
+      <p className="messenger__no-chats">Нет чатов</p>
+    ) : filteredChats.length === 0 ? (
+      <p className="messenger__no-chats">Ничего не найдено</p>
+    ) : (
+      <ul className="messenger__chat-list">
+        {filteredChats.map((chat) => {
+          const isActive = chat.id === activeChatId;
+
+          return (
+            <li key={chat.id}>
+              <button
+                type="button"
+                className={`messenger__chat-item${
+                  isActive ? " messenger__chat-item--active" : ""
+                }`}
+                onClick={() => onSelect(chat.id)}
+                aria-current={isActive ? "true" : undefined}
+              >
+                <span
+                  className="messenger__avatar messenger__avatar--small"
+                  aria-hidden="true"
+                >
+                  {getInitials(chat.name)}
+                </span>
+                <span className="messenger__chat-preview">
+                  <span className="messenger__chat-name">{chat.name}</span>
+                  <span className="messenger__chat-last-message">
+                    {chat.lastMessage}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </aside>
+);

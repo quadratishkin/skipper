@@ -12,9 +12,12 @@ import {
   type AuthSession,
 } from "../../api/sessions";
 import { setAccessToken } from "../../api/token";
-import { DeleteButton, MainActiveButton } from "../../components/FormButtons";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import {
+  DeleteButton,
+  MainActiveButton,
+} from "../../components/ui/FormButtons";
+import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { useAuth } from "../../hooks/useAuth";
 import { formatDateTime } from "../../utils/formatters";
 import "./SessionsSection.scss";

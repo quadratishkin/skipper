@@ -2,6 +2,7 @@ import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
 import type { LoginForm, RegisterForm } from "./authSchema";
 import { API_URL, INVALID_RESPONSE_MESSAGE } from "./consts";
+import { parseJsonResponse } from "./parseJsonResponse";
 import { getAccessToken, setAccessToken } from "./token";
 import { validateResponse } from "./validateResponse";
 import { getMockUser } from "../mocks/auth";
@@ -214,15 +215,7 @@ export const getMe = async (): Promise<User> => {
 
   const response = await authFetch("/user/me", { method: "GET" });
 
-  await validateResponse(response);
-
-  const data: unknown = await response.json();
-
-  if (!isUser(data)) {
-    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
-  }
-
-  return data;
+  return parseJsonResponse(response, isUser);
 };
 
 export const updateMe = async (
@@ -318,14 +311,7 @@ export const uploadAvatar = async (file: File): Promise<string> => {
     method: "POST",
     body: formData,
   });
-
-  await validateResponse(response);
-
-  const data: unknown = await response.json();
-
-  if (!isAvatarResponse(data)) {
-    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
-  }
+  const data = await parseJsonResponse(response, isAvatarResponse);
 
   return data.avatar_url;
 };

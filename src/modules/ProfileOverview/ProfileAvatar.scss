@@ -1,0 +1,272 @@
+@use "../../global/mixins" as *;
+@use "../../global/variables" as *;
+
+/* ============================================================
+   AVATAR
+   ============================================================ */
+
+.profile-avatar {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 176px;
+  height: 176px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-color: $mentor-card-avatar-bg;
+    border: 4px solid $white;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px $border-bottom-header,
+      0 8px 22px rgba(15, 23, 41, 0.18);
+    transition: filter 0.2s ease;
+  }
+
+  &__placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: $color-avatar-placeholder;
+    background-color: $color-avatar-placeholder-bg;
+    border: 4px solid $white;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px $border-bottom-header,
+      0 8px 22px rgba(15, 23, 41, 0.18);
+    transition: filter 0.2s ease;
+
+    svg {
+      width: 40%;
+      height: 40%;
+    }
+  }
+
+  &__edit {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: $white;
+    background-color: $color-edit-bg;
+    border: 3px solid $white;
+    border-radius: 50%;
+    box-shadow: 0 3px 10px rgba(15, 23, 41, 0.22);
+    transition:
+      background-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  &:hover &__image,
+  &:hover &__placeholder,
+  &:focus-visible &__image,
+  &:focus-visible &__placeholder {
+    filter: brightness(0.92);
+  }
+
+  &:hover &__edit,
+  &:focus-visible &__edit {
+    background-color: $color-danger;
+    transform: scale(1.06);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-blue-soft;
+    outline-offset: 4px;
+  }
+
+  &--card {
+    width: 152px;
+    height: 152px;
+  }
+
+  &--static {
+    cursor: default;
+  }
+
+  &--static:hover &__image,
+  &--static:hover &__placeholder {
+    filter: none;
+  }
+
+  @include vp-768 {
+    &__edit {
+      width: 38px;
+      height: 38px;
+    }
+
+    &--card {
+      width: 132px;
+      height: 132px;
+    }
+  }
+
+  @include vp-560 {
+    &__edit {
+      width: 34px;
+      height: 34px;
+    }
+
+    &--card {
+      width: 116px;
+      height: 116px;
+    }
+  }
+}
+.profile-avatar-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 20;
+  min-width: 210px;
+  padding: 6px;
+  background-color: $white;
+  border: 1px solid $border-bottom-header;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15, 23, 41, 0.14);
+  transform: translateX(-50%);
+}
+
+.profile-avatar-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  font-family: $font-family-base;
+  font-size: 14px;
+  line-height: 1.4;
+  color: $black;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background-color: $color-surface-muted;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $hero-accent;
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    color: $color-text-muted;
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  &--danger {
+    color: $error-color;
+  }
+}
+
+.profile-block {
+  padding: 26px 28px;
+  margin-top: 20px;
+  background-color: $white;
+  border: 1px solid $border-bottom-header;
+  border-radius: 20px;
+  box-shadow: 0 4px 18px rgba(15, 23, 41, 0.04);
+
+  &__title {
+    margin-bottom: 10px;
+  }
+
+  &__text {
+    max-width: 760px;
+    margin: 0;
+  }
+
+  @include vp-560 {
+    padding: 22px 20px;
+  }
+}
+
+.profile-onboarding {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  &__content {
+    min-width: 0;
+  }
+
+  &__text {
+    max-width: 760px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: $color-text-muted;
+  }
+
+  &__btn {
+    flex-shrink: 0;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: $white;
+    background-color: $hero-accent;
+    border: 1px solid $hero-accent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover {
+      background-color: $hero-accent-hover;
+      border-color: $hero-accent-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+    }
+  }
+
+  @include vp-768 {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+
+    &__btn {
+      width: 100%;
+    }
+  }
+}
+
+.profile-details {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  &__section {
+    min-width: 0;
+    padding: 0;
+  }
+
+  @include vp-560 {
+    gap: 20px;
+  }
+}

@@ -1,0 +1,26 @@
+@use "../../../global/mixins" as *;
+@use "../../../global/variables" as *;
+
+.text-area {
+  @include form-control(12px 14px, 15px, 1.5);
+
+  min-height: 130px;
+  box-sizing: border-box;
+  resize: none;
+
+  &[aria-invalid="true"] {
+    border-color: $input-field-error-border-color;
+    background-color: $input-field-error-bc;
+
+    &:focus {
+      border-color: $input-field-error-border-color;
+      box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.1);
+    }
+  }
+
+  &:disabled {
+    color: $color-text-muted;
+    background-color: $color-surface-muted;
+    cursor: not-allowed;
+  }
+}

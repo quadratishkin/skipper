@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -17,177 +16,23 @@ import {
   RiUserLine,
 } from "react-icons/ri";
 
-import type {
-  ProfileOverviewProps,
-  ProfileReviewCardProps,
-  ReviewsHeadProps,
-} from "./types";
-import { MainActiveButton } from "../../components/FormButtons";
-import { MarkdownText } from "../../components/MarkdownText/MarkdownText";
-import { ServiceCard } from "../../components/ServiceCard/ServiceCard";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
-import { getProfileContactLink } from "../../constants/profileContacts";
+import { ProfileContacts } from "../ProfileContacts";
+import { ProfileReviewCard, ReviewsHead } from "./ProfileReviews";
+import type { ProfileOverviewProps } from "./types";
+import { ServiceCard } from "../../components/domain/ServiceCard/ServiceCard";
+import { MainActiveButton } from "../../components/ui/FormButtons";
+import { MarkdownText } from "../../components/ui/MarkdownText/MarkdownText";
+import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { useDropdown } from "../../hooks/useDropdown";
-import { formatDate, formatReviewsCount } from "../../utils/formatters";
+import {
+  formatDateOrNull,
+  formatReviewsCount,
+  formatWorkPeriod,
+} from "../../utils/formatters";
 import "./ProfileOverview.scss";
-
-const formatLastSeenDate = (value?: string | null): string | null => {
-  if (!value) return null;
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-
-  return formatDate(date);
-};
-
-const formatMonth = (value?: string | null): string => {
-  if (!value) return "";
-
-  const match = /^(\d{4})-(\d{2})/.exec(value);
-  if (!match) return value;
-
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-
-  if (!Number.isFinite(year) || month < 1 || month > 12) {
-    return value;
-  }
-
-  return new Intl.DateTimeFormat("ru-RU", {
-    month: "long",
-    year: "numeric",
-  })
-    .format(new Date(year, month - 1, 1))
-    .replace(/\s*г\.$/, "");
-};
-
-const formatWorkPeriod = (
-  start?: string | null,
-  end?: string | null,
-): string => {
-  const startLabel = formatMonth(start);
-  const endLabel = end ? formatMonth(end) : startLabel ? "настоящее время" : "";
-
-  if (!startLabel) return endLabel;
-  if (!endLabel) return startLabel;
-
-  return `${startLabel} — ${endLabel}`;
-};
-
-const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [isLongReview, setIsLongReview] = useState(false);
-  const textRef = useRef<HTMLDivElement>(null);
-  const authorName = [review.author.name, review.author.last_name]
-    .filter(Boolean)
-    .join(" ");
-
-  useLayoutEffect(() => {
-    if (isExpanded) return;
-
-    const textElement = textRef.current?.querySelector<HTMLElement>(
-      ".profile-review__text",
-    );
-
-    if (!textElement) return;
-
-    const measureLineCount = () => {
-      const lineHeight = Number.parseFloat(
-        window.getComputedStyle(textElement).lineHeight,
-      );
-
-      if (!lineHeight) return;
-
-      setIsLongReview(textElement.scrollHeight > lineHeight * 4 + 1);
-    };
-
-    measureLineCount();
-
-    const resizeObserver = new ResizeObserver(measureLineCount);
-
-    resizeObserver.observe(textElement);
-
-    return () => resizeObserver.disconnect();
-  }, [review.text, isExpanded]);
-
-  return (
-    <article className="profile-review">
-      <div className="profile-review__head">
-        <div
-          className="profile-review__rating"
-          role="img"
-          aria-label={`Оценка ${review.rating} из 5`}
-        >
-          {Array.from({ length: 5 }, (_, index) => (
-            <RiStarFill
-              key={index}
-              size={16}
-              aria-hidden="true"
-              className={`profile-review__star${
-                index < Math.round(review.rating)
-                  ? " profile-review__star--filled"
-                  : ""
-              }`}
-            />
-          ))}
-        </div>
-
-        <span className="profile-review__score">
-          {review.rating.toFixed(1)}
-        </span>
-      </div>
-
-      <div ref={textRef} className="profile-review__text-wrap">
-        <DescriptionElem
-          className={`profile-review__text${
-            isLongReview && !isExpanded ? " profile-review__text--clamped" : ""
-          }`}
-        >
-          {review.text}
-        </DescriptionElem>
-
-        {isLongReview && (
-          <button
-            type="button"
-            className="profile-review__more"
-            aria-expanded={isExpanded}
-            onClick={() => setIsExpanded((prev) => !prev)}
-          >
-            {isExpanded ? "Свернуть" : "Ещё"}
-          </button>
-        )}
-      </div>
-
-      <div className="profile-review__footer">
-        <span className="profile-review__author">{authorName}</span>
-
-        <span className="profile-review__date">
-          {formatDate(review.created_at)}
-        </span>
-      </div>
-    </article>
-  );
-};
-
-const ReviewsHead = ({ ratingLabel, children }: ReviewsHeadProps) => (
-  <div className="profile-reviews-head">
-    <TitleElem level={2} className="profile-reviews-head__title">
-      Отзывы
-    </TitleElem>
-
-    <div className="profile-reviews-head__actions">
-      {ratingLabel && (
-        <div className="profile-reviews-head__summary">
-          <RiStarFill size={14} aria-hidden="true" />
-          <span>Оценка {ratingLabel} из 5</span>
-        </div>
-      )}
-
-      {children}
-    </div>
-  </div>
-);
+import "./ProfileAvatar.scss";
+import "./ProfileDetails.scss";
 
 export const ProfileOverview = ({
   profile,
@@ -224,7 +69,7 @@ export const ProfileOverview = ({
 
   const isOnline = profile.is_online === true;
   const showOnlineStatus = isGuest && isOnline;
-  const lastSeenDate = formatLastSeenDate(profile.last_seen_at);
+  const lastSeenDate = formatDateOrNull(profile.last_seen_at);
 
   const aboutText = mentorProfile?.about?.trim() ?? "";
 
@@ -262,15 +107,6 @@ export const ProfileOverview = ({
 
   const services = (mentorProfile?.services ?? []).filter(
     (service) => service.is_active !== false && service.title.trim(),
-  );
-
-  const contactItems = (mentorProfile?.contacts ?? []).flatMap((contact) =>
-    Object.entries(contact)
-      .map(([key, value]) => getProfileContactLink(key, value))
-      .filter(
-        (item): item is NonNullable<ReturnType<typeof getProfileContactLink>> =>
-          Boolean(item),
-      ),
   );
 
   const stats = mentorProfile?.stats;
@@ -716,58 +552,7 @@ export const ProfileOverview = ({
         </div>
       )}
 
-      {contactItems.length > 0 && (
-        <section className="profile-block" aria-label="Контакты">
-          <TitleElem level={2} className="profile-block__title">
-            Контакты
-          </TitleElem>
-
-          <div className="profile-contacts">
-            {contactItems.map((contact, index) => {
-              const Icon = contact.icon;
-              const content = (
-                <>
-                  {Icon && (
-                    <span
-                      className="profile-contacts__icon"
-                      style={{ color: contact.color }}
-                      aria-hidden="true"
-                    >
-                      <Icon size={20} />
-                    </span>
-                  )}
-                  <span className="profile-contacts__value">
-                    {contact.value}
-                  </span>
-                </>
-              );
-
-              return contact.href ? (
-                <a
-                  className="profile-contacts__item"
-                  href={contact.href}
-                  key={`${contact.key}-${index}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`${contact.label}: ${contact.value}`}
-                  aria-label={`${contact.label}: ${contact.value}`}
-                >
-                  {content}
-                </a>
-              ) : (
-                <span
-                  className="profile-contacts__item profile-contacts__item--plain"
-                  key={`${contact.key}-${index}`}
-                  title={`${contact.label}: ${contact.value}`}
-                  aria-label={`${contact.label}: ${contact.value}`}
-                >
-                  {content}
-                </span>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      <ProfileContacts contacts={mentorProfile?.contacts} />
 
       {services.length > 0 && (
         <section className="profile-block" aria-label="Услуги">

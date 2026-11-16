@@ -1,6 +1,7 @@
 import type { PublicProfileWorkExperience } from "../../../api/profile";
 
 export type ContactDraft = {
+  id: string;
   key: string;
   value: string;
   isCustom: boolean;

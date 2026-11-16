@@ -1,4 +1,4 @@
-export type ChatMessage = {
+export type MessengerMessage = {
   id: string;
   senderId: number;
   recipientId: number;
@@ -11,7 +11,7 @@ export type MessengerChat = {
   name: string;
   lastMessage: string;
   pinnedMessage?: string;
-  messages: ChatMessage[];
+  messages: MessengerMessage[];
 };
 
 export type MessengerDraftMentor = {

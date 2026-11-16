@@ -15,9 +15,9 @@ export {
   getMockSessions,
   logoutAllMockSessions,
 } from "./sessions";
-export { getMockServices } from "./services";
 export {
   createMockService,
   deleteMockService,
+  getMockServices,
   updateMockService,
 } from "./services";

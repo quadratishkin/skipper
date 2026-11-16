@@ -1,8 +1,8 @@
 ﻿import { Link } from "react-router";
 
 import type { FindExpertCardProps } from "./types";
-import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../../components/TextElem/Title/TitleElem";
+import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
 import "./FindExpertCard.scss";
 
 export const FindExpertCard = ({

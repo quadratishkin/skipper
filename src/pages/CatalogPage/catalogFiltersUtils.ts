@@ -1,5 +1,5 @@
+import type { SortOption } from "./components/SortSelect/types";
 import type { MentorFilterOptions } from "./types";
-import type { SortOption } from "../../components/SortSelect/types";
 import type { FilterGroupData } from "../../data/FilterGroupsData";
 import type { Mentor } from "../../types/mentor";
 

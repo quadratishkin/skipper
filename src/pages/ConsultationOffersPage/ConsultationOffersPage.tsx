@@ -3,6 +3,9 @@ import { RiCalendarLine, RiFileList3Line } from "react-icons/ri";
 import { toast } from "sonner";
 
 import "./ConsultationOffersPage.scss";
+import { ConsultationCancelModal } from "./components/ConsultationCancelModal";
+import { ConsultationCard } from "./components/ConsultationCard";
+import { OfferCard } from "./components/OfferCard";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
   getConsultationOffers,
@@ -18,27 +21,12 @@ import {
   type ConsultationStatus,
 } from "../../api/consultations";
 import { getUserProfile, type PublicProfile } from "../../api/profile";
-import { SidebarMenu } from "../../components/SidebarMenu/SidebarMenu";
-import type { SidebarMenuItem } from "../../components/SidebarMenu/types";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { SidebarMenu } from "../../components/navigation/SidebarMenu/SidebarMenu";
+import type { SidebarMenuItem } from "../../components/navigation/SidebarMenu/types";
+import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { useAuth } from "../../hooks/useAuth";
 import { UserRole } from "../../types/user";
-import { formatDateTime } from "../../utils/formatters";
-import "../ProfilePage/ProfilePage.scss";
-
-const OFFER_STATUS_LABELS: Record<ConsultationOfferStatus, string> = {
-  pending: "Ожидает ответа",
-  accepted: "Принято",
-  rejected: "Отклонено",
-};
-
-const CONSULTATION_STATUS_LABELS: Record<ConsultationStatus, string> = {
-  active: "Активна",
-  completed: "Выполнена",
-  cancelled: "Отменена",
-  rejected: "Отклонена",
-};
 
 type OfferTab = "sent" | "received";
 type PageSection = "offers" | "consultations";
@@ -57,9 +45,6 @@ const MENU_ITEMS: SidebarMenuItem<PageSection>[] = [
     icon: RiFileList3Line,
   },
 ];
-
-const getInitials = (name: string, lastName: string) =>
-  `${name.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
 
 const getCounterpartId = (offer: ConsultationOffer, userId?: number) =>
   offer.mentor_id === userId ? offer.mentee_id : offer.mentor_id;
@@ -82,6 +67,7 @@ export const ConsultationOffersPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionId, setActionId] = useState<number | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<Consultation | null>(null);
 
   useEffect(() => {
     let isCancelled = false;
@@ -186,16 +172,18 @@ export const ConsultationOffersPage = () => {
     id: number,
     action: () => Promise<Consultation>,
     successMessage: string,
-  ) => {
+  ): Promise<boolean> => {
     setActionId(id);
 
     try {
       updateConsultation(await action());
       toast.success(successMessage);
+      return true;
     } catch (requestError) {
       toast.error(
         getApiErrorMessage(requestError, "Не удалось изменить консультацию"),
       );
+      return false;
     } finally {
       setActionId(null);
     }
@@ -216,41 +204,21 @@ export const ConsultationOffersPage = () => {
     );
 
   const handleCancel = (consultation: Consultation) => {
-    const reason = window.prompt("Укажите причину отмены консультации");
-
-    if (!reason?.trim()) return;
-
-    void runConsultationAction(
-      consultation.id,
-      () => cancelConsultation(consultation.id, reason.trim()),
-      "Консультация отменена",
-    );
+    setCancelTarget(consultation);
   };
 
-  const renderPerson = (counterpartId: number) => {
-    const counterpart = profiles[counterpartId];
-    const counterpartName = counterpart
-      ? [counterpart.name, counterpart.last_name].filter(Boolean).join(" ")
-      : `Пользователь #${counterpartId}`;
+  const handleCancelConfirm = async (reason: string) => {
+    if (!cancelTarget) return;
 
-    return (
-      <div className="consultation-offers__person">
-        <span className="consultation-offers__avatar" aria-hidden="true">
-          {counterpart?.avatar_url ? (
-            <img
-              className="consultation-offers__avatar-image"
-              src={counterpart.avatar_url}
-              alt=""
-            />
-          ) : (
-            getInitials(counterpart?.name ?? "П", counterpart?.last_name ?? "")
-          )}
-        </span>
-        <span className="consultation-offers__person-name">
-          {counterpartName}
-        </span>
-      </div>
+    const isSuccess = await runConsultationAction(
+      cancelTarget.id,
+      () => cancelConsultation(cancelTarget.id, reason),
+      "Консультация отменена",
     );
+
+    if (isSuccess) {
+      setCancelTarget(null);
+    }
   };
 
   return (
@@ -375,48 +343,12 @@ export const ConsultationOffersPage = () => {
                           : offer.mentor_id;
 
                       return (
-                        <article
-                          className="consultation-offers__card"
+                        <OfferCard
                           key={offer.id}
-                        >
-                          <div className="consultation-offers__card-head">
-                            {renderPerson(counterpartId)}
-                            <span
-                              className={`consultation-offers__status consultation-offers__status--${offer.status}`}
-                            >
-                              {OFFER_STATUS_LABELS[offer.status]}
-                            </span>
-                          </div>
-
-                          <h2 className="consultation-offers__card-title">
-                            {offer.title}
-                          </h2>
-
-                          <p className="consultation-offers__description">
-                            {offer.description}
-                          </p>
-
-                          <dl className="consultation-offers__meta">
-                            <div>
-                              <dt>Начало</dt>
-                              <dd>{formatDateTime(offer.starts_at)}</dd>
-                            </div>
-                            <div>
-                              <dt>Длительность</dt>
-                              <dd>{offer.duration_minutes} мин</dd>
-                            </div>
-                            <div>
-                              <dt>Создано</dt>
-                              <dd>{formatDateTime(offer.created_at)}</dd>
-                            </div>
-                            {offer.decided_at && (
-                              <div>
-                                <dt>Дата ответа</dt>
-                                <dd>{formatDateTime(offer.decided_at)}</dd>
-                              </div>
-                            )}
-                          </dl>
-                        </article>
+                          offer={offer}
+                          counterpart={profiles[counterpartId]}
+                          counterpartId={counterpartId}
+                        />
                       );
                     })}
                   </div>
@@ -432,116 +364,19 @@ export const ConsultationOffersPage = () => {
                       consultation.offer,
                       user?.id,
                     );
-                    const isMentorSide =
-                      consultation.offer.mentor_id === user?.id;
-                    const canConduct =
-                      isMentorSide &&
-                      consultation.status === "active" &&
-                      !consultation.isAwaitingConfirmation;
-                    const canConfirm =
-                      !isMentorSide &&
-                      consultation.status === "active" &&
-                      consultation.isAwaitingConfirmation;
-                    const canCancel =
-                      consultation.status === "active" &&
-                      !consultation.isAwaitingConfirmation;
 
                     return (
-                      <article
-                        className="consultation-offers__card"
+                      <ConsultationCard
                         key={consultation.id}
-                      >
-                        <div className="consultation-offers__card-head">
-                          {renderPerson(counterpartId)}
-                          <span
-                            className={`consultation-offers__status consultation-offers__status--${consultation.status}`}
-                          >
-                            {CONSULTATION_STATUS_LABELS[consultation.status]}
-                          </span>
-                        </div>
-
-                        <h2 className="consultation-offers__card-title">
-                          {consultation.offer.title}
-                        </h2>
-
-                        <p className="consultation-offers__description">
-                          {consultation.offer.description}
-                        </p>
-
-                        <dl className="consultation-offers__meta">
-                          <div>
-                            <dt>Начало</dt>
-                            <dd>
-                              {formatDateTime(consultation.offer.starts_at)}
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>Длительность</dt>
-                            <dd>{consultation.offer.duration_minutes} мин</dd>
-                          </div>
-                          <div>
-                            <dt>Создано</dt>
-                            <dd>{formatDateTime(consultation.created_at)}</dd>
-                          </div>
-                          {consultation.completed_at && (
-                            <div>
-                              <dt>Выполнена</dt>
-                              <dd>
-                                {formatDateTime(consultation.completed_at)}
-                              </dd>
-                            </div>
-                          )}
-                          {consultation.awaiting_since && (
-                            <div>
-                              <dt>Ожидает с</dt>
-                              <dd>
-                                {formatDateTime(consultation.awaiting_since)}
-                              </dd>
-                            </div>
-                          )}
-                          {consultation.cancellation_reason && (
-                            <div>
-                              <dt>Причина отмены</dt>
-                              <dd>{consultation.cancellation_reason}</dd>
-                            </div>
-                          )}
-                        </dl>
-
-                        {(canConduct || canConfirm || canCancel) && (
-                          <div className="consultation-offers__actions">
-                            {canConduct && (
-                              <button
-                                type="button"
-                                className="consultation-offers__action consultation-offers__action--primary"
-                                onClick={() => void handleConduct(consultation)}
-                                disabled={actionId === consultation.id}
-                              >
-                                Отметить проведённой
-                              </button>
-                            )}
-                            {canConfirm && (
-                              <button
-                                type="button"
-                                className="consultation-offers__action consultation-offers__action--primary"
-                                onClick={() => void handleConfirm(consultation)}
-                                disabled={actionId === consultation.id}
-                              >
-                                Подтвердить завершение
-                              </button>
-                            )}
-                            {canCancel && (
-                              <button
-                                type="button"
-                                className="consultation-offers__action consultation-offers__action--danger"
-                                onClick={() => handleCancel(consultation)}
-                                disabled={actionId === consultation.id}
-                              >
-                                Отменить
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </article>
+                        consultation={consultation}
+                        counterpart={profiles[counterpartId]}
+                        counterpartId={counterpartId}
+                        currentUserId={user?.id}
+                        actionId={actionId}
+                        onConduct={(item) => void handleConduct(item)}
+                        onConfirm={(item) => void handleConfirm(item)}
+                        onCancel={handleCancel}
+                      />
                     );
                   })}
                 </div>
@@ -550,6 +385,14 @@ export const ConsultationOffersPage = () => {
           </div>
         </div>
       </div>
+
+      {cancelTarget && (
+        <ConsultationCancelModal
+          isSubmitting={actionId === cancelTarget.id}
+          onClose={() => setCancelTarget(null)}
+          onConfirm={(reason) => void handleCancelConfirm(reason)}
+        />
+      )}
     </div>
   );
 };

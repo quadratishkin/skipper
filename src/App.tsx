@@ -2,10 +2,10 @@ import { lazy, Suspense, type PropsWithChildren } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Toaster } from "sonner";
 
-import { ErrorBoundary } from "./components/ErrorBoundary/ErrorBoundary";
-import { Footer } from "./components/Footer/Footer";
-import { Header } from "./components/Header/Header";
-import { Loader } from "./components/Loader/Loader";
+import { Footer } from "./components/layout/Footer/Footer";
+import { Header } from "./components/layout/Header/Header";
+import { ErrorBoundary } from "./components/ui/ErrorBoundary/ErrorBoundary";
+import { Loader } from "./components/ui/Loader/Loader";
 import { ROUTES, ROUTE_PATTERNS } from "./constants/routes";
 import { useAuth } from "./hooks/useAuth";
 

@@ -1,7 +1,7 @@
 import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
-import { INVALID_RESPONSE_MESSAGE } from "./consts";
+import { parseJsonResponse } from "./parseJsonResponse";
 import { validateResponse } from "./validateResponse";
 import {
   deleteMockSession,
@@ -51,13 +51,7 @@ export const getAuthSessions = async (): Promise<AuthSession[]> => {
 
   const response = await authFetch("/auth/sessions", { method: "GET" });
 
-  await validateResponse(response);
-
-  const data: unknown = await response.json();
-
-  if (!isSessionsResponse(data)) {
-    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
-  }
+  const data = await parseJsonResponse(response, isSessionsResponse);
 
   return data.sessions;
 };

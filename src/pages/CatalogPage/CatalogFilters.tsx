@@ -2,10 +2,10 @@ import { useMemo } from "react";
 import { RiSearchLine } from "react-icons/ri";
 
 import { filterGroupsByQuery } from "./catalogFiltersUtils";
+import { FilterGroup } from "./components/FilterGroup/FilterGroup";
+import { MatchModeSelect } from "./components/MatchModeSelect/MatchModeSelect";
 import type { CatalogFiltersProps } from "./types";
-import { FilterGroup } from "../../components/FilterGroup/FilterGroup";
-import { MatchModeSelect } from "../../components/MatchModeSelect/MatchModeSelect";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
+import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 
 export const CatalogFilters = ({
   groups,

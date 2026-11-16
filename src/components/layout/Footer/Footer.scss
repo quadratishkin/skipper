@@ -1,0 +1,132 @@
+@use "../../../global/variables" as *;
+@use "../../../global/mixins" as *;
+
+.footer {
+  padding: 24px 0;
+  background-color: $header-bc;
+  border-top: 1px solid $border-bottom-header;
+
+  @include vp-768 {
+    padding: 20px 0;
+  }
+
+  &__wrapper {
+    display: grid;
+    grid-template-columns:
+      minmax(180px, 1fr) minmax(280px, auto)
+      minmax(180px, 1fr);
+    grid-template-areas: "left legal description";
+    align-items: stretch;
+    gap: 32px;
+  }
+
+  &__left {
+    display: flex;
+    grid-area: left;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  &__logo-link {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    text-decoration: none;
+  }
+
+  &__logo {
+    width: 120px;
+    height: 32px;
+    display: block;
+
+    @include vp-768 {
+      width: 90px;
+      height: 24px;
+    }
+  }
+
+  &__copyright,
+  &__description {
+    font-family: $font-family-base;
+    font-size: 14px;
+    line-height: 1.5;
+    color: $color-text-muted;
+
+    @include vp-768 {
+      font-size: 13px;
+    }
+  }
+
+  &__legal {
+    display: flex;
+    grid-area: legal;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    font-family: $font-family-base;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  &__legal-link {
+    color: $color-text-muted;
+    text-decoration: none;
+
+    &:hover {
+      color: $hero-accent;
+      text-decoration: underline;
+    }
+  }
+
+  &__description {
+    grid-area: description;
+    align-self: end;
+    justify-self: end;
+    margin: 0;
+    font-style: italic;
+    text-align: right;
+  }
+
+  @include vp-1024 {
+    &__wrapper {
+      grid-template-columns: minmax(160px, 0.8fr) minmax(260px, 1.2fr);
+      grid-template-areas:
+        "left legal"
+        "left description";
+      gap: 10px 40px;
+    }
+
+    &__left {
+      justify-content: center;
+      gap: 10px;
+    }
+
+    &__description {
+      align-self: start;
+      justify-self: start;
+      text-align: left;
+    }
+  }
+
+  @include vp-560 {
+    &__wrapper {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "left"
+        "description"
+        "legal";
+      gap: 12px;
+    }
+
+    &__left {
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    &__legal {
+      gap: 6px;
+    }
+  }
+}

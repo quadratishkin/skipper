@@ -4,9 +4,9 @@ import { RiCloseLine, RiEyeLine, RiEyeOffLine } from "react-icons/ri";
 
 import type { DeleteAccountModalProps } from "./types";
 import { deleteAccount, getDeleteAccountErrorMessage } from "../../../api/auth";
-import { DeleteButton, ExtraButton } from "../../../components/FormButtons";
-import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../../components/TextElem/Title/TitleElem";
+import { DeleteButton, ExtraButton } from "../../../components/ui/FormButtons";
+import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
 import "./DeleteAccount.scss";
 
 const FOCUSABLE_SELECTOR =

@@ -1,0 +1,253 @@
+@use "../../global/mixins" as *;
+@use "../../global/variables" as *;
+
+/* ============================================================
+   REVIEWS
+   ============================================================ */
+
+.profile-reviews-section {
+  padding: 0;
+  margin-top: 36px;
+}
+
+.profile-reviews-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+
+  &__title {
+    margin-bottom: 0;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    color: $black;
+    white-space: nowrap;
+    background-color: $white;
+    border: 1px solid $border-bottom-header;
+    border-radius: 999px;
+
+    svg {
+      color: $mentor-card-rating-icon;
+    }
+  }
+
+  @include vp-560 {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+
+    &__actions {
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  }
+}
+
+.profile-reviews-scroll-controls {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+
+  &__btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: $color-link-muted;
+    background-color: $white;
+    border: 1px solid $border-bottom-header;
+    border-radius: 50%;
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover:not(:disabled) {
+      color: $hero-accent;
+      background-color: $color-accent-soft-bg;
+      border-color: $color-accent-soft;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      color: $color-disabled;
+      background-color: $white;
+      border-color: $border-bottom-header;
+      cursor: default;
+      opacity: 0.6;
+    }
+  }
+}
+
+.profile-reviews-slider {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  cursor: grab;
+  user-select: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &--dragging {
+    cursor: grabbing;
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+
+  &__track {
+    display: flex;
+    gap: 20px;
+  }
+
+  .profile-review {
+    flex: 0 0 calc((100% - 40px) / 3);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $hero-accent;
+    outline-offset: 4px;
+    border-radius: 16px;
+  }
+
+  @include vp-1024 {
+    .profile-review {
+      flex-basis: calc((100% - 20px) / 2);
+    }
+  }
+
+  @include vp-560 {
+    .profile-review {
+      flex-basis: calc(100% - 40px);
+    }
+  }
+}
+
+.profile-review {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  background-color: $white;
+  border: 1px solid $border-bottom-header;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 41, 0.04);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  &__rating {
+    display: flex;
+    gap: 2px;
+  }
+
+  &__star {
+    color: $color-rating-star-muted;
+  }
+
+  &__star--filled {
+    color: $mentor-card-rating-icon;
+  }
+
+  &__score {
+    font-size: 13px;
+    line-height: 18px;
+    color: $color-text-muted;
+  }
+
+  &__text-wrap {
+    position: relative;
+    padding-bottom: 1.55em;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: $black;
+  }
+
+  &__text--clamped {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  &__more {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    margin-top: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: inherit;
+    color: $header-button-bc;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 13px;
+    line-height: 18px;
+    border-top: 1px solid $border-bottom-header;
+  }
+
+  &__author {
+    font-weight: 600;
+    color: $black;
+  }
+
+  &__date {
+    color: $color-text-muted;
+    white-space: nowrap;
+  }
+}

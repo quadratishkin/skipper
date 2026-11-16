@@ -1,8 +1,8 @@
 import "./RequestListPage.scss";
 import { Link } from "react-router";
 
-import { RequestItem } from "../../components/RequestItem/RequestItem";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { RequestItem } from "./components/RequestItem/RequestItem";
+import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
 import { REQUESTS_DATA } from "../../data/RequestsData";
 

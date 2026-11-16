@@ -11,9 +11,9 @@ import {
   setSkillState,
   switchSkillState,
 } from "./utils";
-import { TextArea } from "../../components/TextArea/TextArea";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { TextArea } from "../../components/ui/TextArea/TextArea";
+import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { REQUESTS_DATA } from "../../data/RequestsData";
 import "./RequestPage.scss";
 

@@ -1,0 +1,178 @@
+import {
+  getMockChatMessages,
+  getMockChats,
+  getMockChatWebSocketTicket,
+  markMockChatRead,
+  openMockChat,
+  sendMockChatMessage,
+  USE_MOCKS,
+} from "../../mocks";
+import { ApiError } from "../ApiError";
+import { getApiErrorMessage } from "../apiErrorMessage";
+import { authFetch } from "../auth";
+import { parseJsonResponse } from "../parseJsonResponse";
+import type {
+  Chat,
+  ChatEntityId,
+  ChatHistory,
+  ChatListItem,
+  ChatTextMessage,
+  ChatWebSocketTicket,
+  CreateChatMessageRequest,
+  MarkChatReadRequest,
+  MarkChatReadResponse,
+  OpenChatRequest,
+} from "./types";
+import {
+  isChat,
+  isChatHistory,
+  isChatsResponse,
+  isChatTextMessage,
+  isChatWebSocketTicket,
+  isMarkChatReadResponse,
+} from "./validators";
+
+export * from "./types";
+
+export const getChats = async (): Promise<ChatListItem[]> => {
+  if (USE_MOCKS) return getMockChats();
+
+  const response = await authFetch("/chats", { method: "GET" });
+  const data = await parseJsonResponse(response, isChatsResponse);
+
+  return data.items;
+};
+
+export const getChatMessages = async (
+  chatId: ChatEntityId,
+): Promise<ChatHistory> => {
+  if (USE_MOCKS) {
+    const history = getMockChatMessages(chatId);
+
+    if (!history) {
+      throw new ApiError("chat_not_found", "Диалог не найден.");
+    }
+
+    return history;
+  }
+
+  const response = await authFetch(`/chats/${chatId}/messages`, {
+    method: "GET",
+  });
+
+  return parseJsonResponse(response, isChatHistory);
+};
+
+export const openChat = async (mentorId: ChatEntityId): Promise<Chat> => {
+  if (USE_MOCKS) return openMockChat(mentorId);
+
+  const response = await authFetch("/chats", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mentor_id: mentorId } satisfies OpenChatRequest),
+  });
+
+  return parseJsonResponse(response, isChat);
+};
+
+export const createChatMessage = async (
+  chatId: ChatEntityId,
+  text: string,
+  clientMessageId: string = crypto.randomUUID(),
+): Promise<ChatTextMessage> => {
+  const normalizedText = text.trim();
+
+  if (!normalizedText) {
+    throw new ApiError("validation_error", "Сообщение не может быть пустым.");
+  }
+
+  if (USE_MOCKS) {
+    const message = sendMockChatMessage(
+      chatId,
+      normalizedText,
+      clientMessageId,
+    );
+
+    if (!message) {
+      throw new ApiError("chat_not_found", "Диалог не найден.");
+    }
+
+    return message;
+  }
+
+  const response = await authFetch(`/chats/${chatId}/messages`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text: normalizedText,
+      client_message_id: clientMessageId,
+    } satisfies CreateChatMessageRequest),
+  });
+
+  return parseJsonResponse(response, isChatTextMessage);
+};
+
+export const markChatRead = async (
+  chatId: ChatEntityId,
+  lastReadMessageId: ChatEntityId,
+): Promise<MarkChatReadResponse> => {
+  if (USE_MOCKS) {
+    const result = markMockChatRead(chatId, lastReadMessageId);
+
+    if (!result) {
+      throw new ApiError("chat_not_found", "Диалог не найден.");
+    }
+
+    return result;
+  }
+
+  const response = await authFetch(`/chats/${chatId}/read`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      last_read_message_id: lastReadMessageId,
+    } satisfies MarkChatReadRequest),
+  });
+
+  return parseJsonResponse(response, isMarkChatReadResponse);
+};
+
+export const createChatWebSocketTicket =
+  async (): Promise<ChatWebSocketTicket> => {
+    if (USE_MOCKS) return getMockChatWebSocketTicket();
+
+    const response = await authFetch("/auth/ws-ticket", { method: "POST" });
+
+    return parseJsonResponse(response, isChatWebSocketTicket);
+  };
+
+export const getChatsErrorMessage = (error: unknown): string =>
+  getApiErrorMessage(error, "Не удалось загрузить чаты");
+
+export const getChatMessagesErrorMessage = (error: unknown): string => {
+  if (
+    error instanceof ApiError &&
+    (error.code === "chat_not_found" || error.code === "not_found")
+  ) {
+    return "Диалог не найден.";
+  }
+
+  return getApiErrorMessage(error, "Не удалось загрузить сообщения");
+};
+
+export const getOpenChatErrorMessage = (error: unknown): string =>
+  getApiErrorMessage(error, "Не удалось открыть диалог");
+
+export const getCreateChatMessageErrorMessage = (error: unknown): string => {
+  if (error instanceof ApiError && error.code === "conflict") {
+    return "Сообщение с таким идентификатором уже было отправлено.";
+  }
+
+  return getApiErrorMessage(error, "Не удалось отправить сообщение");
+};
+
+export const getMarkChatReadErrorMessage = (error: unknown): string =>
+  getApiErrorMessage(error, "Не удалось отметить сообщения прочитанными");
+
+export const getChatWebSocketTicketErrorMessage = (error: unknown): string =>
+  getApiErrorMessage(error, "Не удалось подключиться к чату");

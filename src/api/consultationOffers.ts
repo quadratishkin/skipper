@@ -1,7 +1,5 @@
-import { ApiError } from "./ApiError";
 import { authFetch } from "./auth";
-import { INVALID_RESPONSE_MESSAGE } from "./consts";
-import { validateResponse } from "./validateResponse";
+import { parseJsonResponse } from "./parseJsonResponse";
 import { USE_MOCKS } from "../mocks/config";
 import { getMockConsultationOffers } from "../mocks/consultationOffers";
 
@@ -67,13 +65,7 @@ export const getConsultationOffers = async (): Promise<ConsultationOffer[]> => {
 
   const response = await authFetch("/consultation-offers", { method: "GET" });
 
-  await validateResponse(response);
-
-  const data: unknown = await response.json();
-
-  if (!isConsultationOffersResponse(data)) {
-    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
-  }
+  const data = await parseJsonResponse(response, isConsultationOffersResponse);
 
   return data.items;
 };

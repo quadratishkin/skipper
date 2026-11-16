@@ -1,8 +1,8 @@
 import { MenteeRequestCard } from "./MenteeRequestCard";
 import type { MenteeRequestsTabProps } from "./types";
-import { MainActiveButton } from "../../components/FormButtons";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { MainActiveButton } from "../../components/ui/FormButtons";
+import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import "./MenteeRequests.scss";
 
 export const MenteeRequestsTab = ({

@@ -16,11 +16,12 @@ import {
   type MentorApplication,
   type MentorApplicationStatus,
 } from "../../api/mentorApplications";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
+import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { ROUTES } from "../../constants/routes";
-import { getMentorApplicationById } from "../../data/MentorApplicationsData";
-import { PROFILE_MENTOR_REQUESTS } from "../../data/ProfileData";
 import { USE_MOCKS } from "../../mocks";
+import { getMentorApplicationById } from "../../mocks/mentorApplications";
+import { PROFILE_MENTOR_REQUESTS } from "../../mocks/profileData";
+import { formatDate } from "../../utils/formatters";
 import { MENTOR_REQUEST_STATUS_LABELS } from "../ProfilePage/consts";
 
 type WorkExperienceView = {
@@ -299,7 +300,7 @@ export const MentorApplicationDetailsPage = () => {
             {application.birthDate && (
               <div className="mentor-application-details__fact">
                 <dt>Дата рождения</dt>
-                <dd>{formatDateValue(application.birthDate)}</dd>
+                <dd>{formatDate(application.birthDate)}</dd>
               </div>
             )}
             <div className="mentor-application-details__fact">
@@ -309,7 +310,7 @@ export const MentorApplicationDetailsPage = () => {
             {application.createdAt && (
               <div className="mentor-application-details__fact">
                 <dt>Дата подачи</dt>
-                <dd>{formatDateValue(application.createdAt)}</dd>
+                <dd>{formatDate(application.createdAt)}</dd>
               </div>
             )}
           </dl>
@@ -413,12 +414,4 @@ export const MentorApplicationDetailsPage = () => {
       </div>
     </div>
   );
-};
-
-const formatDateValue = (value: string): string => {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return value;
-
-  return new Intl.DateTimeFormat("ru-RU").format(date);
 };

@@ -368,3 +368,106 @@
     }
   }
 }
+
+.consultation-cancel {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    background-color: rgba(15, 23, 41, 0.45);
+    border: none;
+    cursor: pointer;
+  }
+
+  &__dialog {
+    position: relative;
+    z-index: 1;
+    width: min(520px, 100%);
+    padding: 24px;
+    background-color: $white;
+    border-radius: 20px;
+    box-shadow: 0 24px 70px rgba(15, 23, 41, 0.22);
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-heading;
+    font-size: 22px;
+    line-height: 28px;
+    color: $black;
+  }
+
+  &__close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: $color-text-muted;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover {
+      color: $black;
+      background-color: $color-surface-muted;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__label {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $black;
+  }
+
+  &__textarea {
+    min-height: 110px;
+  }
+
+  &__error {
+    font-size: 13px;
+    line-height: 18px;
+    color: $error-color;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+
+    @include vp-560 {
+      flex-direction: column-reverse;
+
+      .form-button {
+        width: 100%;
+      }
+    }
+  }
+}

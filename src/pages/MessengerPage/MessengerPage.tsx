@@ -5,40 +5,29 @@ import {
   useState,
   type SubmitEvent,
 } from "react";
-import {
-  RiArrowLeftLine,
-  RiCloseLine,
-  RiPushpin2Line,
-  RiSearchLine,
-  RiSendPlane2Line,
-} from "react-icons/ri";
 import { useLocation } from "react-router";
 import { toast } from "sonner";
 
+import { MessengerChatHeader } from "./components/MessengerChatHeader";
+import { MessengerChatList } from "./components/MessengerChatList";
+import { MessengerComposer } from "./components/MessengerComposer";
+import { MessengerMessageItem } from "./components/MessengerMessage";
+import { PinnedMessage } from "./components/PinnedMessage";
 import { SHOW_MESSENGER_DEMO } from "./consts";
 import { ConsultationOfferModal } from "./ConsultationOfferModal";
 import type {
-  ChatMessage,
   MessengerChat,
   MessengerDraftMentor,
   MessengerLocationState,
+  MessengerMessage,
 } from "./types";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
-import { MESSENGER_CHATS } from "../../data/MessengerData";
+import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { useAuth } from "../../hooks/useAuth";
 import { USE_MOCKS } from "../../mocks";
+import { MESSENGER_CHATS } from "../../mocks/messenger";
 import { UserRole } from "../../types/user";
+import { formatTime } from "../../utils/formatters";
 import "./MessengerPage.scss";
-
-const getInitials = (name: string) =>
-  name
-    .split(" ")
-    .map((part) => part[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
 const DEMO_CURRENT_USER_ID = 1;
 
@@ -53,15 +42,12 @@ const createMessage = (
   text: string,
   senderId: number,
   recipientId: number,
-): ChatMessage => ({
+): MessengerMessage => ({
   id: `message-${Date.now()}`,
   senderId,
   recipientId,
   text,
-  time: new Intl.DateTimeFormat("ru-RU", {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date()),
+  time: formatTime(new Date()),
 });
 
 export const MessengerPage = () => {
@@ -288,104 +274,23 @@ export const MessengerPage = () => {
             activeChat ? " messenger__layout--chat-open" : ""
           }`}
         >
-          <aside className="messenger__sidebar" aria-label="Список чатов">
-            <div className="messenger__sidebar-head">
-              <TitleElem level={1} className="messenger__title">
-                Чаты
-              </TitleElem>
-
-              <label className="messenger__search">
-                <RiSearchLine
-                  className="messenger__search-icon"
-                  size={18}
-                  aria-hidden="true"
-                />
-                <input
-                  className="messenger__search-input"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Поиск"
-                  aria-label="Поиск по чатам"
-                />
-              </label>
-            </div>
-
-            {chats.length === 0 ? (
-              <p className="messenger__no-chats">Нет чатов</p>
-            ) : filteredChats.length === 0 ? (
-              <p className="messenger__no-chats">Ничего не найдено</p>
-            ) : (
-              <ul className="messenger__chat-list">
-                {filteredChats.map((chat) => {
-                  const isActive = chat.id === activeChat?.id;
-
-                  return (
-                    <li key={chat.id}>
-                      <button
-                        type="button"
-                        className={`messenger__chat-item${
-                          isActive ? " messenger__chat-item--active" : ""
-                        }`}
-                        onClick={() => setActiveChatId(chat.id)}
-                        aria-current={isActive ? "true" : undefined}
-                      >
-                        <span
-                          className="messenger__avatar messenger__avatar--small"
-                          aria-hidden="true"
-                        >
-                          {getInitials(chat.name)}
-                        </span>
-                        <span className="messenger__chat-preview">
-                          <span className="messenger__chat-name">
-                            {chat.name}
-                          </span>
-                          <span className="messenger__chat-last-message">
-                            {chat.lastMessage}
-                          </span>
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </aside>
+          <MessengerChatList
+            chats={chats}
+            filteredChats={filteredChats}
+            activeChatId={activeChat?.id ?? ""}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onSelect={setActiveChatId}
+          />
 
           {activeChat ? (
             <section className="messenger__chat" aria-label="Переписка">
-              <header className="messenger__chat-header">
-                <div className="messenger__chat-person">
-                  <button
-                    type="button"
-                    className="messenger__chat-back"
-                    onClick={() => setActiveChatId("")}
-                    aria-label="Вернуться к списку чатов"
-                  >
-                    <RiArrowLeftLine size={24} aria-hidden="true" />
-                  </button>
-
-                  <span
-                    className="messenger__avatar messenger__avatar--header"
-                    aria-hidden="true"
-                  >
-                    {getInitials(activeChat.name)}
-                  </span>
-                  <span className="messenger__chat-name">
-                    {activeChat.name}
-                  </span>
-                </div>
-
-                {isMentor && (
-                  <button
-                    type="button"
-                    className="messenger__offer-button"
-                    title="Предложить консультацию"
-                    onClick={() => setIsOfferOpen(true)}
-                  >
-                    Выдвинуть предложение
-                  </button>
-                )}
-              </header>
+              <MessengerChatHeader
+                chatName={activeChat.name}
+                isMentor={isMentor}
+                onBack={() => setActiveChatId("")}
+                onOpenOffer={() => setIsOfferOpen(true)}
+              />
 
               <div
                 ref={chatBodyRef}
@@ -399,80 +304,27 @@ export const MessengerPage = () => {
                 {activeChat.pinnedMessage &&
                   pinnedMessage &&
                   !hiddenPinnedChatIds.includes(activeChat.id) && (
-                    <div className="messenger__pinned-sticky">
-                      <div className="messenger__pinned">
-                        <button
-                          type="button"
-                          className="messenger__pinned-content"
-                          onClick={handleJumpToPinned}
-                          title="Перейти к закреплённому сообщению"
-                        >
-                          <span className="messenger__pinned-label">
-                            Закреплённое сообщение
-                          </span>
-                          <p className="messenger__pinned-text">
-                            {pinnedMessage.text}
-                          </p>
-                        </button>
-                        <button
-                          type="button"
-                          className="messenger__pinned-close"
-                          onClick={handleHidePinned}
-                          aria-label="Скрыть закреплённое сообщение"
-                        >
-                          <RiCloseLine size={20} aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
+                    <PinnedMessage
+                      text={pinnedMessage.text}
+                      onJump={handleJumpToPinned}
+                      onHide={handleHidePinned}
+                    />
                   )}
 
                 <div className="messenger__messages">
                   {activeChat.messages.length > 0 ? (
                     activeChat.messages.map((chatMessage) => (
-                      <div
+                      <MessengerMessageItem
                         key={chatMessage.id}
-                        ref={(element) => {
+                        message={chatMessage}
+                        chatName={activeChat.name}
+                        isOwn={chatMessage.senderId === currentUserId}
+                        isPinned={activeChat.pinnedMessage === chatMessage.id}
+                        isHighlighted={highlightedMessageId === chatMessage.id}
+                        refCallback={(element) => {
                           messageRefs.current[chatMessage.id] = element;
                         }}
-                        className={`messenger__message${
-                          chatMessage.senderId === currentUserId
-                            ? " messenger__message--own"
-                            : ""
-                        }${
-                          highlightedMessageId === chatMessage.id
-                            ? " messenger__message--highlighted"
-                            : ""
-                        }`}
-                      >
-                        {chatMessage.senderId !== currentUserId && (
-                          <span
-                            className="messenger__avatar messenger__avatar--message"
-                            aria-hidden="true"
-                          >
-                            {getInitials(activeChat.name)}
-                          </span>
-                        )}
-
-                        <div className="messenger__message-content">
-                          <p className="messenger__message-text">
-                            {chatMessage.text}
-                          </p>
-                          <div className="messenger__message-meta">
-                            {activeChat.pinnedMessage === chatMessage.id && (
-                              <span
-                                className="messenger__message-pin"
-                                title="Закреплённое сообщение"
-                                aria-label="Закреплённое сообщение"
-                              >
-                                <RiPushpin2Line size={12} aria-hidden="true" />
-                              </span>
-                            )}
-                            <span className="messenger__message-time">
-                              {chatMessage.time}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+                      />
                     ))
                   ) : (
                     <DescriptionElem className="messenger__messages-empty">
@@ -482,42 +334,12 @@ export const MessengerPage = () => {
                 </div>
               </div>
 
-              <form
-                className="messenger__composer"
+              <MessengerComposer
+                composerRef={composerRef}
+                message={message}
+                onChange={setMessage}
                 onSubmit={handleSendMessage}
-              >
-                <textarea
-                  ref={composerRef}
-                  className="messenger__composer-input"
-                  rows={1}
-                  value={message}
-                  onChange={(event) => setMessage(event.target.value)}
-                  onKeyDown={(event) => {
-                    const isMobileLayout =
-                      window.matchMedia("(max-width: 768px)").matches;
-
-                    if (
-                      event.key === "Enter" &&
-                      !event.shiftKey &&
-                      !event.nativeEvent.isComposing &&
-                      !isMobileLayout
-                    ) {
-                      event.preventDefault();
-                      event.currentTarget.form?.requestSubmit();
-                    }
-                  }}
-                  placeholder="Сообщение"
-                  aria-label="Сообщение"
-                />
-                <button
-                  type="submit"
-                  className="messenger__composer-send"
-                  disabled={!message.trim()}
-                  aria-label="Отправить сообщение"
-                >
-                  <RiSendPlane2Line size={20} aria-hidden="true" />
-                </button>
-              </form>
+              />
             </section>
           ) : (
             <div className="messenger__chat messenger__chat--empty">

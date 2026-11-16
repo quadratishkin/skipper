@@ -1,8 +1,5 @@
-import { ApiError } from "./ApiError";
-import { API_URL, INVALID_RESPONSE_MESSAGE } from "./consts";
-import { validateResponse } from "./validateResponse";
-
-type JsonGuard<T> = (value: unknown) => value is T;
+import { API_URL } from "./consts";
+import { parseJsonResponse, type JsonGuard } from "./parseJsonResponse";
 
 export const getJson = async <T>(
   path: string,
@@ -11,13 +8,5 @@ export const getJson = async <T>(
 ): Promise<T> => {
   const response = await fetch(`${API_URL}${path}`, init);
 
-  await validateResponse(response);
-
-  const data: unknown = await response.json();
-
-  if (!isValid(data)) {
-    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
-  }
-
-  return data;
+  return parseJsonResponse(response, isValid);
 };

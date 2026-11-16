@@ -60,33 +60,13 @@
 
   &__select,
   &__input {
-    width: 100%;
-    min-height: 40px;
-    padding: 9px 12px;
-    font-family: $font-family-base;
-    font-size: 14px;
-    line-height: 20px;
-    color: $input-text-color;
-    background-color: $white;
-    border: 1px solid $color-border-input;
-    border-radius: 9px;
-    outline: none;
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
+    @include form-control(9px 12px, 14px, 20px, 9px);
 
-    &:focus {
-      border-color: $hero-accent;
-      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
-    }
+    min-height: 40px;
   }
 
   &__select {
     cursor: pointer;
-  }
-
-  &__input::placeholder {
-    color: $input-placeholder-color;
   }
 
   &__remove.form-button {

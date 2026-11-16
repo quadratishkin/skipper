@@ -37,29 +37,10 @@
   }
 
   &__input {
+    @include form-control(11px 14px, 15px, 20px);
+
     flex: 1;
     min-width: 0;
-    padding: 11px 14px;
-    font-family: $font-family-base;
-    font-size: 15px;
-    line-height: 20px;
-    color: $input-text-color;
-    background-color: $white;
-    border: 1px solid $color-border-input;
-    border-radius: 10px;
-    outline: none;
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-
-    &::placeholder {
-      color: $input-placeholder-color;
-    }
-
-    &:focus {
-      border-color: $hero-accent;
-      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
-    }
 
     &:disabled {
       color: $color-text-muted;

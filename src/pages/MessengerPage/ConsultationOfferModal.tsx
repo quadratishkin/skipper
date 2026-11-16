@@ -4,9 +4,10 @@ import { RiCloseLine } from "react-icons/ri";
 import type { ConsultationOfferDraft } from "./types";
 import type { PublicProfileService } from "../../api/profile";
 import { getMyServices } from "../../api/services";
-import { NumberInput } from "../../components/NumberInput/NumberInput";
-import { TextArea } from "../../components/TextArea/TextArea";
+import { NumberInput } from "../../components/ui/NumberInput/NumberInput";
+import { TextArea } from "../../components/ui/TextArea/TextArea";
 import { formatCurrency, formatSessionsCount } from "../../utils/formatters";
+import "./ConsultationOfferModal.scss";
 
 type ConsultationOfferModalProps = {
   chatName: string;

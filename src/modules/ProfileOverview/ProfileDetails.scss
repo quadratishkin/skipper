@@ -1,0 +1,159 @@
+@use "../../global/mixins" as *;
+@use "../../global/variables" as *;
+
+/* ============================================================
+   EXPERTISE
+   ============================================================ */
+
+.profile-expertise {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 12px;
+}
+
+.profile-expertise__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-expertise__label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  color: $color-text-muted;
+  text-transform: uppercase;
+}
+
+.profile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    padding: 7px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $color-chip-text;
+    background-color: $color-accent-soft-bg;
+    border: 1px solid $color-chip-border;
+    border-radius: 999px;
+  }
+}
+
+/* ============================================================
+   WORK EXPERIENCE
+   ============================================================ */
+
+.profile-work {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  &::before {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 7px;
+    width: 1px;
+    background-color: $border-bottom-header;
+    content: "";
+  }
+
+  &__item {
+    position: relative;
+    padding-left: 32px;
+  }
+
+  &__dot {
+    position: absolute;
+    top: 5px;
+    left: 0;
+    width: 15px;
+    height: 15px;
+    background-color: $hero-accent;
+    border: 3px solid $white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px $color-accent-soft;
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 4px;
+  }
+
+  &__place {
+    margin: 0;
+    font-family: $font-family-base;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+    color: $black;
+  }
+
+  &__period {
+    flex-shrink: 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: $color-text-muted;
+    white-space: nowrap;
+  }
+
+  &__role {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $color-link-muted;
+  }
+
+  &__description {
+    margin: 0;
+
+    .markdown-text.wmde-markdown {
+      font-size: 14px;
+      line-height: 1.6;
+      color: $color-text-secondary;
+    }
+
+    .markdown-text.wmde-markdown p {
+      margin: 0 0 8px;
+    }
+
+    .markdown-text.wmde-markdown p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  @include vp-560 {
+    &__head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+}
+
+/* ============================================================
+   SERVICES
+   ============================================================ */
+
+.profile-services {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  @include vp-768 {
+    grid-template-columns: 1fr;
+  }
+}

@@ -2,10 +2,10 @@ import { RiDeleteBinLine } from "react-icons/ri";
 
 import type { WorkExperienceEditorProps } from "./types";
 import type { PublicProfileWorkExperience } from "../../../api/profile";
-import { CalendarInput } from "../../../components/CalendarInput/CalendarInput";
-import { DeleteButton, ExtraButton } from "../../../components/FormButtons";
-import { FormField } from "../../../components/FormField/FormField";
-import { TextArea } from "../../../components/TextArea/TextArea";
+import { CalendarInput } from "../../../components/ui/CalendarInput/CalendarInput";
+import { DeleteButton, ExtraButton } from "../../../components/ui/FormButtons";
+import { FormField } from "../../../components/ui/FormField/FormField";
+import { TextArea } from "../../../components/ui/TextArea/TextArea";
 import "./WorkExperienceEditor.scss";
 
 const MAX_EXPERIENCES = 20;

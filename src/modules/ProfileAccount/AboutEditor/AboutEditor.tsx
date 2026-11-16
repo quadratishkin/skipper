@@ -22,13 +22,16 @@ import {
   type PublicProfile,
   type PublicProfileWorkExperience,
 } from "../../../api/profile";
-import { ExtraButton, MainActiveButton } from "../../../components/FormButtons";
-import { FormField } from "../../../components/FormField/FormField";
-import { Loader } from "../../../components/Loader/Loader";
-import { DescriptionElem } from "../../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../../components/TextElem/Title/TitleElem";
-import { getProfileContactPlatform } from "../../../constants/profileContacts";
+import {
+  ExtraButton,
+  MainActiveButton,
+} from "../../../components/ui/FormButtons";
+import { FormField } from "../../../components/ui/FormField/FormField";
+import { Loader } from "../../../components/ui/Loader/Loader";
+import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
 import { useAuth } from "../../../hooks/useAuth";
+import { getProfileContactPlatform } from "../../ProfileContacts";
 import { ContactsEditor } from "../ContactsEditor/ContactsEditor";
 import { HelpTopicsEditor } from "../HelpTopicsEditor/HelpTopicsEditor";
 import { WorkExperienceEditor } from "../WorkExperienceEditor/WorkExperienceEditor";
@@ -41,6 +44,7 @@ const getContactDrafts = (
     Object.entries(contact)
       .filter(([, value]) => typeof value === "string" && value.trim())
       .map(([key, value]) => ({
+        id: crypto.randomUUID(),
         key: key.trim(),
         value: value.trim(),
         isCustom: !getProfileContactPlatform(key),

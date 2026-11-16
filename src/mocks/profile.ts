@@ -1,5 +1,5 @@
+import { PROFILE_PUBLIC_MOCK } from "./profileData";
 import type { PublicProfile, UpdateMentorProfilePayload } from "../api/profile";
-import { PROFILE_PUBLIC_MOCK } from "../data/ProfileData";
 
 let profile: PublicProfile = {
   ...PROFILE_PUBLIC_MOCK,

@@ -1,0 +1,255 @@
+import { useEffect, useRef, useState } from "react";
+import { RiCloseLine, RiUserLine } from "react-icons/ri";
+import { Link, useLocation, useNavigate } from "react-router";
+
+import "./Header.scss";
+import { ROUTES } from "../../../constants/routes";
+import { NAV_ITEMS } from "../../../data/Pages";
+import { useAuth } from "../../../hooks/useAuth";
+import { useDropdown } from "../../../hooks/useDropdown";
+import Logo from "../../../images/Logo.svg?react";
+
+export const Header = () => {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const [isOpen, setIsOpen] = useState(false);
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const {
+    isOpen: isUserMenuOpen,
+    toggle: toggleUserMenu,
+    close: closeUserMenu,
+    rootRef: userMenuRef,
+  } = useDropdown();
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const updateHeaderHeight = () => {
+      const height = header.getBoundingClientRect().height;
+      document.documentElement.style.setProperty(
+        "--header-height",
+        `${height}px`,
+      );
+    };
+
+    updateHeaderHeight();
+
+    const resizeObserver = new ResizeObserver(updateHeaderHeight);
+    resizeObserver.observe(header);
+    window.addEventListener("resize", updateHeaderHeight);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updateHeaderHeight);
+      document.documentElement.style.removeProperty("--header-height");
+    };
+  }, []);
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // На десктопе и при открытом меню шапка всегда видна
+      if (isOpen || !window.matchMedia("(max-width: 768px)").matches) {
+        setIsHeaderHidden(false);
+        lastScrollY = currentScrollY;
+        return;
+      }
+
+      // Не скрываем шапку в самом начале страницы
+      if (currentScrollY <= 60) {
+        setIsHeaderHidden(false);
+        lastScrollY = currentScrollY;
+        return;
+      }
+
+      const delta = currentScrollY - lastScrollY;
+
+      // Небольшие колебания не должны дёргать шапку
+      if (Math.abs(delta) < 6) return;
+
+      setIsHeaderHidden(delta > 0);
+      lastScrollY = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isOpen]);
+
+  const toggleMenu = () => setIsOpen((prev) => !prev);
+  const closeMenu = () => {
+    setIsOpen(false);
+    closeUserMenu();
+  };
+
+  const handleAuthClick = async () => {
+    closeMenu();
+    closeUserMenu();
+    if (isLoading) return;
+
+    if (isAuthenticated) {
+      try {
+        await logout();
+      } catch {
+        // AuthProvider уже очистил пользователя, даже если запрос logout упал
+      } finally {
+        navigate(ROUTES.home);
+      }
+    } else {
+      navigate(ROUTES.auth);
+    }
+  };
+
+  return (
+    <header
+      ref={headerRef}
+      className={`header${isHeaderHidden && !isOpen ? " header--hidden" : ""}`}
+    >
+      <div className="container">
+        <nav className="nav-menu">
+          <Link
+            to={ROUTES.home}
+            aria-label="На главную"
+            className="nav-menu__logo-link"
+            onClick={closeMenu}
+          >
+            <Logo className="nav-menu__logo" />
+          </Link>
+
+          <button
+            type="button"
+            className="nav-menu__burger"
+            onClick={toggleMenu}
+            aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
+            aria-expanded={isOpen}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+
+          <div
+            className={`nav-menu__mobile-wrapper${
+              isOpen ? " nav-menu__mobile-wrapper--open" : ""
+            }`}
+          >
+            <div className="nav-menu__mobile-head">
+              <Link
+                to={ROUTES.home}
+                className="nav-menu__mobile-logo"
+                aria-label="На главную"
+                onClick={closeMenu}
+              >
+                <Logo className="nav-menu__mobile-logo-image" />
+              </Link>
+
+              <button
+                type="button"
+                className="nav-menu__mobile-close"
+                onClick={closeMenu}
+                aria-label="Закрыть меню"
+              >
+                <RiCloseLine size={28} aria-hidden="true" />
+              </button>
+            </div>
+
+            <ul className="nav-menu__links">
+              {NAV_ITEMS.map(({ page, to, label }) => {
+                const isActive = pathname === to;
+                const className = `nav-menu__text${
+                  isActive ? " nav-menu__text--active" : ""
+                }`;
+
+                return (
+                  <li key={page} className="nav-menu__item">
+                    <Link className={className} to={to} onClick={closeMenu}>
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {isLoading ? (
+              <button
+                type="button"
+                className="nav-menu__button"
+                disabled
+                aria-busy="true"
+              >
+                Загрузка…
+              </button>
+            ) : isAuthenticated ? (
+              <div className="nav-menu__user" ref={userMenuRef}>
+                <button
+                  type="button"
+                  className="nav-menu__user-button"
+                  onClick={toggleUserMenu}
+                  aria-label={`Меню пользователя${user?.name ? `: ${user.name}` : ""}`}
+                  aria-haspopup="menu"
+                  aria-expanded={isUserMenuOpen}
+                >
+                  <span className="nav-menu__user-avatar" aria-hidden="true">
+                    {user?.avatar_url ? (
+                      <img
+                        className="nav-menu__user-avatar-image"
+                        src={user.avatar_url}
+                        alt=""
+                      />
+                    ) : (
+                      <RiUserLine size={22} aria-hidden="true" />
+                    )}
+                  </span>
+                </button>
+
+                {isUserMenuOpen && (
+                  <div className="nav-menu__user-menu" role="menu">
+                    <Link
+                      to={ROUTES.profile}
+                      className="nav-menu__user-menu-item"
+                      role="menuitem"
+                      onClick={closeMenu}
+                    >
+                      Профиль
+                    </Link>
+                    <button
+                      type="button"
+                      className="nav-menu__user-menu-item"
+                      role="menuitem"
+                      onClick={handleAuthClick}
+                    >
+                      Выйти
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="nav-menu__button"
+                onClick={handleAuthClick}
+              >
+                Вход
+              </button>
+            )}
+          </div>
+        </nav>
+      </div>
+
+      {isOpen && (
+        <button
+          type="button"
+          className="nav-menu__overlay"
+          onClick={closeMenu}
+          aria-label="Закрыть меню"
+        />
+      )}
+    </header>
+  );
+};

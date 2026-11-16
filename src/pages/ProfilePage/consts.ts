@@ -9,7 +9,7 @@ import {
 } from "react-icons/ri";
 
 import type { ProfileField } from "./types";
-import type { ProfileMentorRequestStatus } from "../../data/ProfileData";
+import type { ProfileMentorRequestStatus } from "../../mocks/profileData";
 
 export const PROFILE_TABS = [
   {

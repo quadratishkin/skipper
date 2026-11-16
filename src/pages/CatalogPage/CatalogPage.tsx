@@ -16,13 +16,13 @@ import {
   getMentorsErrorMessage,
   mapMentorListItem,
 } from "../../api/mentors";
-import { FiltersModal } from "../../components/FiltersModal/FiltersModal";
-import type { MatchMode } from "../../components/MatchModeSelect/types";
-import { MentorCard } from "../../components/MentorCard/MentorCard";
-import { SortSelect } from "../../components/SortSelect/SortSelect";
-import type { SortOption } from "../../components/SortSelect/types";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../components/TextElem/Title/TitleElem";
+import { FiltersModal } from "./components/FiltersModal/FiltersModal";
+import type { MatchMode } from "./components/MatchModeSelect/types";
+import { MentorCard } from "./components/MentorCard/MentorCard";
+import { SortSelect } from "./components/SortSelect/SortSelect";
+import type { SortOption } from "./components/SortSelect/types";
+import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { FILTER_GROUPS, TOP_FILTER_GROUPS } from "../../data/FilterGroupsData";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import type { Mentor } from "../../types/mentor";

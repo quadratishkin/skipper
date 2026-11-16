@@ -53,3 +53,34 @@
     @content;
   }
 }
+
+@mixin form-control(
+  $padding: 11px 14px,
+  $font-size: 15px,
+  $line-height: 1.4,
+  $radius: 10px,
+  $font-family: $font-family-base
+) {
+  width: 100%;
+  padding: $padding;
+  font-family: $font-family;
+  font-size: $font-size;
+  line-height: $line-height;
+  color: $input-text-color;
+  background-color: $white;
+  border: 1px solid $color-border-input;
+  border-radius: $radius;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &::placeholder {
+    color: $input-placeholder-color;
+  }
+
+  &:focus {
+    border-color: $hero-accent;
+    box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
+  }
+}

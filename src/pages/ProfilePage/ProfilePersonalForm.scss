@@ -1,0 +1,279 @@
+@use "../../global/variables" as *;
+@use "../../global/mixins" as *;
+
+/* ============================================================
+   SETTINGS FORM
+   ============================================================ */
+
+.profile-settings {
+  padding: 0;
+}
+
+.profile-form {
+  padding: 28px;
+  background-color: $white;
+  border: 1px solid $border-bottom-header;
+  border-radius: 20px;
+  box-shadow: 0 4px 18px rgba(15, 23, 41, 0.05);
+
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+    min-width: 0;
+  }
+
+  &__input {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__input--wide {
+    grid-column: 1 / -1;
+  }
+
+  &__label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  &__label {
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $color-text-muted;
+  }
+
+  &__label-row &__label {
+    margin-bottom: 0;
+  }
+
+  &__clear {
+    flex-shrink: 0;
+    padding: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    color: $hero-accent;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    &:hover:not(:disabled) {
+      color: $hero-accent-hover;
+    }
+
+    &:disabled {
+      color: $color-text-muted;
+      text-decoration: none;
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+  }
+
+  &__field {
+    @include form-control(11px 14px, 16px, 1.4, 10px, inherit);
+
+    &:read-only {
+      color: $color-text-muted;
+      background-color: $color-surface-muted;
+      cursor: default;
+    }
+
+    &[aria-invalid="true"] {
+      background-color: $input-field-error-bc;
+      border-color: $input-field-error-border-color;
+    }
+  }
+
+  &__error {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.2;
+    color: $error-color;
+  }
+
+  &__switch {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    gap: 12px;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 2px;
+    cursor: pointer;
+  }
+
+  &__switch-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  &__switch-control {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    color: $white;
+    background-color: $white;
+    border: 1px solid $color-switch-border;
+    border-radius: 6px;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      margin-top: -2px;
+      border-right: 2px solid $white;
+      border-bottom: 2px solid $white;
+      opacity: 0;
+      transform: rotate(45deg) scale(0.8);
+      transition:
+        opacity 0.15s ease,
+        transform 0.15s ease;
+    }
+  }
+
+  &__switch-input:checked + &__switch-control {
+    background-color: $hero-accent;
+    border-color: $hero-accent;
+
+    &::after {
+      opacity: 1;
+      transform: rotate(45deg) scale(1);
+    }
+  }
+
+  &__switch-input:focus-visible + &__switch-control {
+    outline: 2px solid $hero-accent;
+    outline-offset: 2px;
+  }
+
+  &__switch-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__switch-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  &__switch-title {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $black;
+  }
+
+  &__switch-info {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: $color-text-muted;
+    cursor: default;
+
+    svg {
+      display: block;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  &__btn {
+    min-width: 120px;
+    padding: 11px 20px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    border-radius: 10px;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      opacity 0.2s ease;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+    }
+  }
+
+  &__btn--save {
+    color: $white;
+    background-color: $hero-accent;
+    border: 1px solid $hero-accent;
+
+    &:hover:not(:disabled) {
+      background-color: $hero-accent-hover;
+      border-color: $hero-accent-hover;
+    }
+  }
+
+  &__btn--cancel {
+    color: $black;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+
+    &:hover {
+      background-color: $header-bc-hover;
+    }
+  }
+
+  @include vp-768 {
+    padding: 20px;
+  }
+
+  @include vp-560 {
+    &__fields {
+      grid-template-columns: 1fr;
+    }
+
+    &__input--wide {
+      grid-column: auto;
+    }
+
+    &__actions {
+      flex-direction: column;
+    }
+
+    &__btn {
+      width: 100%;
+    }
+  }
+}

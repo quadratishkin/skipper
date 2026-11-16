@@ -6,13 +6,12 @@ import {
   getUserProfileErrorMessage,
   type PublicProfile,
 } from "../../api/profile";
-import { DescriptionElem } from "../../components/TextElem/Description/DescriptionElem";
+import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { ROUTES } from "../../constants/routes";
-import { getMentorPublicProfile } from "../../data/MentorProfileData";
-import { getMentorReviews } from "../../data/ReviewsData";
 import { getMockMentorById, USE_MOCKS } from "../../mocks";
+import { getMentorPublicProfile } from "../../mocks/mentorProfile";
+import { getMentorReviews } from "../../mocks/reviews";
 import { ProfileOverview } from "../../modules/ProfileOverview";
-import "../ProfilePage/ProfilePage.scss";
 import "./MentorPage.scss";
 
 export const MentorPage = () => {

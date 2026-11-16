@@ -1,7 +1,7 @@
 ﻿import { useState } from "react";
 
 import { FaqItem } from "./FaqItem";
-import { TitleElem } from "../../../components/TextElem/Title/TitleElem";
+import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
 import { FAQ_ITEMS } from "../../../data/FaqData";
 import "./Faq.scss";
 

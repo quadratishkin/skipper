@@ -1,6 +1,6 @@
-import { ApiError } from "./ApiError";
 import { authFetch } from "./auth";
-import { INVALID_RESPONSE_MESSAGE } from "./consts";
+import { parseJsonResponse } from "./parseJsonResponse";
+import type { PublicProfileReference, PublicProfileSkill } from "./profile";
 import { validateResponse } from "./validateResponse";
 
 export type MentorApplicationStatus =
@@ -24,17 +24,8 @@ export type MentorApplicationDetailsPayload = {
 
 export type CreateMentorApplicationPayload = MentorApplicationDetailsPayload;
 
-export type MentorApplicationIndustry = {
-  id: number;
-  name: string;
-};
-
-export type MentorApplicationSkill = {
-  id: number;
-  name: string;
-  industry: string | null;
-  synonyms: string[];
-};
+export type MentorApplicationIndustry = PublicProfileReference;
+export type MentorApplicationSkill = PublicProfileSkill;
 
 export type MentorApplicationAttachment = {
   id: number;
@@ -96,13 +87,7 @@ export const getMentorApplications = async (): Promise<MentorApplication[]> => {
     cache: "no-store",
   });
 
-  await validateResponse(response);
-
-  const data: unknown = await response.json();
-
-  if (!isMentorApplicationsResponse(data)) {
-    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
-  }
+  const data = await parseJsonResponse(response, isMentorApplicationsResponse);
 
   return data.items;
 };
@@ -115,15 +100,7 @@ export const getMentorApplication = async (
     cache: "no-store",
   });
 
-  await validateResponse(response);
-
-  const data: unknown = await response.json();
-
-  if (!isMentorApplication(data)) {
-    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
-  }
-
-  return data;
+  return parseJsonResponse(response, isMentorApplication);
 };
 
 export const createMentorApplication = async (

@@ -1,7 +1,7 @@
 import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
-import { INVALID_RESPONSE_MESSAGE } from "./consts";
+import { parseJsonResponse } from "./parseJsonResponse";
 import { validateResponse } from "./validateResponse";
 import {
   createMockService,
@@ -60,13 +60,7 @@ export const getMyServices = async (): Promise<PublicProfileService[]> => {
 
   const response = await authFetch("/user/services", { method: "GET" });
 
-  await validateResponse(response);
-
-  const data: unknown = await response.json();
-
-  if (!isServicesResponse(data)) {
-    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
-  }
+  const data = await parseJsonResponse(response, isServicesResponse);
 
   return data.services;
 };
@@ -82,15 +76,7 @@ const saveService = async (
     body: JSON.stringify(payload),
   });
 
-  await validateResponse(response);
-
-  const data: unknown = await response.json();
-
-  if (!isPublicProfileService(data)) {
-    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
-  }
-
-  return data;
+  return parseJsonResponse(response, isPublicProfileService);
 };
 
 export const createMyService = async (
