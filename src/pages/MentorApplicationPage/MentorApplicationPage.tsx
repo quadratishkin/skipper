@@ -20,8 +20,10 @@ import {
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
   createMentorApplication,
+  deleteMentorApplication,
   getMentorApplication,
   updateMentorApplication,
+  type MentorApplicationStatus,
   type UpdateMentorApplicationPayload,
 } from "../../api/mentorApplications";
 import { CalendarInput } from "../../components/CalendarInput/CalendarInput";
@@ -34,6 +36,7 @@ import { TitleElem } from "../../components/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
 import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
 import { getMentorApplicationById } from "../../data/MentorApplicationsData";
+import { PROFILE_MENTOR_REQUESTS } from "../../data/ProfileData";
 import { USE_MOCKS } from "../../mocks";
 import type {
   MentorApplicationFormState,
@@ -59,6 +62,12 @@ export const MentorApplicationPage = () => {
   const initialApplication = USE_MOCKS
     ? getMentorApplicationById(applicationId)
     : null;
+  const initialMockRequest =
+    USE_MOCKS && applicationId
+      ? PROFILE_MENTOR_REQUESTS.find(
+          (request) => request.id === Number(applicationId),
+        )
+      : undefined;
   const draft = location.state as MentorApplicationFormState | null;
   const isEditMode = Boolean(applicationId);
   const applicationIdNumber = Number(applicationId);
@@ -94,6 +103,13 @@ export const MentorApplicationPage = () => {
   const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [applicationStatus, setApplicationStatus] =
+    useState<MentorApplicationStatus | null>(
+      initialMockRequest?.status ?? null,
+    );
+  const [adminComment, setAdminComment] = useState(
+    initialMockRequest?.adminComment ?? "",
+  );
   const [isApplicationLoading, setIsApplicationLoading] = useState(
     isEditMode && !USE_MOCKS && isValidApplicationId,
   );
@@ -136,11 +152,14 @@ export const MentorApplicationPage = () => {
 
         if (isCancelled) return;
 
-        if (application.status !== "new") {
+        if (application.status !== "new" && application.status !== "rejected") {
           toast.error("В текущем статусе редактирование запрещено");
           navigate(ROUTES.profile, { state: { profileTab: "mentorship" } });
           return;
         }
+
+        setApplicationStatus(application.status);
+        setAdminComment(application.comment ?? "");
 
         const formState = toMentorApplicationFormState(application);
 
@@ -353,6 +372,8 @@ export const MentorApplicationPage = () => {
     const details: UpdateMentorApplicationPayload = {
       industry_id: industryId,
       skill_ids: skillIds,
+      date_of_birth: birthDate,
+      applicant_comment: generalExperience.trim(),
       work_experience: (isWorkExperienceOpen ? workExperiences : []).map(
         ({
           company,
@@ -371,6 +392,12 @@ export const MentorApplicationPage = () => {
       ),
     };
 
+    const createPayload = {
+      ...details,
+      date_of_birth: birthDate,
+      applicant_comment: generalExperience.trim(),
+    };
+
     if (submitInFlightRef.current) return;
 
     try {
@@ -379,23 +406,29 @@ export const MentorApplicationPage = () => {
 
       if (isEditMode) {
         if (USE_MOCKS) {
-          toast.success("Изменения сохранены (демо-режим)");
+          toast.success(
+            applicationStatus === "rejected"
+              ? "Заявка отправлена повторно (демо-режим)"
+              : "Изменения сохранены (демо-режим)",
+          );
         } else {
           if (!isValidApplicationId) {
             toast.error("Некорректный ID заявки");
             return;
           }
 
-          await updateMentorApplication(applicationIdNumber, details);
-          toast.success("Изменения сохранены");
+          if (applicationStatus === "rejected") {
+            await deleteMentorApplication(applicationIdNumber);
+            await createMentorApplication(createPayload);
+            toast.success("Отклонённая заявка удалена, новая отправлена");
+          } else {
+            await updateMentorApplication(applicationIdNumber, details);
+            toast.success("Изменения сохранены");
+          }
         }
       } else {
         if (!USE_MOCKS) {
-          await createMentorApplication({
-            ...details,
-            date_of_birth: birthDate,
-            applicant_comment: generalExperience.trim(),
-          });
+          await createMentorApplication(createPayload);
         }
 
         toast.success(
@@ -498,6 +531,17 @@ export const MentorApplicationPage = () => {
           >
             {step === 1 && (
               <div className="mentor-application__step">
+                {applicationStatus === "rejected" && (
+                  <div className="mentor-application__rejection">
+                    <h2 className="mentor-application__rejection-title">
+                      Что неверно
+                    </h2>
+                    <p className="mentor-application__rejection-text">
+                      {adminComment || "Администратор не оставил комментарий."}
+                    </p>
+                  </div>
+                )}
+
                 <div className="mentor-application__field">
                   <label
                     className="mentor-application__label"

@@ -61,6 +61,13 @@ const MentorApplicationPage = lazy(() =>
     }),
   ),
 );
+const MentorApplicationDetailsPage = lazy(() =>
+  import("./pages/MentorApplicationDetailsPage/MentorApplicationDetailsPage").then(
+    (module) => ({
+      default: module.MentorApplicationDetailsPage,
+    }),
+  ),
+);
 
 const ProtectedRoute = ({ children }: PropsWithChildren) => {
   const { isAuthenticated, isLoading } = useAuth();
@@ -130,6 +137,14 @@ export const App = () => {
               <Route
                 path={ROUTE_PATTERNS.editMentorApplication}
                 element={<MentorApplicationPage />}
+              />
+              <Route
+                path={ROUTE_PATTERNS.mentorApplicationDetails}
+                element={
+                  <ProtectedRoute>
+                    <MentorApplicationDetailsPage />
+                  </ProtectedRoute>
+                }
               />
             </Routes>
           </Suspense>

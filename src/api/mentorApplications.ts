@@ -14,13 +14,15 @@ export type MentorApplicationWorkExperience = {
   description: string | null;
 };
 
-export type CreateMentorApplicationPayload = {
+export type MentorApplicationDetailsPayload = {
   industry_id: number;
   skill_ids: number[];
   date_of_birth: string;
-  work_experience: MentorApplicationWorkExperience[];
   applicant_comment?: string;
+  work_experience: MentorApplicationWorkExperience[];
 };
+
+export type CreateMentorApplicationPayload = MentorApplicationDetailsPayload;
 
 export type MentorApplicationIndustry = {
   id: number;
@@ -40,10 +42,7 @@ export type MentorApplicationAttachment = {
   download_url: string;
 };
 
-export type UpdateMentorApplicationPayload = {
-  industry_id: number;
-  skill_ids: number[];
-  work_experience: MentorApplicationWorkExperience[];
+export type UpdateMentorApplicationPayload = MentorApplicationDetailsPayload & {
   remove_attachment_ids?: number[];
 };
 
@@ -55,6 +54,7 @@ export type MentorApplication = {
   work_experience: MentorApplicationWorkExperience[];
   attachments: MentorApplicationAttachment[];
   status: MentorApplicationStatus;
+  date_of_birth?: string | null;
   applicant_comment?: string | null;
   comment?: string | null;
   reviewer_id?: number | null;

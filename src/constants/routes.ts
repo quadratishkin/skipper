@@ -7,6 +7,8 @@ export const ROUTES = {
   messenger: "/messenger",
   profile: "/profile",
   mentorApplication: "/mentor-applications/new",
+  mentorApplicationDetails: (applicationId: number | string) =>
+    `/mentor-applications/${applicationId}`,
   editMentorApplication: (applicationId: number | string) =>
     `/mentor-applications/${applicationId}/edit`,
   mentor: (mentorId: string) => `/mentors/${mentorId}`,
@@ -16,6 +18,7 @@ export const ROUTES = {
 
 export const ROUTE_PATTERNS = {
   editMentorApplication: "/mentor-applications/:applicationId/edit",
+  mentorApplicationDetails: "/mentor-applications/:applicationId",
   mentor: "/mentors/:mentorId",
   request: "/requests/:requestId",
   editRequest: "/requests/:requestId/edit",

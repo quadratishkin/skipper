@@ -73,7 +73,7 @@ type MentorRequestRow = {
 };
 
 const canEditMentorRequest = (status: MentorApplicationStatus): boolean =>
-  status === "new";
+  status === "new" || status === "rejected";
 
 // Email и дата рождения пока доступны только для чтения.
 const getProfileValues = (user: User | null): ProfileForm => ({
@@ -396,12 +396,13 @@ export const ProfilePage = () => {
 
     navigate(ROUTES.editMentorApplication(request.id), {
       state: request.application
-        ? {
-            ...toMentorApplicationFormState(request.application),
-            birthDate: user?.date_of_birth ?? "",
-          }
+        ? toMentorApplicationFormState(request.application)
         : undefined,
     });
+  };
+
+  const handleOpenRequest = (request: MentorRequestRow) => {
+    navigate(ROUTES.mentorApplicationDetails(request.id));
   };
 
   const handleDeleteRequest = async (request: MentorRequestRow) => {
@@ -534,8 +535,20 @@ export const ProfilePage = () => {
 
                         return (
                           <div
-                            className="profile-requests__row"
+                            className="profile-requests__row profile-requests__row--clickable"
                             key={request.id}
+                            role="link"
+                            tabIndex={0}
+                            title="Открыть заявку"
+                            onClick={() => handleOpenRequest(request)}
+                            onKeyDown={(event) => {
+                              if (event.target !== event.currentTarget) return;
+
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                handleOpenRequest(request);
+                              }
+                            }}
                           >
                             <span className="profile-requests__industry">
                               {request.industry}
@@ -574,9 +587,10 @@ export const ProfilePage = () => {
                                 <button
                                   type="button"
                                   className="profile-requests__action profile-requests__action--edit"
-                                  onClick={() =>
-                                    void handleEditRequest(request)
-                                  }
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    void handleEditRequest(request);
+                                  }}
                                   title="Редактировать заявку"
                                   aria-label="Редактировать заявку"
                                 >
@@ -589,9 +603,10 @@ export const ProfilePage = () => {
                               <button
                                 type="button"
                                 className="profile-requests__action profile-requests__action--delete"
-                                onClick={() =>
-                                  void handleDeleteRequest(request)
-                                }
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  void handleDeleteRequest(request);
+                                }}
                                 title="Удалить заявку"
                                 aria-label="Удалить заявку"
                               >

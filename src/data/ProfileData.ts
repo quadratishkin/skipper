@@ -12,6 +12,8 @@ type ProfileMentorRequest = {
   id: number;
   industry: string;
   status: ProfileMentorRequestStatus;
+  applicantComment?: string;
+  adminComment?: string;
 };
 
 // Мок ответа GET /user/profile/{id}. Структура совпадает с публичным API.
@@ -91,6 +93,8 @@ export const PROFILE_MENTOR_REQUESTS: ProfileMentorRequest[] = [
     id: 3,
     industry: "UI/UX-дизайнер",
     status: "rejected",
+    adminComment:
+      "Не хватает подтверждённого опыта: в заявке нет конкретных результатов работы и примеров задач. Добавьте, пожалуйста, больше деталей о проектах, вашей роли и измеримых результатах, после чего отправьте заявку повторно.",
   },
   {
     id: 4,

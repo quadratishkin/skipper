@@ -187,6 +187,31 @@
     gap: 22px;
   }
 
+  &__rejection {
+    padding: 16px 18px;
+    background-color: $input-field-error-bc;
+    border: 1px solid $color-error-soft;
+    border-left: 4px solid $error-color;
+    border-radius: 12px;
+  }
+
+  &__rejection-title {
+    margin: 0 0 6px;
+    font-family: $font-family-base;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 22px;
+    color: $color-error-text;
+  }
+
+  &__rejection-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: $color-text-secondary;
+    white-space: pre-line;
+  }
+
   &__field {
     display: flex;
     flex-direction: column;

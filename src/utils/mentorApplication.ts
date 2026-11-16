@@ -5,6 +5,7 @@ export const toMentorApplicationFormState = (
   application: MentorApplication,
 ): MentorApplicationFormState => ({
   industry: application.industry.name,
+  birthDate: application.date_of_birth ?? undefined,
   skills: application.skills.map(({ name }) => name),
   generalExperience: application.applicant_comment ?? "",
   workExperiences: application.work_experience.map((item, index) => ({
