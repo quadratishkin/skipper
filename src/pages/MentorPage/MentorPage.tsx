@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Navigate, useNavigate, useParams } from "react-router";
 
 import {
   getUserProfile,
@@ -8,6 +8,7 @@ import {
 } from "../../api/profile";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { ROUTES } from "../../constants/routes";
+import { useAuth } from "../../hooks/useAuth";
 import { getMockMentorById, USE_MOCKS } from "../../mocks";
 import { getMentorPublicProfile } from "../../mocks/mentorProfile";
 import { getMentorReviews } from "../../mocks/reviews";
@@ -16,7 +17,9 @@ import "./MentorPage.scss";
 
 export const MentorPage = () => {
   const { mentorId } = useParams();
+  const { user } = useAuth();
   const navigate = useNavigate();
+  const isOwnProfile = user != null && String(user.id) === mentorId;
   const profileId = Number(mentorId);
   const isValidProfileId =
     !USE_MOCKS && Number.isInteger(profileId) && profileId > 0;
@@ -33,6 +36,8 @@ export const MentorPage = () => {
         : null;
 
   useEffect(() => {
+    if (isOwnProfile) return;
+
     window.scrollTo({ top: 0 });
 
     if (!isValidProfileId) return;
@@ -63,7 +68,11 @@ export const MentorPage = () => {
     return () => {
       isCancelled = true;
     };
-  }, [isValidProfileId, profileId]);
+  }, [isOwnProfile, isValidProfileId, profileId]);
+
+  if (isOwnProfile) {
+    return <Navigate to={ROUTES.profile} replace />;
+  }
 
   if (isValidProfileId && isLoading) {
     return (

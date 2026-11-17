@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
 import { RiEyeLine, RiEyeOffLine, RiUser3Line } from "react-icons/ri";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import {
@@ -285,21 +285,19 @@ export const AuthPage = () => {
                       className="auth-form__checkbox-label"
                     >
                       Я согласен с{" "}
-                      <a
-                        href={DOCUMENTS.privacy.href}
-                        download={DOCUMENTS.privacy.downloadName}
+                      <Link
+                        to={DOCUMENTS.privacy.route}
                         onClick={(event) => event.stopPropagation()}
                       >
                         Политикой обработки персональных данных
-                      </a>{" "}
+                      </Link>{" "}
                       и{" "}
-                      <a
-                        href={DOCUMENTS.terms.href}
-                        download={DOCUMENTS.terms.downloadName}
+                      <Link
+                        to={DOCUMENTS.terms.route}
                         onClick={(event) => event.stopPropagation()}
                       >
                         Пользовательским соглашением
-                      </a>
+                      </Link>
                       .
                     </label>
                   </div>
@@ -335,13 +333,12 @@ export const AuthPage = () => {
                     >
                       Я даю отдельное согласие на распространение персональных
                       данных в публичном профиле в соответствии с{" "}
-                      <a
-                        href={DOCUMENTS.distribution.href}
-                        download={DOCUMENTS.distribution.downloadName}
+                      <Link
+                        to={DOCUMENTS.distribution.route}
                         onClick={(event) => event.stopPropagation()}
                       >
                         Согласием на распространение данных
-                      </a>
+                      </Link>
                       .
                     </label>
                   </div>

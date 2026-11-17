@@ -6,6 +6,7 @@ import "./ConsultationOffersPage.scss";
 import { ConsultationCancelModal } from "./components/ConsultationCancelModal";
 import { ConsultationCard } from "./components/ConsultationCard";
 import { OfferCard } from "./components/OfferCard";
+import { ApiError } from "../../api/ApiError";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
   getConsultationOffers,
@@ -26,6 +27,7 @@ import type { SidebarMenuItem } from "../../components/navigation/SidebarMenu/ty
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { useAuth } from "../../hooks/useAuth";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { UserRole } from "../../types/user";
 
 type OfferTab = "sent" | "received";
@@ -51,6 +53,7 @@ const getCounterpartId = (offer: ConsultationOffer, userId?: number) =>
 
 export const ConsultationOffersPage = () => {
   const { user } = useAuth();
+  const isCompactTabs = useMediaQuery("(max-width: 600px)");
   const isMentor = user?.role === UserRole.MENTOR;
   const [activeTab, setActiveTab] = useState<OfferTab>(() =>
     isMentor ? "sent" : "received",
@@ -121,12 +124,23 @@ export const ConsultationOffersPage = () => {
         );
       } catch (requestError) {
         if (!isCancelled) {
-          setError(
-            getApiErrorMessage(
-              requestError,
-              "Не удалось загрузить предложения и консультации",
-            ),
-          );
+          const isNotFound =
+            requestError instanceof ApiError &&
+            (requestError.code === "not_found" ||
+              requestError.message.toLowerCase() === "not found");
+
+          if (isNotFound) {
+            setOffers([]);
+            setConsultations([]);
+            setError(null);
+          } else {
+            setError(
+              getApiErrorMessage(
+                requestError,
+                "Не удалось загрузить консультации и предложения. Попробуйте позже.",
+              ),
+            );
+          }
         }
       } finally {
         if (!isCancelled) setIsLoading(false);
@@ -203,6 +217,24 @@ export const ConsultationOffersPage = () => {
       "Завершение консультации подтверждено",
     );
 
+  const handleSessionsChange = (
+    consultation: Consultation,
+    completedSessions: number,
+  ) => {
+    const nextCompleted = Math.min(
+      consultation.sessions_count,
+      Math.max(0, completedSessions),
+    );
+
+    setConsultations((prev) =>
+      prev.map((item) =>
+        item.id === consultation.id
+          ? { ...item, completed_sessions_count: nextCompleted }
+          : item,
+      ),
+    );
+  };
+
   const handleCancel = (consultation: Consultation) => {
     setCancelTarget(consultation);
   };
@@ -221,6 +253,13 @@ export const ConsultationOffersPage = () => {
     }
   };
 
+  const activeSectionLabel =
+    MENU_ITEMS.find(({ id }) => id === activeSection)?.label ??
+    "Консультации и предложения";
+  const pageTitle = isCompactTabs
+    ? activeSectionLabel
+    : "Консультации и предложения";
+
   return (
     <div className="profile">
       <div className="container">
@@ -237,7 +276,7 @@ export const ConsultationOffersPage = () => {
             <section className="consultation-offers">
               <div className="consultation-offers__head">
                 <TitleElem level={1} className="consultation-offers__title">
-                  Консультации и предложения
+                  {pageTitle}
                 </TitleElem>
               </div>
 
@@ -330,9 +369,7 @@ export const ConsultationOffersPage = () => {
               ) : activeSection === "offers" ? (
                 visibleOffers.length === 0 ? (
                   <DescriptionElem className="consultation-offers__state">
-                    {activeTab === "sent"
-                      ? "Исходящих предложений пока нет."
-                      : "Входящих предложений пока нет."}
+                    Предложений пока нет.
                   </DescriptionElem>
                 ) : (
                   <div className="consultation-offers__list">
@@ -376,6 +413,7 @@ export const ConsultationOffersPage = () => {
                         onConduct={(item) => void handleConduct(item)}
                         onConfirm={(item) => void handleConfirm(item)}
                         onCancel={handleCancel}
+                        onSessionsChange={handleSessionsChange}
                       />
                     );
                   })}

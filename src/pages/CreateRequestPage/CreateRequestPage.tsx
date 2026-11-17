@@ -99,6 +99,9 @@ export const CreateRequestPage = () => {
       budgetUnknown:
         values.budgetUnknown ||
         (budgetFrom === undefined && budgetTo === undefined),
+      authorId: user.id,
+      authorName:
+        [user.name, user.last_name].filter(Boolean).join(" ") || "Менти",
     });
 
     if (existingRequest) {
@@ -113,7 +116,7 @@ export const CreateRequestPage = () => {
       toast.success("Заявка создана");
     }
 
-    navigate(ROUTES.profile, { state: { profileTab: "requests" } });
+    navigate(ROUTES.requests);
   };
 
   if (requestId && !existingRequest) {
@@ -124,11 +127,7 @@ export const CreateRequestPage = () => {
             <TitleElem level={1} className="create-request__title">
               Заявка не найдена
             </TitleElem>
-            <MainActiveButton
-              onClick={() =>
-                navigate(ROUTES.profile, { state: { profileTab: "requests" } })
-              }
-            >
+            <MainActiveButton onClick={() => navigate(ROUTES.requests)}>
               К моим заявкам
             </MainActiveButton>
           </div>
@@ -354,13 +353,7 @@ export const CreateRequestPage = () => {
 
             <div className="create-request__actions">
               {isEditMode && (
-                <ExtraButton
-                  onClick={() =>
-                    navigate(ROUTES.profile, {
-                      state: { profileTab: "requests" },
-                    })
-                  }
-                >
+                <ExtraButton onClick={() => navigate(ROUTES.requests)}>
                   Отмена
                 </ExtraButton>
               )}

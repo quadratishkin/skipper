@@ -5,7 +5,6 @@ import { PROFILE_TABS } from "./consts";
 import { ProfileAccountTab } from "./ProfileAccountTab";
 import { ProfileMentorshipTab } from "./ProfileMentorshipTab";
 import { ProfileOverviewTab } from "./ProfileOverviewTab";
-import { ProfileRequestsTab } from "./ProfileRequestsTab";
 import type { ProfileLocationState, ProfileTab } from "./types";
 import { useProfileAvatar } from "./useProfileAvatar";
 import { getUserProfile, type PublicProfile } from "../../api/profile";
@@ -118,8 +117,6 @@ export const ProfilePage = () => {
             )}
 
             {activeTab === "mentorship" && <ProfileMentorshipTab />}
-
-            {activeTab === "requests" && <ProfileRequestsTab />}
 
             {activeTab === "account" && <ProfileAccountTab />}
 

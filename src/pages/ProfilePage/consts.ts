@@ -1,7 +1,6 @@
 import {
   RiBriefcaseLine,
   RiComputerLine,
-  RiFileList3Line,
   RiFileTextLine,
   RiUser3Line,
   RiUserSettingsLine,
@@ -16,11 +15,6 @@ export const PROFILE_TABS = [
     id: "overview",
     label: "Моя страница",
     icon: RiUser3Line,
-  },
-  {
-    id: "requests",
-    label: "Мои заявки",
-    icon: RiFileList3Line,
   },
   {
     id: "mentorship",

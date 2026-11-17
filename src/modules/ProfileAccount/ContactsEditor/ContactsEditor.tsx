@@ -17,6 +17,7 @@ type ContactsEditorProps = {
 const CUSTOM_CONTACT_VALUE = "__custom__";
 const MAX_CONTACTS = 20;
 const CUSTOM_CONTACT_LABEL = "Другой ресурс";
+const CUSTOM_CONTACT_NAME_LABEL = "Название ресурса";
 
 export const ContactsEditor = ({ contacts, onChange }: ContactsEditorProps) => {
   const usedKeys = new Set(
@@ -169,9 +170,9 @@ export const ContactsEditor = ({ contacts, onChange }: ContactsEditorProps) => {
                   onChange={(event) =>
                     handleCustomLabelChange(index, event.target.value)
                   }
-                  placeholder="Название контакта"
+                  placeholder={CUSTOM_CONTACT_NAME_LABEL}
                   maxLength={60}
-                  aria-label={`Название контакта ${index + 1}`}
+                  aria-label={`${CUSTOM_CONTACT_NAME_LABEL} ${index + 1}`}
                 />
               )}
 

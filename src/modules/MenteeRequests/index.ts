@@ -1,1 +1,1 @@
-export { MenteeRequestsTab } from "./MenteeRequestsTab";
+export { MenteeRequestCard } from "./MenteeRequestCard";

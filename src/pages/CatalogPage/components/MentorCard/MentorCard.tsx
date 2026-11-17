@@ -6,11 +6,13 @@ import type { MentorCardProps } from "./types";
 import { DescriptionElem } from "../../../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../../../constants/routes";
+import { useAuth } from "../../../../hooks/useAuth";
 import "./MentorCard.scss";
 
 const VISIBLE_SKILLS_COUNT = 3;
 
 export const MentorCard = ({ mentor }: MentorCardProps) => {
+  const { user } = useAuth();
   const [areAllSkillsVisible, setAreAllSkillsVisible] = useState(false);
 
   const {
@@ -25,6 +27,8 @@ export const MentorCard = ({ mentor }: MentorCardProps) => {
   } = mentor;
 
   const fullName = `${firstName} ${lastName}`;
+  const isOwnProfile = user != null && String(user.id) === id;
+  const profileRoute = isOwnProfile ? ROUTES.profile : ROUTES.mentor(id);
   const sortedIndustries = [...industries].sort((a, b) =>
     a.localeCompare(b, "ru"),
   );
@@ -45,7 +49,11 @@ export const MentorCard = ({ mentor }: MentorCardProps) => {
 
       <div className="mentor-card__info">
         <TitleElem level={3} className="mentor-card__name">
-          <Link className="mentor-card__link" to={ROUTES.mentor(id)}>
+          <Link
+            className="mentor-card__link"
+            to={profileRoute}
+            title={isOwnProfile ? "Перейти в мой профиль" : undefined}
+          >
             {fullName}
           </Link>
         </TitleElem>

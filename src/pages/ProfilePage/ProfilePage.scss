@@ -71,6 +71,22 @@
       flex: 0 0 auto;
     }
   }
+
+  @media (max-width: 600px) {
+    &__nav {
+      flex-wrap: nowrap;
+    }
+
+    &__tab {
+      flex: 1 1 0;
+      justify-content: center;
+      padding: 12px;
+
+      span {
+        display: none;
+      }
+    }
+  }
 }
 
 .profile-page-head {
@@ -87,6 +103,7 @@
     margin-bottom: 0;
     font-size: 38px;
     line-height: 42px;
+    white-space: nowrap;
   }
 
   @include vp-560 {

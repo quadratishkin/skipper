@@ -11,7 +11,7 @@ export enum Pages {
   CATALOG,
   MESSENGER,
   AUTH,
-  REQUEST_LIST,
+  REQUESTS,
   REQUEST,
   PROFILE,
   CONSULTATION_OFFERS,
@@ -25,5 +25,5 @@ export const NAV_ITEMS: NavItem[] = [
     to: ROUTES.consultationOffers,
     label: "Консультации",
   },
-  { page: Pages.REQUEST_LIST, to: ROUTES.requestList, label: "Заявки" },
+  { page: Pages.REQUESTS, to: ROUTES.requests, label: "Заявки" },
 ];

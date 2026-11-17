@@ -9,6 +9,8 @@ export type MenteeRequest = {
   budgetTo?: number;
   budgetUnknown?: boolean;
   createdAt: string;
+  authorId: number;
+  authorName: string;
 };
 
 const STORAGE_KEY_PREFIX = "skipper:mentee-requests";
@@ -26,7 +28,9 @@ const isMenteeRequest = (value: unknown): value is MenteeRequest => {
     typeof request.industry === "string" &&
     typeof request.description === "string" &&
     Array.isArray(request.skills) &&
-    typeof request.createdAt === "string"
+    typeof request.createdAt === "string" &&
+    typeof request.authorId === "number" &&
+    typeof request.authorName === "string"
   );
 };
 
@@ -42,6 +46,40 @@ export const getMenteeRequests = (userId: number): MenteeRequest[] => {
   } catch {
     return [];
   }
+};
+
+// Пока нет API общего списка заявок, для поиска собираем заявки,
+// созданные всеми пользователями в этом браузере.
+export const getMenteeRequestsForSearch = (): MenteeRequest[] => {
+  const requests = new Map<string, MenteeRequest>();
+
+  try {
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const storageKey = window.localStorage.key(index);
+
+      if (!storageKey?.startsWith(`${STORAGE_KEY_PREFIX}:`)) continue;
+
+      const raw = window.localStorage.getItem(storageKey);
+
+      if (!raw) continue;
+
+      const data: unknown = JSON.parse(raw);
+
+      if (!Array.isArray(data)) continue;
+
+      data.filter(isMenteeRequest).forEach((request) => {
+        requests.set(request.id, request);
+      });
+    }
+  } catch {
+    return [];
+  }
+
+  return [...requests.values()].sort(
+    (first, second) =>
+      new Date(second.createdAt).getTime() -
+      new Date(first.createdAt).getTime(),
+  );
 };
 
 export const addMenteeRequest = (

@@ -20,7 +20,7 @@
     width: 100%;
   }
 
-  @include vp-768 {
+  @include vp-900 {
     transition: transform 0.3s ease;
 
     &--hidden {
@@ -64,7 +64,7 @@
     width: 100%;
 
     // Трансформируем контейнер в выпадающую панель на мобильных
-    @include vp-768 {
+    @include vp-900 {
       position: fixed;
       top: 0;
       bottom: 0;
@@ -105,7 +105,7 @@
   &__overlay {
     display: none;
 
-    @include vp-768 {
+    @include vp-900 {
       position: fixed;
       top: 0;
       right: 0;
@@ -125,7 +125,7 @@
   &__mobile-head {
     display: none;
 
-    @include vp-768 {
+    @include vp-900 {
       position: relative;
       display: flex;
       align-items: center;
@@ -140,7 +140,7 @@
   &__mobile-close {
     display: none;
 
-    @include vp-768 {
+    @include vp-900 {
       position: absolute;
       top: 0;
       right: -16px;
@@ -171,7 +171,7 @@
   &__mobile-logo {
     display: none;
 
-    @include vp-768 {
+    @include vp-900 {
       display: flex;
       justify-content: center;
       width: 100%;
@@ -195,7 +195,7 @@
     padding: 0;
     flex-wrap: wrap;
 
-    @include vp-768 {
+    @include vp-900 {
       flex-direction: column;
       align-items: stretch;
       width: 100%;
@@ -207,6 +207,14 @@
   &__item {
     margin: 0;
     padding: 0;
+
+    &--mobile-only {
+      display: none;
+
+      @include vp-900 {
+        display: block;
+      }
+    }
   }
 
   &__text {
@@ -233,11 +241,33 @@
       font-weight: 700;
     }
 
-    @include vp-768 {
-      font-size: 20px;
+    @include vp-900 {
+      display: flex;
+      gap: 8px;
+      align-items: center;
       width: 100%;
-      text-align: left;
       padding: 12px;
+      font-size: 20px;
+      text-align: left;
+    }
+
+    &--logout {
+      width: 100%;
+      font-family: $font-family-base;
+      color: $error-color;
+      text-align: left;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+  }
+
+  &__icon {
+    display: none;
+    flex-shrink: 0;
+
+    @include vp-900 {
+      display: block;
     }
   }
 
@@ -245,6 +275,12 @@
     position: relative;
     flex-shrink: 0;
     justify-self: end;
+
+    &--desktop {
+      @include vp-900 {
+        display: none;
+      }
+    }
   }
 
   &__user-button {
@@ -347,11 +383,7 @@
       opacity: 0.9;
     }
 
-    @media (min-width: 769px) and (max-width: 900px) {
-      width: 90px;
-    }
-
-    @include vp-768 {
+    @include vp-900 {
       align-self: center;
       width: 68px;
       padding: 6px 10px;
@@ -372,8 +404,8 @@
     justify-self: end;
     z-index: 11;
 
-    @include vp-768 {
-      display: flex; // Включаем только на экранах меньше 768px
+    @include vp-900 {
+      display: flex; // Включаем на экранах до 900px
     }
 
     span {
@@ -389,7 +421,7 @@
   }
 
   // Изменяем сетку самого грида на мобильных устройствах
-  @include vp-768 {
+  @include vp-900 {
     gap: 30px;
     grid-template-columns: 1fr auto; // Две колонки: Логотип и Бургер
 

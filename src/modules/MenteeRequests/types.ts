@@ -5,10 +5,3 @@ export type MenteeRequestCardProps = {
   onEdit: (requestId: string) => void;
   onDelete: (requestId: string) => void;
 };
-
-export type MenteeRequestsTabProps = {
-  requests: MenteeRequest[];
-  onCreate: () => void;
-  onEdit: (requestId: string) => void;
-  onDelete: (requestId: string) => void;
-};

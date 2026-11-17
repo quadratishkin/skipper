@@ -26,14 +26,21 @@ export type Consultation = {
   offer: ConsultationOffer;
   status: ConsultationStatus;
   isAwaitingConfirmation: boolean;
+  sessions_count: number;
+  completed_sessions_count: number;
   created_at: string;
   awaiting_since: string | null;
   completed_at: string | null;
   cancellation_reason: string | null;
 };
 
-type ConsultationResponse = Omit<Consultation, "status"> & {
+type ConsultationResponse = Omit<
+  Consultation,
+  "status" | "sessions_count" | "completed_sessions_count"
+> & {
   status: ConsultationApiStatus;
+  sessions_count?: number;
+  completed_sessions_count?: number;
 };
 
 type ConsultationsResponse = {
@@ -60,11 +67,25 @@ const toConsultationStatus = (
   return status;
 };
 
-const toConsultation = (consultation: ConsultationResponse): Consultation => ({
-  ...consultation,
-  status: toConsultationStatus(consultation.status),
-  isAwaitingConfirmation: consultation.status === "awaiting_confirmation",
-});
+const toConsultation = (consultation: ConsultationResponse): Consultation => {
+  const sessionsCount = Math.max(1, consultation.sessions_count ?? 1);
+  const completedSessions = Math.min(
+    sessionsCount,
+    Math.max(
+      0,
+      consultation.completed_sessions_count ??
+        (consultation.status === "completed" ? sessionsCount : 0),
+    ),
+  );
+
+  return {
+    ...consultation,
+    status: toConsultationStatus(consultation.status),
+    isAwaitingConfirmation: consultation.status === "awaiting_confirmation",
+    sessions_count: sessionsCount,
+    completed_sessions_count: completedSessions,
+  };
+};
 
 const isConsultation = (value: unknown): value is ConsultationResponse => {
   if (typeof value !== "object" || value === null) return false;
@@ -82,7 +103,13 @@ const isConsultation = (value: unknown): value is ConsultationResponse => {
     (consultation.completed_at === null ||
       typeof consultation.completed_at === "string") &&
     (consultation.cancellation_reason === null ||
-      typeof consultation.cancellation_reason === "string")
+      typeof consultation.cancellation_reason === "string") &&
+    (consultation.sessions_count === undefined ||
+      (Number.isInteger(consultation.sessions_count) &&
+        consultation.sessions_count > 0)) &&
+    (consultation.completed_sessions_count === undefined ||
+      (Number.isInteger(consultation.completed_sessions_count) &&
+        consultation.completed_sessions_count >= 0))
   );
 };
 

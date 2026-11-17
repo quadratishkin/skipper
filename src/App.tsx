@@ -39,9 +39,14 @@ const RequestPage = lazy(() =>
     default: module.RequestPage,
   })),
 );
-const RequestListPage = lazy(() =>
-  import("./pages/RequestListPage/RequestListPage").then((module) => ({
-    default: module.RequestListPage,
+const RequestsPage = lazy(() =>
+  import("./pages/RequestsPage/RequestsPage").then((module) => ({
+    default: module.RequestsPage,
+  })),
+);
+const LegalDocumentPage = lazy(() =>
+  import("./pages/LegalDocumentPage/LegalDocumentPage").then((module) => ({
+    default: module.LegalDocumentPage,
   })),
 );
 const MessengerPage = lazy(() =>
@@ -106,6 +111,18 @@ export const App = () => {
               <Route path={ROUTES.catalog} element={<CatalogPage />} />
               <Route path={ROUTE_PATTERNS.mentor} element={<MentorPage />} />
               <Route path={ROUTES.auth} element={<AuthPage />} />
+              <Route
+                path={ROUTES.privacyPolicy}
+                element={<LegalDocumentPage documentKey="privacy" />}
+              />
+              <Route
+                path={ROUTES.userAgreement}
+                element={<LegalDocumentPage documentKey="terms" />}
+              />
+              <Route
+                path={ROUTES.dataDistributionConsent}
+                element={<LegalDocumentPage documentKey="distribution" />}
+              />
 
               {/* ============ ЗАЯВКИ НА КОНСУЛЬТАЦИЮ (Request) ============ */}
               <Route
@@ -125,7 +142,14 @@ export const App = () => {
                 }
               />
               <Route path={ROUTE_PATTERNS.request} element={<RequestPage />} />
-              <Route path={ROUTES.requestList} element={<RequestListPage />} />
+              <Route
+                path={ROUTES.requests}
+                element={
+                  <ProtectedRoute>
+                    <RequestsPage />
+                  </ProtectedRoute>
+                }
+              />
 
               {/* ============ МЕНТОР ============ */}
               <Route path={ROUTES.messenger} element={<MessengerPage />} />

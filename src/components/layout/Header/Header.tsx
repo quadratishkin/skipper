@@ -1,13 +1,31 @@
 import { useEffect, useRef, useState } from "react";
-import { RiCloseLine, RiUserLine } from "react-icons/ri";
+import type { IconType } from "react-icons";
+import {
+  RiCalendarCheckLine,
+  RiChat3Line,
+  RiCloseLine,
+  RiCompass3Line,
+  RiFileList3Line,
+  RiLogoutBoxRLine,
+  RiUserLine,
+} from "react-icons/ri";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import "./Header.scss";
 import { ROUTES } from "../../../constants/routes";
-import { NAV_ITEMS } from "../../../data/Pages";
+import { NAV_ITEMS, Pages } from "../../../data/Pages";
 import { useAuth } from "../../../hooks/useAuth";
 import { useDropdown } from "../../../hooks/useDropdown";
 import Logo from "../../../images/Logo.svg?react";
+
+const MOBILE_NAV_BREAKPOINT = "(max-width: 900px)";
+
+const NAV_ICONS: Partial<Record<Pages, IconType>> = {
+  [Pages.CATALOG]: RiCompass3Line,
+  [Pages.MESSENGER]: RiChat3Line,
+  [Pages.CONSULTATION_OFFERS]: RiCalendarCheckLine,
+  [Pages.REQUESTS]: RiFileList3Line,
+};
 
 export const Header = () => {
   const { pathname } = useLocation();
@@ -55,7 +73,7 @@ export const Header = () => {
       const currentScrollY = window.scrollY;
 
       // На десктопе и при открытом меню шапка всегда видна
-      if (isOpen || !window.matchMedia("(max-width: 768px)").matches) {
+      if (isOpen || !window.matchMedia(MOBILE_NAV_BREAKPOINT).matches) {
         setIsHeaderHidden(false);
         lastScrollY = currentScrollY;
         return;
@@ -160,20 +178,69 @@ export const Header = () => {
             </div>
 
             <ul className="nav-menu__links">
+              {isAuthenticated && (
+                <li className="nav-menu__item nav-menu__item--mobile-only">
+                  <Link
+                    className={`nav-menu__text${
+                      pathname === ROUTES.profile
+                        ? " nav-menu__text--active"
+                        : ""
+                    }`}
+                    to={ROUTES.profile}
+                    onClick={closeMenu}
+                  >
+                    <RiUserLine
+                      className="nav-menu__icon"
+                      size={20}
+                      aria-hidden="true"
+                    />
+                    Профиль
+                  </Link>
+                </li>
+              )}
+
               {NAV_ITEMS.map(({ page, to, label }) => {
-                const isActive = pathname === to;
+                const isActive =
+                  pathname === to ||
+                  (to === ROUTES.requests &&
+                    pathname.startsWith(`${ROUTES.requests}/`));
                 const className = `nav-menu__text${
                   isActive ? " nav-menu__text--active" : ""
                 }`;
+                const ItemIcon = NAV_ICONS[page];
 
                 return (
                   <li key={page} className="nav-menu__item">
                     <Link className={className} to={to} onClick={closeMenu}>
+                      {ItemIcon && (
+                        <ItemIcon
+                          className="nav-menu__icon"
+                          size={20}
+                          aria-hidden="true"
+                        />
+                      )}
                       {label}
                     </Link>
                   </li>
                 );
               })}
+
+              {isAuthenticated && (
+                <li className="nav-menu__item nav-menu__item--mobile-only">
+                  <button
+                    type="button"
+                    className="nav-menu__text nav-menu__text--logout"
+                    onClick={handleAuthClick}
+                  >
+                    <RiLogoutBoxRLine
+                      className="nav-menu__icon"
+                      size={20}
+                      aria-hidden="true"
+                    />
+                    Выйти
+                  </button>
+                </li>
+              )}
             </ul>
 
             {isLoading ? (
@@ -186,7 +253,10 @@ export const Header = () => {
                 Загрузка…
               </button>
             ) : isAuthenticated ? (
-              <div className="nav-menu__user" ref={userMenuRef}>
+              <div
+                className="nav-menu__user nav-menu__user--desktop"
+                ref={userMenuRef}
+              >
                 <button
                   type="button"
                   className="nav-menu__user-button"

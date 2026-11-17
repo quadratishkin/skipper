@@ -23,27 +23,18 @@ export const Footer = () => {
           </div>
 
           <nav className="footer__legal" aria-label="Правовые документы">
-            <a
-              href={DOCUMENTS.privacy.href}
-              className="footer__legal-link"
-              download={DOCUMENTS.privacy.downloadName}
-            >
+            <Link to={DOCUMENTS.privacy.route} className="footer__legal-link">
               Политика обработки персональных данных
-            </a>
-            <a
-              href={DOCUMENTS.terms.href}
-              className="footer__legal-link"
-              download={DOCUMENTS.terms.downloadName}
-            >
+            </Link>
+            <Link to={DOCUMENTS.terms.route} className="footer__legal-link">
               Пользовательское соглашение
-            </a>
-            <a
-              href={DOCUMENTS.distribution.href}
+            </Link>
+            <Link
+              to={DOCUMENTS.distribution.route}
               className="footer__legal-link"
-              download={DOCUMENTS.distribution.downloadName}
             >
               Согласие на распространение данных
-            </a>
+            </Link>
           </nav>
 
           <span className="footer__description">

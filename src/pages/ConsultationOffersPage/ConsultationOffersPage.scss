@@ -10,6 +10,9 @@
 
   &__title {
     margin: 0 0 8px;
+    font-size: clamp(30px, 4.2vw, 46px);
+    line-height: 1.1;
+    white-space: nowrap;
   }
 
   &__state {
@@ -257,6 +260,69 @@
     line-height: 1.6;
     color: $color-text-secondary;
     white-space: pre-line;
+  }
+
+  &__sessions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+    margin: 0 0 18px;
+    padding: 10px 12px;
+    background-color: $color-surface-muted;
+    border: 1px solid $border-bottom-header;
+    border-radius: 10px;
+  }
+
+  &__sessions-label {
+    font-size: 13px;
+    line-height: 18px;
+    color: $color-text-muted;
+  }
+
+  &__sessions-control {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  &__sessions-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-family: $font-family-base;
+    font-size: 18px;
+    line-height: 1;
+    color: $hero-accent;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+    border-radius: 7px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background-color: $color-accent-soft-bg;
+      border-color: $hero-accent;
+    }
+
+    &:disabled {
+      color: $color-disabled;
+      cursor: not-allowed;
+    }
+  }
+
+  &__sessions-value {
+    min-width: 52px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: $black;
+    text-align: center;
   }
 
   &__actions {

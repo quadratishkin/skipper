@@ -13,6 +13,10 @@ type ConsultationCardProps = {
   onConduct: (consultation: Consultation) => void;
   onConfirm: (consultation: Consultation) => void;
   onCancel: (consultation: Consultation) => void;
+  onSessionsChange: (
+    consultation: Consultation,
+    completedSessions: number,
+  ) => void;
 };
 
 export const ConsultationCard = ({
@@ -24,12 +28,23 @@ export const ConsultationCard = ({
   onConduct,
   onConfirm,
   onCancel,
+  onSessionsChange,
 }: ConsultationCardProps) => {
   const isMentorSide = consultation.offer.mentor_id === currentUserId;
+  const isMultiSession = consultation.sessions_count > 1;
+  const allSessionsCompleted =
+    !isMultiSession ||
+    consultation.completed_sessions_count >= consultation.sessions_count;
+  const canEditSessions =
+    isMentorSide &&
+    isMultiSession &&
+    consultation.status === "active" &&
+    !consultation.isAwaitingConfirmation;
   const canConduct =
     isMentorSide &&
     consultation.status === "active" &&
-    !consultation.isAwaitingConfirmation;
+    !consultation.isAwaitingConfirmation &&
+    allSessionsCompleted;
   const canConfirm =
     !isMentorSide &&
     consultation.status === "active" &&
@@ -56,6 +71,62 @@ export const ConsultationCard = ({
       <p className="consultation-offers__description">
         {consultation.offer.description}
       </p>
+
+      {isMultiSession && (
+        <div className="consultation-offers__sessions">
+          <span className="consultation-offers__sessions-label">
+            Проведено встреч
+          </span>
+
+          <div className="consultation-offers__sessions-control">
+            {canEditSessions && (
+              <button
+                type="button"
+                className="consultation-offers__sessions-button"
+                onClick={() =>
+                  onSessionsChange(
+                    consultation,
+                    Math.max(0, consultation.completed_sessions_count - 1),
+                  )
+                }
+                disabled={isBusy || consultation.completed_sessions_count === 0}
+                aria-label="Уменьшить количество проведённых встреч"
+              >
+                −
+              </button>
+            )}
+
+            <span className="consultation-offers__sessions-value">
+              {consultation.completed_sessions_count} из{" "}
+              {consultation.sessions_count}
+            </span>
+
+            {canEditSessions && (
+              <button
+                type="button"
+                className="consultation-offers__sessions-button"
+                onClick={() =>
+                  onSessionsChange(
+                    consultation,
+                    Math.min(
+                      consultation.sessions_count,
+                      consultation.completed_sessions_count + 1,
+                    ),
+                  )
+                }
+                disabled={
+                  isBusy ||
+                  consultation.completed_sessions_count >=
+                    consultation.sessions_count
+                }
+                aria-label="Увеличить количество проведённых встреч"
+              >
+                +
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <dl className="consultation-offers__meta">
         <div>
