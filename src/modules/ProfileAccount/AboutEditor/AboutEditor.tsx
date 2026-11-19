@@ -17,7 +17,6 @@ import {
   getUpdateProfileErrorMessage,
   getUserProfile,
   getUserProfileErrorMessage,
-  updateMyContacts,
   updateMyProfile,
   type ProfileContact,
   type PublicProfile,
@@ -79,7 +78,9 @@ const getFormState = (profile: PublicProfile): AboutFormState => ({
   about: profile.mentor_profile?.about ?? "",
   helpTopics: profile.mentor_profile?.help_topics ?? [],
   workExperiences: profile.mentor_profile?.work_experience ?? [],
-  contacts: getContactDrafts(profile.contacts),
+  contacts: getContactDrafts(
+    profile.mentor_profile?.contacts ?? profile.contacts,
+  ),
   acceptingNewClients: profile.mentor_profile?.accepting_new_clients ?? true,
 });
 
@@ -162,7 +163,9 @@ export const AboutEditor = () => {
         setAbout(data.mentor_profile?.about ?? "");
         setHelpTopics(data.mentor_profile?.help_topics ?? []);
         setWorkExperiences(data.mentor_profile?.work_experience ?? []);
-        setContacts(getContactDrafts(data.contacts));
+        setContacts(
+          getContactDrafts(data.mentor_profile?.contacts ?? data.contacts),
+        );
         setAcceptingNewClients(
           data.mentor_profile?.accepting_new_clients ?? true,
         );
@@ -219,6 +222,7 @@ export const AboutEditor = () => {
     setIsSaving(true);
 
     try {
+      const contactsPayload = toProfileContacts(contacts);
       const updatedProfile = await updateMyProfile({
         mentor_profile: {
           headline: headline.trim(),
@@ -235,14 +239,18 @@ export const AboutEditor = () => {
             ),
           accepting_new_clients: acceptingNewClients,
           help_topics: helpTopics,
+          contacts: contactsPayload,
         },
       });
-      const updatedContacts = await updateMyContacts(
-        toProfileContacts(contacts),
-      );
       const profileWithContacts: PublicProfile = {
         ...updatedProfile,
-        contacts: updatedContacts,
+        mentor_profile: updatedProfile.mentor_profile
+          ? {
+              ...updatedProfile.mentor_profile,
+              contacts:
+                updatedProfile.mentor_profile.contacts ?? contactsPayload,
+            }
+          : null,
       };
 
       setProfile(profileWithContacts);
@@ -252,7 +260,12 @@ export const AboutEditor = () => {
       setWorkExperiences(
         profileWithContacts.mentor_profile?.work_experience ?? [],
       );
-      setContacts(getContactDrafts(profileWithContacts.contacts));
+      setContacts(
+        getContactDrafts(
+          profileWithContacts.mentor_profile?.contacts ??
+            profileWithContacts.contacts,
+        ),
+      );
       setAcceptingNewClients(
         profileWithContacts.mentor_profile?.accepting_new_clients ?? true,
       );

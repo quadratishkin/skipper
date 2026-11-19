@@ -50,17 +50,17 @@ export const getMentorPublicProfile = (mentor: Mentor): PublicProfile => {
     avatar_url: mentor.avatar ?? null,
     is_online: seed % 4 !== 0,
     last_seen_at: `2026-10-${lastSeenDay}T12:30:00Z`,
-    contacts: [
-      { telegram: `https://t.me/mentor_${seed}` },
-      { github: `https://github.com/mentor-${seed}` },
-      { linkedin: `https://www.linkedin.com/in/mentor-${seed}` },
-      { youtube: `https://www.youtube.com/@mentor-${seed}` },
-    ],
     mentor_profile: {
       headline: primaryRole,
       about,
       skills: toSkills(mentor.skills),
       help_topics: HELP_TOPICS,
+      contacts: [
+        { telegram: `https://t.me/mentor_${seed}` },
+        { github: `https://github.com/mentor-${seed}` },
+        { linkedin: `https://www.linkedin.com/in/mentor-${seed}` },
+        { youtube: `https://www.youtube.com/@mentor-${seed}` },
+      ],
       industries: toReferences(mentor.industries),
       work_experience: [
         {

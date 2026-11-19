@@ -566,7 +566,7 @@ export const ProfileOverview = ({
         </section>
       )}
 
-      <ProfileContacts contacts={profile.contacts} />
+      <ProfileContacts contacts={mentorProfile?.contacts ?? profile.contacts} />
 
       {shouldShowReviews && (
         <section

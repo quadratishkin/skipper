@@ -70,7 +70,10 @@ export const ProfilePage = () => {
     id: user?.id ?? 0,
     name: user?.name ?? "",
     last_name: user?.last_name ?? "",
-    contacts: ownPublicProfile?.contacts ?? null,
+    contacts:
+      ownPublicProfile?.mentor_profile?.contacts ??
+      ownPublicProfile?.contacts ??
+      null,
     avatar_url: user?.avatar_url ?? ownPublicProfile?.avatar_url ?? null,
     is_online: ownPublicProfile?.is_online,
     last_seen_at: ownPublicProfile?.last_seen_at,

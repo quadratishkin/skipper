@@ -25,16 +25,6 @@ export const PROFILE_PUBLIC_MOCK: PublicProfile = {
   avatar_url: null,
   is_online: true,
   last_seen_at: "2026-10-15T12:30:00Z",
-  contacts: [
-    { vk: "https://vk.com/ivan" },
-    { telegram: "@ivan" },
-    { max: "https://max.ru/ivan" },
-    { github: "https://github.com/ivan" },
-    { gitlab: "https://gitlab.com/ivan" },
-    { habr_career: "https://career.habr.com/ivan" },
-    { linkedin: "https://www.linkedin.com/in/ivan" },
-    { youtube: "https://www.youtube.com/@ivan" },
-  ],
   mentor_profile: {
     headline: "Senior Product Analyst",
     about:
@@ -51,6 +41,16 @@ export const PROFILE_PUBLIC_MOCK: PublicProfile = {
       "Переход в аналитику",
       "Подготовка к собеседованию",
       "Построение дашбордов",
+    ],
+    contacts: [
+      { vk: "https://vk.com/ivan" },
+      { telegram: "https://t.me/ivan" },
+      { max: "https://max.ru/ivan" },
+      { github: "https://github.com/ivan" },
+      { gitlab: "https://gitlab.com/ivan" },
+      { habr_career: "https://career.habr.com/ivan" },
+      { linkedin: "https://www.linkedin.com/in/ivan" },
+      { youtube: "https://www.youtube.com/@ivan" },
     ],
     industries: [
       { id: 1, name: "Продуктовая аналитика" },
