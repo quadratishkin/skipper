@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ACCOUNT_TABS } from "./consts";
 import { ProfilePersonalForm } from "./ProfilePersonalForm";
 import type { AccountTab } from "./types";
+import { SubTabsMenu } from "../../components/navigation/SubTabsMenu/SubTabsMenu";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { useAuth } from "../../hooks/useAuth";
 import {
@@ -32,26 +33,12 @@ export const ProfileAccountTab = () => {
         </TitleElem>
       </div>
 
-      <nav className="profile-account__nav" aria-label="Разделы аккаунта">
-        {visibleAccountTabs.map(({ id, label, icon: Icon }) => {
-          const isActive = displayedAccountTab === id;
-
-          return (
-            <button
-              key={id}
-              type="button"
-              className={`profile-account__tab${
-                isActive ? " profile-account__tab--active" : ""
-              }`}
-              onClick={() => setActiveAccountTab(id)}
-              aria-current={isActive ? "page" : undefined}
-            >
-              <Icon size={18} aria-hidden="true" />
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      <SubTabsMenu
+        ariaLabel="Разделы аккаунта"
+        items={visibleAccountTabs}
+        activeId={displayedAccountTab}
+        onSelect={setActiveAccountTab}
+      />
 
       <div className="profile-account__content">
         {displayedAccountTab === "personal" && (

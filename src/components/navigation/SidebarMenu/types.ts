@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { IconType } from "react-icons";
 
 export type SidebarMenuItem<T extends string> = {
@@ -13,4 +14,5 @@ export type SidebarMenuProps<T extends string> = {
   items: readonly SidebarMenuItem<T>[];
   activeId: T;
   onSelect: (id: T) => void;
+  footer?: ReactNode;
 };

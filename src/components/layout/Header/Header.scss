@@ -271,18 +271,6 @@
     }
   }
 
-  &__user {
-    position: relative;
-    flex-shrink: 0;
-    justify-self: end;
-
-    &--desktop {
-      @include vp-900 {
-        display: none;
-      }
-    }
-  }
-
   &__user-button {
     display: flex;
     align-items: center;
@@ -305,6 +293,12 @@
       outline: 2px solid $hero-accent;
       outline-offset: 2px;
     }
+
+    &--desktop {
+      @include vp-900 {
+        display: none;
+      }
+    }
   }
 
   &__user-avatar {
@@ -325,40 +319,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-
-  &__user-menu {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    z-index: 30;
-    min-width: 190px;
-    padding: 6px;
-    background-color: $white;
-    border: 1px solid $border-bottom-header;
-    border-radius: 12px;
-    box-shadow: 0 12px 32px rgba(15, 23, 41, 0.16);
-  }
-
-  &__user-menu-item {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    padding: 9px 12px;
-    font-family: $font-family-base;
-    font-size: 14px;
-    line-height: 20px;
-    color: $header-text;
-    text-align: left;
-    text-decoration: none;
-    background: none;
-    border: 0;
-    border-radius: 8px;
-    cursor: pointer;
-
-    &:hover {
-      background-color: $header-bc-hover;
-    }
   }
 
   &__button {
@@ -424,29 +384,5 @@
   @include vp-900 {
     gap: 30px;
     grid-template-columns: 1fr auto; // Две колонки: Логотип и Бургер
-
-    &__user {
-      width: 100%;
-    }
-
-    &__user-button {
-      width: auto;
-      max-width: none;
-      padding: 6px;
-      justify-content: flex-start;
-    }
-
-    &__user-avatar {
-      width: 42px;
-      height: 42px;
-    }
-
-    &__user-menu {
-      position: static;
-      width: 100%;
-      min-width: 0;
-      margin-top: 6px;
-      box-shadow: none;
-    }
   }
 }

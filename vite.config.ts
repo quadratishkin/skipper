@@ -15,6 +15,7 @@ export default defineConfig({
         target: "https://dev.tskipper.ru",
         changeOrigin: true,
         secure: false,
+        ws: true,
       },
     },
   },

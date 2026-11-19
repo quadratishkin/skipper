@@ -8,7 +8,7 @@
  * В production — VITE_USE_MOCKS из .env.production:
  * false по умолчанию, true включает моки вручную.
  */
-const USE_MOCKS_IN_DEV = false;
+const USE_MOCKS_IN_DEV = true;
 
 export const USE_MOCKS = import.meta.env.DEV
   ? USE_MOCKS_IN_DEV

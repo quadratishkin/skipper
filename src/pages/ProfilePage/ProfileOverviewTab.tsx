@@ -1,8 +1,10 @@
 import type { PublicProfile } from "../../api/profile";
 import { ProfileOverview } from "../../modules/ProfileOverview";
+import type { ProfileReview } from "../../types/review";
 
 type ProfileOverviewTabProps = {
   profile: PublicProfile;
+  reviews?: ProfileReview[];
   displayName: string;
   avatarSrc: string | null;
   onAvatarChange: () => void;
@@ -12,6 +14,7 @@ type ProfileOverviewTabProps = {
 
 export const ProfileOverviewTab = ({
   profile,
+  reviews = [],
   displayName,
   avatarSrc,
   onAvatarChange,
@@ -20,6 +23,7 @@ export const ProfileOverviewTab = ({
 }: ProfileOverviewTabProps) => (
   <ProfileOverview
     profile={profile}
+    reviews={reviews}
     displayName={displayName}
     avatarSrc={avatarSrc}
     onAvatarChange={onAvatarChange}

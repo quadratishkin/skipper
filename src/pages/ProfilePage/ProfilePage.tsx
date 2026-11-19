@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { RiLogoutBoxRLine } from "react-icons/ri";
 import { useLocation, useNavigate } from "react-router";
 
 import { PROFILE_TABS } from "./consts";
@@ -16,7 +17,7 @@ import { UserRole } from "../../types/user";
 import "./ProfilePage.scss";
 
 export const ProfilePage = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const initialTab = (location.state as ProfileLocationState | null)
@@ -69,6 +70,7 @@ export const ProfilePage = () => {
     id: user?.id ?? 0,
     name: user?.name ?? "",
     last_name: user?.last_name ?? "",
+    contacts: ownPublicProfile?.contacts ?? null,
     avatar_url: user?.avatar_url ?? ownPublicProfile?.avatar_url ?? null,
     is_online: ownPublicProfile?.is_online,
     last_seen_at: ownPublicProfile?.last_seen_at,
@@ -88,6 +90,16 @@ export const ProfilePage = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch {
+      // AuthProvider уже очищает пользователя, даже если запрос logout упал
+    } finally {
+      navigate(ROUTES.home);
+    }
+  };
+
   return (
     <div className="profile">
       <div className="container">
@@ -98,12 +110,23 @@ export const ProfilePage = () => {
             items={PROFILE_TABS}
             activeId={activeTab}
             onSelect={handleTabChange}
+            footer={
+              <button
+                type="button"
+                className="sidebar-menu__item sidebar-menu__item--danger"
+                onClick={() => void handleLogout()}
+              >
+                <RiLogoutBoxRLine size={18} aria-hidden="true" />
+                <span>Выйти</span>
+              </button>
+            }
           />
 
           <div className="profile__main">
             {activeTab === "overview" && (
               <ProfileOverviewTab
                 profile={publicProfile}
+                reviews={mentorProfile?.reviews ?? []}
                 displayName={displayName}
                 avatarSrc={avatarPreview}
                 onAvatarChange={() => fileInputRef.current?.click()}

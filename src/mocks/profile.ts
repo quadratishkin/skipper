@@ -1,8 +1,13 @@
 import { PROFILE_PUBLIC_MOCK } from "./profileData";
-import type { PublicProfile, UpdateMentorProfilePayload } from "../api/profile";
+import type {
+  ProfileContact,
+  PublicProfile,
+  UpdateMentorProfilePayload,
+} from "../api/profile";
 
 let profile: PublicProfile = {
   ...PROFILE_PUBLIC_MOCK,
+  contacts: PROFILE_PUBLIC_MOCK.contacts?.map((contact) => ({ ...contact })),
   mentor_profile: PROFILE_PUBLIC_MOCK.mentor_profile
     ? { ...PROFILE_PUBLIC_MOCK.mentor_profile }
     : null,
@@ -10,6 +15,7 @@ let profile: PublicProfile = {
 
 const cloneProfile = (): PublicProfile => ({
   ...profile,
+  contacts: profile.contacts?.map((contact) => ({ ...contact })) ?? null,
   mentor_profile: profile.mentor_profile ? { ...profile.mentor_profile } : null,
 });
 
@@ -55,6 +61,17 @@ export const updateMockPublicProfile = (
       ...profile.mentor_profile,
       ...payload.mentor_profile,
     },
+  };
+
+  return cloneProfile();
+};
+
+export const updateMockContacts = (
+  contacts: ProfileContact[],
+): PublicProfile => {
+  profile = {
+    ...profile,
+    contacts: contacts.map((contact) => ({ ...contact })),
   };
 
   return cloneProfile();

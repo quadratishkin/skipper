@@ -6,6 +6,7 @@ import { parseJsonResponse } from "./parseJsonResponse";
 import { USE_MOCKS } from "../mocks/config";
 import {
   getMockPublicProfile,
+  updateMockContacts,
   updateMockPublicProfile,
 } from "../mocks/profile";
 import type { ProfileReview } from "../types/review";
@@ -55,7 +56,6 @@ export type PublicMentorProfile = {
   help_topics?: string[] | null;
   industries?: PublicProfileReference[] | null;
   work_experience?: PublicProfileWorkExperience[] | null;
-  contacts?: ProfileContact[] | null;
   accepting_new_clients?: boolean;
   stats?: PublicProfileStats | null;
   services?: PublicProfileService[] | null;
@@ -66,6 +66,7 @@ export type PublicProfile = {
   id: number;
   name: string;
   last_name: string;
+  contacts?: ProfileContact[] | null;
   avatar_url?: string | null;
   is_online?: boolean | null;
   last_seen_at?: string | null;
@@ -77,10 +78,13 @@ export type UpdateMentorProfilePayload = {
     headline?: string;
     about?: string;
     work_experience?: PublicProfileWorkExperience[];
-    contacts?: ProfileContact[];
     accepting_new_clients?: boolean;
     help_topics?: string[];
   };
+};
+
+export type UpdateMyContactsPayload = {
+  contacts: ProfileContact[];
 };
 
 const isPublicProfile = (value: unknown): value is PublicProfile => {
@@ -119,6 +123,43 @@ export const updateMyProfile = async (
   });
 
   return parseJsonResponse(response, isPublicProfile);
+};
+
+const isProfileContacts = (value: unknown): value is ProfileContact[] =>
+  Array.isArray(value) &&
+  value.every(
+    (contact) =>
+      typeof contact === "object" &&
+      contact !== null &&
+      Object.values(contact).every((item) => typeof item === "string"),
+  );
+
+type MyContactsResponse = {
+  contacts: ProfileContact[];
+};
+
+const isMyContactsResponse = (value: unknown): value is MyContactsResponse => {
+  if (typeof value !== "object" || value === null) return false;
+
+  return isProfileContacts((value as { contacts?: unknown }).contacts);
+};
+
+export const updateMyContacts = async (
+  contacts: ProfileContact[],
+): Promise<ProfileContact[]> => {
+  if (USE_MOCKS) return updateMockContacts(contacts).contacts ?? [];
+
+  const response = await authFetch("/user/me", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contacts,
+    } satisfies UpdateMyContactsPayload),
+  });
+
+  const data = await parseJsonResponse(response, isMyContactsResponse);
+
+  return data.contacts;
 };
 
 export const getUserProfileErrorMessage = (error: unknown): string => {

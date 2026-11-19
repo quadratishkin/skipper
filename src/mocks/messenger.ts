@@ -6,6 +6,8 @@ const PINNED_GO_TEXT =
 export const MESSENGER_CHATS: MessengerChat[] = [
   {
     id: "chat-1",
+    serverChatId: 101,
+    peerId: 2,
     name: "Анна Смирнова",
     lastMessage: "Спасибо, договорились на пятницу.",
     pinnedMessage: "chat-1-message-7",
@@ -15,6 +17,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 2,
         recipientId: 1,
         text: "Здравствуйте! Хочу разобраться с подготовкой к собеседованию на позицию продуктового аналитика.",
+        type: "text",
         time: "10:12",
       },
       {
@@ -22,6 +25,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 1,
         recipientId: 2,
         text: "Привет! Да, помогу со структурой ответов и разберём ваши кейсы. Расскажите, на каком этапе сейчас находитесь?",
+        type: "text",
         time: "10:18",
       },
       {
@@ -29,6 +33,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 2,
         recipientId: 1,
         text: "Прошла первый этап, дальше будет кейс с метриками и продуктовым мышлением.",
+        type: "text",
         time: "10:21",
       },
       {
@@ -36,6 +41,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 1,
         recipientId: 2,
         text: "Отлично. Предлагаю созвон на 45 минут: разберём типовые кейсы и составим план подготовки.",
+        type: "text",
         time: "10:24",
       },
       {
@@ -43,6 +49,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 2,
         recipientId: 1,
         text: "Давайте. Ещё хочу разобрать, как отвечать на вопросы про приоритизацию.",
+        type: "text",
         time: "10:26",
       },
       {
@@ -50,6 +57,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 1,
         recipientId: 2,
         text: "Добавим это в план. Пришлите, пожалуйста, описание вакансии, чтобы я подобрал примеры под неё.",
+        type: "text",
         time: "10:28",
       },
       {
@@ -57,6 +65,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 1,
         recipientId: 2,
         text: PINNED_GO_TEXT,
+        type: "text",
         time: "10:32",
       },
       {
@@ -64,6 +73,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 2,
         recipientId: 1,
         text: "Спасибо, посмотрю описание и вернусь с вопросами.",
+        type: "text",
         time: "10:35",
       },
       {
@@ -71,6 +81,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 1,
         recipientId: 2,
         text: "Договорились. Тогда встречаемся в пятницу и разбираем план подготовки.",
+        type: "text",
         time: "10:38",
       },
       {
@@ -78,12 +89,15 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 2,
         recipientId: 1,
         text: "Спасибо, договорились на пятницу.",
+        type: "text",
         time: "10:40",
       },
     ],
   },
   {
     id: "chat-2",
+    serverChatId: 102,
+    peerId: 3,
     name: "Михаил Орлов",
     lastMessage: "Можно перенести консультацию на час позже?",
     pinnedMessage: "chat-2-message-3",
@@ -93,6 +107,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 3,
         recipientId: 1,
         text: "Добрый день! Подскажите, разбираете ли вы задачи по конкурентности в Go?",
+        type: "text",
         time: "Вчера",
       },
       {
@@ -100,6 +115,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 1,
         recipientId: 3,
         text: "Да, можем разобрать горутины, каналы и контекст на практических примерах.",
+        type: "text",
         time: "Вчера",
       },
       {
@@ -107,12 +123,15 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 3,
         recipientId: 1,
         text: "Можно перенести консультацию на час позже?",
+        type: "text",
         time: "09:40",
       },
     ],
   },
   {
     id: "chat-3",
+    serverChatId: 103,
+    peerId: 4,
     name: "Екатерина Волкова",
     lastMessage: "Посмотрела ваш профиль, всё подходит!",
     messages: [
@@ -121,6 +140,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
         senderId: 4,
         recipientId: 1,
         text: "Посмотрела ваш профиль, всё подходит!",
+        type: "text",
         time: "Пн",
       },
     ],

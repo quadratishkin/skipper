@@ -15,7 +15,6 @@ import "./Header.scss";
 import { ROUTES } from "../../../constants/routes";
 import { NAV_ITEMS, Pages } from "../../../data/Pages";
 import { useAuth } from "../../../hooks/useAuth";
-import { useDropdown } from "../../../hooks/useDropdown";
 import Logo from "../../../images/Logo.svg?react";
 
 const MOBILE_NAV_BREAKPOINT = "(max-width: 900px)";
@@ -34,12 +33,6 @@ export const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
-  const {
-    isOpen: isUserMenuOpen,
-    toggle: toggleUserMenu,
-    close: closeUserMenu,
-    rootRef: userMenuRef,
-  } = useDropdown();
 
   useEffect(() => {
     const header = headerRef.current;
@@ -103,12 +96,10 @@ export const Header = () => {
   const toggleMenu = () => setIsOpen((prev) => !prev);
   const closeMenu = () => {
     setIsOpen(false);
-    closeUserMenu();
   };
 
   const handleAuthClick = async () => {
     closeMenu();
-    closeUserMenu();
     if (isLoading) return;
 
     if (isAuthenticated) {
@@ -253,52 +244,24 @@ export const Header = () => {
                 Загрузка…
               </button>
             ) : isAuthenticated ? (
-              <div
-                className="nav-menu__user nav-menu__user--desktop"
-                ref={userMenuRef}
+              <Link
+                to={ROUTES.profile}
+                className="nav-menu__user-button nav-menu__user-button--desktop"
+                aria-label="Перейти в профиль"
+                onClick={closeMenu}
               >
-                <button
-                  type="button"
-                  className="nav-menu__user-button"
-                  onClick={toggleUserMenu}
-                  aria-label={`Меню пользователя${user?.name ? `: ${user.name}` : ""}`}
-                  aria-haspopup="menu"
-                  aria-expanded={isUserMenuOpen}
-                >
-                  <span className="nav-menu__user-avatar" aria-hidden="true">
-                    {user?.avatar_url ? (
-                      <img
-                        className="nav-menu__user-avatar-image"
-                        src={user.avatar_url}
-                        alt=""
-                      />
-                    ) : (
-                      <RiUserLine size={22} aria-hidden="true" />
-                    )}
-                  </span>
-                </button>
-
-                {isUserMenuOpen && (
-                  <div className="nav-menu__user-menu" role="menu">
-                    <Link
-                      to={ROUTES.profile}
-                      className="nav-menu__user-menu-item"
-                      role="menuitem"
-                      onClick={closeMenu}
-                    >
-                      Профиль
-                    </Link>
-                    <button
-                      type="button"
-                      className="nav-menu__user-menu-item"
-                      role="menuitem"
-                      onClick={handleAuthClick}
-                    >
-                      Выйти
-                    </button>
-                  </div>
-                )}
-              </div>
+                <span className="nav-menu__user-avatar" aria-hidden="true">
+                  {user?.avatar_url ? (
+                    <img
+                      className="nav-menu__user-avatar-image"
+                      src={user.avatar_url}
+                      alt=""
+                    />
+                  ) : (
+                    <RiUserLine size={22} aria-hidden="true" />
+                  )}
+                </span>
+              </Link>
             ) : (
               <button
                 type="button"

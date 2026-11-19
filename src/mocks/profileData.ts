@@ -3,6 +3,7 @@ import {
   createCareerConsultationService,
   createResumeReviewService,
 } from "./profileServices";
+import { PROFILE_REVIEWS } from "./reviews";
 import type { PublicProfile } from "../api/profile";
 
 export type ProfileMentorRequestStatus =
@@ -24,6 +25,16 @@ export const PROFILE_PUBLIC_MOCK: PublicProfile = {
   avatar_url: null,
   is_online: true,
   last_seen_at: "2026-10-15T12:30:00Z",
+  contacts: [
+    { vk: "https://vk.com/ivan" },
+    { telegram: "@ivan" },
+    { max: "https://max.ru/ivan" },
+    { github: "https://github.com/ivan" },
+    { gitlab: "https://gitlab.com/ivan" },
+    { habr_career: "https://career.habr.com/ivan" },
+    { linkedin: "https://www.linkedin.com/in/ivan" },
+    { youtube: "https://www.youtube.com/@ivan" },
+  ],
   mentor_profile: {
     headline: "Senior Product Analyst",
     about:
@@ -40,16 +51,6 @@ export const PROFILE_PUBLIC_MOCK: PublicProfile = {
       "Переход в аналитику",
       "Подготовка к собеседованию",
       "Построение дашбордов",
-    ],
-    contacts: [
-      { vk: "https://vk.com/ivan" },
-      { telegram: "@ivan" },
-      { max: "https://max.ru/ivan" },
-      { github: "https://github.com/ivan" },
-      { gitlab: "https://gitlab.com/ivan" },
-      { habr_career: "https://career.habr.com/ivan" },
-      { linkedin: "https://www.linkedin.com/in/ivan" },
-      { youtube: "https://www.youtube.com/@ivan" },
     ],
     industries: [
       { id: 1, name: "Продуктовая аналитика" },
@@ -80,6 +81,10 @@ export const PROFILE_PUBLIC_MOCK: PublicProfile = {
       reviews_count: 6,
       rating_average: 4.9,
     },
+    reviews: PROFILE_REVIEWS.map((review) => ({
+      ...review,
+      mentor_id: 42,
+    })),
     services: [
       createCareerConsultationService(17, "Аналитика данных"),
       createResumeReviewService(18),

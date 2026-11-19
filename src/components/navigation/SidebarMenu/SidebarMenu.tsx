@@ -8,6 +8,7 @@ export function SidebarMenu<T extends string>({
   items,
   activeId,
   onSelect,
+  footer,
 }: SidebarMenuProps<T>) {
   return (
     <aside className="sidebar-menu" aria-label={ariaLabel}>
@@ -35,6 +36,8 @@ export function SidebarMenu<T extends string>({
           );
         })}
       </nav>
+
+      {footer && <div className="sidebar-menu__footer">{footer}</div>}
     </aside>
   );
 }

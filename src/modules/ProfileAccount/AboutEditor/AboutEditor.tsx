@@ -17,6 +17,7 @@ import {
   getUpdateProfileErrorMessage,
   getUserProfile,
   getUserProfileErrorMessage,
+  updateMyContacts,
   updateMyProfile,
   type ProfileContact,
   type PublicProfile,
@@ -31,7 +32,10 @@ import { Loader } from "../../../components/ui/Loader/Loader";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
 import { useAuth } from "../../../hooks/useAuth";
-import { getProfileContactPlatform } from "../../ProfileContacts";
+import {
+  getProfileContactLink,
+  getProfileContactPlatform,
+} from "../../ProfileContacts";
 import { ContactsEditor } from "../ContactsEditor/ContactsEditor";
 import { HelpTopicsEditor } from "../HelpTopicsEditor/HelpTopicsEditor";
 import { WorkExperienceEditor } from "../WorkExperienceEditor/WorkExperienceEditor";
@@ -53,17 +57,29 @@ const getContactDrafts = (
 
 const toProfileContacts = (drafts: ContactDraft[]): ProfileContact[] =>
   drafts
-    .filter(({ key, value }) => key.trim() && value.trim())
-    .map(({ key, value }) => ({
-      [key.trim()]: value.trim(),
-    }));
+    .map(({ key, value }) => {
+      const normalizedKey = key.trim();
+      const normalizedValue = value.trim();
+
+      if (!normalizedKey || !normalizedValue) return null;
+
+      const contactLink = getProfileContactLink(normalizedKey, normalizedValue);
+      const href =
+        contactLink?.href ??
+        (/^https?:\/\//i.test(normalizedValue)
+          ? normalizedValue
+          : `https://${normalizedValue}`);
+
+      return { [normalizedKey]: href };
+    })
+    .filter((contact): contact is ProfileContact => contact !== null);
 
 const getFormState = (profile: PublicProfile): AboutFormState => ({
   headline: profile.mentor_profile?.headline ?? "",
   about: profile.mentor_profile?.about ?? "",
   helpTopics: profile.mentor_profile?.help_topics ?? [],
   workExperiences: profile.mentor_profile?.work_experience ?? [],
-  contacts: getContactDrafts(profile.mentor_profile?.contacts),
+  contacts: getContactDrafts(profile.contacts),
   acceptingNewClients: profile.mentor_profile?.accepting_new_clients ?? true,
 });
 
@@ -146,7 +162,7 @@ export const AboutEditor = () => {
         setAbout(data.mentor_profile?.about ?? "");
         setHelpTopics(data.mentor_profile?.help_topics ?? []);
         setWorkExperiences(data.mentor_profile?.work_experience ?? []);
-        setContacts(getContactDrafts(data.mentor_profile?.contacts));
+        setContacts(getContactDrafts(data.contacts));
         setAcceptingNewClients(
           data.mentor_profile?.accepting_new_clients ?? true,
         );
@@ -219,21 +235,29 @@ export const AboutEditor = () => {
             ),
           accepting_new_clients: acceptingNewClients,
           help_topics: helpTopics,
-          contacts: toProfileContacts(contacts),
         },
       });
+      const updatedContacts = await updateMyContacts(
+        toProfileContacts(contacts),
+      );
+      const profileWithContacts: PublicProfile = {
+        ...updatedProfile,
+        contacts: updatedContacts,
+      };
 
-      setProfile(updatedProfile);
-      setHeadline(updatedProfile.mentor_profile?.headline ?? "");
-      setAbout(updatedProfile.mentor_profile?.about ?? "");
-      setHelpTopics(updatedProfile.mentor_profile?.help_topics ?? []);
-      setWorkExperiences(updatedProfile.mentor_profile?.work_experience ?? []);
-      setContacts(getContactDrafts(updatedProfile.mentor_profile?.contacts));
+      setProfile(profileWithContacts);
+      setHeadline(profileWithContacts.mentor_profile?.headline ?? "");
+      setAbout(profileWithContacts.mentor_profile?.about ?? "");
+      setHelpTopics(profileWithContacts.mentor_profile?.help_topics ?? []);
+      setWorkExperiences(
+        profileWithContacts.mentor_profile?.work_experience ?? [],
+      );
+      setContacts(getContactDrafts(profileWithContacts.contacts));
       setAcceptingNewClients(
-        updatedProfile.mentor_profile?.accepting_new_clients ?? true,
+        profileWithContacts.mentor_profile?.accepting_new_clients ?? true,
       );
       setFormErrors({});
-      setSavedState(getFormState(updatedProfile));
+      setSavedState(getFormState(profileWithContacts));
       toast.success("Профиль сохранён");
     } catch (error) {
       setSaveError(getUpdateProfileErrorMessage(error));

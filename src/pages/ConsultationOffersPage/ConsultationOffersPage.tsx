@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { RiCalendarLine, RiFileList3Line } from "react-icons/ri";
+import {
+  RiCalendarLine,
+  RiFileList3Line,
+  RiInboxArchiveLine,
+  RiSendPlaneLine,
+  RiUserReceived2Line,
+  RiUserStarLine,
+} from "react-icons/ri";
 import { toast } from "sonner";
 
 import "./ConsultationOffersPage.scss";
@@ -24,6 +31,8 @@ import {
 import { getUserProfile, type PublicProfile } from "../../api/profile";
 import { SidebarMenu } from "../../components/navigation/SidebarMenu/SidebarMenu";
 import type { SidebarMenuItem } from "../../components/navigation/SidebarMenu/types";
+import { SubTabsMenu } from "../../components/navigation/SubTabsMenu/SubTabsMenu";
+import type { SubTabsMenuItem } from "../../components/navigation/SubTabsMenu/types";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { useAuth } from "../../hooks/useAuth";
@@ -31,6 +40,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { UserRole } from "../../types/user";
 
 type OfferTab = "sent" | "received";
+type ConsultationTab = "provided" | "received";
 type PageSection = "offers" | "consultations";
 type OfferStatusFilter = "all" | ConsultationOfferStatus;
 type ConsultationStatusFilter = "all" | ConsultationStatus;
@@ -58,6 +68,8 @@ export const ConsultationOffersPage = () => {
   const [activeTab, setActiveTab] = useState<OfferTab>(() =>
     isMentor ? "sent" : "received",
   );
+  const [activeConsultationTab, setActiveConsultationTab] =
+    useState<ConsultationTab>(() => (isMentor ? "provided" : "received"));
   const [activeSection, setActiveSection] =
     useState<PageSection>("consultations");
   const [offerStatusFilter, setOfferStatusFilter] =
@@ -156,21 +168,61 @@ export const ConsultationOffersPage = () => {
 
   const sentOffers = offers.filter((offer) => offer.mentor_id === user?.id);
   const receivedOffers = offers.filter((offer) => offer.mentee_id === user?.id);
+  const directionItems: SubTabsMenuItem<OfferTab>[] = [
+    {
+      id: "sent",
+      label: "Исходящие",
+      icon: RiSendPlaneLine,
+      count: sentOffers.length,
+    },
+    {
+      id: "received",
+      label: "Входящие",
+      icon: RiInboxArchiveLine,
+      count: receivedOffers.length,
+    },
+  ];
   const directionOffers =
     isMentor && activeTab === "sent" ? sentOffers : receivedOffers;
   const visibleOffers =
     offerStatusFilter === "all"
       ? directionOffers
       : directionOffers.filter((offer) => offer.status === offerStatusFilter);
-  const ownConsultations = consultations.filter(
-    (consultation) =>
-      consultation.offer.mentor_id === user?.id ||
-      consultation.offer.mentee_id === user?.id,
+  const providedConsultations = consultations.filter(
+    (consultation) => consultation.offer.mentor_id === user?.id,
   );
+  const receivedConsultations = consultations.filter(
+    (consultation) => consultation.offer.mentee_id === user?.id,
+  );
+  const consultationDirectionItems: SubTabsMenuItem<ConsultationTab>[] = [
+    ...(isMentor
+      ? [
+          {
+            id: "provided" as const,
+            label: "Я оказываю",
+            icon: RiUserStarLine,
+            count: providedConsultations.length,
+          },
+        ]
+      : []),
+    {
+      id: "received",
+      label: "Мне оказывают",
+      icon: RiUserReceived2Line,
+      count: receivedConsultations.length,
+    },
+  ];
+  const effectiveConsultationTab = isMentor
+    ? activeConsultationTab
+    : "received";
+  const directionConsultations =
+    effectiveConsultationTab === "provided"
+      ? providedConsultations
+      : receivedConsultations;
   const visibleConsultations =
     consultationStatusFilter === "all"
-      ? ownConsultations
-      : ownConsultations.filter(
+      ? directionConsultations
+      : directionConsultations.filter(
           (consultation) => consultation.status === consultationStatusFilter,
         );
 
@@ -317,46 +369,23 @@ export const ConsultationOffersPage = () => {
               </div>
 
               {activeSection === "offers" && isMentor && (
-                <div
-                  className="consultation-offers__tabs"
-                  role="tablist"
-                  aria-label="Направление предложений"
-                >
-                  <button
-                    type="button"
-                    className={`consultation-offers__tab${
-                      activeTab === "sent"
-                        ? " consultation-offers__tab--active"
-                        : ""
-                    }`}
-                    role="tab"
-                    aria-selected={activeTab === "sent"}
-                    onClick={() => setActiveTab("sent")}
-                  >
-                    Исходящие
-                    <span className="consultation-offers__tab-count">
-                      {sentOffers.length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className={`consultation-offers__tab${
-                      activeTab === "received"
-                        ? " consultation-offers__tab--active"
-                        : ""
-                    }`}
-                    role="tab"
-                    aria-selected={activeTab === "received"}
-                    onClick={() => setActiveTab("received")}
-                  >
-                    Входящие
-                    <span className="consultation-offers__tab-count">
-                      {receivedOffers.length}
-                    </span>
-                  </button>
-                </div>
+                <SubTabsMenu
+                  ariaLabel="Направление предложений"
+                  items={directionItems}
+                  activeId={activeTab}
+                  onSelect={setActiveTab}
+                />
               )}
+
+              {activeSection === "consultations" &&
+                consultationDirectionItems.length > 1 && (
+                  <SubTabsMenu
+                    ariaLabel="Направление консультаций"
+                    items={consultationDirectionItems}
+                    activeId={effectiveConsultationTab}
+                    onSelect={setActiveConsultationTab}
+                  />
+                )}
 
               {isLoading ? (
                 <DescriptionElem className="consultation-offers__state">

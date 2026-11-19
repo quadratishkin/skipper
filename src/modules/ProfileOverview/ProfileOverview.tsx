@@ -552,8 +552,6 @@ export const ProfileOverview = ({
         </div>
       )}
 
-      <ProfileContacts contacts={mentorProfile?.contacts} />
-
       {services.length > 0 && (
         <section className="profile-block" aria-label="Услуги">
           <TitleElem level={2} className="profile-block__title">
@@ -567,6 +565,8 @@ export const ProfileOverview = ({
           </div>
         </section>
       )}
+
+      <ProfileContacts contacts={profile.contacts} />
 
       {shouldShowReviews && (
         <section

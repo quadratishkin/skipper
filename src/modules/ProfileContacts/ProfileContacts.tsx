@@ -39,7 +39,7 @@ export const ProfileContacts = ({ contacts }: ProfileContactsProps) => {
                   <Icon size={20} />
                 </span>
               )}
-              <span className="profile-contacts__value">{contact.value}</span>
+              <span className="profile-contacts__value">{contact.label}</span>
             </>
           );
 

@@ -152,7 +152,14 @@ export const App = () => {
               />
 
               {/* ============ МЕНТОР ============ */}
-              <Route path={ROUTES.messenger} element={<MessengerPage />} />
+              <Route
+                path={ROUTES.messenger}
+                element={
+                  <ProtectedRoute>
+                    <MessengerPage />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path={ROUTES.consultationOffers}
                 element={

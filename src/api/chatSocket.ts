@@ -1,0 +1,63 @@
+import type { ChatMessage } from "./chats";
+import { API_URL } from "./consts";
+import type { ConsultationOffer } from "./consultationOffers";
+import { createMockChatWebSocket } from "../mocks/chatWebSocket";
+import { USE_MOCKS } from "../mocks/config";
+
+export type ChatServerEvent =
+  | {
+      event: "message.created";
+      data: {
+        chat_id: number;
+        message: ChatMessage;
+      };
+    }
+  | {
+      event: "conversation.read";
+      data: {
+        chat_id: number;
+        reader_id: number;
+        last_read_message_id: number;
+      };
+    }
+  | {
+      event: "proposal.updated";
+      data: {
+        chat_id: number;
+        offer: ConsultationOffer;
+      };
+    }
+  | {
+      event: "command.succeeded";
+      request_id: string | null;
+      data: unknown;
+    }
+  | {
+      event: "command.failed";
+      request_id: string | null;
+      error: {
+        code: string;
+        message: string;
+      };
+    };
+
+export type ChatSocket = EventTarget & {
+  readyState: number;
+  send: (data: string) => void;
+  close: (code?: number, reason?: string) => void;
+};
+
+const buildChatWebSocketUrl = (ticket: string): string => {
+  const apiUrl = new URL(API_URL, window.location.origin);
+  apiUrl.protocol = apiUrl.protocol === "https:" ? "wss:" : "ws:";
+  apiUrl.pathname = `${apiUrl.pathname.replace(/\/$/, "")}/ws`;
+  apiUrl.search = new URLSearchParams({ ticket }).toString();
+
+  return apiUrl.toString();
+};
+
+export const createChatSocket = (ticket: string): ChatSocket => {
+  if (USE_MOCKS) return createMockChatWebSocket();
+
+  return new WebSocket(buildChatWebSocketUrl(ticket));
+};

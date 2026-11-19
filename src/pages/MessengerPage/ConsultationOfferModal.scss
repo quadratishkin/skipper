@@ -256,6 +256,10 @@
     }
   }
 
+  &__textarea.text-area {
+    min-height: 80px;
+  }
+
   &__row {
     display: flex;
     gap: 12px;

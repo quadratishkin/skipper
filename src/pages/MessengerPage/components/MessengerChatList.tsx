@@ -9,6 +9,8 @@ type MessengerChatListProps = {
   filteredChats: MessengerChat[];
   activeChatId: string;
   searchQuery: string;
+  isLoading?: boolean;
+  error?: string | null;
   onSearchChange: (value: string) => void;
   onSelect: (chatId: string) => void;
 };
@@ -18,6 +20,8 @@ export const MessengerChatList = ({
   filteredChats,
   activeChatId,
   searchQuery,
+  isLoading = false,
+  error = null,
   onSearchChange,
   onSelect,
 }: MessengerChatListProps) => (
@@ -43,7 +47,11 @@ export const MessengerChatList = ({
       </label>
     </div>
 
-    {chats.length === 0 ? (
+    {isLoading ? (
+      <p className="messenger__no-chats">Загрузка чатов…</p>
+    ) : error ? (
+      <p className="messenger__no-chats">{error}</p>
+    ) : chats.length === 0 ? (
       <p className="messenger__no-chats">Нет чатов</p>
     ) : filteredChats.length === 0 ? (
       <p className="messenger__no-chats">Ничего не найдено</p>

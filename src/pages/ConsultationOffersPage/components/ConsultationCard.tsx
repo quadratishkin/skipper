@@ -49,8 +49,7 @@ export const ConsultationCard = ({
     !isMentorSide &&
     consultation.status === "active" &&
     consultation.isAwaitingConfirmation;
-  const canCancel =
-    consultation.status === "active" && !consultation.isAwaitingConfirmation;
+  const canCancel = consultation.status === "active";
   const isBusy = actionId === consultation.id;
 
   return (

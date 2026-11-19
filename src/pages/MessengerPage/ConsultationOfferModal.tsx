@@ -12,7 +12,7 @@ import "./ConsultationOfferModal.scss";
 type ConsultationOfferModalProps = {
   chatName: string;
   onClose: () => void;
-  onDemoSubmit: () => void;
+  onSubmit: (offer: ConsultationOfferDraft) => void;
 };
 
 const getDefaultStart = () => {
@@ -36,7 +36,7 @@ const EMPTY_OFFER: ConsultationOfferDraft = {
 export const ConsultationOfferModal = ({
   chatName,
   onClose,
-  onDemoSubmit,
+  onSubmit,
 }: ConsultationOfferModalProps) => {
   const [offer, setOffer] = useState<ConsultationOfferDraft>(EMPTY_OFFER);
   const [services, setServices] = useState<PublicProfileService[]>([]);
@@ -110,7 +110,7 @@ export const ConsultationOfferModal = ({
 
     if (!isValid) return;
 
-    onDemoSubmit();
+    onSubmit(offer);
   };
 
   return (

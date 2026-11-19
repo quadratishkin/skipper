@@ -1,17 +1,47 @@
-export type MessengerMessage = {
+export type MessengerOfferStatus =
+  "pending" | "accepted" | "rejected" | "withdrawn";
+
+export type MessengerOffer = {
+  id: string;
+  title: string;
+  description: string;
+  startsAt: string;
+  durationMinutes: number;
+  price: number;
+  isMultiSession: boolean;
+  sessionsCount: number;
+  status: MessengerOfferStatus;
+  createdAt: string;
+};
+
+type MessengerMessageBase = {
   id: string;
   senderId: number;
   recipientId: number;
-  text: string;
   time: string;
 };
 
+export type MessengerTextMessage = MessengerMessageBase & {
+  type: "text";
+  text: string;
+};
+
+export type MessengerProposalMessage = MessengerMessageBase & {
+  type: "consultation_proposal";
+  offer: MessengerOffer;
+};
+
+export type MessengerMessage = MessengerTextMessage | MessengerProposalMessage;
+
 export type MessengerChat = {
   id: string;
+  serverChatId?: number;
+  peerId?: number;
   name: string;
   lastMessage: string;
   pinnedMessage?: string;
   messages: MessengerMessage[];
+  messagesLoaded?: boolean;
 };
 
 export type MessengerDraftMentor = {
