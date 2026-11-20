@@ -232,7 +232,7 @@ export const MessengerPage = () => {
   const requestMarkRead = useCallback(
     (chatId: number, lastReadMessageId: number) => {
       if (isConnected) {
-        void sendCommand("conversation.mark_read", {
+        void sendCommand("chat.read", {
           chat_id: chatId,
           last_read_message_id: lastReadMessageId,
         }).catch((error: unknown) => {

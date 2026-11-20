@@ -47,7 +47,7 @@ export type MessageSendResponse = {
   message: ChatMessage;
 };
 
-export type ConversationMarkReadResponse = {
+export type ChatReadResponse = {
   chat_id: number;
   reader_id: number;
   last_read_message_id: number;

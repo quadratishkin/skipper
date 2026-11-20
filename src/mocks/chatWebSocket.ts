@@ -1,7 +1,7 @@
 import type { ChatTextMessage } from "../api/chats";
 import type {
+  ChatReadResponse,
   ChatServerEvent,
-  ConversationMarkReadResponse,
   MessageSendResponse,
 } from "../api/chatSocket";
 
@@ -108,7 +108,7 @@ export class MockChatWebSocket extends EventTarget {
       return;
     }
 
-    if (command.event === "conversation.mark_read") {
+    if (command.event === "chat.read") {
       const chatId = data?.chat_id;
       const lastReadMessageId = data?.last_read_message_id;
 
@@ -123,7 +123,7 @@ export class MockChatWebSocket extends EventTarget {
         return;
       }
 
-      const response: ConversationMarkReadResponse = {
+      const response: ChatReadResponse = {
         chat_id: chatId,
         reader_id: MOCK_CURRENT_USER_ID,
         last_read_message_id: lastReadMessageId,
