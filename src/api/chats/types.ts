@@ -10,11 +10,8 @@ import type { ConsultationOffer } from "../consultationOffers";
 
 export type ChatEntityId = number;
 
-export type Chat = {
+export type OpenChatResponse = {
   id: ChatEntityId;
-  mentee_id: ChatEntityId;
-  mentor_id: ChatEntityId;
-  created_at: string;
 };
 
 export type ChatParticipant = ReviewAuthor;

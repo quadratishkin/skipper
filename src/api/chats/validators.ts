@@ -1,6 +1,5 @@
 import { isConsultationOffer } from "../consultationOffers";
 import type {
-  Chat,
   ChatConsultationProposalMessage,
   ChatEntityId,
   ChatHistory,
@@ -13,6 +12,7 @@ import type {
   ChatTextMessage,
   ChatWebSocketTicket,
   MarkChatReadResponse,
+  OpenChatResponse,
 } from "./types";
 
 export const isEntityId = (value: unknown): value is ChatEntityId =>
@@ -95,17 +95,12 @@ export const isChatsResponse = (value: unknown): value is ChatsResponse => {
   return Array.isArray(data.items) && data.items.every(isChatListItem);
 };
 
-export const isChat = (value: unknown): value is Chat => {
+export const isOpenChatResponse = (
+  value: unknown,
+): value is OpenChatResponse => {
   if (typeof value !== "object" || value === null) return false;
 
-  const chat = value as Partial<Chat>;
-
-  return (
-    isEntityId(chat.id) &&
-    isEntityId(chat.mentee_id) &&
-    isEntityId(chat.mentor_id) &&
-    isDateTime(chat.created_at)
-  );
+  return isEntityId((value as Partial<OpenChatResponse>).id);
 };
 
 const isChatReadCursor = (value: unknown): value is ChatReadCursor => {

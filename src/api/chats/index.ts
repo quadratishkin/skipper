@@ -12,7 +12,6 @@ import { getApiErrorMessage } from "../apiErrorMessage";
 import { authFetch } from "../auth";
 import { parseJsonResponse } from "../parseJsonResponse";
 import type {
-  Chat,
   ChatEntityId,
   ChatHistory,
   ChatListItem,
@@ -22,14 +21,15 @@ import type {
   MarkChatReadRequest,
   MarkChatReadResponse,
   OpenChatRequest,
+  OpenChatResponse,
 } from "./types";
 import {
-  isChat,
   isChatHistory,
   isChatsResponse,
   isChatTextMessage,
   isChatWebSocketTicket,
   isMarkChatReadResponse,
+  isOpenChatResponse,
 } from "./validators";
 
 export * from "./types";
@@ -63,7 +63,9 @@ export const getChatMessages = async (
   return parseJsonResponse(response, isChatHistory);
 };
 
-export const openChat = async (recipientId: ChatEntityId): Promise<Chat> => {
+export const openChat = async (
+  recipientId: ChatEntityId,
+): Promise<OpenChatResponse> => {
   if (USE_MOCKS) return openMockChat(recipientId);
 
   const response = await authFetch("/chats", {
@@ -74,7 +76,7 @@ export const openChat = async (recipientId: ChatEntityId): Promise<Chat> => {
     } satisfies OpenChatRequest),
   });
 
-  return parseJsonResponse(response, isChat);
+  return parseJsonResponse(response, isOpenChatResponse);
 };
 
 export const createChatMessage = async (

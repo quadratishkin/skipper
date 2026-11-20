@@ -607,6 +607,26 @@
     }
   }
 
+  &__message-status {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.72);
+
+    &--read {
+      color: #d3e5ff;
+    }
+
+    &--sending {
+      color: rgba(255, 255, 255, 0.82);
+    }
+  }
+
+  &__message-status-spinner {
+    animation: messenger-spin 0.9s linear infinite;
+  }
+
   &__message--highlighted {
     margin: 0 -18px;
     padding: 0 18px;
@@ -769,5 +789,15 @@
 
   100% {
     background-color: rgba(30, 79, 216, 0);
+  }
+}
+
+@keyframes messenger-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
   }
 }

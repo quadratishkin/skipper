@@ -14,12 +14,16 @@ export type MessengerOffer = {
   createdAt: string;
 };
 
+export type MessengerMessageDeliveryStatus = "sending" | "sent" | "read";
+
 type MessengerMessageBase = {
   id: string;
   senderId: number;
   recipientId: number;
   time: string;
   createdAt?: string;
+  clientMessageId?: string;
+  deliveryStatus?: MessengerMessageDeliveryStatus;
 };
 
 export type MessengerTextMessage = MessengerMessageBase & {

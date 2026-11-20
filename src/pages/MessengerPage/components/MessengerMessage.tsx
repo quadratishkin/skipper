@@ -1,8 +1,17 @@
-import { RiPushpin2Line } from "react-icons/ri";
+import {
+  RiCheckDoubleLine,
+  RiCheckLine,
+  RiLoader4Line,
+  RiPushpin2Line,
+} from "react-icons/ri";
 
 import { MessengerProposal } from "./MessengerProposal";
 import { getInitials } from "../../../utils/formatters";
-import type { MessengerMessage, MessengerOfferStatus } from "../types";
+import type {
+  MessengerMessage,
+  MessengerMessageDeliveryStatus,
+  MessengerOfferStatus,
+} from "../types";
 
 type MessengerMessageProps = {
   message: MessengerMessage;
@@ -10,6 +19,7 @@ type MessengerMessageProps = {
   isOwn: boolean;
   isPinned: boolean;
   isHighlighted: boolean;
+  deliveryStatus?: MessengerMessageDeliveryStatus;
   refCallback: (element: HTMLDivElement | null) => void;
   onProposalStatusChange: (
     messageId: string,
@@ -23,6 +33,7 @@ export const MessengerMessageItem = ({
   isOwn,
   isPinned,
   isHighlighted,
+  deliveryStatus,
   refCallback,
   onProposalStatusChange,
 }: MessengerMessageProps) => {
@@ -66,7 +77,42 @@ export const MessengerMessageItem = ({
                 <RiPushpin2Line size={12} aria-hidden="true" />
               </span>
             )}
+
             <span className="messenger__message-time">{message.time}</span>
+
+            {isOwn && deliveryStatus && (
+              <span
+                className={`messenger__message-status messenger__message-status--${deliveryStatus}`}
+                aria-label={
+                  deliveryStatus === "sending"
+                    ? "Отправляется"
+                    : deliveryStatus === "read"
+                      ? "Прочитано"
+                      : "Отправлено"
+                }
+                title={
+                  deliveryStatus === "sending"
+                    ? "Отправляется"
+                    : deliveryStatus === "read"
+                      ? "Прочитано"
+                      : "Отправлено"
+                }
+              >
+                {deliveryStatus === "sending" && (
+                  <RiLoader4Line
+                    className="messenger__message-status-spinner"
+                    size={13}
+                    aria-hidden="true"
+                  />
+                )}
+                {deliveryStatus === "sent" && (
+                  <RiCheckLine size={14} aria-hidden="true" />
+                )}
+                {deliveryStatus === "read" && (
+                  <RiCheckDoubleLine size={14} aria-hidden="true" />
+                )}
+              </span>
+            )}
           </div>
         </div>
       )}

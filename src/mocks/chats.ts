@@ -1,10 +1,10 @@
 import type {
-  Chat,
   ChatHistory,
   ChatListItem,
   ChatTextMessage,
   ChatWebSocketTicket,
   MarkChatReadResponse,
+  OpenChatResponse,
 } from "../api/chats";
 
 const MOCK_CURRENT_USER_ID = 42;
@@ -174,26 +174,14 @@ export const getMockChatMessages = (chatId: number): ChatHistory | null => {
   return history ? cloneHistory(history) : null;
 };
 
-export const openMockChat = (mentorId: number): Chat => {
+export const openMockChat = (mentorId: number): OpenChatResponse => {
   const existing = mockChats.find((chat) => chat.participant.id === mentorId);
 
-  if (existing) {
-    return {
-      id: existing.id,
-      mentee_id: MOCK_CURRENT_USER_ID,
-      mentor_id: mentorId,
-      created_at: existing.created_at,
-    };
-  }
+  if (existing) return { id: existing.id };
 
   const id = mockChats.reduce((max, chat) => Math.max(max, chat.id), 0) + 1;
 
-  return {
-    id,
-    mentee_id: MOCK_CURRENT_USER_ID,
-    mentor_id: mentorId,
-    created_at: new Date().toISOString(),
-  };
+  return { id };
 };
 
 export const sendMockChatMessage = (
