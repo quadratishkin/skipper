@@ -1,14 +1,11 @@
-import {
-  formatCurrency,
-  formatDateTime,
-  formatSessionsCount,
-} from "../../../utils/formatters";
+import { formatDateTime } from "../../../utils/formatters";
 import type { MessengerOffer, MessengerOfferStatus } from "../types";
 
 type MessengerProposalProps = {
   offer: MessengerOffer;
   time: string;
   isOwn: boolean;
+  isUpdating: boolean;
   onStatusChange: (status: MessengerOfferStatus) => void;
 };
 
@@ -16,13 +13,13 @@ const PROPOSAL_STATUS_LABELS: Record<MessengerOffer["status"], string> = {
   pending: "Ожидает ответа",
   accepted: "Принято",
   rejected: "Отклонено",
-  withdrawn: "Отозвано",
 };
 
 export const MessengerProposal = ({
   offer,
   time,
   isOwn,
+  isUpdating,
   onStatusChange,
 }: MessengerProposalProps) => (
   <article className="messenger__proposal">
@@ -38,25 +35,14 @@ export const MessengerProposal = ({
     <p className="messenger__proposal-description">{offer.description}</p>
 
     <dl className="messenger__proposal-meta">
-      {offer.startsAt && (
-        <div>
-          <dt>Начало</dt>
-          <dd>{formatDateTime(offer.startsAt)}</dd>
-        </div>
-      )}
-
       <div>
-        <dt>Формат</dt>
-        <dd>
-          {offer.isMultiSession
-            ? (formatSessionsCount(offer.sessionsCount) ?? "Многоразовая")
-            : `${offer.durationMinutes} мин`}
-        </dd>
+        <dt>Начало</dt>
+        <dd>{formatDateTime(offer.startsAt)}</dd>
       </div>
 
       <div>
-        <dt>Стоимость</dt>
-        <dd>{formatCurrency(offer.price)}</dd>
+        <dt>Длительность</dt>
+        <dd>{offer.durationMinutes} мин</dd>
       </div>
 
       <div>
@@ -69,34 +55,24 @@ export const MessengerProposal = ({
       </div>
     </dl>
 
-    {offer.status === "pending" && (
+    {offer.status === "pending" && !isOwn && (
       <div className="messenger__proposal-actions">
-        {isOwn ? (
-          <button
-            type="button"
-            className="messenger__proposal-action messenger__proposal-action--danger"
-            onClick={() => onStatusChange("withdrawn")}
-          >
-            Отозвать предложение
-          </button>
-        ) : (
-          <>
-            <button
-              type="button"
-              className="messenger__proposal-action messenger__proposal-action--primary"
-              onClick={() => onStatusChange("accepted")}
-            >
-              Принять
-            </button>
-            <button
-              type="button"
-              className="messenger__proposal-action messenger__proposal-action--danger"
-              onClick={() => onStatusChange("rejected")}
-            >
-              Отклонить
-            </button>
-          </>
-        )}
+        <button
+          type="button"
+          className="messenger__proposal-action messenger__proposal-action--primary"
+          onClick={() => onStatusChange("accepted")}
+          disabled={isUpdating}
+        >
+          Принять
+        </button>
+        <button
+          type="button"
+          className="messenger__proposal-action messenger__proposal-action--danger"
+          onClick={() => onStatusChange("rejected")}
+          disabled={isUpdating}
+        >
+          Отклонить
+        </button>
       </div>
     )}
   </article>

@@ -10,6 +10,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
     peerId: 2,
     name: "Анна Смирнова",
     lastMessage: "Спасибо, договорились на пятницу.",
+    unreadCount: 1,
     pinnedMessage: "chat-1-message-7",
     messages: [
       {
@@ -100,6 +101,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
     peerId: 3,
     name: "Михаил Орлов",
     lastMessage: "Можно перенести консультацию на час позже?",
+    unreadCount: 1,
     pinnedMessage: "chat-2-message-3",
     messages: [
       {
@@ -134,6 +136,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
     peerId: 4,
     name: "Екатерина Волкова",
     lastMessage: "Посмотрела ваш профиль, всё подходит!",
+    unreadCount: 0,
     messages: [
       {
         id: "chat-3-message-1",

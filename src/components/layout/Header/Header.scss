@@ -262,6 +262,24 @@
     }
   }
 
+  &__badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: 6px;
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 20px;
+    color: $white;
+    vertical-align: middle;
+    background-color: $hero-accent;
+    border-radius: 999px;
+  }
+
   &__icon {
     display: none;
     flex-shrink: 0;

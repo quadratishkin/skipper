@@ -16,7 +16,10 @@ import { OfferCard } from "./components/OfferCard";
 import { ApiError } from "../../api/ApiError";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
+  acceptConsultationOffer,
+  getConsultationOfferActionErrorMessage,
   getConsultationOffers,
+  rejectConsultationOffer,
   type ConsultationOffer,
   type ConsultationOfferStatus,
 } from "../../api/consultationOffers";
@@ -82,6 +85,7 @@ export const ConsultationOffersPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionId, setActionId] = useState<number | null>(null);
+  const [offerActionId, setOfferActionId] = useState<number | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Consultation | null>(null);
 
   useEffect(() => {
@@ -231,6 +235,53 @@ export const ConsultationOffersPage = () => {
       prev.map((consultation) =>
         consultation.id === updated.id ? updated : consultation,
       ),
+    );
+  };
+
+  const updateOffer = (updated: ConsultationOffer) => {
+    setOffers((prev) =>
+      prev.map((offer) => (offer.id === updated.id ? updated : offer)),
+    );
+  };
+
+  const runOfferAction = async (
+    offer: ConsultationOffer,
+    action: () => Promise<ConsultationOffer>,
+    successMessage: string,
+    onSuccess?: () => Promise<void>,
+  ) => {
+    setOfferActionId(offer.id);
+
+    try {
+      updateOffer(await action());
+      toast.success(successMessage);
+
+      if (onSuccess) {
+        void onSuccess().catch(() => undefined);
+      }
+    } catch (requestError) {
+      toast.error(getConsultationOfferActionErrorMessage(requestError));
+    } finally {
+      setOfferActionId(null);
+    }
+  };
+
+  const handleAcceptOffer = (offer: ConsultationOffer) => {
+    void runOfferAction(
+      offer,
+      () => acceptConsultationOffer(offer.id),
+      "Предложение принято",
+      async () => {
+        setConsultations(await getConsultations());
+      },
+    );
+  };
+
+  const handleRejectOffer = (offer: ConsultationOffer) => {
+    void runOfferAction(
+      offer,
+      () => rejectConsultationOffer(offer.id),
+      "Предложение отклонено",
     );
   };
 
@@ -414,6 +465,10 @@ export const ConsultationOffersPage = () => {
                           offer={offer}
                           counterpart={profiles[counterpartId]}
                           counterpartId={counterpartId}
+                          currentUserId={user?.id}
+                          isBusy={offerActionId === offer.id}
+                          onAccept={handleAcceptOffer}
+                          onReject={handleRejectOffer}
                         />
                       );
                     })}

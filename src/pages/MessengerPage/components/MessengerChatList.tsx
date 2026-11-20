@@ -82,6 +82,15 @@ export const MessengerChatList = ({
                     {chat.lastMessage}
                   </span>
                 </span>
+
+                {chat.unreadCount > 0 && (
+                  <span
+                    className="messenger__chat-unread"
+                    aria-label={`Непрочитанных сообщений: ${chat.unreadCount}`}
+                  >
+                    {chat.unreadCount > 99 ? "99+" : chat.unreadCount}
+                  </span>
+                )}
               </button>
             </li>
           );

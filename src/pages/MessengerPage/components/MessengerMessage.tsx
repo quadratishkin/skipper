@@ -19,6 +19,7 @@ type MessengerMessageProps = {
   isOwn: boolean;
   isPinned: boolean;
   isHighlighted: boolean;
+  isProposalUpdating: boolean;
   deliveryStatus?: MessengerMessageDeliveryStatus;
   refCallback: (element: HTMLDivElement | null) => void;
   onProposalStatusChange: (
@@ -33,6 +34,7 @@ export const MessengerMessageItem = ({
   isOwn,
   isPinned,
   isHighlighted,
+  isProposalUpdating,
   deliveryStatus,
   refCallback,
   onProposalStatusChange,
@@ -60,6 +62,7 @@ export const MessengerMessageItem = ({
           offer={message.offer}
           time={message.time}
           isOwn={isOwn}
+          isUpdating={isProposalUpdating}
           onStatusChange={(status) =>
             onProposalStatusChange(message.id, status)
           }

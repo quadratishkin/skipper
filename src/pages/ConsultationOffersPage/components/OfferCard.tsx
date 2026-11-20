@@ -8,12 +8,20 @@ type OfferCardProps = {
   offer: ConsultationOffer;
   counterpart?: PublicProfile;
   counterpartId: number;
+  currentUserId?: number;
+  isBusy: boolean;
+  onAccept: (offer: ConsultationOffer) => void;
+  onReject: (offer: ConsultationOffer) => void;
 };
 
 export const OfferCard = ({
   offer,
   counterpart,
   counterpartId,
+  currentUserId,
+  isBusy,
+  onAccept,
+  onReject,
 }: OfferCardProps) => (
   <article className="consultation-offers__card">
     <div className="consultation-offers__card-head">
@@ -49,5 +57,26 @@ export const OfferCard = ({
         </div>
       )}
     </dl>
+
+    {offer.status === "pending" && offer.mentee_id === currentUserId && (
+      <div className="consultation-offers__actions">
+        <button
+          type="button"
+          className="consultation-offers__action consultation-offers__action--primary"
+          onClick={() => onAccept(offer)}
+          disabled={isBusy}
+        >
+          Принять
+        </button>
+        <button
+          type="button"
+          className="consultation-offers__action consultation-offers__action--danger"
+          onClick={() => onReject(offer)}
+          disabled={isBusy}
+        >
+          Отклонить
+        </button>
+      </div>
+    )}
   </article>
 );

@@ -1,6 +1,11 @@
-import type { ConsultationOffer } from "../api/consultationOffers";
+import type {
+  ConsultationOffer,
+  CreateConsultationOfferRequest,
+} from "../api/consultationOffers";
 
-const MOCK_OFFERS: ConsultationOffer[] = [
+const MOCK_CURRENT_USER_ID = 42;
+
+let mockOffers: ConsultationOffer[] = [
   {
     id: 1,
     chat_id: 1,
@@ -73,5 +78,59 @@ const MOCK_OFFERS: ConsultationOffer[] = [
   },
 ];
 
+const cloneOffer = (offer: ConsultationOffer): ConsultationOffer => ({
+  ...offer,
+});
+
 export const getMockConsultationOffers = (): ConsultationOffer[] =>
-  MOCK_OFFERS.map((offer) => ({ ...offer }));
+  mockOffers.map(cloneOffer);
+
+export const createMockConsultationOffer = (
+  payload: CreateConsultationOfferRequest,
+): ConsultationOffer => {
+  const nextId =
+    mockOffers.reduce((max, offer) => Math.max(max, offer.id), 0) + 1;
+  const offer: ConsultationOffer = {
+    id: nextId,
+    chat_id: payload.chat_id,
+    title: payload.title,
+    description: payload.description,
+    starts_at: payload.starts_at,
+    duration_minutes: payload.duration_minutes,
+    mentor_id: MOCK_CURRENT_USER_ID,
+    mentee_id: 2,
+    status: "pending",
+    created_at: new Date().toISOString(),
+    decided_at: null,
+  };
+
+  mockOffers = [offer, ...mockOffers];
+
+  return cloneOffer(offer);
+};
+
+export const acceptMockConsultationOffer = (
+  id: number,
+): ConsultationOffer | null => {
+  const offer = mockOffers.find((item) => item.id === id);
+
+  if (!offer || offer.status !== "pending") return null;
+
+  offer.status = "accepted";
+  offer.decided_at = new Date().toISOString();
+
+  return cloneOffer(offer);
+};
+
+export const rejectMockConsultationOffer = (
+  id: number,
+): ConsultationOffer | null => {
+  const offer = mockOffers.find((item) => item.id === id);
+
+  if (!offer || offer.status !== "pending") return null;
+
+  offer.status = "rejected";
+  offer.decided_at = new Date().toISOString();
+
+  return cloneOffer(offer);
+};

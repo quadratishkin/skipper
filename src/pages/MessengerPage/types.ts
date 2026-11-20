@@ -1,5 +1,4 @@
-export type MessengerOfferStatus =
-  "pending" | "accepted" | "rejected" | "withdrawn";
+export type MessengerOfferStatus = "pending" | "accepted" | "rejected";
 
 export type MessengerOffer = {
   id: string;
@@ -7,9 +6,6 @@ export type MessengerOffer = {
   description: string;
   startsAt: string;
   durationMinutes: number;
-  price: number;
-  isMultiSession: boolean;
-  sessionsCount: number;
   status: MessengerOfferStatus;
   createdAt: string;
 };
@@ -44,6 +40,7 @@ export type MessengerChat = {
   peerId?: number;
   name: string;
   lastMessage: string;
+  unreadCount: number;
   pinnedMessage?: string;
   messages: MessengerMessage[];
   messagesLoaded?: boolean;
@@ -65,7 +62,4 @@ export type ConsultationOfferDraft = {
   description: string;
   startsAt: string;
   durationMinutes: string;
-  price: string;
-  isMultiSession: boolean;
-  sessionsCount: string;
 };

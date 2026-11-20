@@ -1,9 +1,10 @@
-import type { MessengerChat, MessengerMessage } from "./types";
+import type { MessengerChat, MessengerMessage, MessengerOffer } from "./types";
 import type {
   ChatHistory,
   ChatListItem,
   ChatMessage as ApiChatMessage,
 } from "../../api/chats";
+import type { ConsultationOffer } from "../../api/consultationOffers";
 import { formatTime } from "../../utils/formatters";
 
 const getChatName = (chat: ChatListItem): string =>
@@ -26,8 +27,21 @@ export const mapApiChatListItem = (chat: ChatListItem): MessengerChat => ({
   peerId: chat.participant.id,
   name: getChatName(chat),
   lastMessage: getMessagePreview(chat.last_message),
+  unreadCount: chat.unread_count,
   messages: [],
   messagesLoaded: false,
+});
+
+export const mapConsultationOffer = (
+  offer: ConsultationOffer,
+): MessengerOffer => ({
+  id: String(offer.id),
+  title: offer.title,
+  description: offer.description,
+  startsAt: offer.starts_at,
+  durationMinutes: offer.duration_minutes,
+  status: offer.status,
+  createdAt: offer.created_at,
 });
 
 export const mapApiMessage = (
@@ -59,18 +73,7 @@ export const mapApiMessage = (
     type: "consultation_proposal",
     time: formatTime(message.created_at),
     createdAt: message.created_at,
-    offer: {
-      id: String(message.offer.id),
-      title: message.offer.title,
-      description: message.offer.description,
-      startsAt: message.offer.starts_at,
-      durationMinutes: message.offer.duration_minutes,
-      price: 0,
-      isMultiSession: false,
-      sessionsCount: 1,
-      status: message.offer.status,
-      createdAt: message.offer.created_at,
-    },
+    offer: mapConsultationOffer(message.offer),
   };
 };
 

@@ -15,6 +15,7 @@ import "./Header.scss";
 import { ROUTES } from "../../../constants/routes";
 import { NAV_ITEMS, Pages } from "../../../data/Pages";
 import { useAuth } from "../../../hooks/useAuth";
+import { useUnreadChatsCount } from "../../../hooks/useUnreadChatsCount";
 import Logo from "../../../images/Logo.svg?react";
 
 const MOBILE_NAV_BREAKPOINT = "(max-width: 900px)";
@@ -30,6 +31,7 @@ export const Header = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const unreadChatsCount = useUnreadChatsCount();
   const [isOpen, setIsOpen] = useState(false);
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -211,6 +213,14 @@ export const Header = () => {
                         />
                       )}
                       {label}
+                      {page === Pages.MESSENGER && unreadChatsCount > 0 && (
+                        <span
+                          className="nav-menu__badge"
+                          aria-label={`Чатов с непрочитанными сообщениями: ${unreadChatsCount}`}
+                        >
+                          {unreadChatsCount > 99 ? "99+" : unreadChatsCount}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );
