@@ -19,6 +19,7 @@ type MessengerMessageBase = {
   senderId: number;
   recipientId: number;
   time: string;
+  createdAt?: string;
 };
 
 export type MessengerTextMessage = MessengerMessageBase & {
@@ -42,6 +43,8 @@ export type MessengerChat = {
   pinnedMessage?: string;
   messages: MessengerMessage[];
   messagesLoaded?: boolean;
+  peerLastReadMessageId?: number;
+  selfLastReadMessageId?: number;
 };
 
 export type MessengerDraftMentor = {

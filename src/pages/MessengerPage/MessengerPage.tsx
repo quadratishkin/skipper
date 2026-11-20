@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -14,7 +15,13 @@ import { MessengerComposer } from "./components/MessengerComposer";
 import { MessengerMessageItem } from "./components/MessengerMessage";
 import { PinnedMessage } from "./components/PinnedMessage";
 import { ConsultationOfferModal } from "./ConsultationOfferModal";
-import { mapApiChatListItem, mapApiHistory, mapApiMessage } from "./mappers";
+import {
+  mapApiChatListItem,
+  mapApiHistory,
+  mapApiMessage,
+  mergeChatList,
+  mergeMessages,
+} from "./mappers";
 import type {
   MessengerChat,
   MessengerDraftMentor,
@@ -24,6 +31,7 @@ import type {
   MessengerProposalMessage,
   ConsultationOfferDraft,
 } from "./types";
+import { ApiError } from "../../api/ApiError";
 import {
   createChatMessage,
   getChatMessages,
@@ -35,7 +43,10 @@ import {
   markChatRead,
   openChat,
 } from "../../api/chats";
-import type { ChatServerEvent } from "../../api/chatSocket";
+import type {
+  ChatServerEvent,
+  MessageSendResponse,
+} from "../../api/chatSocket";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { useAuth } from "../../hooks/useAuth";
 import { useChatWebSocket } from "../../hooks/useChatWebSocket";
@@ -46,6 +57,19 @@ import { formatTime } from "../../utils/formatters";
 import "./MessengerPage.scss";
 
 const DEMO_CURRENT_USER_ID = 1;
+
+const NON_RETRIABLE_CHAT_COMMAND_CODES = new Set([
+  "validation_error",
+  "conflict",
+  "chat_not_found",
+  "invalid_request",
+  "too_many_requests",
+  "unauthorized",
+  "forbidden",
+]);
+
+const isNonRetriableChatCommandError = (error: unknown): error is ApiError =>
+  error instanceof ApiError && NON_RETRIABLE_CHAT_COMMAND_CODES.has(error.code);
 
 const createDraftChat = (mentor: MessengerDraftMentor): MessengerChat => ({
   id: `draft-${mentor.id}`,
@@ -65,6 +89,7 @@ const createMessage = (
   type: "text",
   text,
   time: formatTime(new Date()),
+  createdAt: new Date().toISOString(),
 });
 
 const getMessagePreview = (message: MessengerMessage): string =>
@@ -74,7 +99,8 @@ const getMessagePreview = (message: MessengerMessage): string =>
 
 export const MessengerPage = () => {
   const { user } = useAuth();
-  const { subscribe } = useChatWebSocket();
+  const { connectionVersion, isConnected, sendCommand, subscribe } =
+    useChatWebSocket();
   const location = useLocation();
   const draftMentor =
     (location.state as MessengerLocationState | null)?.draftMentor ?? null;
@@ -111,6 +137,8 @@ export const MessengerPage = () => {
   const scrollbarTimeoutRef = useRef<number | null>(null);
   const lastScrollTopRef = useRef(0);
   const chatsRef = useRef(chats);
+  const activeChatRef = useRef<MessengerChat | null>(null);
+  const lastConnectionVersionRef = useRef(0);
 
   const activeChat =
     chats.find((chat) => chat.id === activeChatId) ??
@@ -127,9 +155,108 @@ export const MessengerPage = () => {
     activeChat?.messages.find(({ id }) => id === activeChat.pinnedMessage) ??
     null;
 
+  const reloadChats = useCallback(async () => {
+    const items = await getChats();
+    setChats((prev) => mergeChatList(prev, items));
+  }, []);
+
+  const reloadActiveHistory = useCallback(
+    async (serverChatId: number) => {
+      const activeChatSnapshot = activeChatRef.current;
+
+      if (activeChatSnapshot?.serverChatId !== serverChatId) return;
+
+      const history = await getChatMessages(serverChatId);
+
+      setChats((prev) =>
+        prev.map((chat) =>
+          chat.id === activeChatSnapshot.id
+            ? {
+                ...chat,
+                messages: mergeMessages(
+                  chat.messages,
+                  mapApiHistory(history, currentUserId, chat.peerId),
+                ),
+                messagesLoaded: true,
+              }
+            : chat,
+        ),
+      );
+    },
+    [currentUserId],
+  );
+
+  const requestMarkRead = useCallback(
+    (chatId: number, lastReadMessageId: number) => {
+      if (isConnected) {
+        void sendCommand("conversation.mark_read", {
+          chat_id: chatId,
+          last_read_message_id: lastReadMessageId,
+        }).catch((error: unknown) => {
+          if (isNonRetriableChatCommandError(error)) {
+            toast.error(error.message);
+            return;
+          }
+
+          if (!isDemoMessenger) {
+            void markChatRead(chatId, lastReadMessageId).catch(() => undefined);
+          }
+        });
+        return;
+      }
+
+      if (!isDemoMessenger) {
+        void markChatRead(chatId, lastReadMessageId).catch(() => undefined);
+      }
+    },
+    [isConnected, isDemoMessenger, sendCommand],
+  );
+
   useEffect(() => {
     chatsRef.current = chats;
   }, [chats]);
+
+  useEffect(() => {
+    activeChatRef.current = activeChat;
+  }, [activeChat]);
+
+  useEffect(() => {
+    lastConnectionVersionRef.current = 0;
+  }, [currentUserId]);
+
+  useEffect(() => {
+    if (isDemoMessenger || connectionVersion === 0) return;
+
+    if (lastConnectionVersionRef.current === 0) {
+      lastConnectionVersionRef.current = connectionVersion;
+      return;
+    }
+
+    lastConnectionVersionRef.current = connectionVersion;
+    let isCancelled = false;
+
+    const resync = async () => {
+      try {
+        await reloadChats();
+
+        if (isCancelled) return;
+
+        const activeChatSnapshot = activeChatRef.current;
+
+        if (activeChatSnapshot?.serverChatId) {
+          await reloadActiveHistory(activeChatSnapshot.serverChatId);
+        }
+      } catch {
+        // Повторная синхронизация произойдёт при следующем реконнекте.
+      }
+    };
+
+    void resync();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [connectionVersion, isDemoMessenger, reloadActiveHistory, reloadChats]);
 
   useEffect(() => {
     if (isDemoMessenger || !user) return;
@@ -206,7 +333,10 @@ export const MessengerPage = () => {
             chat.id === localChatId
               ? {
                   ...chat,
-                  messages: mapApiHistory(history, currentUserId, chat.peerId),
+                  messages: mergeMessages(
+                    chat.messages,
+                    mapApiHistory(history, currentUserId, chat.peerId),
+                  ),
                   messagesLoaded: true,
                 }
               : chat,
@@ -216,7 +346,7 @@ export const MessengerPage = () => {
         const lastMessage = history.messages[history.messages.length - 1];
 
         if (lastMessage && history.unread_count > 0) {
-          void markChatRead(chatId, lastMessage.id).catch(() => undefined);
+          requestMarkRead(chatId, lastMessage.id);
         }
       } catch (error) {
         if (!isCancelled) {
@@ -233,79 +363,118 @@ export const MessengerPage = () => {
       isCancelled = true;
       setHistoryLoadingChatId(null);
     };
-  }, [activeChat, currentUserId, isDemoMessenger]);
+  }, [activeChat, currentUserId, isDemoMessenger, requestMarkRead]);
 
   useEffect(
     () =>
       subscribe((event: ChatServerEvent) => {
-        if (event.event !== "message.created") return;
+        if (event.event === "message.created") {
+          const { chat_id, message } = event.data;
+          const chat = chatsRef.current.find(
+            (item) => item.serverChatId === chat_id,
+          );
+          const incomingMessage = mapApiMessage(
+            message,
+            currentUserId,
+            chat?.peerId,
+          );
 
-        const { chat_id, message } = event.data;
-        const incomingMessage = mapApiMessage(
-          message,
-          currentUserId,
-          chatsRef.current.find((chat) => chat.serverChatId === chat_id)
-            ?.peerId,
-        );
-        const isKnownChat = chatsRef.current.some(
-          (chat) => chat.serverChatId === chat_id,
-        );
+          if (!chat) {
+            void reloadChats().catch(() => undefined);
+            return;
+          }
 
-        if (!isKnownChat) {
-          void getChats()
-            .then((items) => {
-              setChats((prev) => {
-                const existingIds = new Set(prev.map((chat) => chat.id));
+          const activeChatForEvent = chatsRef.current.find(
+            (item) => item.id === activeChatId,
+          );
 
-                return [
-                  ...prev,
-                  ...items
-                    .map(mapApiChatListItem)
-                    .filter((chat) => !existingIds.has(chat.id)),
-                ];
-              });
-            })
-            .catch(() => undefined);
+          if (
+            activeChatForEvent?.serverChatId === chat_id &&
+            document.visibilityState === "visible"
+          ) {
+            requestMarkRead(chat_id, message.id);
+          }
+
+          setChats((prev) =>
+            prev.map((item) =>
+              item.serverChatId === chat_id
+                ? {
+                    ...item,
+                    lastMessage: getMessagePreview(incomingMessage),
+                    messages: mergeMessages(item.messages, [incomingMessage]),
+                  }
+                : item,
+            ),
+          );
           return;
         }
 
-        const activeChatForEvent = chatsRef.current.find(
-          (chat) => chat.id === activeChatId,
-        );
+        if (event.event === "chat.read") {
+          const { chat_id, reader_id, last_read_message_id } = event.data;
 
-        if (
-          activeChatForEvent?.serverChatId === chat_id &&
-          document.visibilityState === "visible"
-        ) {
-          void markChatRead(chat_id, message.id).catch(() => undefined);
+          if (reader_id === undefined || last_read_message_id === undefined) {
+            void reloadChats().catch(() => undefined);
+            void reloadActiveHistory(chat_id).catch(() => undefined);
+            return;
+          }
+
+          setChats((prev) =>
+            prev.map((chat) => {
+              if (chat.serverChatId !== chat_id) return chat;
+
+              return reader_id === currentUserId
+                ? { ...chat, selfLastReadMessageId: last_read_message_id }
+                : { ...chat, peerLastReadMessageId: last_read_message_id };
+            }),
+          );
+          return;
         }
 
-        setChats((prev) =>
-          prev.map((chat) => {
-            if (chat.serverChatId !== chat_id) return chat;
+        if (event.event === "proposal.updated") {
+          const { chat_id, offer } = event.data;
 
-            const messageId = incomingMessage.id;
+          if (!offer) {
+            void reloadChats().catch(() => undefined);
+            void reloadActiveHistory(chat_id).catch(() => undefined);
+            return;
+          }
 
-            if (chat.messages.some(({ id }) => id === messageId)) {
-              return chat;
-            }
+          setChats((prev) =>
+            prev.map((chat) => {
+              if (chat.serverChatId !== chat_id) return chat;
 
-            if (!chat.messagesLoaded) {
               return {
                 ...chat,
-                lastMessage: getMessagePreview(incomingMessage),
+                messages: chat.messages.map((message) =>
+                  message.type === "consultation_proposal" &&
+                  message.offer.id === String(offer.id)
+                    ? {
+                        ...message,
+                        offer: {
+                          ...message.offer,
+                          title: offer.title,
+                          description: offer.description,
+                          startsAt: offer.starts_at,
+                          durationMinutes: offer.duration_minutes,
+                          status: offer.status,
+                          createdAt: offer.created_at,
+                        },
+                      }
+                    : message,
+                ),
               };
-            }
-
-            return {
-              ...chat,
-              lastMessage: getMessagePreview(incomingMessage),
-              messages: [...chat.messages, incomingMessage],
-            };
-          }),
-        );
+            }),
+          );
+        }
       }),
-    [activeChatId, currentUserId, subscribe],
+    [
+      activeChatId,
+      currentUserId,
+      reloadActiveHistory,
+      reloadChats,
+      requestMarkRead,
+      subscribe,
+    ],
   );
 
   const getChatPartnerId = (chat: MessengerChat): number | null => {
@@ -325,11 +494,64 @@ export const MessengerPage = () => {
 
     if (!text || !activeChat) return;
 
+    const clientMessageId = crypto.randomUUID();
+    const scrollToBottom = () => {
+      window.requestAnimationFrame(() => {
+        const body = chatBodyRef.current;
+
+        if (!body) return;
+
+        body.scrollTop = body.scrollHeight;
+        lastScrollTopRef.current = body.scrollTop;
+      });
+    };
+
+    if (isConnected && activeChat.serverChatId) {
+      try {
+        const response = await sendCommand<MessageSendResponse>(
+          "message.send",
+          {
+            chat_id: activeChat.serverChatId,
+            client_message_id: clientMessageId,
+            text,
+          },
+        );
+        const nextMessage = mapApiMessage(
+          response.message,
+          currentUserId,
+          activeChat.peerId,
+        );
+
+        setChats((prev) =>
+          prev.map((chat) =>
+            chat.id === activeChat.id
+              ? {
+                  ...chat,
+                  lastMessage: text,
+                  messages: mergeMessages(chat.messages, [nextMessage]),
+                }
+              : chat,
+          ),
+        );
+        setMessage("");
+        scrollToBottom();
+        return;
+      } catch (error) {
+        if (isNonRetriableChatCommandError(error)) {
+          toast.error(getCreateChatMessageErrorMessage(error));
+          return;
+        }
+
+        // Сетевая ошибка или таймаут — повторяем через REST.
+      }
+    }
+
     if (!isDemoMessenger && activeChat.serverChatId) {
       try {
         const sentMessage = await createChatMessage(
           activeChat.serverChatId,
           text,
+          clientMessageId,
         );
         const nextMessage = mapApiMessage(
           sentMessage,
@@ -343,25 +565,13 @@ export const MessengerPage = () => {
               ? {
                   ...chat,
                   lastMessage: text,
-                  messages: chat.messages.some(
-                    ({ id }) => id === nextMessage.id,
-                  )
-                    ? chat.messages
-                    : [...chat.messages, nextMessage],
+                  messages: mergeMessages(chat.messages, [nextMessage]),
                 }
               : chat,
           ),
         );
         setMessage("");
-
-        window.requestAnimationFrame(() => {
-          const body = chatBodyRef.current;
-
-          if (!body) return;
-
-          body.scrollTop = body.scrollHeight;
-          lastScrollTopRef.current = body.scrollTop;
-        });
+        scrollToBottom();
       } catch (error) {
         toast.error(getCreateChatMessageErrorMessage(error));
       }
@@ -435,6 +645,7 @@ export const MessengerPage = () => {
       recipientId,
       type: "consultation_proposal",
       time: formatTime(new Date()),
+      createdAt: new Date().toISOString(),
       offer: {
         id: `offer-${Date.now()}`,
         title: draft.title.trim(),

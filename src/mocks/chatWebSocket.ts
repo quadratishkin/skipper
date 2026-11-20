@@ -1,6 +1,11 @@
 import type { ChatTextMessage } from "../api/chats";
-import type { ChatServerEvent } from "../api/chatSocket";
+import type {
+  ChatServerEvent,
+  ConversationMarkReadResponse,
+  MessageSendResponse,
+} from "../api/chatSocket";
 
+const MOCK_CURRENT_USER_ID = 1;
 const mockSockets = new Set<MockChatWebSocket>();
 let nextMessageId = 9000;
 
@@ -25,8 +30,123 @@ export class MockChatWebSocket extends EventTarget {
     }, 50);
   }
 
-  send(_data: string) {
-    // Отправка команд появится вместе с реальным клиентом чата.
+  send(rawData: string) {
+    if (this.readyState !== 1) return;
+
+    let command: {
+      event?: unknown;
+      request_id?: unknown;
+      data?: unknown;
+    };
+
+    try {
+      command = JSON.parse(rawData) as typeof command;
+    } catch {
+      this.receive({
+        event: "command.failed",
+        request_id: null,
+        error: {
+          code: "invalid_request",
+          message: "Некорректный формат команды",
+        },
+      });
+      return;
+    }
+
+    const requestId =
+      typeof command.request_id === "string" ? command.request_id : null;
+    const data =
+      typeof command.data === "object" && command.data !== null
+        ? (command.data as Record<string, unknown>)
+        : null;
+
+    const fail = (code: string, message: string) => {
+      this.receive({
+        event: "command.failed",
+        request_id: requestId,
+        error: { code, message },
+      });
+    };
+
+    if (command.event === "message.send") {
+      const chatId = data?.chat_id;
+      const text = typeof data?.text === "string" ? data.text.trim() : "";
+
+      if (
+        typeof chatId !== "number" ||
+        !Number.isInteger(chatId) ||
+        chatId <= 0 ||
+        !text
+      ) {
+        fail("validation_error", "Некорректные данные сообщения");
+        return;
+      }
+
+      const message: ChatTextMessage = {
+        id: nextMessageId++,
+        chat_id: chatId,
+        sender_id: MOCK_CURRENT_USER_ID,
+        type: "text",
+        text,
+        created_at: new Date().toISOString(),
+      };
+      const response: MessageSendResponse = {
+        chat_id: chatId,
+        result: "created",
+        message,
+      };
+
+      this.receive({
+        event: "command.succeeded",
+        request_id: requestId,
+        data: response,
+      });
+      emitMockChatEvent({
+        event: "message.created",
+        data: { chat_id: chatId, message },
+      });
+      return;
+    }
+
+    if (command.event === "conversation.mark_read") {
+      const chatId = data?.chat_id;
+      const lastReadMessageId = data?.last_read_message_id;
+
+      if (
+        typeof chatId !== "number" ||
+        !Number.isInteger(chatId) ||
+        chatId <= 0 ||
+        typeof lastReadMessageId !== "number" ||
+        !Number.isInteger(lastReadMessageId)
+      ) {
+        fail("validation_error", "Некорректная отметка прочтения");
+        return;
+      }
+
+      const response: ConversationMarkReadResponse = {
+        chat_id: chatId,
+        reader_id: MOCK_CURRENT_USER_ID,
+        last_read_message_id: lastReadMessageId,
+        unread_count: 0,
+      };
+
+      this.receive({
+        event: "command.succeeded",
+        request_id: requestId,
+        data: response,
+      });
+      emitMockChatEvent({
+        event: "chat.read",
+        data: {
+          chat_id: chatId,
+          reader_id: MOCK_CURRENT_USER_ID,
+          last_read_message_id: lastReadMessageId,
+        },
+      });
+      return;
+    }
+
+    fail("invalid_request", "Неизвестная команда");
   }
 
   close(code = 1000, reason = "") {
@@ -110,7 +230,7 @@ export const emitMockChatRead = ({
   lastReadMessageId,
 }: MockChatReadInput) => {
   emitMockChatEvent({
-    event: "conversation.read",
+    event: "chat.read",
     data: {
       chat_id: chatId,
       reader_id: readerId,

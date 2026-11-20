@@ -63,13 +63,15 @@ export const getChatMessages = async (
   return parseJsonResponse(response, isChatHistory);
 };
 
-export const openChat = async (mentorId: ChatEntityId): Promise<Chat> => {
-  if (USE_MOCKS) return openMockChat(mentorId);
+export const openChat = async (recipientId: ChatEntityId): Promise<Chat> => {
+  if (USE_MOCKS) return openMockChat(recipientId);
 
   const response = await authFetch("/chats", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mentor_id: mentorId } satisfies OpenChatRequest),
+    body: JSON.stringify({
+      recipient_id: recipientId,
+    } satisfies OpenChatRequest),
   });
 
   return parseJsonResponse(response, isChat);

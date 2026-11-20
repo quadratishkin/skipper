@@ -9,13 +9,18 @@ import {
 
 import { ChatWebSocketContext } from "./chatWebSocketContext";
 import type { ChatServerEventListener } from "./chatWebSocketContext";
+import { ApiError } from "../api/ApiError";
 import { refresh as refreshAuth } from "../api/auth";
 import {
   createChatWebSocketTicket,
   getChatWebSocketTicketErrorMessage,
   type ChatWebSocketTicket,
 } from "../api/chats";
-import { createChatSocket, type ChatServerEvent } from "../api/chatSocket";
+import {
+  createChatSocket,
+  type ChatServerEvent,
+  type ChatSocket,
+} from "../api/chatSocket";
 import { useAuth } from "../hooks/useAuth";
 
 type TicketState = {
@@ -28,18 +33,27 @@ type TicketErrorState = {
   message: string;
 };
 
+type PendingCommand = {
+  resolve: (value: unknown) => void;
+  reject: (error: Error) => void;
+  timeoutId: number;
+};
+
 export const ChatWebSocketProvider = ({ children }: PropsWithChildren) => {
   const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const [ticketState, setTicketState] = useState<TicketState | null>(null);
   const [errorState, setErrorState] = useState<TicketErrorState | null>(null);
   const [loadingUserId, setLoadingUserId] = useState<number | null>(null);
   const [isConnected, setIsConnected] = useState(false);
+  const [connectionVersion, setConnectionVersion] = useState(0);
   const [lastEvent, setLastEvent] = useState<ChatServerEvent | null>(null);
   const requestIdRef = useRef(0);
   const initialRequestUserIdRef = useRef<number | null>(null);
   const listenersRef = useRef(new Set<ChatServerEventListener>());
   const reconnectTimeoutRef = useRef<number | null>(null);
   const reconnectAttemptRef = useRef(0);
+  const socketRef = useRef<ChatSocket | null>(null);
+  const pendingCommandsRef = useRef(new Map<string, PendingCommand>());
   const userId = user?.id ?? null;
 
   const refreshTicket = useCallback(async () => {
@@ -83,6 +97,61 @@ export const ChatWebSocketProvider = ({ children }: PropsWithChildren) => {
       listenersRef.current.delete(listener);
     };
   }, []);
+
+  const rejectPendingCommands = useCallback((error: Error) => {
+    pendingCommandsRef.current.forEach((pendingCommand) => {
+      window.clearTimeout(pendingCommand.timeoutId);
+      pendingCommand.reject(error);
+    });
+    pendingCommandsRef.current.clear();
+  }, []);
+
+  const sendCommand = useCallback(
+    <T = unknown,>(
+      event: string,
+      data: Record<string, unknown>,
+    ): Promise<T> => {
+      const socket = socketRef.current;
+
+      if (!socket || socket.readyState !== 1) {
+        return Promise.reject(new Error("WebSocket-соединение не установлено"));
+      }
+
+      const requestId = crypto.randomUUID();
+
+      return new Promise<T>((resolve, reject) => {
+        const timeoutId = window.setTimeout(() => {
+          pendingCommandsRef.current.delete(requestId);
+          reject(new Error("Превышено время ожидания ответа сервера"));
+        }, 10_000);
+
+        pendingCommandsRef.current.set(requestId, {
+          resolve: (value) => resolve(value as T),
+          reject,
+          timeoutId,
+        });
+
+        try {
+          socket.send(
+            JSON.stringify({
+              event,
+              request_id: requestId,
+              data,
+            }),
+          );
+        } catch (error) {
+          window.clearTimeout(timeoutId);
+          pendingCommandsRef.current.delete(requestId);
+          reject(
+            error instanceof Error
+              ? error
+              : new Error("Не удалось отправить команду"),
+          );
+        }
+      });
+    },
+    [],
+  );
 
   const scheduleReconnect = useCallback(
     function scheduleReconnect(closeCode?: number) {
@@ -168,14 +237,18 @@ export const ChatWebSocketProvider = ({ children }: PropsWithChildren) => {
     const socket = createChatSocket(ticket.ticket);
     const terminalCloseCodes = new Set([1000, 1008, 1009, 4003]);
 
+    socketRef.current = socket;
+
     const handleOpen = () => {
       reconnectAttemptRef.current = 0;
       setIsConnected(true);
+      setConnectionVersion((current) => current + 1);
     };
     const handleClose = (event: Event) => {
       const closeEvent = event as CloseEvent;
 
       setIsConnected(false);
+      rejectPendingCommands(new Error("WebSocket-соединение закрыто"));
 
       if (!terminalCloseCodes.has(closeEvent.code)) {
         scheduleReconnect(closeEvent.code);
@@ -186,6 +259,32 @@ export const ChatWebSocketProvider = ({ children }: PropsWithChildren) => {
         const nextEvent = JSON.parse(
           String((event as MessageEvent).data),
         ) as ChatServerEvent;
+
+        if (
+          nextEvent.event === "command.succeeded" ||
+          nextEvent.event === "command.failed"
+        ) {
+          if (nextEvent.request_id === null) return;
+
+          const pendingCommand = pendingCommandsRef.current.get(
+            nextEvent.request_id,
+          );
+
+          if (!pendingCommand) return;
+
+          window.clearTimeout(pendingCommand.timeoutId);
+          pendingCommandsRef.current.delete(nextEvent.request_id);
+
+          if (nextEvent.event === "command.succeeded") {
+            pendingCommand.resolve(nextEvent.data);
+          } else {
+            pendingCommand.reject(
+              new ApiError(nextEvent.error.code, nextEvent.error.message),
+            );
+          }
+
+          return;
+        }
 
         setLastEvent(nextEvent);
         listenersRef.current.forEach((listener) => listener(nextEvent));
@@ -202,26 +301,41 @@ export const ChatWebSocketProvider = ({ children }: PropsWithChildren) => {
       socket.removeEventListener("open", handleOpen);
       socket.removeEventListener("close", handleClose);
       socket.removeEventListener("message", handleMessage);
+      rejectPendingCommands(new Error("WebSocket-соединение закрыто"));
       socket.close(1000, "provider cleanup");
+
+      if (socketRef.current === socket) {
+        socketRef.current = null;
+      }
     };
-  }, [isAuthenticated, scheduleReconnect, subscribe, ticket]);
+  }, [
+    isAuthenticated,
+    rejectPendingCommands,
+    scheduleReconnect,
+    subscribe,
+    ticket,
+  ]);
 
   const value = useMemo(
     () => ({
       ticket,
       isConnected,
+      connectionVersion,
       isLoading,
       error,
       lastEvent,
       refreshTicket,
+      sendCommand,
       subscribe,
     }),
     [
+      connectionVersion,
       error,
       isConnected,
       isLoading,
       lastEvent,
       refreshTicket,
+      sendCommand,
       subscribe,
       ticket,
     ],

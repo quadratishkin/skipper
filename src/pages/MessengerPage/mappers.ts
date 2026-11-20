@@ -48,6 +48,7 @@ export const mapApiMessage = (
       type: "text",
       text: message.text,
       time: formatTime(message.created_at),
+      createdAt: message.created_at,
     };
   }
 
@@ -57,6 +58,7 @@ export const mapApiMessage = (
     recipientId,
     type: "consultation_proposal",
     time: formatTime(message.created_at),
+    createdAt: message.created_at,
     offer: {
       id: String(message.offer.id),
       title: message.offer.title,
@@ -80,3 +82,50 @@ export const mapApiHistory = (
   history.messages.map((message) =>
     mapApiMessage(message, currentUserId, peerId),
   );
+
+export const mergeMessages = (
+  current: MessengerMessage[],
+  incoming: MessengerMessage[],
+): MessengerMessage[] => {
+  const messagesById = new Map<string, MessengerMessage>();
+
+  current.forEach((message) => messagesById.set(message.id, message));
+  incoming.forEach((message) => messagesById.set(message.id, message));
+
+  return [...messagesById.values()].sort((first, second) => {
+    const firstTime = first.createdAt
+      ? new Date(first.createdAt).getTime()
+      : Number.NaN;
+    const secondTime = second.createdAt
+      ? new Date(second.createdAt).getTime()
+      : Number.NaN;
+
+    if (Number.isFinite(firstTime) && Number.isFinite(secondTime)) {
+      return firstTime - secondTime;
+    }
+
+    return 0;
+  });
+};
+
+export const mergeChatList = (
+  current: MessengerChat[],
+  items: ChatListItem[],
+): MessengerChat[] => {
+  const currentById = new Map(current.map((chat) => [chat.id, chat]));
+
+  return items.map((item) => {
+    const mapped = mapApiChatListItem(item);
+    const existing = currentById.get(mapped.id);
+
+    return existing
+      ? {
+          ...mapped,
+          messages: existing.messages,
+          messagesLoaded: existing.messagesLoaded,
+          peerLastReadMessageId: existing.peerLastReadMessageId,
+          selfLastReadMessageId: existing.selfLastReadMessageId,
+        }
+      : mapped;
+  });
+};

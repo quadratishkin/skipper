@@ -63,7 +63,7 @@ export type ChatHistory = {
 };
 
 export type OpenChatRequest = {
-  mentor_id: ChatEntityId;
+  recipient_id: ChatEntityId;
 };
 
 export type CreateChatMessageRequest = {

@@ -13,18 +13,18 @@ export type ChatServerEvent =
       };
     }
   | {
-      event: "conversation.read";
+      event: "chat.read";
       data: {
         chat_id: number;
-        reader_id: number;
-        last_read_message_id: number;
+        reader_id?: number;
+        last_read_message_id?: number;
       };
     }
   | {
       event: "proposal.updated";
       data: {
         chat_id: number;
-        offer: ConsultationOffer;
+        offer?: ConsultationOffer;
       };
     }
   | {
@@ -40,6 +40,19 @@ export type ChatServerEvent =
         message: string;
       };
     };
+
+export type MessageSendResponse = {
+  chat_id: number;
+  result: "created" | "existing";
+  message: ChatMessage;
+};
+
+export type ConversationMarkReadResponse = {
+  chat_id: number;
+  reader_id: number;
+  last_read_message_id: number;
+  unread_count: number;
+};
 
 export type ChatSocket = EventTarget & {
   readyState: number;
