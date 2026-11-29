@@ -1,0 +1,134 @@
+@use "../../../global/mixins" as *;
+@use "../../../global/variables" as *;
+
+.review-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    background-color: rgba(15, 23, 41, 0.45);
+    border: none;
+    cursor: pointer;
+  }
+
+  &__dialog {
+    position: relative;
+    z-index: 1;
+    width: min(560px, 100%);
+    padding: 24px;
+    background-color: $white;
+    border-radius: 20px;
+    box-shadow: 0 24px 70px rgba(15, 23, 41, 0.22);
+  }
+
+  &__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: $color-text-muted;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: $black;
+      background-color: $color-surface-muted;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__title {
+    margin: 0 0 10px;
+    font-family: $font-family-heading;
+    font-size: 22px;
+    line-height: 28px;
+    color: $black;
+    text-align: center;
+  }
+
+  &__description {
+    margin: 0 0 14px;
+    font-size: 14px;
+    line-height: 20px;
+    color: $color-text-secondary;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__textarea {
+    min-height: 82px;
+  }
+
+  &__rating {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin: 18px 0 16px;
+  }
+
+  &__star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: $color-rating-star-muted;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      transform 0.15s ease;
+
+    &:hover:not(:disabled),
+    &--active {
+      color: $mentor-card-rating-icon;
+    }
+
+    &:hover:not(:disabled) {
+      transform: scale(1.08);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    svg {
+      display: block;
+    }
+
+    @include vp-560 {
+      svg {
+        width: 34px;
+        height: 34px;
+      }
+    }
+  }
+
+  &__submit {
+    min-width: 180px;
+    align-self: center;
+    justify-content: center;
+  }
+}

@@ -14,10 +14,12 @@ type ConsultationCardProps = {
   counterpartId: number;
   currentUserId?: number;
   actionId: number | null;
+  isReviewed: boolean;
   onConduct: (consultation: Consultation) => void;
   onConfirm: (consultation: Consultation) => void;
   onDispute: (consultation: Consultation) => void;
   onCancel: (consultation: Consultation) => void;
+  onReview: (consultation: Consultation) => void;
   onSessionsChange: (
     consultation: Consultation,
     completedSessions: number,
@@ -30,10 +32,12 @@ export const ConsultationCard = ({
   counterpartId,
   currentUserId,
   actionId,
+  isReviewed,
   onConduct,
   onConfirm,
   onDispute,
   onCancel,
+  onReview,
   onSessionsChange,
 }: ConsultationCardProps) => {
   const priceLabel = formatOfferPrice(consultation.offer.price);
@@ -53,6 +57,8 @@ export const ConsultationCard = ({
   const canDispute = canConfirm;
   const canCancel =
     consultation.status === "active" && !consultation.isAwaitingConfirmation;
+  const canReview =
+    !isMentorSide && consultation.status === "completed" && !isReviewed;
   const isBusy = actionId === consultation.id;
   const statusTone = consultation.isAwaitingConfirmation
     ? "awaiting"
@@ -190,8 +196,18 @@ export const ConsultationCard = ({
         )}
       </dl>
 
-      {(canConduct || canConfirm || canDispute || canCancel) && (
+      {(canConduct || canConfirm || canDispute || canCancel || canReview) && (
         <div className="consultation-offers__actions">
+          {canReview && (
+            <button
+              type="button"
+              className="consultation-offers__action consultation-offers__action--primary"
+              onClick={() => onReview(consultation)}
+              disabled={isBusy}
+            >
+              Оставить отзыв
+            </button>
+          )}
           {canConduct && (
             <button
               type="button"

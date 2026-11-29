@@ -13,6 +13,7 @@ import "./ConsultationOffersPage.scss";
 import { ConsultationCard } from "./components/ConsultationCard";
 import { ConsultationReasonModal } from "./components/ConsultationReasonModal";
 import { OfferCard } from "./components/OfferCard";
+import { ReviewModal } from "./components/ReviewModal";
 import { ApiError } from "../../api/ApiError";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
@@ -34,6 +35,11 @@ import {
   type ConsultationStatus,
 } from "../../api/consultations";
 import { getUserProfile, type PublicProfile } from "../../api/profile";
+import {
+  createReview,
+  getCreateReviewErrorMessage,
+  type CreateReviewRequest,
+} from "../../api/reviews";
 import { SidebarMenu } from "../../components/navigation/SidebarMenu/SidebarMenu";
 import type { SidebarMenuItem } from "../../components/navigation/SidebarMenu/types";
 import { SubTabsMenu } from "../../components/navigation/SubTabsMenu/SubTabsMenu";
@@ -92,6 +98,11 @@ export const ConsultationOffersPage = () => {
     consultation: Consultation;
     mode: "cancel" | "dispute";
   } | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<Consultation | null>(null);
+  const [reviewedConsultationIds, setReviewedConsultationIds] = useState<
+    Set<number>
+  >(() => new Set());
+  const [isReviewing, setIsReviewing] = useState(false);
 
   useEffect(() => {
     let isCancelled = false;
@@ -354,6 +365,49 @@ export const ConsultationOffersPage = () => {
     setReasonTarget({ consultation, mode: "cancel" });
   };
 
+  const handleReview = (consultation: Consultation) => {
+    setReviewTarget(consultation);
+  };
+
+  const handleReviewSubmit = async (rating: number, text: string) => {
+    if (!reviewTarget || isReviewing) return;
+
+    setIsReviewing(true);
+
+    const payload: CreateReviewRequest = {
+      consultation_id: reviewTarget.id,
+      rating,
+      text: text || null,
+    };
+
+    try {
+      await createReview(payload);
+      setReviewedConsultationIds((prev) => {
+        const next = new Set(prev);
+        next.add(reviewTarget.id);
+        return next;
+      });
+      setReviewTarget(null);
+      toast.success("Отзыв отправлен");
+    } catch (requestError) {
+      if (
+        requestError instanceof ApiError &&
+        requestError.code === "conflict"
+      ) {
+        setReviewedConsultationIds((prev) => {
+          const next = new Set(prev);
+          next.add(reviewTarget.id);
+          return next;
+        });
+        setReviewTarget(null);
+      }
+
+      toast.error(getCreateReviewErrorMessage(requestError));
+    } finally {
+      setIsReviewing(false);
+    }
+  };
+
   const handleReasonConfirm = async (reason: string) => {
     if (!reasonTarget) return;
 
@@ -507,10 +561,14 @@ export const ConsultationOffersPage = () => {
                         counterpartId={counterpartId}
                         currentUserId={user?.id}
                         actionId={actionId}
+                        isReviewed={reviewedConsultationIds.has(
+                          consultation.id,
+                        )}
                         onConduct={(item) => void handleConduct(item)}
                         onConfirm={(item) => void handleConfirm(item)}
                         onDispute={handleDispute}
                         onCancel={handleCancel}
+                        onReview={handleReview}
                         onSessionsChange={handleSessionsChange}
                       />
                     );
@@ -528,6 +586,14 @@ export const ConsultationOffersPage = () => {
           isSubmitting={actionId === reasonTarget.consultation.id}
           onClose={() => setReasonTarget(null)}
           onConfirm={(reason) => void handleReasonConfirm(reason)}
+        />
+      )}
+
+      {reviewTarget && (
+        <ReviewModal
+          isSubmitting={isReviewing}
+          onClose={() => setReviewTarget(null)}
+          onSubmit={(rating, text) => void handleReviewSubmit(rating, text)}
         />
       )}
     </div>

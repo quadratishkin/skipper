@@ -115,6 +115,39 @@ export const PROFILE_REVIEWS: ProfileReview[] = REVIEWS_POOL.slice(0, 6).map(
 const MENTOR_REVIEWS_MIN = 4;
 const MENTOR_REVIEWS_MAX = 6;
 
+const reviewedConsultationIds = new Set<number>();
+let nextMockReviewId = 1000;
+
+export type MockReviewInput = {
+  consultation_id: number;
+  rating: number;
+  text: string | null;
+};
+
+export const createMockReview = (
+  input: MockReviewInput,
+): ProfileReview | null => {
+  if (reviewedConsultationIds.has(input.consultation_id)) {
+    return null;
+  }
+
+  reviewedConsultationIds.add(input.consultation_id);
+
+  return {
+    id: nextMockReviewId++,
+    mentor_id: 42,
+    author: {
+      id: 42,
+      name: "Иван",
+      last_name: "Иванов",
+      avatar_url: null,
+    },
+    rating: input.rating,
+    text: input.text,
+    created_at: new Date().toISOString(),
+  };
+};
+
 export const getMentorReviews = (mentorId: string): ProfileReview[] => {
   const numericId = Number(mentorId);
   const seed = Number.isFinite(numericId) ? Math.abs(numericId) : 1;
