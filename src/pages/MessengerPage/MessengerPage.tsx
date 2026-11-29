@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -107,12 +108,42 @@ const getMessagePreview = (message: MessengerMessage): string =>
     ? message.text
     : `Предложение консультации: ${message.offer.title}`;
 
+const moveChatToTop = (
+  chats: MessengerChat[],
+  chatId: string,
+): MessengerChat[] => {
+  const chatIndex = chats.findIndex((chat) => chat.id === chatId);
+
+  if (chatIndex <= 0) return chats;
+
+  const chat = chats[chatIndex];
+
+  return [chat, ...chats.slice(0, chatIndex), ...chats.slice(chatIndex + 1)];
+};
+
 const getServerMessageId = (messageId: string): number | null => {
   if (!messageId.startsWith("server-")) return null;
 
   const id = Number(messageId.slice("server-".length));
 
   return Number.isInteger(id) && id > 0 ? id : null;
+};
+
+const getFirstUnreadMessageId = (
+  messages: MessengerMessage[],
+  lastReadMessageId?: number,
+): string | null => {
+  if (messages.length === 0) return null;
+
+  if (lastReadMessageId === undefined) return messages[0].id;
+
+  const lastReadIndex = messages.findIndex(
+    (message) => getServerMessageId(message.id) === lastReadMessageId,
+  );
+
+  if (lastReadIndex < 0) return messages[0].id;
+
+  return messages[lastReadIndex + 1]?.id ?? null;
 };
 
 const advanceReadCursor = (
@@ -174,6 +205,10 @@ export const MessengerPage = () => {
   const [updatingProposalMessageId, setUpdatingProposalMessageId] = useState<
     string | null
   >(null);
+  const [unreadDivider, setUnreadDivider] = useState<{
+    chatId: string;
+    messageId: string;
+  } | null>(null);
   const messageRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const chatBodyRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -182,12 +217,23 @@ export const MessengerPage = () => {
   const lastScrollTopRef = useRef(0);
   const chatsRef = useRef(chats);
   const activeChatRef = useRef<MessengerChat | null>(null);
+  const lastActiveChatIdRef = useRef<string | null>(null);
+  const scrolledChatIdRef = useRef<string | null>(null);
   const lastConnectionVersionRef = useRef(0);
 
   const activeChat =
     chats.find((chat) => chat.id === activeChatId) ??
     (draftChat?.id === activeChatId ? draftChat : null);
   const isMentor = user?.role === UserRole.MENTOR;
+  const hasServerMessages =
+    activeChat?.messages.some(
+      (chatMessage) => getServerMessageId(chatMessage.id) !== null,
+    ) ?? false;
+  const canProposeOffer =
+    isMentor &&
+    (isDemoMessenger
+      ? (activeChat?.messages.length ?? 0) > 0
+      : Boolean(activeChat?.serverChatId) && hasServerMessages);
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredChats = chats.filter(
     (chat) =>
@@ -422,6 +468,25 @@ export const MessengerPage = () => {
 
         if (isCancelled) return;
 
+        const historyMessages = mapApiHistory(
+          history,
+          currentUserId,
+          activeChat.peerId,
+        );
+        const firstUnreadMessageId =
+          history.unread_count > 0
+            ? getFirstUnreadMessageId(
+                historyMessages,
+                history.read_state.self.last_read_message_id ?? undefined,
+              )
+            : null;
+
+        setUnreadDivider(
+          firstUnreadMessageId
+            ? { chatId: localChatId, messageId: firstUnreadMessageId }
+            : null,
+        );
+
         setChats((prev) =>
           prev.map((chat) => {
             if (chat.id !== localChatId) return chat;
@@ -504,21 +569,33 @@ export const MessengerPage = () => {
           }
 
           setChats((prev) =>
-            prev.map((item) =>
-              item.serverChatId === chat_id
-                ? {
-                    ...item,
-                    lastMessage: getMessagePreview(incomingMessage),
-                    messages: mergeMessages(item.messages, [incomingMessage]),
-                    unreadCount: isActiveAndVisible
-                      ? 0
-                      : isIncoming
-                        ? item.unreadCount + 1
-                        : item.unreadCount,
-                  }
-                : item,
+            moveChatToTop(
+              prev.map((item) =>
+                item.serverChatId === chat_id
+                  ? {
+                      ...item,
+                      lastMessage: getMessagePreview(incomingMessage),
+                      messages: mergeMessages(item.messages, [incomingMessage]),
+                      unreadCount: isActiveAndVisible
+                        ? 0
+                        : isIncoming
+                          ? item.unreadCount + 1
+                          : item.unreadCount,
+                    }
+                  : item,
+              ),
+              chat.id,
             ),
           );
+
+          if (isIncoming && !isActiveAndVisible && chat.id === activeChatId) {
+            setUnreadDivider((prev) =>
+              prev?.chatId === chat.id
+                ? prev
+                : { chatId: chat.id, messageId: incomingMessage.id },
+            );
+          }
+
           return;
         }
 
@@ -583,7 +660,10 @@ export const MessengerPage = () => {
                           title: offer.title,
                           description: offer.description,
                           startsAt: offer.starts_at,
-                          durationMinutes: offer.duration_minutes,
+                          durationMinutes: offer.duration_minutes ?? null,
+                          price: offer.price ?? null,
+                          consultationType: offer.consultation_type ?? "single",
+                          sessionsCount: offer.sessions_count ?? 1,
                           status: offer.status,
                           createdAt: offer.created_at,
                         },
@@ -646,28 +726,36 @@ export const MessengerPage = () => {
 
     const updateActiveChat = (
       updater: (chat: MessengerChat) => MessengerChat,
+      moveToTop = false,
     ) => {
       if (isDraftChat) {
         setDraftChat((prev) => (prev ? updater(prev) : prev));
         return;
       }
 
-      setChats((prev) =>
-        prev.map((chat) => (chat.id === activeChat.id ? updater(chat) : chat)),
-      );
+      setChats((prev) => {
+        const nextChats = prev.map((chat) =>
+          chat.id === activeChat.id ? updater(chat) : chat,
+        );
+
+        return moveToTop ? moveChatToTop(nextChats, activeChat.id) : nextChats;
+      });
     };
 
     const replacePendingMessage = (nextMessage: MessengerMessage) => {
-      updateActiveChat((chat) => ({
-        ...chat,
-        lastMessage: getMessagePreview(nextMessage),
-        messages: mergeMessages(
-          chat.messages.filter(
-            ({ id }) => id !== pendingMessageId && id !== nextMessage.id,
+      updateActiveChat(
+        (chat) => ({
+          ...chat,
+          lastMessage: getMessagePreview(nextMessage),
+          messages: mergeMessages(
+            chat.messages.filter(
+              ({ id }) => id !== pendingMessageId && id !== nextMessage.id,
+            ),
+            [nextMessage],
           ),
-          [nextMessage],
-        ),
-      }));
+        }),
+        true,
+      );
     };
 
     const failPendingMessage = (error: unknown) => {
@@ -684,11 +772,14 @@ export const MessengerPage = () => {
       toast.error(getCreateChatMessageErrorMessage(error));
     };
 
-    updateActiveChat((chat) => ({
-      ...chat,
-      lastMessage: text,
-      messages: mergeMessages(chat.messages, [pendingMessage]),
-    }));
+    updateActiveChat(
+      (chat) => ({
+        ...chat,
+        lastMessage: text,
+        messages: mergeMessages(chat.messages, [pendingMessage]),
+      }),
+      true,
+    );
     setMessage("");
 
     window.requestAnimationFrame(() => {
@@ -768,19 +859,51 @@ export const MessengerPage = () => {
       return false;
     }
 
-    const startsAt = draft.startsAt
-      ? new Date(draft.startsAt).toISOString()
-      : "";
-    const durationMinutes = Number(draft.durationMinutes);
+    const isGoal = draft.consultationType === "goal";
+    const isSeries = draft.consultationType === "series";
+    const hasStart = draft.startsAt.trim().length > 0;
+    const startTimestamp = hasStart ? new Date(draft.startsAt).getTime() : null;
+    const startsAt =
+      startTimestamp !== null && Number.isFinite(startTimestamp)
+        ? new Date(startTimestamp).toISOString()
+        : null;
+    const hasDuration = draft.durationMinutes.trim().length > 0;
+    const durationMinutes = hasDuration ? Number(draft.durationMinutes) : null;
+    const sessionsCount = Number(draft.sessionsCount);
+    const hasPrice = draft.price.trim().length > 0;
+    const parsedPrice = hasPrice ? Number(draft.price.replace(",", ".")) : null;
+    const priceKopecks =
+      parsedPrice !== null && Number.isFinite(parsedPrice)
+        ? Math.round(parsedPrice * 100)
+        : null;
 
     if (
-      !startsAt ||
-      !Number.isFinite(durationMinutes) ||
-      durationMinutes <= 0
+      (hasStart &&
+        (startTimestamp === null ||
+          !Number.isFinite(startTimestamp) ||
+          startTimestamp <= Date.now())) ||
+      (durationMinutes !== null &&
+        (!Number.isInteger(durationMinutes) ||
+          durationMinutes < 1 ||
+          durationMinutes > 1440)) ||
+      (isSeries &&
+        (!Number.isInteger(sessionsCount) ||
+          sessionsCount < 2 ||
+          sessionsCount > 100)) ||
+      (hasPrice &&
+        (parsedPrice === null ||
+          !Number.isFinite(parsedPrice) ||
+          parsedPrice < 0 ||
+          priceKopecks === null ||
+          priceKopecks > 2147483647))
     ) {
-      toast.error("Укажите корректные дату и длительность консультации.");
+      toast.error(
+        "Проверьте дату, длительность, число встреч и стоимость консультации.",
+      );
       return false;
     }
+
+    const offerDurationMinutes = isGoal ? null : durationMinutes;
 
     const appendLocalProposal = (offer: MessengerProposalMessage["offer"]) => {
       const proposalMessage: MessengerProposalMessage = {
@@ -806,14 +929,17 @@ export const MessengerPage = () => {
         );
       } else {
         setChats((prev) =>
-          prev.map((chat) =>
-            chat.id === activeChat.id
-              ? {
-                  ...chat,
-                  lastMessage,
-                  messages: [...chat.messages, proposalMessage],
-                }
-              : chat,
+          moveChatToTop(
+            prev.map((chat) =>
+              chat.id === activeChat.id
+                ? {
+                    ...chat,
+                    lastMessage,
+                    messages: [...chat.messages, proposalMessage],
+                  }
+                : chat,
+            ),
+            activeChat.id,
           ),
         );
       }
@@ -829,19 +955,27 @@ export const MessengerPage = () => {
     };
 
     if (isDemoMessenger) {
-      const now = new Date().toISOString();
+      try {
+        const createdOffer = await createConsultationOffer({
+          chat_id: activeChat.serverChatId ?? 0,
+          title: draft.title.trim(),
+          description: draft.description.trim(),
+          consultation_type: draft.consultationType,
+          ...(startsAt ? { starts_at: startsAt } : {}),
+          ...(offerDurationMinutes !== null
+            ? { duration_minutes: offerDurationMinutes }
+            : {}),
+          ...(isSeries ? { sessions_count: sessionsCount } : {}),
+          ...(priceKopecks !== null ? { price: priceKopecks } : {}),
+        });
 
-      appendLocalProposal({
-        id: `offer-${Date.now()}`,
-        title: draft.title.trim(),
-        description: draft.description.trim(),
-        startsAt,
-        durationMinutes,
-        status: "pending",
-        createdAt: now,
-      });
-      toast.success("Предложение отправлено");
-      return true;
+        appendLocalProposal(mapConsultationOffer(createdOffer));
+        toast.success("Предложение отправлено (демо-режим)");
+        return true;
+      } catch (error) {
+        toast.error(getCreateConsultationOfferErrorMessage(error));
+        return false;
+      }
     }
 
     if (!activeChat.serverChatId) {
@@ -854,8 +988,14 @@ export const MessengerPage = () => {
         chat_id: activeChat.serverChatId,
         title: draft.title.trim(),
         description: draft.description.trim(),
-        starts_at: startsAt,
-        duration_minutes: durationMinutes,
+        consultation_type: draft.consultationType,
+        ...(startsAt ? { starts_at: startsAt } : {}),
+        ...(offerDurationMinutes !== null
+          ? { duration_minutes: offerDurationMinutes }
+          : {}),
+        ...(isSeries ? { sessions_count: sessionsCount } : {}),
+        // API принимает стоимость в копейках, как price_amount услуг.
+        ...(priceKopecks !== null ? { price: priceKopecks } : {}),
       });
     } catch (error) {
       toast.error(getCreateConsultationOfferErrorMessage(error));
@@ -902,6 +1042,19 @@ export const MessengerPage = () => {
           : chatMessage,
       ),
     });
+
+    if (isDemoMessenger && Number.isInteger(offerId) && offerId > 0) {
+      try {
+        if (status === "accepted") {
+          await acceptConsultationOffer(offerId);
+        } else {
+          await rejectConsultationOffer(offerId);
+        }
+      } catch (error) {
+        toast.error(getConsultationOfferActionErrorMessage(error));
+        return;
+      }
+    }
 
     if (isDemoMessenger || !activeChat.serverChatId) {
       const updateLocalStatus = (chat: MessengerChat) =>
@@ -995,7 +1148,18 @@ export const MessengerPage = () => {
 
     const chat = chatsRef.current.find((item) => item.id === chatId);
 
-    if (!chat?.serverChatId || chat.unreadCount <= 0) return;
+    if (!chat) return;
+
+    const firstUnreadMessageId =
+      chat.unreadCount > 0
+        ? getFirstUnreadMessageId(chat.messages, chat.selfLastReadMessageId)
+        : null;
+
+    setUnreadDivider(
+      firstUnreadMessageId ? { chatId, messageId: firstUnreadMessageId } : null,
+    );
+
+    if (!chat.serverChatId || chat.unreadCount <= 0) return;
 
     const lastMessage = chat.messages[chat.messages.length - 1];
     const lastMessageId = lastMessage
@@ -1034,6 +1198,54 @@ export const MessengerPage = () => {
   useEffect(() => {
     lastScrollTopRef.current = -1;
   }, [activeChatId]);
+
+  useLayoutEffect(() => {
+    const currentChatId = activeChat?.id ?? null;
+
+    if (lastActiveChatIdRef.current !== currentChatId) {
+      lastActiveChatIdRef.current = currentChatId;
+      scrolledChatIdRef.current = null;
+    }
+
+    if (
+      !activeChat ||
+      historyLoadingChatId === activeChat.id ||
+      (activeChat.messagesLoaded === false &&
+        activeChat.messages.length === 0) ||
+      scrolledChatIdRef.current === activeChat.id
+    ) {
+      return;
+    }
+
+    const body = chatBodyRef.current;
+
+    if (!body) return;
+
+    const lastReadMessage =
+      activeChat.selfLastReadMessageId != null
+        ? messageRefs.current[`server-${activeChat.selfLastReadMessageId}`]
+        : null;
+
+    if (lastReadMessage) {
+      const bodyRect = body.getBoundingClientRect();
+      const messageRect = lastReadMessage.getBoundingClientRect();
+      const messageTop = messageRect.top - bodyRect.top + body.scrollTop;
+      const messageCenter = messageTop + messageRect.height / 2;
+
+      body.scrollTop = Math.max(0, messageCenter - body.clientHeight / 2);
+    } else {
+      body.scrollTop = body.scrollHeight;
+    }
+
+    lastScrollTopRef.current = body.scrollTop;
+    scrolledChatIdRef.current = activeChat.id;
+  }, [
+    activeChat,
+    activeChat?.id,
+    activeChat?.messages.length,
+    activeChat?.messagesLoaded,
+    historyLoadingChatId,
+  ]);
 
   useLayoutEffect(() => {
     const composer = composerRef.current;
@@ -1116,7 +1328,9 @@ export const MessengerPage = () => {
             <section className="messenger__chat" aria-label="Переписка">
               <MessengerChatHeader
                 chatName={activeChat.name}
+                avatarUrl={activeChat.avatarUrl}
                 isMentor={isMentor}
+                canProposeOffer={canProposeOffer}
                 onBack={() => setActiveChatId("")}
                 onOpenOffer={() => setIsOfferOpen(true)}
               />
@@ -1154,24 +1368,39 @@ export const MessengerPage = () => {
                         : undefined;
 
                       return (
-                        <MessengerMessageItem
-                          key={chatMessage.id}
-                          message={chatMessage}
-                          chatName={activeChat.name}
-                          isOwn={isOwn}
-                          isPinned={activeChat.pinnedMessage === chatMessage.id}
-                          isHighlighted={
-                            highlightedMessageId === chatMessage.id
-                          }
-                          isProposalUpdating={
-                            updatingProposalMessageId === chatMessage.id
-                          }
-                          deliveryStatus={deliveryStatus}
-                          refCallback={(element) => {
-                            messageRefs.current[chatMessage.id] = element;
-                          }}
-                          onProposalStatusChange={handleProposalStatusChange}
-                        />
+                        <Fragment key={chatMessage.id}>
+                          {unreadDivider?.chatId === activeChat.id &&
+                            unreadDivider.messageId === chatMessage.id && (
+                              <div
+                                className="messenger__unread-divider"
+                                role="separator"
+                                aria-label="Непрочитанные сообщения"
+                              >
+                                <span>Непрочитанные сообщения</span>
+                              </div>
+                            )}
+
+                          <MessengerMessageItem
+                            message={chatMessage}
+                            chatName={activeChat.name}
+                            chatAvatarUrl={activeChat.avatarUrl}
+                            isOwn={isOwn}
+                            isPinned={
+                              activeChat.pinnedMessage === chatMessage.id
+                            }
+                            isHighlighted={
+                              highlightedMessageId === chatMessage.id
+                            }
+                            isProposalUpdating={
+                              updatingProposalMessageId === chatMessage.id
+                            }
+                            deliveryStatus={deliveryStatus}
+                            refCallback={(element) => {
+                              messageRefs.current[chatMessage.id] = element;
+                            }}
+                            onProposalStatusChange={handleProposalStatusChange}
+                          />
+                        </Fragment>
                       );
                     })
                   ) : (

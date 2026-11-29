@@ -1,5 +1,9 @@
 import type { ConsultationOffer } from "../../../api/consultationOffers";
 import type { PublicProfile } from "../../../api/profile";
+import {
+  formatOfferPrice,
+  getConsultationTypeLabel,
+} from "../../../utils/consultationOffer";
 import { formatDateTime } from "../../../utils/formatters";
 import { OFFER_STATUS_LABELS } from "../consts";
 import { PersonBadge } from "./PersonBadge";
@@ -22,61 +26,91 @@ export const OfferCard = ({
   isBusy,
   onAccept,
   onReject,
-}: OfferCardProps) => (
-  <article className="consultation-offers__card">
-    <div className="consultation-offers__card-head">
-      <PersonBadge profile={counterpart} fallbackId={counterpartId} />
-      <span
-        className={`consultation-offers__status consultation-offers__status--${offer.status}`}
-      >
-        {OFFER_STATUS_LABELS[offer.status]}
-      </span>
-    </div>
+}: OfferCardProps) => {
+  const priceLabel = formatOfferPrice(offer.price);
 
-    <h2 className="consultation-offers__card-title">{offer.title}</h2>
+  return (
+    <article className="consultation-offers__card">
+      <div className="consultation-offers__card-head">
+        <PersonBadge profile={counterpart} fallbackId={counterpartId} />
+        <span
+          className={`consultation-offers__status consultation-offers__status--${offer.status}`}
+        >
+          {OFFER_STATUS_LABELS[offer.status]}
+        </span>
+      </div>
 
-    <p className="consultation-offers__description">{offer.description}</p>
+      <h2 className="consultation-offers__card-title">{offer.title}</h2>
 
-    <dl className="consultation-offers__meta">
-      <div>
-        <dt>Начало</dt>
-        <dd>{formatDateTime(offer.starts_at)}</dd>
-      </div>
-      <div>
-        <dt>Длительность</dt>
-        <dd>{offer.duration_minutes} мин</dd>
-      </div>
-      <div>
-        <dt>Создано</dt>
-        <dd>{formatDateTime(offer.created_at)}</dd>
-      </div>
-      {offer.decided_at && (
+      <p className="consultation-offers__description">{offer.description}</p>
+
+      <dl className="consultation-offers__meta">
         <div>
-          <dt>Дата ответа</dt>
-          <dd>{formatDateTime(offer.decided_at)}</dd>
+          <dt>Формат</dt>
+          <dd>
+            {getConsultationTypeLabel(
+              offer.consultation_type ?? "single",
+              offer.sessions_count,
+            )}
+          </dd>
+        </div>
+        {offer.starts_at && (
+          <div>
+            <dt>Начало</dt>
+            <dd>{formatDateTime(offer.starts_at)}</dd>
+          </div>
+        )}
+        {typeof offer.duration_minutes === "number" && (
+          <div>
+            <dt>Длительность</dt>
+            <dd>{offer.duration_minutes} мин</dd>
+          </div>
+        )}
+        {priceLabel && (
+          <div>
+            <dt>
+              {offer.consultation_type === "series"
+                ? "Стоимость серии"
+                : "Стоимость"}
+            </dt>
+            <dd>
+              {priceLabel}
+              {offer.consultation_type === "series" && " за все встречи"}
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>Создано</dt>
+          <dd>{formatDateTime(offer.created_at)}</dd>
+        </div>
+        {offer.decided_at && (
+          <div>
+            <dt>Дата ответа</dt>
+            <dd>{formatDateTime(offer.decided_at)}</dd>
+          </div>
+        )}
+      </dl>
+
+      {offer.status === "pending" && offer.mentee_id === currentUserId && (
+        <div className="consultation-offers__actions">
+          <button
+            type="button"
+            className="consultation-offers__action consultation-offers__action--primary"
+            onClick={() => onAccept(offer)}
+            disabled={isBusy}
+          >
+            Принять
+          </button>
+          <button
+            type="button"
+            className="consultation-offers__action consultation-offers__action--danger"
+            onClick={() => onReject(offer)}
+            disabled={isBusy}
+          >
+            Отклонить
+          </button>
         </div>
       )}
-    </dl>
-
-    {offer.status === "pending" && offer.mentee_id === currentUserId && (
-      <div className="consultation-offers__actions">
-        <button
-          type="button"
-          className="consultation-offers__action consultation-offers__action--primary"
-          onClick={() => onAccept(offer)}
-          disabled={isBusy}
-        >
-          Принять
-        </button>
-        <button
-          type="button"
-          className="consultation-offers__action consultation-offers__action--danger"
-          onClick={() => onReject(offer)}
-          disabled={isBusy}
-        >
-          Отклонить
-        </button>
-      </div>
-    )}
-  </article>
-);
+    </article>
+  );
+};

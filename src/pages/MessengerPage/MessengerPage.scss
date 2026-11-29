@@ -120,12 +120,20 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
     font-family: $font-family-base;
     font-size: 12px;
     font-weight: 600;
     color: $white;
     background-color: $hero-accent;
     border-radius: 50%;
+
+    &-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
 
     &--small {
       width: 38px;
@@ -281,8 +289,13 @@
       opacity 0.2s ease,
       background-color 0.2s ease;
 
-    &:hover {
+    &:hover:not(:disabled) {
       opacity: 0.9;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
   }
 
@@ -404,6 +417,33 @@
     flex-direction: column;
     gap: 18px;
     padding: 20px 18px;
+  }
+
+  &__unread-divider {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    gap: 10px;
+    margin: 0 -18px;
+    padding: 0 18px;
+    font-family: $font-family-base;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    color: $hero-accent;
+    white-space: nowrap;
+
+    &::before,
+    &::after {
+      flex: 1;
+      height: 1px;
+      content: "";
+      background-color: rgba(30, 79, 216, 0.28);
+    }
+
+    span {
+      flex-shrink: 0;
+    }
   }
 
   &__message {

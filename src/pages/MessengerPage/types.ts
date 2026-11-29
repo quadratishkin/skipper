@@ -1,11 +1,16 @@
 export type MessengerOfferStatus = "pending" | "accepted" | "rejected";
 
+export type MessengerOfferType = "single" | "series" | "goal";
+
 export type MessengerOffer = {
   id: string;
   title: string;
   description: string;
-  startsAt: string;
-  durationMinutes: number;
+  startsAt: string | null;
+  durationMinutes: number | null;
+  price: number | null;
+  consultationType: MessengerOfferType;
+  sessionsCount: number;
   status: MessengerOfferStatus;
   createdAt: string;
 };
@@ -39,6 +44,7 @@ export type MessengerChat = {
   serverChatId?: number;
   peerId?: number;
   name: string;
+  avatarUrl?: string | null;
   lastMessage: string;
   unreadCount: number;
   pinnedMessage?: string;
@@ -62,4 +68,8 @@ export type ConsultationOfferDraft = {
   description: string;
   startsAt: string;
   durationMinutes: string;
+  /** Стоимость в рублях, как её вводит ментор. */
+  price: string;
+  consultationType: MessengerOfferType;
+  sessionsCount: string;
 };

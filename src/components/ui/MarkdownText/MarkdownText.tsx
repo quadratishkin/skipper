@@ -4,9 +4,9 @@ import type { MarkdownTextProps } from "./types";
 import "./MarkdownText.scss";
 
 const MarkdownPreview = lazy(async () => {
-  const { default: MDEditor } = await import("@uiw/react-md-editor");
+  const preview = await import("./MarkdownPreview");
 
-  return { default: MDEditor.Markdown };
+  return { default: preview.MarkdownPreview };
 });
 
 export const MarkdownText = ({ source, className }: MarkdownTextProps) => {
@@ -14,12 +14,7 @@ export const MarkdownText = ({ source, className }: MarkdownTextProps) => {
 
   return (
     <Suspense fallback={<div className={classNames}>{source}</div>}>
-      <MarkdownPreview
-        className={classNames}
-        source={source}
-        wrapperElement={{ "data-color-mode": "light" }}
-        skipHtml
-      />
+      <MarkdownPreview key={source} source={source} className={classNames} />
     </Suspense>
   );
 };

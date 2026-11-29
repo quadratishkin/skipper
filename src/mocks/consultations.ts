@@ -20,12 +20,12 @@ const createMockConsultations = (): Consultation[] => {
       awaiting_since: null,
       completed_at: null,
       cancellation_reason: null,
+      dispute_reason: null,
     },
     {
       id: 2,
       offer: {
         ...receivedOffer,
-        id: 6,
         chat_id: 6,
         title: "Подготовка к собеседованию",
       },
@@ -37,6 +37,7 @@ const createMockConsultations = (): Consultation[] => {
       awaiting_since: null,
       completed_at: "2026-11-12T18:40:00.000Z",
       cancellation_reason: null,
+      dispute_reason: null,
     },
     {
       id: 3,
@@ -48,12 +49,13 @@ const createMockConsultations = (): Consultation[] => {
       },
       status: "cancelled",
       isAwaitingConfirmation: false,
-      sessions_count: 1,
+      sessions_count: 5,
       completed_sessions_count: 0,
       created_at: "2026-11-08T11:30:00.000Z",
       awaiting_since: null,
       completed_at: null,
       cancellation_reason: "Не удалось согласовать время встреч.",
+      dispute_reason: null,
     },
     {
       id: 4,
@@ -63,14 +65,15 @@ const createMockConsultations = (): Consultation[] => {
         chat_id: 8,
         title: "Консультация по продуктовой аналитике",
       },
-      status: "rejected",
+      status: "disputed",
       isAwaitingConfirmation: false,
       sessions_count: 1,
       completed_sessions_count: 0,
       created_at: "2026-11-05T14:00:00.000Z",
       awaiting_since: null,
-      completed_at: "2026-11-07T16:20:00.000Z",
+      completed_at: null,
       cancellation_reason: null,
+      dispute_reason: "Консультация не была проведена.",
     },
     {
       id: 5,
@@ -88,6 +91,7 @@ const createMockConsultations = (): Consultation[] => {
       awaiting_since: "2026-11-02T12:00:00.000Z",
       completed_at: null,
       cancellation_reason: null,
+      dispute_reason: null,
     },
   ];
 };
@@ -99,8 +103,45 @@ const cloneConsultation = (consultation: Consultation): Consultation => ({
   offer: { ...consultation.offer },
 });
 
-export const getMockConsultations = (): Consultation[] =>
-  consultations.map(cloneConsultation);
+const createConsultationFromOffer = (offerId: number): Consultation | null => {
+  const offer = getMockConsultationOffers().find((item) => item.id === offerId);
+
+  if (!offer || offer.status !== "accepted") return null;
+
+  return {
+    id: 1000 + offer.id,
+    offer: { ...offer },
+    status: "active",
+    isAwaitingConfirmation: false,
+    sessions_count: offer.sessions_count,
+    completed_sessions_count: 0,
+    created_at: offer.decided_at ?? offer.created_at,
+    awaiting_since: null,
+    completed_at: null,
+    cancellation_reason: null,
+    dispute_reason: null,
+  };
+};
+
+export const getMockConsultations = (): Consultation[] => {
+  const knownOfferIds = new Set(
+    consultations.map((consultation) => consultation.offer.id),
+  );
+  const acceptedOffers = getMockConsultationOffers().filter(
+    (offer) => offer.status === "accepted" && !knownOfferIds.has(offer.id),
+  );
+  const generated = acceptedOffers.flatMap((offer) => {
+    const consultation = createConsultationFromOffer(offer.id);
+
+    return consultation ? [consultation] : [];
+  });
+
+  if (generated.length > 0) {
+    consultations = [...consultations, ...generated];
+  }
+
+  return consultations.map(cloneConsultation);
+};
 
 export const conductMockConsultation = (id: number): Consultation | null => {
   const current = consultations.find((consultation) => consultation.id === id);
@@ -108,7 +149,8 @@ export const conductMockConsultation = (id: number): Consultation | null => {
   if (
     !current ||
     current.status !== "active" ||
-    current.isAwaitingConfirmation
+    current.isAwaitingConfirmation ||
+    current.offer.consultation_type === "series"
   ) {
     return null;
   }
@@ -146,13 +188,82 @@ export const confirmMockConsultation = (id: number): Consultation | null => {
   return cloneConsultation(updated);
 };
 
+export const changeMockConsultationProgress = (
+  id: number,
+  completedSessionsCount: number,
+): Consultation | null => {
+  const current = consultations.find((consultation) => consultation.id === id);
+
+  if (
+    !current ||
+    current.status !== "active" ||
+    current.offer.consultation_type !== "series" ||
+    !Number.isInteger(completedSessionsCount) ||
+    completedSessionsCount < 0 ||
+    completedSessionsCount > current.sessions_count
+  ) {
+    return null;
+  }
+
+  const isCompleted = completedSessionsCount >= current.sessions_count;
+  const updated: Consultation = {
+    ...current,
+    completed_sessions_count: completedSessionsCount,
+    isAwaitingConfirmation: isCompleted,
+    awaiting_since: isCompleted ? new Date().toISOString() : null,
+  };
+
+  consultations = consultations.map((consultation) =>
+    consultation.id === id ? updated : consultation,
+  );
+
+  return cloneConsultation(updated);
+};
+
+export const disputeMockConsultation = (
+  id: number,
+  reason: string,
+): Consultation | null => {
+  const current = consultations.find((consultation) => consultation.id === id);
+
+  if (
+    !current ||
+    !current.isAwaitingConfirmation ||
+    !reason.trim() ||
+    reason.trim().length > 1000
+  ) {
+    return null;
+  }
+
+  const updated: Consultation = {
+    ...current,
+    status: "disputed",
+    isAwaitingConfirmation: false,
+    awaiting_since: null,
+    dispute_reason: reason.trim(),
+  };
+
+  consultations = consultations.map((consultation) =>
+    consultation.id === id ? updated : consultation,
+  );
+
+  return cloneConsultation(updated);
+};
+
 export const cancelMockConsultation = (
   id: number,
   reason: string,
 ): Consultation | null => {
   const current = consultations.find((consultation) => consultation.id === id);
 
-  if (!current || current.status !== "active" || !reason.trim()) return null;
+  if (
+    !current ||
+    current.status !== "active" ||
+    current.isAwaitingConfirmation ||
+    !reason.trim()
+  ) {
+    return null;
+  }
 
   const updated: Consultation = {
     ...current,

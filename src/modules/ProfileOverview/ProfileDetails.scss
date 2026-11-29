@@ -121,17 +121,18 @@
   &__description {
     margin: 0;
 
-    .markdown-text.wmde-markdown {
+    .markdown-text,
+    .markdown-text .markdown-text__content {
       font-size: 14px;
       line-height: 1.6;
       color: $color-text-secondary;
     }
 
-    .markdown-text.wmde-markdown p {
+    .markdown-text .markdown-text__content p {
       margin: 0 0 8px;
     }
 
-    .markdown-text.wmde-markdown p:last-child {
+    .markdown-text .markdown-text__content p:last-child {
       margin-bottom: 0;
     }
   }

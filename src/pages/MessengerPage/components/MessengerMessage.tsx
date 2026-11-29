@@ -16,6 +16,7 @@ import type {
 type MessengerMessageProps = {
   message: MessengerMessage;
   chatName: string;
+  chatAvatarUrl?: string | null;
   isOwn: boolean;
   isPinned: boolean;
   isHighlighted: boolean;
@@ -31,6 +32,7 @@ type MessengerMessageProps = {
 export const MessengerMessageItem = ({
   message,
   chatName,
+  chatAvatarUrl,
   isOwn,
   isPinned,
   isHighlighted,
@@ -53,7 +55,15 @@ export const MessengerMessageItem = ({
           className="messenger__avatar messenger__avatar--message"
           aria-hidden="true"
         >
-          {getInitials(chatName)}
+          {chatAvatarUrl ? (
+            <img
+              className="messenger__avatar-image"
+              src={chatAvatarUrl}
+              alt=""
+            />
+          ) : (
+            getInitials(chatName)
+          )}
         </span>
       )}
 

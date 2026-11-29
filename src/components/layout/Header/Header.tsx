@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import {
+  RiAlertLine,
   RiCalendarCheckLine,
   RiChat3Line,
   RiCloseLine,
@@ -17,6 +18,7 @@ import { NAV_ITEMS, Pages } from "../../../data/Pages";
 import { useAuth } from "../../../hooks/useAuth";
 import { useUnreadChatsCount } from "../../../hooks/useUnreadChatsCount";
 import Logo from "../../../images/Logo.svg?react";
+import { UserRole } from "../../../types/user";
 
 const MOBILE_NAV_BREAKPOINT = "(max-width: 900px)";
 
@@ -32,6 +34,7 @@ export const Header = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const unreadChatsCount = useUnreadChatsCount();
+  const isAdmin = user?.role === UserRole.ADMIN;
   const [isOpen, setIsOpen] = useState(false);
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -192,39 +195,80 @@ export const Header = () => {
                 </li>
               )}
 
-              {NAV_ITEMS.map(({ page, to, label }) => {
-                const isActive =
-                  pathname === to ||
-                  (to === ROUTES.requests &&
-                    pathname.startsWith(`${ROUTES.requests}/`));
-                const className = `nav-menu__text${
-                  isActive ? " nav-menu__text--active" : ""
-                }`;
-                const ItemIcon = NAV_ICONS[page];
-
-                return (
-                  <li key={page} className="nav-menu__item">
-                    <Link className={className} to={to} onClick={closeMenu}>
-                      {ItemIcon && (
-                        <ItemIcon
-                          className="nav-menu__icon"
-                          size={20}
-                          aria-hidden="true"
-                        />
-                      )}
-                      {label}
-                      {page === Pages.MESSENGER && unreadChatsCount > 0 && (
-                        <span
-                          className="nav-menu__badge"
-                          aria-label={`Чатов с непрочитанными сообщениями: ${unreadChatsCount}`}
-                        >
-                          {unreadChatsCount > 99 ? "99+" : unreadChatsCount}
-                        </span>
-                      )}
+              {isAdmin ? (
+                <>
+                  <li className="nav-menu__item">
+                    <Link
+                      className={`nav-menu__text${
+                        pathname === ROUTES.adminApplications
+                          ? " nav-menu__text--active"
+                          : ""
+                      }`}
+                      to={ROUTES.adminApplications}
+                      onClick={closeMenu}
+                    >
+                      <RiFileList3Line
+                        className="nav-menu__icon"
+                        size={20}
+                        aria-hidden="true"
+                      />
+                      Заявки
                     </Link>
                   </li>
-                );
-              })}
+                  <li className="nav-menu__item">
+                    <Link
+                      className={`nav-menu__text${
+                        pathname === ROUTES.adminComplaints
+                          ? " nav-menu__text--active"
+                          : ""
+                      }`}
+                      to={ROUTES.adminComplaints}
+                      onClick={closeMenu}
+                    >
+                      <RiAlertLine
+                        className="nav-menu__icon"
+                        size={20}
+                        aria-hidden="true"
+                      />
+                      Жалобы
+                    </Link>
+                  </li>
+                </>
+              ) : (
+                NAV_ITEMS.map(({ page, to, label }) => {
+                  const isActive =
+                    pathname === to ||
+                    (to === ROUTES.requests &&
+                      pathname.startsWith(`${ROUTES.requests}/`));
+                  const className = `nav-menu__text${
+                    isActive ? " nav-menu__text--active" : ""
+                  }`;
+                  const ItemIcon = NAV_ICONS[page];
+
+                  return (
+                    <li key={page} className="nav-menu__item">
+                      <Link className={className} to={to} onClick={closeMenu}>
+                        {ItemIcon && (
+                          <ItemIcon
+                            className="nav-menu__icon"
+                            size={20}
+                            aria-hidden="true"
+                          />
+                        )}
+                        {label}
+                        {page === Pages.MESSENGER && unreadChatsCount > 0 && (
+                          <span
+                            className="nav-menu__badge"
+                            aria-label={`Чатов с непрочитанными сообщениями: ${unreadChatsCount}`}
+                          >
+                            {unreadChatsCount > 99 ? "99+" : unreadChatsCount}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })
+              )}
 
               {isAuthenticated && (
                 <li className="nav-menu__item nav-menu__item--mobile-only">

@@ -64,74 +64,29 @@
     }
   }
 
-  &__textarea-wrap {
+  &__editor-wrap {
     position: relative;
     width: 100%;
   }
 
-  &__markdown-editor {
-    --md-editor-font-family: #{$font-family-base};
-    width: 100%;
-    overflow: hidden;
-    font-family: $font-family-base;
-    font-size: 15px;
-    letter-spacing: normal;
-    border-radius: 10px;
-    box-shadow: none;
+  &__editor {
+    &--invalid .markdown-editor {
+      border-color: $error-color;
 
-    .w-md-editor-text {
-      padding: 14px 16px;
-    }
-
-    .w-md-editor-toolbar {
-      flex-wrap: wrap;
-      padding: 6px;
-    }
-
-    .w-md-editor-toolbar li {
-      font-size: 16px;
-    }
-
-    .w-md-editor-toolbar li > button {
-      height: 28px;
-      padding: 6px;
-      border-radius: 6px;
-    }
-
-    .w-md-editor-toolbar li > button svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .w-md-editor-text,
-    .w-md-editor-text-pre > code,
-    .w-md-editor-text-input {
-      font-family: $font-family-base !important;
-      font-size: 15px !important;
-      line-height: 1.5 !important;
-      letter-spacing: normal !important;
-    }
-
-    .w-md-editor-text-input::placeholder {
-      color: $input-placeholder-color;
-      font-family: $font-family-base;
-      font-size: 15px;
-      letter-spacing: normal;
-      opacity: 1;
-      -webkit-text-fill-color: $input-placeholder-color;
+      &:focus-within {
+        border-color: $error-color;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+      }
     }
   }
 
-  &__upload {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    z-index: 10;
-    min-width: 120px;
-    padding: 10px 16px;
-    font-size: 14px;
-    line-height: 20px;
-    border-radius: 8px;
+  &__counter {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 17px;
+    color: $color-text-muted;
+    text-align: right;
   }
 
   &__switch {

@@ -54,6 +54,8 @@ export const ChatWebSocketProvider = ({ children }: PropsWithChildren) => {
   const reconnectAttemptRef = useRef(0);
   const socketRef = useRef<ChatSocket | null>(null);
   const pendingCommandsRef = useRef(new Map<string, PendingCommand>());
+  const usedTicketRef = useRef<string | null>(null);
+  const refreshingTicketRef = useRef<string | null>(null);
   const userId = user?.id ?? null;
 
   const refreshTicket = useCallback(async () => {
@@ -234,6 +236,32 @@ export const ChatWebSocketProvider = ({ children }: PropsWithChildren) => {
   useEffect(() => {
     if (!isAuthenticated || !ticket) return;
 
+    // Билет одноразовый. В StrictMode эффект запускается дважды с тем же
+    // билетом, поэтому повторно его не используем и запрашиваем новый.
+    if (usedTicketRef.current === ticket.ticket) {
+      if (refreshingTicketRef.current === ticket.ticket) return;
+
+      refreshingTicketRef.current = ticket.ticket;
+
+      void refreshTicket().then((nextTicket) => {
+        refreshingTicketRef.current = null;
+
+        if (!nextTicket) {
+          scheduleReconnect();
+          return;
+        }
+
+        // В моках билет всегда один и тот же — разрешаем его повторно,
+        // чтобы не уйти в бесконечный цикл обновления билета.
+        if (nextTicket.ticket === ticket.ticket) {
+          usedTicketRef.current = null;
+        }
+      });
+      return;
+    }
+
+    usedTicketRef.current = ticket.ticket;
+
     const socket = createChatSocket(ticket.ticket);
     const terminalCloseCodes = new Set([1000, 1008, 1009, 4003]);
 
@@ -310,6 +338,7 @@ export const ChatWebSocketProvider = ({ children }: PropsWithChildren) => {
     };
   }, [
     isAuthenticated,
+    refreshTicket,
     rejectPendingCommands,
     scheduleReconnect,
     subscribe,

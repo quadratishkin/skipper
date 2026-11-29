@@ -1,0 +1,142 @@
+@use "../../../global/mixins" as *;
+@use "../../../global/variables" as *;
+
+.confirm-action {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    background-color: rgba(15, 23, 41, 0.45);
+    border: none;
+    cursor: pointer;
+  }
+
+  &__dialog {
+    position: relative;
+    z-index: 1;
+    width: min(520px, 100%);
+    padding: 24px;
+    background-color: $white;
+    border-radius: 20px;
+    box-shadow: 0 24px 70px rgba(15, 23, 41, 0.22);
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-heading;
+    font-size: 22px;
+    line-height: 28px;
+    color: $black;
+  }
+
+  &__close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: $color-text-muted;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: $black;
+      background-color: $color-surface-muted;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__description {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: $color-text-secondary;
+  }
+
+  &__prompt {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 19px;
+    color: $color-text-secondary;
+    background-color: $color-surface-muted;
+    border-radius: 10px;
+    user-select: none;
+  }
+
+  &__value {
+    color: $black;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: $font-family-base;
+    font-size: 14px;
+    line-height: 20px;
+    color: $black;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+    border-radius: 9px;
+    outline: none;
+
+    &::placeholder {
+      color: $color-text-muted;
+    }
+
+    &:focus {
+      border-color: $hero-accent;
+      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
+    }
+
+    &:disabled {
+      background-color: $color-surface-muted;
+      cursor: not-allowed;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+
+    @include vp-560 {
+      flex-direction: column-reverse;
+
+      .form-button {
+        width: 100%;
+      }
+    }
+  }
+}

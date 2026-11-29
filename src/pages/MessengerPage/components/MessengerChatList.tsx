@@ -74,7 +74,15 @@ export const MessengerChatList = ({
                   className="messenger__avatar messenger__avatar--small"
                   aria-hidden="true"
                 >
-                  {getInitials(chat.name)}
+                  {chat.avatarUrl ? (
+                    <img
+                      className="messenger__avatar-image"
+                      src={chat.avatarUrl}
+                      alt=""
+                    />
+                  ) : (
+                    getInitials(chat.name)
+                  )}
                 </span>
                 <span className="messenger__chat-preview">
                   <span className="messenger__chat-name">{chat.name}</span>

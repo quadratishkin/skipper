@@ -12,30 +12,61 @@ import {
 
 export type ConsultationOfferStatus = "pending" | "accepted" | "rejected";
 
+/**
+ * single — разовая консультация;
+ * series — серия из нескольких встреч;
+ * goal — работа до достижения цели, длительность не фиксируется.
+ */
+export type ConsultationType = "single" | "series" | "goal";
+
 export type ConsultationOffer = {
   id: number;
   chat_id: number;
   title: string;
   description: string;
-  starts_at: string;
-  duration_minutes: number;
+  starts_at: string | null;
+  duration_minutes: number | null;
   mentor_id: number;
   mentee_id: number;
   status: ConsultationOfferStatus;
   created_at: string;
   decided_at: string | null;
+  /**
+   * Стоимость в копейках. null — стоимость не зафиксирована.
+   * Для series это общая цена всех встреч серии.
+   */
+  price: number | null;
+  consultation_type: ConsultationType;
+  sessions_count: number;
+};
+
+type ConsultationOfferApi = Omit<
+  ConsultationOffer,
+  "duration_minutes" | "price" | "consultation_type" | "sessions_count"
+> & {
+  duration_minutes?: number | null;
+  price?: number | null;
+  consultation_type?: ConsultationType;
+  sessions_count?: number;
 };
 
 type ConsultationOffersResponse = {
-  items: ConsultationOffer[];
+  items: ConsultationOfferApi[];
 };
 
 export type CreateConsultationOfferRequest = {
   chat_id: number;
   title: string;
   description: string;
-  starts_at: string;
-  duration_minutes: number;
+  /** Необязательная дата и время начала. Если указана, должна быть в будущем. */
+  starts_at?: string;
+  /** Необязательная длительность в минутах. */
+  duration_minutes?: number;
+  /** Стоимость в копейках. Для series — общая цена всех встреч. */
+  price?: number;
+  consultation_type?: ConsultationType;
+  /** Обязательно только для series; для single и goal не передаётся. */
+  sessions_count?: number;
 };
 
 const isConsultationOfferStatus = (
@@ -43,27 +74,70 @@ const isConsultationOfferStatus = (
 ): value is ConsultationOfferStatus =>
   value === "pending" || value === "accepted" || value === "rejected";
 
+const isConsultationType = (value: unknown): value is ConsultationType =>
+  value === "single" || value === "series" || value === "goal";
+
 export const isConsultationOffer = (
   value: unknown,
-): value is ConsultationOffer => {
+): value is ConsultationOfferApi => {
   if (typeof value !== "object" || value === null) return false;
 
-  const offer = value as Partial<ConsultationOffer>;
+  const offer = value as Partial<ConsultationOfferApi>;
+  const consultationType = offer.consultation_type ?? "single";
 
   return (
     typeof offer.id === "number" &&
     typeof offer.chat_id === "number" &&
     typeof offer.title === "string" &&
     typeof offer.description === "string" &&
-    typeof offer.starts_at === "string" &&
-    typeof offer.duration_minutes === "number" &&
+    (offer.starts_at === null ||
+      offer.starts_at === undefined ||
+      (typeof offer.starts_at === "string" &&
+        !Number.isNaN(Date.parse(offer.starts_at)))) &&
+    (offer.duration_minutes === undefined ||
+      offer.duration_minutes === null ||
+      (Number.isInteger(offer.duration_minutes) &&
+        offer.duration_minutes > 0 &&
+        offer.duration_minutes <= 1440)) &&
     typeof offer.mentor_id === "number" &&
     typeof offer.mentee_id === "number" &&
     isConsultationOfferStatus(offer.status) &&
     typeof offer.created_at === "string" &&
-    (offer.decided_at === null || typeof offer.decided_at === "string")
+    (offer.decided_at === null ||
+      offer.decided_at === undefined ||
+      typeof offer.decided_at === "string") &&
+    (offer.price === undefined ||
+      offer.price === null ||
+      (Number.isInteger(offer.price) && offer.price >= 0)) &&
+    isConsultationType(consultationType) &&
+    (consultationType === "series"
+      ? typeof offer.sessions_count === "number" &&
+        Number.isInteger(offer.sessions_count) &&
+        offer.sessions_count >= 2 &&
+        offer.sessions_count <= 100
+      : offer.sessions_count === undefined ||
+        (Number.isInteger(offer.sessions_count) &&
+          offer.sessions_count >= 1 &&
+          offer.sessions_count <= 100))
   );
 };
+
+const toConsultationOffer = (
+  offer: ConsultationOfferApi,
+): ConsultationOffer => ({
+  ...offer,
+  starts_at: offer.starts_at ?? null,
+  decided_at: offer.decided_at ?? null,
+  duration_minutes: offer.duration_minutes ?? null,
+  price: offer.price ?? null,
+  consultation_type: offer.consultation_type ?? "single",
+  sessions_count: offer.sessions_count ?? 1,
+});
+
+export const normalizeConsultationOffer = (
+  value: unknown,
+): ConsultationOffer | null =>
+  isConsultationOffer(value) ? toConsultationOffer(value) : null;
 
 const isConsultationOffersResponse = (
   value: unknown,
@@ -82,7 +156,7 @@ export const getConsultationOffers = async (): Promise<ConsultationOffer[]> => {
 
   const data = await parseJsonResponse(response, isConsultationOffersResponse);
 
-  return data.items;
+  return data.items.map(toConsultationOffer);
 };
 
 export const createConsultationOffer = async (
@@ -96,7 +170,9 @@ export const createConsultationOffer = async (
     body: JSON.stringify(payload),
   });
 
-  return parseJsonResponse(response, isConsultationOffer);
+  return parseJsonResponse(response, isConsultationOffer).then(
+    toConsultationOffer,
+  );
 };
 
 const postConsultationOfferAction = async (
@@ -108,7 +184,9 @@ const postConsultationOfferAction = async (
     headers: { "Content-Type": "application/json" },
   });
 
-  return parseJsonResponse(response, isConsultationOffer);
+  return parseJsonResponse(response, isConsultationOffer).then(
+    toConsultationOffer,
+  );
 };
 
 export const acceptConsultationOffer = async (

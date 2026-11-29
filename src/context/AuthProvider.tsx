@@ -2,9 +2,13 @@ import { useEffect, useRef, useState, type PropsWithChildren } from "react";
 
 import { AuthContext } from "./authContext";
 import { getMe, logout as apiLogout, refresh, type User } from "../api/auth";
+import { getMockUser } from "../mocks/auth";
+import { USE_MOCKS } from "../mocks/config";
 
 export const AuthProvider = ({ children }: PropsWithChildren) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(() =>
+    USE_MOCKS ? getMockUser() : null,
+  );
   const [isLoading, setIsLoading] = useState(true);
   const initStartedRef = useRef(false);
 

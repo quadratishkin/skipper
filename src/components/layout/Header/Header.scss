@@ -38,6 +38,11 @@
   gap: 80px;
   width: 100%;
 
+  @media (min-width: 901px) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 24px;
+  }
+
   &__logo-link {
     display: block;
     justify-self: start;
@@ -402,5 +407,21 @@
   @include vp-900 {
     gap: 30px;
     grid-template-columns: 1fr auto; // Две колонки: Логотип и Бургер
+  }
+}
+
+@media (min-width: 901px) {
+  .nav-menu__mobile-wrapper {
+    display: contents;
+  }
+
+  .nav-menu__links {
+    justify-self: center;
+    justify-content: center;
+  }
+
+  .nav-menu__user-button,
+  .nav-menu__button {
+    justify-self: end;
   }
 }

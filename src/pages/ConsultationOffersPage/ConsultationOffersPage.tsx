@@ -10,8 +10,8 @@ import {
 import { toast } from "sonner";
 
 import "./ConsultationOffersPage.scss";
-import { ConsultationCancelModal } from "./components/ConsultationCancelModal";
 import { ConsultationCard } from "./components/ConsultationCard";
+import { ConsultationReasonModal } from "./components/ConsultationReasonModal";
 import { OfferCard } from "./components/OfferCard";
 import { ApiError } from "../../api/ApiError";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
@@ -21,13 +21,15 @@ import {
   getConsultationOffers,
   rejectConsultationOffer,
   type ConsultationOffer,
-  type ConsultationOfferStatus,
 } from "../../api/consultationOffers";
 import {
-  getConsultations,
   cancelConsultation,
+  changeConsultationProgress,
   conductConsultation,
   confirmConsultation,
+  disputeConsultation,
+  getConsultationActionErrorMessage,
+  getConsultations,
   type Consultation,
   type ConsultationStatus,
 } from "../../api/consultations";
@@ -45,7 +47,7 @@ import { UserRole } from "../../types/user";
 type OfferTab = "sent" | "received";
 type ConsultationTab = "provided" | "received";
 type PageSection = "offers" | "consultations";
-type OfferStatusFilter = "all" | ConsultationOfferStatus;
+type OfferStatusFilter = "all" | "pending" | "rejected";
 type ConsultationStatusFilter = "all" | ConsultationStatus;
 
 const MENU_ITEMS: SidebarMenuItem<PageSection>[] = [
@@ -86,7 +88,10 @@ export const ConsultationOffersPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [actionId, setActionId] = useState<number | null>(null);
   const [offerActionId, setOfferActionId] = useState<number | null>(null);
-  const [cancelTarget, setCancelTarget] = useState<Consultation | null>(null);
+  const [reasonTarget, setReasonTarget] = useState<{
+    consultation: Consultation;
+    mode: "cancel" | "dispute";
+  } | null>(null);
 
   useEffect(() => {
     let isCancelled = false;
@@ -170,8 +175,13 @@ export const ConsultationOffersPage = () => {
     };
   }, []);
 
-  const sentOffers = offers.filter((offer) => offer.mentor_id === user?.id);
-  const receivedOffers = offers.filter((offer) => offer.mentee_id === user?.id);
+  const activeOffers = offers.filter((offer) => offer.status !== "accepted");
+  const sentOffers = activeOffers.filter(
+    (offer) => offer.mentor_id === user?.id,
+  );
+  const receivedOffers = activeOffers.filter(
+    (offer) => offer.mentee_id === user?.id,
+  );
   const directionItems: SubTabsMenuItem<OfferTab>[] = [
     {
       id: "sent",
@@ -297,9 +307,7 @@ export const ConsultationOffersPage = () => {
       toast.success(successMessage);
       return true;
     } catch (requestError) {
-      toast.error(
-        getApiErrorMessage(requestError, "Не удалось изменить консультацию"),
-      );
+      toast.error(getConsultationActionErrorMessage(requestError));
       return false;
     } finally {
       setActionId(null);
@@ -329,30 +337,38 @@ export const ConsultationOffersPage = () => {
       Math.max(0, completedSessions),
     );
 
-    setConsultations((prev) =>
-      prev.map((item) =>
-        item.id === consultation.id
-          ? { ...item, completed_sessions_count: nextCompleted }
-          : item,
-      ),
+    if (nextCompleted === consultation.completed_sessions_count) return;
+
+    void runConsultationAction(
+      consultation.id,
+      () => changeConsultationProgress(consultation.id, nextCompleted),
+      "Прогресс консультации обновлён",
     );
+  };
+
+  const handleDispute = (consultation: Consultation) => {
+    setReasonTarget({ consultation, mode: "dispute" });
   };
 
   const handleCancel = (consultation: Consultation) => {
-    setCancelTarget(consultation);
+    setReasonTarget({ consultation, mode: "cancel" });
   };
 
-  const handleCancelConfirm = async (reason: string) => {
-    if (!cancelTarget) return;
+  const handleReasonConfirm = async (reason: string) => {
+    if (!reasonTarget) return;
 
+    const { consultation, mode } = reasonTarget;
     const isSuccess = await runConsultationAction(
-      cancelTarget.id,
-      () => cancelConsultation(cancelTarget.id, reason),
-      "Консультация отменена",
+      consultation.id,
+      () =>
+        mode === "cancel"
+          ? cancelConsultation(consultation.id, reason)
+          : disputeConsultation(consultation.id, reason),
+      mode === "cancel" ? "Консультация отменена" : "Консультация оспорена",
     );
 
     if (isSuccess) {
-      setCancelTarget(null);
+      setReasonTarget(null);
     }
   };
 
@@ -381,9 +397,7 @@ export const ConsultationOffersPage = () => {
                 <TitleElem level={1} className="consultation-offers__title">
                   {pageTitle}
                 </TitleElem>
-              </div>
 
-              <div className="consultation-offers__toolbar">
                 <label className="consultation-offers__filter">
                   <span>Статус</span>
                   {activeSection === "offers" ? (
@@ -397,7 +411,6 @@ export const ConsultationOffersPage = () => {
                     >
                       <option value="all">Все</option>
                       <option value="pending">Ожидает ответа</option>
-                      <option value="accepted">Принято</option>
                       <option value="rejected">Отклонено</option>
                     </select>
                   ) : (
@@ -413,7 +426,7 @@ export const ConsultationOffersPage = () => {
                       <option value="active">Активна</option>
                       <option value="completed">Выполнена</option>
                       <option value="cancelled">Отменена</option>
-                      <option value="rejected">Отклонена</option>
+                      <option value="disputed">Оспорена</option>
                     </select>
                   )}
                 </label>
@@ -496,6 +509,7 @@ export const ConsultationOffersPage = () => {
                         actionId={actionId}
                         onConduct={(item) => void handleConduct(item)}
                         onConfirm={(item) => void handleConfirm(item)}
+                        onDispute={handleDispute}
                         onCancel={handleCancel}
                         onSessionsChange={handleSessionsChange}
                       />
@@ -508,11 +522,12 @@ export const ConsultationOffersPage = () => {
         </div>
       </div>
 
-      {cancelTarget && (
-        <ConsultationCancelModal
-          isSubmitting={actionId === cancelTarget.id}
-          onClose={() => setCancelTarget(null)}
-          onConfirm={(reason) => void handleCancelConfirm(reason)}
+      {reasonTarget && (
+        <ConsultationReasonModal
+          mode={reasonTarget.mode}
+          isSubmitting={actionId === reasonTarget.consultation.id}
+          onClose={() => setReasonTarget(null)}
+          onConfirm={(reason) => void handleReasonConfirm(reason)}
         />
       )}
     </div>

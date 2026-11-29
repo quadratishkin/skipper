@@ -4,14 +4,18 @@ import { getInitials } from "../../../utils/formatters";
 
 type MessengerChatHeaderProps = {
   chatName: string;
+  avatarUrl?: string | null;
   isMentor: boolean;
+  canProposeOffer: boolean;
   onBack: () => void;
   onOpenOffer: () => void;
 };
 
 export const MessengerChatHeader = ({
   chatName,
+  avatarUrl,
   isMentor,
+  canProposeOffer,
   onBack,
   onOpenOffer,
 }: MessengerChatHeaderProps) => (
@@ -30,7 +34,11 @@ export const MessengerChatHeader = ({
         className="messenger__avatar messenger__avatar--header"
         aria-hidden="true"
       >
-        {getInitials(chatName)}
+        {avatarUrl ? (
+          <img className="messenger__avatar-image" src={avatarUrl} alt="" />
+        ) : (
+          getInitials(chatName)
+        )}
       </span>
       <span className="messenger__chat-name">{chatName}</span>
     </div>
@@ -39,8 +47,13 @@ export const MessengerChatHeader = ({
       <button
         type="button"
         className="messenger__offer-button"
-        title="Предложить консультацию"
+        title={
+          canProposeOffer
+            ? "Предложить консультацию"
+            : "Сначала отправьте сообщение в чат"
+        }
         onClick={onOpenOffer}
+        disabled={!canProposeOffer}
       >
         Выдвинуть предложение
       </button>

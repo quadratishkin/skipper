@@ -33,12 +33,14 @@ export const ProfileAccountTab = () => {
         </TitleElem>
       </div>
 
-      <SubTabsMenu
-        ariaLabel="Разделы аккаунта"
-        items={visibleAccountTabs}
-        activeId={displayedAccountTab}
-        onSelect={setActiveAccountTab}
-      />
+      {visibleAccountTabs.length > 1 && (
+        <SubTabsMenu
+          ariaLabel="Разделы аккаунта"
+          items={visibleAccountTabs}
+          activeId={displayedAccountTab}
+          onSelect={setActiveAccountTab}
+        />
+      )}
 
       <div className="profile-account__content">
         {displayedAccountTab === "personal" && (

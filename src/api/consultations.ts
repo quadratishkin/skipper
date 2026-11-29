@@ -1,25 +1,31 @@
 import { ApiError } from "./ApiError";
+import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
-import type { ConsultationOffer } from "./consultationOffers";
+import { INVALID_RESPONSE_MESSAGE } from "./consts";
+import {
+  normalizeConsultationOffer,
+  type ConsultationOffer,
+} from "./consultationOffers";
 import { parseJsonResponse } from "./parseJsonResponse";
 import { USE_MOCKS } from "../mocks/config";
 import {
   cancelMockConsultation,
+  changeMockConsultationProgress,
   conductMockConsultation,
   confirmMockConsultation,
+  disputeMockConsultation,
   getMockConsultations,
 } from "../mocks/consultations";
 
 export type ConsultationStatus =
-  "active" | "completed" | "cancelled" | "rejected";
+  "active" | "disputed" | "completed" | "cancelled";
 
 type ConsultationApiStatus =
   | "scheduled"
   | "awaiting_confirmation"
-  | "active"
+  | "disputed"
   | "completed"
-  | "cancelled"
-  | "rejected";
+  | "cancelled";
 
 export type Consultation = {
   id: number;
@@ -32,15 +38,21 @@ export type Consultation = {
   awaiting_since: string | null;
   completed_at: string | null;
   cancellation_reason: string | null;
+  dispute_reason: string | null;
 };
 
 type ConsultationResponse = Omit<
   Consultation,
-  "status" | "sessions_count" | "completed_sessions_count"
+  | "status"
+  | "isAwaitingConfirmation"
+  | "sessions_count"
+  | "completed_sessions_count"
+  | "dispute_reason"
 > & {
   status: ConsultationApiStatus;
   sessions_count?: number;
   completed_sessions_count?: number;
+  dispute_reason?: string | null;
 };
 
 type ConsultationsResponse = {
@@ -52,10 +64,9 @@ const isConsultationApiStatus = (
 ): value is ConsultationApiStatus =>
   value === "scheduled" ||
   value === "awaiting_confirmation" ||
-  value === "active" ||
+  value === "disputed" ||
   value === "completed" ||
-  value === "cancelled" ||
-  value === "rejected";
+  value === "cancelled";
 
 const toConsultationStatus = (
   status: ConsultationApiStatus,
@@ -68,22 +79,37 @@ const toConsultationStatus = (
 };
 
 const toConsultation = (consultation: ConsultationResponse): Consultation => {
-  const sessionsCount = Math.max(1, consultation.sessions_count ?? 1);
-  const completedSessions = Math.min(
-    sessionsCount,
-    Math.max(
-      0,
-      consultation.completed_sessions_count ??
-        (consultation.status === "completed" ? sessionsCount : 0),
-    ),
-  );
+  const offer = normalizeConsultationOffer(consultation.offer);
+
+  if (!offer) {
+    throw new ApiError("invalid_response", INVALID_RESPONSE_MESSAGE);
+  }
+
+  const isSeries = offer.consultation_type === "series";
+  const sessionsCount = isSeries
+    ? Math.max(2, consultation.sessions_count ?? offer.sessions_count)
+    : 1;
+  const completedSessions = isSeries
+    ? Math.min(
+        sessionsCount,
+        Math.max(
+          0,
+          consultation.completed_sessions_count ??
+            (consultation.status === "completed" ? sessionsCount : 0),
+        ),
+      )
+    : consultation.status === "completed"
+      ? 1
+      : 0;
 
   return {
     ...consultation,
+    offer,
     status: toConsultationStatus(consultation.status),
     isAwaitingConfirmation: consultation.status === "awaiting_confirmation",
     sessions_count: sessionsCount,
     completed_sessions_count: completedSessions,
+    dispute_reason: consultation.dispute_reason ?? null,
   };
 };
 
@@ -94,8 +120,7 @@ const isConsultation = (value: unknown): value is ConsultationResponse => {
 
   return (
     typeof consultation.id === "number" &&
-    typeof consultation.offer === "object" &&
-    consultation.offer !== null &&
+    normalizeConsultationOffer(consultation.offer) !== null &&
     isConsultationApiStatus(consultation.status) &&
     typeof consultation.created_at === "string" &&
     (consultation.awaiting_since === null ||
@@ -104,12 +129,17 @@ const isConsultation = (value: unknown): value is ConsultationResponse => {
       typeof consultation.completed_at === "string") &&
     (consultation.cancellation_reason === null ||
       typeof consultation.cancellation_reason === "string") &&
+    (consultation.dispute_reason === undefined ||
+      consultation.dispute_reason === null ||
+      typeof consultation.dispute_reason === "string") &&
     (consultation.sessions_count === undefined ||
       (Number.isInteger(consultation.sessions_count) &&
-        consultation.sessions_count > 0)) &&
+        consultation.sessions_count >= 1 &&
+        consultation.sessions_count <= 100)) &&
     (consultation.completed_sessions_count === undefined ||
       (Number.isInteger(consultation.completed_sessions_count) &&
-        consultation.completed_sessions_count >= 0))
+        consultation.completed_sessions_count >= 0 &&
+        consultation.completed_sessions_count <= 100))
   );
 };
 
@@ -134,7 +164,7 @@ export const getConsultations = async (): Promise<Consultation[]> => {
 
 const postConsultationAction = async (
   id: number,
-  action: "conduct" | "confirm" | "cancel",
+  action: "conduct" | "confirm" | "cancel" | "dispute",
   body?: Record<string, unknown>,
 ): Promise<Consultation> => {
   const response = await authFetch(`/consultations/${id}/${action}`, {
@@ -179,6 +209,31 @@ export const confirmConsultation = async (
   return postConsultationAction(id, "confirm");
 };
 
+export const disputeConsultation = async (
+  id: number,
+  reason: string,
+): Promise<Consultation> => {
+  const normalizedReason = reason.trim();
+
+  if (!normalizedReason || normalizedReason.length > 1000) {
+    throw new ApiError("validation_error", "Укажите причину возражения.");
+  }
+
+  if (USE_MOCKS) {
+    const consultation = disputeMockConsultation(id, normalizedReason);
+
+    if (!consultation) {
+      throw new ApiError("invalid_state", "Нельзя оспорить консультацию");
+    }
+
+    return consultation;
+  }
+
+  return postConsultationAction(id, "dispute", {
+    reason: normalizedReason,
+  });
+};
+
 export const cancelConsultation = async (
   id: number,
   reason: string,
@@ -194,4 +249,54 @@ export const cancelConsultation = async (
   }
 
   return postConsultationAction(id, "cancel", { reason });
+};
+
+export const changeConsultationProgress = async (
+  id: number,
+  completedSessionsCount: number,
+): Promise<Consultation> => {
+  if (USE_MOCKS) {
+    const consultation = changeMockConsultationProgress(
+      id,
+      completedSessionsCount,
+    );
+
+    if (!consultation) {
+      throw new ApiError(
+        "invalid_state",
+        "Нельзя изменить прогресс консультации",
+      );
+    }
+
+    return consultation;
+  }
+
+  const response = await authFetch(`/consultations/${id}/progress`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      completed_sessions_count: completedSessionsCount,
+    }),
+  });
+  const data = await parseJsonResponse(response, isConsultation);
+
+  return toConsultation(data);
+};
+
+const CONSULTATION_ACTION_ERROR_MESSAGES: Record<string, string> = {
+  active_consultation_exists: "В чате уже есть активная консультация.",
+  cancellation_deadline_passed:
+    "Отменить консультацию можно только более чем за 24 часа до начала.",
+  consultation_not_finished: "Плановое время консультации ещё не закончилось.",
+  consultation_not_found: "Консультация не найдена.",
+};
+
+export const getConsultationActionErrorMessage = (error: unknown): string => {
+  if (error instanceof ApiError) {
+    const knownMessage = CONSULTATION_ACTION_ERROR_MESSAGES[error.code];
+
+    if (knownMessage) return knownMessage;
+  }
+
+  return getApiErrorMessage(error, "Не удалось изменить консультацию.");
 };

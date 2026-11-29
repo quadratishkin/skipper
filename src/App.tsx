@@ -1,5 +1,5 @@
 import { lazy, Suspense, type PropsWithChildren } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router";
 import { Toaster } from "sonner";
 
 import { Footer } from "./components/layout/Footer/Footer";
@@ -8,6 +8,7 @@ import { ErrorBoundary } from "./components/ui/ErrorBoundary/ErrorBoundary";
 import { Loader } from "./components/ui/Loader/Loader";
 import { ROUTES, ROUTE_PATTERNS } from "./constants/routes";
 import { useAuth } from "./hooks/useAuth";
+import { UserRole } from "./types/user";
 
 const MainPage = lazy(() =>
   import("./pages/MainPage/MainPage").then((module) => ({
@@ -80,6 +81,11 @@ const MentorApplicationDetailsPage = lazy(() =>
     }),
   ),
 );
+const AdminPage = lazy(() =>
+  import("./pages/AdminPage/AdminPage").then((module) => ({
+    default: module.AdminPage,
+  })),
+);
 
 const ProtectedRoute = ({ children }: PropsWithChildren) => {
   const { isAuthenticated, isLoading } = useAuth();
@@ -93,6 +99,30 @@ const ProtectedRoute = ({ children }: PropsWithChildren) => {
   }
 
   return <>{children}</>;
+};
+
+const AdminRoute = ({ children }: PropsWithChildren) => {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <Loader />;
+  }
+
+  if (user?.role !== UserRole.ADMIN) {
+    return <Navigate to={ROUTES.profile} replace />;
+  }
+
+  return <>{children}</>;
+};
+
+const AdminSectionPage = () => {
+  const { section } = useParams<{ section: string }>();
+
+  if (section !== "applications" && section !== "complaints") {
+    return <Navigate to={ROUTES.adminApplications} replace />;
+  }
+
+  return <AdminPage key={section} section={section} />;
 };
 
 export const App = () => {
@@ -173,6 +203,20 @@ export const App = () => {
                 element={
                   <ProtectedRoute>
                     <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path={ROUTES.admin}
+                element={<Navigate to={ROUTES.adminApplications} replace />}
+              />
+              <Route
+                path={ROUTE_PATTERNS.adminSection}
+                element={
+                  <ProtectedRoute>
+                    <AdminRoute>
+                      <AdminSectionPage />
+                    </AdminRoute>
                   </ProtectedRoute>
                 }
               />

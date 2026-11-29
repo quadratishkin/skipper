@@ -1,16 +1,6 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type SubmitEvent,
-} from "react";
+import { lazy, Suspense, useEffect, useState, type SubmitEvent } from "react";
 import { RiInformationLine } from "react-icons/ri";
 import { toast } from "sonner";
-
-const MarkdownEditor = lazy(() => import("@uiw/react-md-editor"));
 
 import type { AboutFormErrors, AboutFormState, ContactDraft } from "./types";
 import {
@@ -39,6 +29,13 @@ import { ContactsEditor } from "../ContactsEditor/ContactsEditor";
 import { HelpTopicsEditor } from "../HelpTopicsEditor/HelpTopicsEditor";
 import { WorkExperienceEditor } from "../WorkExperienceEditor/WorkExperienceEditor";
 import "./AboutEditor.scss";
+
+const MarkdownEditor = lazy(async () => {
+  const editor =
+    await import("../../../components/ui/MarkdownEditor/MarkdownEditor");
+
+  return { default: editor.MarkdownEditor };
+});
 
 const getContactDrafts = (
   contacts: ProfileContact[] | null | undefined,
@@ -84,6 +81,8 @@ const getFormState = (profile: PublicProfile): AboutFormState => ({
   acceptingNewClients: profile.mentor_profile?.accepting_new_clients ?? true,
 });
 
+const MAX_ABOUT_LENGTH = 5500;
+
 const getFormErrors = (headline: string, about: string): AboutFormErrors => {
   const errors: AboutFormErrors = {};
 
@@ -93,6 +92,8 @@ const getFormErrors = (headline: string, about: string): AboutFormErrors => {
 
   if (!about.trim()) {
     errors.about = "Заполните раздел «Обо мне»";
+  } else if (about.length > MAX_ABOUT_LENGTH) {
+    errors.about = `Текст не должен превышать ${MAX_ABOUT_LENGTH} символов`;
   }
 
   return errors;
@@ -116,7 +117,7 @@ export const AboutEditor = () => {
   const [formErrors, setFormErrors] = useState<AboutFormErrors>({});
   const [savedState, setSavedState] = useState<AboutFormState | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [editorVersion, setEditorVersion] = useState(0);
 
   const applyFormState = (state: AboutFormState) => {
     setHeadline(state.headline);
@@ -126,6 +127,7 @@ export const AboutEditor = () => {
     setContacts(state.contacts);
     setAcceptingNewClients(state.acceptingNewClients);
     setFormErrors({});
+    setEditorVersion((prev) => prev + 1);
   };
 
   const handleHeadlineChange = (value: string) => {
@@ -139,7 +141,7 @@ export const AboutEditor = () => {
   const handleAboutChange = (value: string) => {
     setAbout(value);
 
-    if (formErrors.about && value.trim()) {
+    if (formErrors.about && value.trim() && value.length <= MAX_ABOUT_LENGTH) {
       setFormErrors((prev) => ({ ...prev, about: undefined }));
     }
   };
@@ -184,22 +186,6 @@ export const AboutEditor = () => {
       isCancelled = true;
     };
   }, [user, reloadKey]);
-
-  const handleFileLoad = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.currentTarget.files?.[0];
-
-    if (!file) return;
-
-    try {
-      const text = await file.text();
-      handleAboutChange(text);
-      toast.success("Markdown-файл загружен");
-    } catch {
-      toast.error("Не удалось прочитать файл");
-    } finally {
-      event.currentTarget.value = "";
-    }
-  };
 
   const handleCancel = () => {
     if (!savedState) return;
@@ -271,6 +257,7 @@ export const AboutEditor = () => {
       );
       setFormErrors({});
       setSavedState(getFormState(profileWithContacts));
+      setEditorVersion((prev) => prev + 1);
       toast.success("Профиль сохранён");
     } catch (error) {
       setSaveError(getUpdateProfileErrorMessage(error));
@@ -344,41 +331,33 @@ export const AboutEditor = () => {
             error={formErrors.about}
             errorId="profile-about-error"
           >
-            <div className="profile-about__textarea-wrap">
+            <div className="profile-about__editor-wrap">
               <Suspense
                 fallback={
                   <Loader label="Загрузка редактора…" variant="inline" />
                 }
               >
                 <MarkdownEditor
+                  key={editorVersion}
+                  id="profile-about"
+                  className={`profile-about__editor${
+                    formErrors.about ? " profile-about__editor--invalid" : ""
+                  }`}
                   value={about}
-                  onChange={(value) => handleAboutChange(value ?? "")}
-                  height={420}
-                  preview="edit"
-                  visibleDragbar={false}
-                  data-color-mode="light"
-                  className="profile-about__markdown-editor"
-                  textareaProps={{
-                    id: "profile-about",
-                    placeholder: "Расскажите о себе...",
-                    "aria-label": "Текст раздела Обо мне",
-                    "aria-invalid": Boolean(formErrors.about),
-                    "aria-describedby": formErrors.about
-                      ? "profile-about-error"
-                      : undefined,
-                    maxLength: 5500,
-                    style: { paddingBottom: 62 },
-                  }}
+                  onChange={handleAboutChange}
+                  placeholder="Расскажите о себе..."
+                  ariaLabel="Текст раздела Обо мне"
+                  ariaInvalid={Boolean(formErrors.about)}
+                  ariaDescribedBy={
+                    formErrors.about ? "profile-about-error" : undefined
+                  }
+                  maxLength={MAX_ABOUT_LENGTH}
                 />
               </Suspense>
 
-              <ExtraButton
-                className="profile-about__upload"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isLoading}
-              >
-                Загрузить .md
-              </ExtraButton>
+              <span className="profile-about__counter">
+                {about.length} / {MAX_ABOUT_LENGTH}
+              </span>
             </div>
           </FormField>
 
@@ -455,14 +434,6 @@ export const AboutEditor = () => {
           </div>
         </form>
       )}
-
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".md,.markdown,text/markdown,text/plain"
-        className="visually-hidden"
-        onChange={handleFileLoad}
-      />
     </section>
   );
 };

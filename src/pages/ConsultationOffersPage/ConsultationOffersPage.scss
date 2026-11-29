@@ -2,16 +2,22 @@
 @use "../../global/mixins" as *;
 
 .consultation-offers {
+  width: 100%;
+  max-width: 920px;
   padding: 0;
 
   &__head {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: 24px;
   }
 
   &__title {
-    margin: 0 0 8px;
-    font-size: clamp(30px, 4.2vw, 46px);
-    line-height: 1.1;
+    margin: 0;
+    font-size: 38px;
+    line-height: 42px;
     white-space: nowrap;
   }
 
@@ -139,9 +145,10 @@
 
   &__card-title {
     margin: 0 0 10px;
-    font-family: $font-family-heading;
+    font-family: $font-family-base;
     font-size: 20px;
-    line-height: 1.3;
+    font-weight: 600;
+    line-height: 26px;
     color: $black;
   }
 
@@ -167,10 +174,17 @@
       border-color: $color-success-border;
     }
 
-    &--rejected {
+    &--rejected,
+    &--disputed {
       color: $color-error-text;
       background-color: $input-field-error-bc;
       border-color: $color-error-soft;
+    }
+
+    &--awaiting {
+      color: $mentor-card-rating-text;
+      background-color: $mentor-card-rating-bg;
+      border-color: $color-warning-border;
     }
 
     &--active {
@@ -317,6 +331,17 @@
       }
     }
 
+    &--secondary {
+      color: $color-text-body;
+      background-color: $white;
+      border-color: $color-border-input;
+
+      &:hover:not(:disabled) {
+        color: $black;
+        border-color: $color-text-muted;
+      }
+    }
+
     &--danger {
       color: $color-error-text;
       background-color: $white;
@@ -325,6 +350,39 @@
       &:hover:not(:disabled) {
         border-color: $color-error-text;
       }
+    }
+  }
+
+  &__reason {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    align-items: baseline;
+    margin: 16px 0 0;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: $color-text-secondary;
+    background-color: $color-surface-muted;
+    border-radius: 10px;
+
+    &--dispute {
+      color: $color-error-text;
+      background-color: $input-field-error-bc;
+    }
+
+    &--cancel {
+      color: $color-text-secondary;
+    }
+  }
+
+  &__reason-label {
+    font-weight: 600;
+    color: $black;
+    white-space: nowrap;
+
+    .consultation-offers__reason--dispute & {
+      color: $color-error-text;
     }
   }
 
@@ -377,9 +435,21 @@
       gap: 8px;
     }
   }
+
+  @include vp-560 {
+    &__head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    &__title {
+      font-size: 30px;
+      line-height: 34px;
+    }
+  }
 }
 
-.consultation-cancel {
+.consultation-reason {
   position: fixed;
   inset: 0;
   z-index: 100;

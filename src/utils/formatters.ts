@@ -104,14 +104,23 @@ export const getInitials = (name: string, lastName?: string): string => {
     .toUpperCase();
 };
 
-export const formatDateTime = (value: string | Date): string =>
-  new Intl.DateTimeFormat("ru-RU", {
+export const formatDateTime = (
+  value: string | Date | null | undefined,
+): string => {
+  if (value === null || value === undefined || value === "") return "—";
+
+  const date = typeof value === "string" ? new Date(value) : value;
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return new Intl.DateTimeFormat("ru-RU", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-  }).format(typeof value === "string" ? new Date(value) : value);
+  }).format(date);
+};
 
 /**
  * Показывает время в локальном часовом поясе пользователя.

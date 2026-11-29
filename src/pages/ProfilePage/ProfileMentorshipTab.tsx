@@ -18,6 +18,7 @@ import {
   type MentorApplication,
   type MentorApplicationStatus,
 } from "../../api/mentorApplications";
+import { ConfirmActionModal } from "../../components/ui/ConfirmActionModal/ConfirmActionModal";
 import { StepItem } from "../../components/ui/StepItem/StepItem";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
@@ -45,6 +46,10 @@ export const ProfileMentorshipTab = () => {
   );
   const [isLoading, setIsLoading] = useState(!USE_MOCKS);
   const [error, setError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<MentorRequestRow | null>(
+    null,
+  );
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     if (USE_MOCKS) return;
@@ -105,32 +110,34 @@ export const ProfileMentorshipTab = () => {
     navigate(ROUTES.mentorApplicationDetails(request.id));
   };
 
-  const handleDeleteRequest = async (request: MentorRequestRow) => {
-    if (
-      request.status === "approved" &&
-      !window.confirm("Удалить принятую заявку? Это действие нельзя отменить.")
-    ) {
-      return;
-    }
+  const handleDeleteRequest = (request: MentorRequestRow) => {
+    setDeleteTarget(request);
+  };
 
-    if (!USE_MOCKS) {
-      try {
-        await deleteMentorApplication(request.id);
-        setMentorRequests((prev) =>
-          prev.filter((item) => item.id !== request.id),
-        );
-        toast.success("Заявка удалена");
-      } catch (requestError) {
-        toast.error(
-          getApiErrorMessage(requestError, "Не удалось удалить заявку"),
-        );
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || isDeleting) return;
+
+    setIsDeleting(true);
+
+    try {
+      if (!USE_MOCKS) {
+        await deleteMentorApplication(deleteTarget.id);
       }
 
-      return;
+      setMentorRequests((prev) =>
+        prev.filter((item) => item.id !== deleteTarget.id),
+      );
+      setDeleteTarget(null);
+      toast.success(
+        USE_MOCKS ? "Заявка удалена (демо-режим)" : "Заявка удалена",
+      );
+    } catch (requestError) {
+      toast.error(
+        getApiErrorMessage(requestError, "Не удалось удалить заявку"),
+      );
+    } finally {
+      setIsDeleting(false);
     }
-
-    setMentorRequests((prev) => prev.filter((item) => item.id !== request.id));
-    toast.success("Заявка удалена (демо-режим)");
   };
 
   return (
@@ -303,6 +310,24 @@ export const ProfileMentorshipTab = () => {
           Стать специалистом
         </button>
       </section>
+
+      {deleteTarget && (
+        <ConfirmActionModal
+          title="Удалить заявку?"
+          description={
+            deleteTarget.status === "approved"
+              ? "Принятая заявка будет удалена, подтверждение направления снимется. Это действие нельзя отменить."
+              : "Заявка будет удалена без возможности восстановления."
+          }
+          confirmText={deleteTarget.industry}
+          inputLabel="Название отрасли"
+          submitLabel="Удалить заявку"
+          pendingLabel="Удаление..."
+          isSubmitting={isDeleting}
+          onClose={() => setDeleteTarget(null)}
+          onConfirm={() => void handleConfirmDelete()}
+        />
+      )}
     </div>
   );
 };
