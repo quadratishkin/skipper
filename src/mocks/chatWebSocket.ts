@@ -5,7 +5,7 @@ import type {
   MessageSendResponse,
 } from "../api/chatSocket";
 
-const MOCK_CURRENT_USER_ID = 1;
+const MOCK_CURRENT_USER_ID = 42;
 const mockSockets = new Set<MockChatWebSocket>();
 let nextMessageId = 9000;
 

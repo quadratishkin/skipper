@@ -8,7 +8,6 @@ import {
   type PublicProfile,
 } from "../../api/profile";
 import { createReport, getCreateReportErrorMessage } from "../../api/reports";
-import { ReportModal } from "../../components/ui/ReportModal/ReportModal";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../../hooks/useAuth";
@@ -16,6 +15,7 @@ import { getMockMentorById, USE_MOCKS } from "../../mocks";
 import { getMentorPublicProfile } from "../../mocks/mentorProfile";
 import { getMentorReviews } from "../../mocks/reviews";
 import { ProfileOverview } from "../../modules/ProfileOverview";
+import { ReportModal } from "../../modules/ProfileOverview/components/ReportModal/ReportModal";
 import "./MentorPage.scss";
 
 export const MentorPage = () => {

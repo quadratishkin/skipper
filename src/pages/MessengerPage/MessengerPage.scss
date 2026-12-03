@@ -673,7 +673,7 @@
     color: rgba(255, 255, 255, 0.72);
 
     &--read {
-      color: #d3e5ff;
+      color: $messenger-message-status-read;
     }
 
     &--sending {

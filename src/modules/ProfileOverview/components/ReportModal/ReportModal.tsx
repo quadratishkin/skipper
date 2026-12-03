@@ -1,10 +1,13 @@
 import { useState, type SubmitEvent } from "react";
 import { RiCloseLine } from "react-icons/ri";
 
-import { REPORT_REASON_MAX_LENGTH } from "../../../constants/values";
-import { ExtraButton, MainActiveButton } from "../FormButtons";
-import { Modal } from "../Modal/Modal";
-import { TextArea } from "../TextArea/TextArea";
+import {
+  ExtraButton,
+  MainActiveButton,
+} from "../../../../components/ui/FormButtons";
+import { Modal } from "../../../../components/ui/Modal/Modal";
+import { TextArea } from "../../../../components/ui/TextArea/TextArea";
+import { REPORT_REASON_MAX_LENGTH } from "../../../../constants/values";
 import "./ReportModal.scss";
 
 type ReportModalProps = {
