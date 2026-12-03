@@ -170,13 +170,3 @@ export const scrollChatToBottom = (
     lastScrollTopRef.current = body.scrollTop;
   });
 };
-
-/**
- * Фоновые сбои не показываем пользователю, но оставляем след в dev-консоли.
- * В production такие ошибки не засоряют лог.
- */
-export const logBackgroundError = (message: string, error: unknown) => {
-  if (!import.meta.env.DEV) return;
-
-  console.warn(message, error);
-};

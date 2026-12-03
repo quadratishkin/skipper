@@ -18,7 +18,6 @@ import {
   getMessagePreview,
   getServerMessageId,
   isNonRetriableChatCommandError,
-  logBackgroundError,
   moveChatToTop,
 } from "./utils";
 import {
@@ -33,6 +32,7 @@ import {
 import type { ChatServerEvent } from "../../api/chatSocket";
 import type { ChatWebSocketContextValue } from "../../context/chatWebSocketContext";
 import { MESSENGER_CHATS } from "../../mocks/messenger";
+import { logBackgroundError } from "../../utils/logBackgroundError";
 
 type UseMessengerChatsArgs = {
   currentUserId: number;

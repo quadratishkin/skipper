@@ -43,6 +43,7 @@ import {
 import type { SubTabsMenuItem } from "../../components/navigation/SubTabsMenu/types";
 import { useAuth } from "../../hooks/useAuth";
 import { UserRole } from "../../types/user";
+import { logBackgroundError } from "../../utils/logBackgroundError";
 
 type ReasonTarget = {
   consultation: Consultation;
@@ -285,7 +286,9 @@ export const useConsultationOffersPage = () => {
       toast.success(successMessage);
 
       if (onSuccess) {
-        void onSuccess().catch(() => undefined);
+        void onSuccess().catch((error: unknown) => {
+          logBackgroundError("Не удалось обновить список консультаций", error);
+        });
       }
     } catch (requestError) {
       toast.error(getConsultationOfferActionErrorMessage(requestError));

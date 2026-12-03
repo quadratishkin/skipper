@@ -12,7 +12,6 @@ import type {
 import {
   getChatPartnerId,
   getMessagePreview,
-  logBackgroundError,
   scrollChatToBottom,
 } from "./utils";
 import {
@@ -28,6 +27,7 @@ import {
   SESSIONS_MAX_COUNT,
 } from "../../constants/values";
 import { formatTime } from "../../utils/formatters";
+import { logBackgroundError } from "../../utils/logBackgroundError";
 
 type UseMessengerOffersArgs = {
   currentUserId: number;
