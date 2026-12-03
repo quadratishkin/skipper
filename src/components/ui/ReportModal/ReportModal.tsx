@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import { RiCloseLine } from "react-icons/ri";
 
+import { REPORT_REASON_MAX_LENGTH } from "../../../constants/values";
 import { ExtraButton, MainActiveButton } from "../FormButtons";
 import { TextArea } from "../TextArea/TextArea";
 import "./ReportModal.scss";
@@ -10,8 +11,6 @@ type ReportModalProps = {
   onClose: () => void;
   onSubmit: (reason: string) => void;
 };
-
-const MAX_REASON_LENGTH = 2000;
 
 export const ReportModal = ({
   isSubmitting,
@@ -82,7 +81,7 @@ export const ReportModal = ({
             ariaLabel="Причина жалобы"
             ariaInvalid={Boolean(error)}
             ariaDescribedBy={error ? "report-reason-error" : undefined}
-            maxLength={MAX_REASON_LENGTH}
+            maxLength={REPORT_REASON_MAX_LENGTH}
             placeholder="Опишите, что именно нарушает правила"
           />
 

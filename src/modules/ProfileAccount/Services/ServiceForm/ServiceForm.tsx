@@ -14,6 +14,10 @@ import {
 import { FormField } from "../../../../components/ui/FormField/FormField";
 import { NumberInput } from "../../../../components/ui/NumberInput/NumberInput";
 import { TextArea } from "../../../../components/ui/TextArea/TextArea";
+import {
+  MARKDOWN_TEXT_MAX_LENGTH,
+  TITLE_MAX_LENGTH,
+} from "../../../../constants/values";
 import "./ServiceForm.scss";
 
 const CURRENCY = "RUB";
@@ -79,14 +83,14 @@ export const ServiceForm = ({
 
     if (!trimmedTitle) {
       nextErrors.title = "Укажите название услуги";
-    } else if (trimmedTitle.length > 200) {
-      nextErrors.title = "Название должно быть не длиннее 200 символов";
+    } else if (trimmedTitle.length > TITLE_MAX_LENGTH) {
+      nextErrors.title = `Название должно быть не длиннее ${TITLE_MAX_LENGTH} символов`;
     }
 
     if (!trimmedDescription) {
       nextErrors.description = "Добавьте описание услуги";
-    } else if (trimmedDescription.length > 5500) {
-      nextErrors.description = "Описание должно быть не длиннее 5500 символов";
+    } else if (trimmedDescription.length > MARKDOWN_TEXT_MAX_LENGTH) {
+      nextErrors.description = `Описание должно быть не длиннее ${MARKDOWN_TEXT_MAX_LENGTH} символов`;
     }
 
     if (parsedSessions === null) {
@@ -162,7 +166,7 @@ export const ServiceForm = ({
             type="text"
             className="service-form__input"
             value={title}
-            maxLength={200}
+            maxLength={TITLE_MAX_LENGTH}
             onChange={(event) => {
               setTitle(event.target.value);
               clearError("title");
@@ -185,7 +189,7 @@ export const ServiceForm = ({
             id="service-description"
             className="service-form__textarea"
             value={description}
-            maxLength={5500}
+            maxLength={MARKDOWN_TEXT_MAX_LENGTH}
             onChange={(value) => {
               setDescription(value);
               clearError("description");

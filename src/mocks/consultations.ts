@@ -1,5 +1,6 @@
 import { getMockConsultationOffers } from "./consultationOffers";
 import type { Consultation } from "../api/consultations";
+import { CONSULTATION_REASON_MAX_LENGTH } from "../constants/values";
 
 const createMockConsultations = (): Consultation[] => {
   const offers = getMockConsultationOffers();
@@ -230,7 +231,7 @@ export const disputeMockConsultation = (
     !current ||
     !current.isAwaitingConfirmation ||
     !reason.trim() ||
-    reason.trim().length > 1000
+    reason.trim().length > CONSULTATION_REASON_MAX_LENGTH
   ) {
     return null;
   }

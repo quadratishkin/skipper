@@ -9,13 +9,15 @@ export const profileSchema = z.object({
 
   email: z.string(),
 
-  phone: z
-    .string()
-    .trim()
-    .refine(
-      (value) => value === "" || /^(\+7|8)\d{10}$/.test(value),
-      "Формат: +7XXXXXXXXXX или 8XXXXXXXXXX",
-    ),
+  // Телефон временно скрыт в форме профиля. Вернём валидацию вместе с полем.
+  // phone: z
+  //   .string()
+  //   .trim()
+  //   .refine(
+  //     (value) => value === "" || /^(\+7|8)\d{10}$/.test(value),
+  //     "Формат: +7XXXXXXXXXX или 8XXXXXXXXXX",
+  //   ),
+  phone: z.string(),
 });
 
 export type ProfileForm = z.infer<typeof profileSchema>;

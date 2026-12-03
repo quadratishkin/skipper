@@ -122,8 +122,11 @@ export const AuthPage = () => {
       } else {
         const { email, password, name, last_name } = data as RegisterForm;
         await registerUser({ email, password, name, last_name });
-        // После успешной регистрации сразу авторизуем пользователя
-        await completeLogin({ email, password });
+        // После регистрации не авторизуем: сначала нужно подтвердить email.
+        navigate(ROUTES.verifyEmail, {
+          replace: true,
+          state: { email, justRegistered: true },
+        });
       }
     } catch (error) {
       if (error instanceof ApiError && applyServerFieldErrors(error.fields)) {
@@ -384,6 +387,14 @@ export const AuthPage = () => {
                 )}
               </button>
             </div>
+
+            {isLogin && (
+              <div className="auth-form__forgot">
+                <Link className="auth-form__link" to={ROUTES.forgotPassword}>
+                  Забыли пароль?
+                </Link>
+              </div>
+            )}
           </form>
         </div>
       </div>

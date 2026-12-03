@@ -2,6 +2,7 @@ import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
 import { parseJsonResponse } from "./parseJsonResponse";
+import { REVIEW_TEXT_MAX_LENGTH } from "../constants/values";
 import { USE_MOCKS } from "../mocks/config";
 import { createMockReview } from "../mocks/reviews";
 import type { ProfileReview, ReviewAuthor } from "../types/review";
@@ -59,10 +60,10 @@ export const createReview = async (
     throw new ApiError("validation_error", "Поставьте оценку от 1 до 5.");
   }
 
-  if (text !== null && text.length > 3000) {
+  if (text !== null && text.length > REVIEW_TEXT_MAX_LENGTH) {
     throw new ApiError(
       "validation_error",
-      "Комментарий не должен превышать 3000 символов.",
+      `Комментарий не должен превышать ${REVIEW_TEXT_MAX_LENGTH} символов.`,
     );
   }
 

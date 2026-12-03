@@ -9,6 +9,15 @@ export const Footer = () => {
   return (
     <footer className="footer">
       <div className="container">
+        <p className="footer__notice">
+          В случае нарушения правил площадки или возникновения спорных ситуаций
+          обращайтесь на почту{" "}
+          <a className="footer__email" href="mailto:support@tskipper.ru">
+            support@tskipper.ru
+          </a>
+          .
+        </p>
+
         <div className="footer__wrapper">
           <div className="footer__left">
             <Link

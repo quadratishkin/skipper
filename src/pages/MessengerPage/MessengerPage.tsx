@@ -57,6 +57,10 @@ import {
   rejectConsultationOffer,
 } from "../../api/consultationOffers";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
+import {
+  OFFER_DURATION_MAX_MINUTES,
+  SESSIONS_MAX_COUNT,
+} from "../../constants/values";
 import { useAuth } from "../../hooks/useAuth";
 import { useChatWebSocket } from "../../hooks/useChatWebSocket";
 import { USE_MOCKS } from "../../mocks";
@@ -885,11 +889,11 @@ export const MessengerPage = () => {
       (durationMinutes !== null &&
         (!Number.isInteger(durationMinutes) ||
           durationMinutes < 1 ||
-          durationMinutes > 1440)) ||
+          durationMinutes > OFFER_DURATION_MAX_MINUTES)) ||
       (isSeries &&
         (!Number.isInteger(sessionsCount) ||
           sessionsCount < 2 ||
-          sessionsCount > 100)) ||
+          sessionsCount > SESSIONS_MAX_COUNT)) ||
       (hasPrice &&
         (parsedPrice === null ||
           !Number.isFinite(parsedPrice) ||

@@ -6,9 +6,8 @@ import { CalendarInput } from "../../../components/ui/CalendarInput/CalendarInpu
 import { DeleteButton, ExtraButton } from "../../../components/ui/FormButtons";
 import { FormField } from "../../../components/ui/FormField/FormField";
 import { TextArea } from "../../../components/ui/TextArea/TextArea";
+import { PROFILE_WORK_EXPERIENCES_MAX_COUNT } from "../../../constants/values";
 import "./WorkExperienceEditor.scss";
-
-const MAX_EXPERIENCES = 20;
 
 const createEmptyExperience = (): PublicProfileWorkExperience => ({
   company_name: "",
@@ -151,7 +150,7 @@ export const WorkExperienceEditor = ({
       <ExtraButton
         className="work-experience-editor__add"
         onClick={() => onChange([...items, createEmptyExperience()])}
-        disabled={items.length >= MAX_EXPERIENCES}
+        disabled={items.length >= PROFILE_WORK_EXPERIENCES_MAX_COUNT}
       >
         Добавить место работы
       </ExtraButton>

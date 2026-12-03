@@ -74,13 +74,15 @@ export const PROFILE_FIELDS: ProfileField[] = [
     autoComplete: "bday",
     readOnly: true,
   },
-  {
-    name: "phone",
-    label: "Телефон",
-    type: "tel",
-    placeholder: "+79991234567",
-    autoComplete: "tel",
-  },
+  // Телефон временно скрыт: вход и регистрация пока только по email.
+  // Вернём поле вместе с телефонной авторизацией.
+  // {
+  //   name: "phone",
+  //   label: "Телефон",
+  //   type: "tel",
+  //   placeholder: "+79991234567",
+  //   autoComplete: "tel",
+  // },
   {
     name: "email",
     label: "Email",

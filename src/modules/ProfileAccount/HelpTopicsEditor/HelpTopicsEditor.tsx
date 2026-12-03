@@ -4,9 +4,8 @@ import { RiCloseLine } from "react-icons/ri";
 import type { HelpTopicsEditorProps } from "./types";
 import { MainActiveButton } from "../../../components/ui/FormButtons";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
+import { PROFILE_HELP_TOPICS_MAX_COUNT } from "../../../constants/values";
 import "./HelpTopicsEditor.scss";
-
-const MAX_TOPICS = 15;
 
 export const HelpTopicsEditor = ({
   topics,
@@ -16,7 +15,7 @@ export const HelpTopicsEditor = ({
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const isLimitReached = topics.length >= MAX_TOPICS;
+  const isLimitReached = topics.length >= PROFILE_HELP_TOPICS_MAX_COUNT;
 
   const handleAdd = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -51,7 +50,7 @@ export const HelpTopicsEditor = ({
         </DescriptionElem>
 
         <span className="help-topics-editor__counter" aria-live="polite">
-          {topics.length} / {MAX_TOPICS}
+          {topics.length} / {PROFILE_HELP_TOPICS_MAX_COUNT}
         </span>
       </div>
 

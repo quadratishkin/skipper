@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { PROFILE_FIELDS } from "./consts";
@@ -48,7 +48,8 @@ const getProfilePatch = (
   const patch: UpdateUserPayload = {};
   const name = values.name.trim();
   const lastName = values.surname.trim();
-  const phoneNumber = values.phone.trim();
+  // Телефон временно скрыт в профиле. Вернём изменение номера вместе с полем.
+  // const phoneNumber = values.phone.trim();
 
   if (name !== (user?.name?.trim() ?? "")) {
     patch.name = name;
@@ -58,9 +59,9 @@ const getProfilePatch = (
     patch.last_name = lastName;
   }
 
-  if (phoneNumber !== (user?.phone_number?.trim() ?? "")) {
-    patch.phone_number = phoneNumber;
-  }
+  // if (phoneNumber !== (user?.phone_number?.trim() ?? "")) {
+  //   patch.phone_number = phoneNumber;
+  // }
 
   return patch;
 };
@@ -68,18 +69,16 @@ const getProfilePatch = (
 export const ProfilePersonalForm = () => {
   const { user, setUser } = useAuth();
   const {
-    control,
     register,
     handleSubmit,
     reset,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
     defaultValues: getProfileValues(user),
   });
 
-  const phoneValue = useWatch({ control, name: "phone" });
+  // const phoneValue = useWatch({ control, name: "phone" });
   const visibleProfileFields = PROFILE_FIELDS.filter(({ name }) =>
     hasProfileFieldValue(user, name),
   );
@@ -140,6 +139,28 @@ export const ProfilePersonalForm = () => {
             }) => {
               const error = errors[name];
 
+              // Телефон временно скрыт в профиле: поле убрано из PROFILE_FIELDS.
+              // Код очистки телефона останется здесь до возвращения поля.
+              // labelAction={
+              //   name === "phone" ? (
+              //     <button
+              //       type="button"
+              //       className="profile-form__clear"
+              //       onClick={() =>
+              //         setValue("phone", "", {
+              //           shouldDirty: true,
+              //           shouldValidate: true,
+              //         })
+              //       }
+              //       disabled={!phoneValue}
+              //       title="Очистить телефон"
+              //       aria-label="Очистить телефон"
+              //     >
+              //       Очистить
+              //     </button>
+              //   ) : undefined
+              // }
+
               return (
                 <FormField
                   key={name}
@@ -153,25 +174,6 @@ export const ProfilePersonalForm = () => {
                   error={error?.message}
                   errorClassName="profile-form__error"
                   errorId={`profile-${name}-error`}
-                  labelAction={
-                    name === "phone" ? (
-                      <button
-                        type="button"
-                        className="profile-form__clear"
-                        onClick={() =>
-                          setValue("phone", "", {
-                            shouldDirty: true,
-                            shouldValidate: true,
-                          })
-                        }
-                        disabled={!phoneValue}
-                        title="Очистить телефон"
-                        aria-label="Очистить телефон"
-                      >
-                        Очистить
-                      </button>
-                    ) : undefined
-                  }
                 >
                   {type === "date" ? (
                     <input

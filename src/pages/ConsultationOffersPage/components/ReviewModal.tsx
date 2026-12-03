@@ -3,6 +3,7 @@ import { RiCloseLine, RiStarFill } from "react-icons/ri";
 
 import { MainActiveButton } from "../../../components/ui/FormButtons";
 import { TextArea } from "../../../components/ui/TextArea/TextArea";
+import { REVIEW_TEXT_MAX_LENGTH } from "../../../constants/values";
 import "./ReviewModal.scss";
 
 type ReviewModalProps = {
@@ -12,7 +13,6 @@ type ReviewModalProps = {
 };
 
 const RATINGS = [1, 2, 3, 4, 5];
-const MAX_REVIEW_LENGTH = 3000;
 
 export const ReviewModal = ({
   isSubmitting,
@@ -70,7 +70,7 @@ export const ReviewModal = ({
             className="review-modal__textarea"
             value={text}
             onChange={setText}
-            maxLength={MAX_REVIEW_LENGTH}
+            maxLength={REVIEW_TEXT_MAX_LENGTH}
             placeholder="Комментарий..."
             ariaLabel="Комментарий к отзыву"
           />

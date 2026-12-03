@@ -7,6 +7,10 @@ import {
   type ConsultationOffer,
 } from "./consultationOffers";
 import { parseJsonResponse } from "./parseJsonResponse";
+import {
+  CONSULTATION_REASON_MAX_LENGTH,
+  SESSIONS_MAX_COUNT,
+} from "../constants/values";
 import { USE_MOCKS } from "../mocks/config";
 import {
   cancelMockConsultation,
@@ -135,11 +139,11 @@ const isConsultation = (value: unknown): value is ConsultationResponse => {
     (consultation.sessions_count === undefined ||
       (Number.isInteger(consultation.sessions_count) &&
         consultation.sessions_count >= 1 &&
-        consultation.sessions_count <= 100)) &&
+        consultation.sessions_count <= SESSIONS_MAX_COUNT)) &&
     (consultation.completed_sessions_count === undefined ||
       (Number.isInteger(consultation.completed_sessions_count) &&
         consultation.completed_sessions_count >= 0 &&
-        consultation.completed_sessions_count <= 100))
+        consultation.completed_sessions_count <= SESSIONS_MAX_COUNT))
   );
 };
 
@@ -215,7 +219,10 @@ export const disputeConsultation = async (
 ): Promise<Consultation> => {
   const normalizedReason = reason.trim();
 
-  if (!normalizedReason || normalizedReason.length > 1000) {
+  if (
+    !normalizedReason ||
+    normalizedReason.length > CONSULTATION_REASON_MAX_LENGTH
+  ) {
     throw new ApiError("validation_error", "Укажите причину возражения.");
   }
 

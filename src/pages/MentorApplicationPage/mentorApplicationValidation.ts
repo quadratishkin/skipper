@@ -1,11 +1,10 @@
+import { MENTOR_APPLICATION_MIN_AGE } from "../../constants/values";
 import type { WorkExperienceValues } from "../../types/mentorApplication";
 
 export type Step = 1 | 2 | 3;
 export type FormErrors = Record<string, string>;
 
 export const STEPS: Step[] = [1, 2, 3];
-
-const MIN_AGE = 14;
 
 const getAge = (value: string): number => {
   const [year, month, day] = value.split("-").map(Number);
@@ -28,7 +27,7 @@ const getAge = (value: string): number => {
 
 export const getMaxBirthDate = (): string => {
   const date = new Date();
-  date.setFullYear(date.getFullYear() - MIN_AGE);
+  date.setFullYear(date.getFullYear() - MENTOR_APPLICATION_MIN_AGE);
 
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -69,8 +68,8 @@ export const getStep1Errors = (
 
     if (Number.isNaN(age)) {
       errors.birthDate = "Некорректная дата рождения";
-    } else if (age < MIN_AGE) {
-      errors.birthDate = `Регистрация возможна только с ${MIN_AGE} лет`;
+    } else if (age < MENTOR_APPLICATION_MIN_AGE) {
+      errors.birthDate = `Регистрация возможна только с ${MENTOR_APPLICATION_MIN_AGE} лет`;
     }
   }
 

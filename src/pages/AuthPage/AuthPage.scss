@@ -34,6 +34,10 @@
     font-size: 24px;
     font-weight: 700;
     text-align: center;
+
+    &--no-description {
+      margin-bottom: 32px;
+    }
   }
 }
 
@@ -246,6 +250,58 @@
     color: $auth-error-color;
   }
 
+  &__link {
+    font-family: $font-family-base;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    color: $hero-accent;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+  }
+
+  &__forgot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+
+  &__status {
+    padding: 12px 14px;
+    font-family: $font-family-base;
+    font-size: 14px;
+    line-height: 1.5;
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    &--success {
+      color: $color-success;
+      background-color: $color-success-bg;
+      border-color: $color-success-border;
+    }
+
+    &--error {
+      color: $error-color;
+      background-color: $input-field-error-bc;
+      border-color: $input-field-error-border-color;
+    }
+
+    &--info {
+      color: $color-text-secondary;
+      background-color: $color-surface-muted;
+      border-color: $border-bottom-header;
+    }
+  }
+
   &__btns {
     display: flex;
     flex-direction: column;
@@ -268,6 +324,7 @@
     border: none;
     border-radius: 10px;
     cursor: pointer;
+    text-decoration: none;
     transition: opacity 0.2s ease;
 
     &:hover:not(:disabled) {

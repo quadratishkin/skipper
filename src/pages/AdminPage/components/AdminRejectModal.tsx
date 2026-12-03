@@ -6,14 +6,13 @@ import {
   MainActiveButton,
 } from "../../../components/ui/FormButtons";
 import { TextArea } from "../../../components/ui/TextArea/TextArea";
+import { ADMIN_COMMENT_MAX_LENGTH } from "../../../constants/values";
 
 type AdminRejectModalProps = {
   isSubmitting: boolean;
   onClose: () => void;
   onConfirm: (comment: string) => void;
 };
-
-const MAX_COMMENT_LENGTH = 3000;
 
 export const AdminRejectModal = ({
   isSubmitting,
@@ -84,7 +83,7 @@ export const AdminRejectModal = ({
             ariaLabel="Комментарий к отказу"
             ariaInvalid={Boolean(error)}
             ariaDescribedBy={error ? "admin-reject-comment-error" : undefined}
-            maxLength={MAX_COMMENT_LENGTH}
+            maxLength={ADMIN_COMMENT_MAX_LENGTH}
             placeholder="Объясните, что нужно исправить в заявке"
           />
 

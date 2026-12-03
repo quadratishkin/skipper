@@ -6,6 +6,7 @@ import {
   MainActiveButton,
 } from "../../../components/ui/FormButtons";
 import { TextArea } from "../../../components/ui/TextArea/TextArea";
+import { CONSULTATION_REASON_MAX_LENGTH } from "../../../constants/values";
 
 type ConsultationReasonMode = "cancel" | "dispute";
 
@@ -123,7 +124,7 @@ export const ConsultationReasonModal = ({
             ariaLabel={copy.textareaLabel}
             ariaInvalid={Boolean(error)}
             ariaDescribedBy={error ? "consultation-reason-error" : undefined}
-            maxLength={1000}
+            maxLength={CONSULTATION_REASON_MAX_LENGTH}
             placeholder={copy.placeholder}
           />
 

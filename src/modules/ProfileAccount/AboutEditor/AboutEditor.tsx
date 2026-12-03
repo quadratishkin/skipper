@@ -20,6 +20,7 @@ import { FormField } from "../../../components/ui/FormField/FormField";
 import { Loader } from "../../../components/ui/Loader/Loader";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
+import { MARKDOWN_TEXT_MAX_LENGTH } from "../../../constants/values";
 import { useAuth } from "../../../hooks/useAuth";
 import {
   getProfileContactLink,
@@ -81,8 +82,6 @@ const getFormState = (profile: PublicProfile): AboutFormState => ({
   acceptingNewClients: profile.mentor_profile?.accepting_new_clients ?? true,
 });
 
-const MAX_ABOUT_LENGTH = 5500;
-
 const getFormErrors = (headline: string, about: string): AboutFormErrors => {
   const errors: AboutFormErrors = {};
 
@@ -92,8 +91,8 @@ const getFormErrors = (headline: string, about: string): AboutFormErrors => {
 
   if (!about.trim()) {
     errors.about = "Заполните раздел «Обо мне»";
-  } else if (about.length > MAX_ABOUT_LENGTH) {
-    errors.about = `Текст не должен превышать ${MAX_ABOUT_LENGTH} символов`;
+  } else if (about.length > MARKDOWN_TEXT_MAX_LENGTH) {
+    errors.about = `Текст не должен превышать ${MARKDOWN_TEXT_MAX_LENGTH} символов`;
   }
 
   return errors;
@@ -141,7 +140,11 @@ export const AboutEditor = () => {
   const handleAboutChange = (value: string) => {
     setAbout(value);
 
-    if (formErrors.about && value.trim() && value.length <= MAX_ABOUT_LENGTH) {
+    if (
+      formErrors.about &&
+      value.trim() &&
+      value.length <= MARKDOWN_TEXT_MAX_LENGTH
+    ) {
       setFormErrors((prev) => ({ ...prev, about: undefined }));
     }
   };
@@ -351,12 +354,12 @@ export const AboutEditor = () => {
                   ariaDescribedBy={
                     formErrors.about ? "profile-about-error" : undefined
                   }
-                  maxLength={MAX_ABOUT_LENGTH}
+                  maxLength={MARKDOWN_TEXT_MAX_LENGTH}
                 />
               </Suspense>
 
               <span className="profile-about__counter">
-                {about.length} / {MAX_ABOUT_LENGTH}
+                {about.length} / {MARKDOWN_TEXT_MAX_LENGTH}
               </span>
             </div>
           </FormField>

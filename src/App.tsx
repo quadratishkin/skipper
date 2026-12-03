@@ -30,6 +30,21 @@ const AuthPage = lazy(() =>
     default: module.AuthPage,
   })),
 );
+const ForgotPasswordPage = lazy(() =>
+  import("./pages/ForgotPasswordPage/ForgotPasswordPage").then((module) => ({
+    default: module.ForgotPasswordPage,
+  })),
+);
+const ResetPasswordPage = lazy(() =>
+  import("./pages/ResetPasswordPage/ResetPasswordPage").then((module) => ({
+    default: module.ResetPasswordPage,
+  })),
+);
+const VerifyEmailPage = lazy(() =>
+  import("./pages/VerifyEmailPage/VerifyEmailPage").then((module) => ({
+    default: module.VerifyEmailPage,
+  })),
+);
 const CreateRequestPage = lazy(() =>
   import("./pages/CreateRequestPage/CreateRequestPage").then((module) => ({
     default: module.CreateRequestPage,
@@ -141,6 +156,15 @@ export const App = () => {
               <Route path={ROUTES.catalog} element={<CatalogPage />} />
               <Route path={ROUTE_PATTERNS.mentor} element={<MentorPage />} />
               <Route path={ROUTES.auth} element={<AuthPage />} />
+              <Route
+                path={ROUTES.forgotPassword}
+                element={<ForgotPasswordPage />}
+              />
+              <Route
+                path={ROUTES.resetPassword}
+                element={<ResetPasswordPage />}
+              />
+              <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
               <Route
                 path={ROUTES.privacyPolicy}
                 element={<LegalDocumentPage documentKey="privacy" />}

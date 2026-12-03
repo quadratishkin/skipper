@@ -2,6 +2,7 @@ import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
 import { parseJsonResponse } from "./parseJsonResponse";
+import { REPORT_REASON_MAX_LENGTH } from "../constants/values";
 import { USE_MOCKS } from "../mocks/config";
 import {
   createMockReport,
@@ -181,10 +182,10 @@ export const createReport = async (
     throw new ApiError("validation_error", "Некорректный объект жалобы.");
   }
 
-  if (!reason || reason.length > 2000) {
+  if (!reason || reason.length > REPORT_REASON_MAX_LENGTH) {
     throw new ApiError(
       "validation_error",
-      "Укажите причину жалобы (до 2000 символов).",
+      `Укажите причину жалобы (до ${REPORT_REASON_MAX_LENGTH} символов).`,
     );
   }
 

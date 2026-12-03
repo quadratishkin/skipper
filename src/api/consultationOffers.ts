@@ -2,6 +2,10 @@ import { ApiError } from "./ApiError";
 import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
 import { parseJsonResponse } from "./parseJsonResponse";
+import {
+  OFFER_DURATION_MAX_MINUTES,
+  SESSIONS_MAX_COUNT,
+} from "../constants/values";
 import { USE_MOCKS } from "../mocks/config";
 import {
   acceptMockConsultationOffer,
@@ -98,7 +102,7 @@ export const isConsultationOffer = (
       offer.duration_minutes === null ||
       (Number.isInteger(offer.duration_minutes) &&
         offer.duration_minutes > 0 &&
-        offer.duration_minutes <= 1440)) &&
+        offer.duration_minutes <= OFFER_DURATION_MAX_MINUTES)) &&
     typeof offer.mentor_id === "number" &&
     typeof offer.mentee_id === "number" &&
     isConsultationOfferStatus(offer.status) &&
@@ -114,11 +118,11 @@ export const isConsultationOffer = (
       ? typeof offer.sessions_count === "number" &&
         Number.isInteger(offer.sessions_count) &&
         offer.sessions_count >= 2 &&
-        offer.sessions_count <= 100
+        offer.sessions_count <= SESSIONS_MAX_COUNT
       : offer.sessions_count === undefined ||
         (Number.isInteger(offer.sessions_count) &&
           offer.sessions_count >= 1 &&
-          offer.sessions_count <= 100))
+          offer.sessions_count <= SESSIONS_MAX_COUNT))
   );
 };
 

@@ -2,6 +2,7 @@ import { RiAddLine, RiDeleteBinLine } from "react-icons/ri";
 
 import { DeleteButton, ExtraButton } from "../../../components/ui/FormButtons";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
+import { PROFILE_CONTACTS_MAX_COUNT } from "../../../constants/values";
 import {
   PROFILE_CONTACT_PLATFORMS,
   getProfileContactPlatform,
@@ -15,7 +16,6 @@ type ContactsEditorProps = {
 };
 
 const CUSTOM_CONTACT_VALUE = "__custom__";
-const MAX_CONTACTS = 20;
 const CUSTOM_CONTACT_LABEL = "Другой ресурс";
 const CUSTOM_CONTACT_NAME_LABEL = "Название ресурса";
 
@@ -28,7 +28,7 @@ export const ContactsEditor = ({ contacts, onChange }: ContactsEditorProps) => {
   const nextPlatform = PROFILE_CONTACT_PLATFORMS.find(
     ({ key }) => !usedKeys.has(key),
   );
-  const canAdd = contacts.length < MAX_CONTACTS;
+  const canAdd = contacts.length < PROFILE_CONTACTS_MAX_COUNT;
 
   const handleAdd = () => {
     if (!canAdd) return;
@@ -214,7 +214,7 @@ export const ContactsEditor = ({ contacts, onChange }: ContactsEditorProps) => {
 
       {!canAdd && (
         <DescriptionElem className="contacts-editor__limit">
-          Достигнут лимит в {MAX_CONTACTS} контактов.
+          Достигнут лимит в {PROFILE_CONTACTS_MAX_COUNT} контактов.
         </DescriptionElem>
       )}
     </div>

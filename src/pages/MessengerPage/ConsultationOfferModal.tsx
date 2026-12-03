@@ -6,6 +6,12 @@ import type { PublicProfileService } from "../../api/profile";
 import { getMyServices } from "../../api/services";
 import { NumberInput } from "../../components/ui/NumberInput/NumberInput";
 import { TextArea } from "../../components/ui/TextArea/TextArea";
+import {
+  MARKDOWN_TEXT_MAX_LENGTH,
+  OFFER_DURATION_MAX_MINUTES,
+  SESSIONS_MAX_COUNT,
+  TITLE_MAX_LENGTH,
+} from "../../constants/values";
 import { formatCurrency, formatSessionsCount } from "../../utils/formatters";
 import "./ConsultationOfferModal.scss";
 
@@ -29,10 +35,6 @@ const TYPE_HINTS: Record<MessengerOfferType, string> = {
 };
 
 const DEFAULT_SESSIONS_COUNT = "3";
-const MAX_TITLE_LENGTH = 200;
-const MAX_DESCRIPTION_LENGTH = 5500;
-const MAX_DURATION_MINUTES = 1440;
-const MAX_SESSIONS_COUNT = 100;
 
 const getDefaultStart = () => {
   const date = new Date(Date.now() + 60 * 60 * 1000);
@@ -147,18 +149,18 @@ export const ConsultationOfferModal = ({
 
   const isValid =
     offer.title.trim().length > 0 &&
-    offer.title.trim().length <= MAX_TITLE_LENGTH &&
+    offer.title.trim().length <= TITLE_MAX_LENGTH &&
     offer.description.trim().length > 0 &&
-    offer.description.trim().length <= MAX_DESCRIPTION_LENGTH &&
+    offer.description.trim().length <= MARKDOWN_TEXT_MAX_LENGTH &&
     hasValidStart &&
     (!hasDuration ||
       (Number.isInteger(parsedDuration) &&
         parsedDuration >= 1 &&
-        parsedDuration <= MAX_DURATION_MINUTES)) &&
+        parsedDuration <= OFFER_DURATION_MAX_MINUTES)) &&
     (!isSeries ||
       (Number.isInteger(parsedSessionsCount) &&
         parsedSessionsCount >= 2 &&
-        parsedSessionsCount <= MAX_SESSIONS_COUNT)) &&
+        parsedSessionsCount <= SESSIONS_MAX_COUNT)) &&
     (!hasPrice || parsedPrice !== null);
 
   const updateOffer = (patch: Partial<ConsultationOfferDraft>) => {
@@ -348,7 +350,7 @@ export const ConsultationOfferModal = ({
             <input
               className="offer-modal__input"
               value={offer.title}
-              maxLength={MAX_TITLE_LENGTH}
+              maxLength={TITLE_MAX_LENGTH}
               onChange={(event) => updateOffer({ title: event.target.value })}
               placeholder="Например: Подготовка к собеседованию"
               disabled={isSubmitting}
@@ -361,7 +363,7 @@ export const ConsultationOfferModal = ({
               id="offer-description"
               className="offer-modal__textarea"
               value={offer.description}
-              maxLength={MAX_DESCRIPTION_LENGTH}
+              maxLength={MARKDOWN_TEXT_MAX_LENGTH}
               onChange={(value) => updateOffer({ description: value })}
               placeholder="Что обсудим на консультации"
               ariaLabel="Описание"
@@ -391,7 +393,7 @@ export const ConsultationOfferModal = ({
                 <FieldLabel label="Длительность, мин" hint="Необязательно." />
                 <NumberInput
                   min={1}
-                  max={MAX_DURATION_MINUTES}
+                  max={OFFER_DURATION_MAX_MINUTES}
                   step={15}
                   className="offer-modal__input"
                   value={offer.durationMinutes}
@@ -432,7 +434,7 @@ export const ConsultationOfferModal = ({
                 />
                 <NumberInput
                   min={2}
-                  max={MAX_SESSIONS_COUNT}
+                  max={SESSIONS_MAX_COUNT}
                   step={1}
                   className="offer-modal__input"
                   value={offer.sessionsCount}

@@ -10,6 +10,34 @@
     padding: 20px 0;
   }
 
+  &__notice {
+    margin: 0 0 24px;
+    font-family: $font-family-base;
+    font-size: 13px;
+    line-height: 1.5;
+    color: $color-text-muted;
+
+    @include vp-768 {
+      margin-bottom: 20px;
+      font-size: 12px;
+    }
+  }
+
+  &__email {
+    color: $hero-accent;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+  }
+
   &__wrapper {
     display: grid;
     grid-template-columns:

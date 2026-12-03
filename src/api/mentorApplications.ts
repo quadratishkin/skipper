@@ -5,6 +5,7 @@ import { parseJsonResponse } from "./parseJsonResponse";
 import type { PublicProfileReference, PublicProfileSkill } from "./profile";
 import { getAccessToken } from "./token";
 import { validateResponse } from "./validateResponse";
+import { ADMIN_COMMENT_MAX_LENGTH } from "../constants/values";
 import {
   approveMockMentorApplication,
   getMockAdminMentorApplication,
@@ -361,10 +362,10 @@ export const rejectMentorApplication = async (
     throw new ApiError("validation_error", "Укажите комментарий к отказу.");
   }
 
-  if (normalizedComment.length > 3000) {
+  if (normalizedComment.length > ADMIN_COMMENT_MAX_LENGTH) {
     throw new ApiError(
       "validation_error",
-      "Комментарий не должен превышать 3000 символов.",
+      `Комментарий не должен превышать ${ADMIN_COMMENT_MAX_LENGTH} символов.`,
     );
   }
 

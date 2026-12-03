@@ -6,12 +6,13 @@ import {
   getAvatarErrorMessage,
   uploadAvatar,
 } from "../../api/auth";
+import {
+  AVATAR_ALLOWED_TYPES,
+  AVATAR_MAX_BYTES,
+  AVATAR_MAX_DIMENSION,
+  AVATAR_MAX_PIXELS,
+} from "../../constants/values";
 import { useAuth } from "../../hooks/useAuth";
-
-const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
-const AVATAR_ALLOWED_TYPES = ["image/jpeg", "image/png"];
-const AVATAR_MAX_DIMENSION = 4096;
-const AVATAR_MAX_PIXELS = 4_000_000;
 
 const getImageDimensions = (
   file: File,
