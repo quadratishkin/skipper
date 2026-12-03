@@ -175,6 +175,7 @@ export const ChatWebSocketProvider = ({ children }: PropsWithChildren) => {
             try {
               await refreshAuth(true);
             } catch {
+              // Не удалось обновить токен — переподключимся позже.
               return;
             }
           }

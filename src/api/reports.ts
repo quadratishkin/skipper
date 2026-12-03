@@ -1,6 +1,9 @@
 import { ApiError } from "./ApiError";
-import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
+import {
+  createErrorMessageGetter,
+  getMappedErrorMessage,
+} from "./createErrorMessageGetter";
 import { parseJsonResponse } from "./parseJsonResponse";
 import { REPORT_REASON_MAX_LENGTH } from "../constants/values";
 import { USE_MOCKS } from "../mocks/config";
@@ -305,25 +308,13 @@ const ADMIN_REPORT_ERROR_MESSAGES: Record<string, string> = {
   report_not_found: "Обращение не найдено.",
 };
 
-export const getCreateReportErrorMessage = (error: unknown): string => {
-  if (error instanceof ApiError) {
-    const knownMessage = REPORT_ERROR_MESSAGES[error.code];
-
-    if (knownMessage) return knownMessage;
-  }
-
-  return getApiErrorMessage(error, "Не удалось отправить жалобу.");
-};
+export const getCreateReportErrorMessage = createErrorMessageGetter(
+  REPORT_ERROR_MESSAGES,
+  "Не удалось отправить жалобу.",
+);
 
 export const getAdminReportErrorMessage = (
   error: unknown,
   fallback = "Не удалось загрузить обращение",
-): string => {
-  if (error instanceof ApiError) {
-    const knownMessage = ADMIN_REPORT_ERROR_MESSAGES[error.code];
-
-    if (knownMessage) return knownMessage;
-  }
-
-  return getApiErrorMessage(error, fallback);
-};
+): string =>
+  getMappedErrorMessage(error, ADMIN_REPORT_ERROR_MESSAGES, fallback);

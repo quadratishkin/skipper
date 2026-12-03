@@ -113,6 +113,7 @@ export const useConsultationOffersPage = () => {
             try {
               return await getUserProfile(id);
             } catch {
+              // Профиль может быть недоступен; карточка покажет fallback по ID.
               return null;
             }
           }),

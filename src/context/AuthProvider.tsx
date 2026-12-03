@@ -23,6 +23,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
         const me = await getMe();
         setUser(me);
       } catch {
+        // Гость или истёкшая сессия — это нормальное состояние.
         setUser(null);
       } finally {
         setIsLoading(false);

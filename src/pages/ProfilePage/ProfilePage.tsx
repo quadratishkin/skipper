@@ -56,6 +56,7 @@ export const ProfilePage = () => {
           setOwnPublicProfile(data);
         }
       } catch {
+        // Публичный профиль может быть недоступен; ниже используется fallback из user.
         if (!isCancelled) {
           setOwnPublicProfile(null);
         }

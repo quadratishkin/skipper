@@ -1,6 +1,6 @@
 import { ApiError } from "./ApiError";
-import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
+import { createErrorMessageGetter } from "./createErrorMessageGetter";
 import { parseJsonResponse } from "./parseJsonResponse";
 import { REVIEW_TEXT_MAX_LENGTH } from "../constants/values";
 import { USE_MOCKS } from "../mocks/config";
@@ -105,12 +105,7 @@ const REVIEW_ERROR_MESSAGES: Record<string, string> = {
   not_found: "Консультация не найдена.",
 };
 
-export const getCreateReviewErrorMessage = (error: unknown): string => {
-  if (error instanceof ApiError) {
-    const knownMessage = REVIEW_ERROR_MESSAGES[error.code];
-
-    if (knownMessage) return knownMessage;
-  }
-
-  return getApiErrorMessage(error, "Не удалось отправить отзыв.");
-};
+export const getCreateReviewErrorMessage = createErrorMessageGetter(
+  REVIEW_ERROR_MESSAGES,
+  "Не удалось отправить отзыв.",
+);

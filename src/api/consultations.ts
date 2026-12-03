@@ -1,11 +1,11 @@
 import { ApiError } from "./ApiError";
-import { getApiErrorMessage } from "./apiErrorMessage";
 import { authFetch } from "./auth";
 import { INVALID_RESPONSE_MESSAGE } from "./consts";
 import {
   normalizeConsultationOffer,
   type ConsultationOffer,
 } from "./consultationOffers";
+import { getMappedErrorMessage } from "./createErrorMessageGetter";
 import { parseJsonResponse } from "./parseJsonResponse";
 import {
   CONSULTATION_REASON_MAX_LENGTH,
@@ -298,12 +298,9 @@ const CONSULTATION_ACTION_ERROR_MESSAGES: Record<string, string> = {
   consultation_not_found: "Консультация не найдена.",
 };
 
-export const getConsultationActionErrorMessage = (error: unknown): string => {
-  if (error instanceof ApiError) {
-    const knownMessage = CONSULTATION_ACTION_ERROR_MESSAGES[error.code];
-
-    if (knownMessage) return knownMessage;
-  }
-
-  return getApiErrorMessage(error, "Не удалось изменить консультацию.");
-};
+export const getConsultationActionErrorMessage = (error: unknown): string =>
+  getMappedErrorMessage(
+    error,
+    CONSULTATION_ACTION_ERROR_MESSAGES,
+    "Не удалось изменить консультацию.",
+  );
