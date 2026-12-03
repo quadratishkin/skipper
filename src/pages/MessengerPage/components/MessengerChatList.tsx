@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from "react";
 import { RiSearchLine } from "react-icons/ri";
 
 import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
@@ -13,6 +14,40 @@ type MessengerChatListProps = {
   error?: string | null;
   onSearchChange: (value: string) => void;
   onSelect: (chatId: string) => void;
+};
+
+const handleChatItemKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+  const { key } = event;
+
+  if (
+    key !== "ArrowDown" &&
+    key !== "ArrowUp" &&
+    key !== "Home" &&
+    key !== "End"
+  ) {
+    return;
+  }
+
+  const list = event.currentTarget.closest(".messenger__chat-list");
+  const items = Array.from(
+    list?.querySelectorAll<HTMLButtonElement>(".messenger__chat-item") ?? [],
+  );
+  const currentIndex = items.indexOf(event.currentTarget);
+
+  if (currentIndex === -1 || items.length === 0) return;
+
+  event.preventDefault();
+
+  const nextIndex =
+    key === "Home"
+      ? 0
+      : key === "End"
+        ? items.length - 1
+        : key === "ArrowDown"
+          ? (currentIndex + 1) % items.length
+          : (currentIndex - 1 + items.length) % items.length;
+
+  items[nextIndex]?.focus();
 };
 
 export const MessengerChatList = ({
@@ -68,6 +103,7 @@ export const MessengerChatList = ({
                   isActive ? " messenger__chat-item--active" : ""
                 }`}
                 onClick={() => onSelect(chat.id)}
+                onKeyDown={handleChatItemKeyDown}
                 aria-current={isActive ? "true" : undefined}
               >
                 <span

@@ -1,4 +1,4 @@
-export { USE_MOCKS } from "./config";
+export { MOCK_CURRENT_USER_ID, USE_MOCKS } from "./config";
 export {
   getMockChatMessages,
   getMockChats,

@@ -1,3 +1,4 @@
+import { MOCK_CURRENT_USER_ID } from "./config";
 import {
   createArchivedConsultationService,
   createCareerConsultationService,
@@ -19,7 +20,7 @@ type ProfileMentorRequest = {
 
 // Мок ответа GET /user/profile/{id}. Структура совпадает с публичным API.
 export const PROFILE_PUBLIC_MOCK: PublicProfile = {
-  id: 42,
+  id: MOCK_CURRENT_USER_ID,
   name: "Иван",
   last_name: "Иванов",
   avatar_url: null,
@@ -83,7 +84,7 @@ export const PROFILE_PUBLIC_MOCK: PublicProfile = {
     },
     reviews: PROFILE_REVIEWS.map((review) => ({
       ...review,
-      mentor_id: 42,
+      mentor_id: MOCK_CURRENT_USER_ID,
     })),
     services: [
       createCareerConsultationService(17, "Аналитика данных"),

@@ -1,3 +1,4 @@
+import { MOCK_CURRENT_USER_ID } from "./config";
 import type { MessengerChat } from "../pages/MessengerPage/types";
 
 const PINNED_GO_TEXT =
@@ -16,14 +17,14 @@ export const MESSENGER_CHATS: MessengerChat[] = [
       {
         id: "chat-1-message-1",
         senderId: 2,
-        recipientId: 42,
+        recipientId: MOCK_CURRENT_USER_ID,
         text: "Здравствуйте! Хочу разобраться с подготовкой к собеседованию на позицию продуктового аналитика.",
         type: "text",
         time: "10:12",
       },
       {
         id: "chat-1-message-2",
-        senderId: 42,
+        senderId: MOCK_CURRENT_USER_ID,
         recipientId: 2,
         text: "Привет! Да, помогу со структурой ответов и разберём ваши кейсы. Расскажите, на каком этапе сейчас находитесь?",
         type: "text",
@@ -32,14 +33,14 @@ export const MESSENGER_CHATS: MessengerChat[] = [
       {
         id: "chat-1-message-3",
         senderId: 2,
-        recipientId: 42,
+        recipientId: MOCK_CURRENT_USER_ID,
         text: "Прошла первый этап, дальше будет кейс с метриками и продуктовым мышлением.",
         type: "text",
         time: "10:21",
       },
       {
         id: "chat-1-message-4",
-        senderId: 42,
+        senderId: MOCK_CURRENT_USER_ID,
         recipientId: 2,
         text: "Отлично. Предлагаю созвон на 45 минут: разберём типовые кейсы и составим план подготовки.",
         type: "text",
@@ -48,14 +49,14 @@ export const MESSENGER_CHATS: MessengerChat[] = [
       {
         id: "chat-1-message-5",
         senderId: 2,
-        recipientId: 42,
+        recipientId: MOCK_CURRENT_USER_ID,
         text: "Давайте. Ещё хочу разобрать, как отвечать на вопросы про приоритизацию.",
         type: "text",
         time: "10:26",
       },
       {
         id: "chat-1-message-6",
-        senderId: 42,
+        senderId: MOCK_CURRENT_USER_ID,
         recipientId: 2,
         text: "Добавим это в план. Пришлите, пожалуйста, описание вакансии, чтобы я подобрал примеры под неё.",
         type: "text",
@@ -63,7 +64,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
       },
       {
         id: "chat-1-message-7",
-        senderId: 42,
+        senderId: MOCK_CURRENT_USER_ID,
         recipientId: 2,
         text: PINNED_GO_TEXT,
         type: "text",
@@ -72,14 +73,14 @@ export const MESSENGER_CHATS: MessengerChat[] = [
       {
         id: "chat-1-message-8",
         senderId: 2,
-        recipientId: 42,
+        recipientId: MOCK_CURRENT_USER_ID,
         text: "Спасибо, посмотрю описание и вернусь с вопросами.",
         type: "text",
         time: "10:35",
       },
       {
         id: "chat-1-message-9",
-        senderId: 42,
+        senderId: MOCK_CURRENT_USER_ID,
         recipientId: 2,
         text: "Договорились. Тогда встречаемся в пятницу и разбираем план подготовки.",
         type: "text",
@@ -88,7 +89,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
       {
         id: "chat-1-message-10",
         senderId: 2,
-        recipientId: 42,
+        recipientId: MOCK_CURRENT_USER_ID,
         text: "Спасибо, договорились на пятницу.",
         type: "text",
         time: "10:40",
@@ -107,14 +108,14 @@ export const MESSENGER_CHATS: MessengerChat[] = [
       {
         id: "chat-2-message-1",
         senderId: 3,
-        recipientId: 42,
+        recipientId: MOCK_CURRENT_USER_ID,
         text: "Добрый день! Подскажите, разбираете ли вы задачи по конкурентности в Go?",
         type: "text",
         time: "Вчера",
       },
       {
         id: "chat-2-message-2",
-        senderId: 42,
+        senderId: MOCK_CURRENT_USER_ID,
         recipientId: 3,
         text: "Да, можем разобрать горутины, каналы и контекст на практических примерах.",
         type: "text",
@@ -123,7 +124,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
       {
         id: "chat-2-message-3",
         senderId: 3,
-        recipientId: 42,
+        recipientId: MOCK_CURRENT_USER_ID,
         text: "Можно перенести консультацию на час позже?",
         type: "text",
         time: "09:40",
@@ -141,7 +142,7 @@ export const MESSENGER_CHATS: MessengerChat[] = [
       {
         id: "chat-3-message-1",
         senderId: 4,
-        recipientId: 42,
+        recipientId: MOCK_CURRENT_USER_ID,
         text: "Посмотрела ваш профиль, всё подходит!",
         type: "text",
         time: "Пн",

@@ -18,6 +18,7 @@ import {
   getMessagePreview,
   getServerMessageId,
   isNonRetriableChatCommandError,
+  logBackgroundError,
   moveChatToTop,
 } from "./utils";
 import {
@@ -74,6 +75,8 @@ export const useMessengerChats = ({
     chatId: string;
     messageId: string;
   } | null>(null);
+  const [incomingMessageAnnouncement, setIncomingMessageAnnouncement] =
+    useState("");
 
   const chatsRef = useRef(chats);
   const activeChatRef = useRef<MessengerChat | null>(null);
@@ -151,14 +154,23 @@ export const useMessengerChats = ({
           }
 
           if (!isDemoMessenger) {
-            void markChatRead(chatId, lastReadMessageId).catch(() => undefined);
+            void markChatRead(chatId, lastReadMessageId).catch(
+              (error: unknown) => {
+                logBackgroundError(
+                  "Не удалось отметить чат прочитанным",
+                  error,
+                );
+              },
+            );
           }
         });
         return;
       }
 
       if (!isDemoMessenger) {
-        void markChatRead(chatId, lastReadMessageId).catch(() => undefined);
+        void markChatRead(chatId, lastReadMessageId).catch((error: unknown) => {
+          logBackgroundError("Не удалось отметить чат прочитанным", error);
+        });
       }
     },
     [isConnected, isDemoMessenger, sendCommand],
@@ -364,7 +376,9 @@ export const useMessengerChats = ({
           );
 
           if (!chat) {
-            void reloadChats().catch(() => undefined);
+            void reloadChats().catch((error: unknown) => {
+              logBackgroundError("Не удалось обновить список чатов", error);
+            });
             return;
           }
 
@@ -375,6 +389,12 @@ export const useMessengerChats = ({
           const isActiveAndVisible =
             activeChatForEvent?.serverChatId === chat_id &&
             document.visibilityState === "visible";
+
+          if (isIncoming) {
+            setIncomingMessageAnnouncement(
+              `Новое сообщение от ${chat.name}: ${getMessagePreview(incomingMessage)}`,
+            );
+          }
 
           if (isActiveAndVisible) {
             requestMarkRead(chat_id, message.id);
@@ -415,8 +435,12 @@ export const useMessengerChats = ({
           const { chat_id, reader_id, last_read_message_id } = event.data;
 
           if (reader_id === undefined || last_read_message_id === undefined) {
-            void reloadChats().catch(() => undefined);
-            void reloadActiveHistory(chat_id).catch(() => undefined);
+            void reloadChats().catch((error: unknown) => {
+              logBackgroundError("Не удалось обновить список чатов", error);
+            });
+            void reloadActiveHistory(chat_id).catch((error: unknown) => {
+              logBackgroundError("Не удалось обновить историю чата", error);
+            });
             return;
           }
 
@@ -451,8 +475,12 @@ export const useMessengerChats = ({
           const { chat_id, offer } = event.data;
 
           if (!offer) {
-            void reloadChats().catch(() => undefined);
-            void reloadActiveHistory(chat_id).catch(() => undefined);
+            void reloadChats().catch((error: unknown) => {
+              logBackgroundError("Не удалось обновить список чатов", error);
+            });
+            void reloadActiveHistory(chat_id).catch((error: unknown) => {
+              logBackgroundError("Не удалось обновить историю чата", error);
+            });
             return;
           }
 
@@ -530,6 +558,7 @@ export const useMessengerChats = ({
     draftChat,
     handleSelectChat,
     historyLoadingChatId,
+    incomingMessageAnnouncement,
     isChatsLoading,
     reloadActiveHistory,
     reloadChats,

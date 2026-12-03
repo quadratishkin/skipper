@@ -1,3 +1,4 @@
+import { MOCK_CURRENT_USER_ID } from "./config";
 import { MENTOR_APPLICATIONS_MOCK } from "./mentorApplications";
 import { PROFILE_MENTOR_REQUESTS } from "./profileData";
 import type {
@@ -6,8 +7,6 @@ import type {
   MentorApplicationStatus,
   MentorApplicationWorkExperience,
 } from "../api/mentorApplications";
-
-const MOCK_ADMIN_ID = 42;
 
 const MOCK_AUTHORS = [
   {
@@ -98,7 +97,7 @@ const createMockApplications = (): MentorApplication[] =>
       applicant_comment:
         draft.generalExperience ?? MOCK_APPLICANT_COMMENTS[index] ?? null,
       comment: request?.adminComment ?? null,
-      reviewer_id: status === "new" ? null : MOCK_ADMIN_ID,
+      reviewer_id: status === "new" ? null : MOCK_CURRENT_USER_ID,
       created_at: MOCK_CREATED_AT[index] ?? MOCK_CREATED_AT[0],
       reviewed_at: isDecided ? "2026-11-26T11:30:00.000Z" : null,
     };
@@ -162,7 +161,7 @@ export const startMockMentorApplicationReview = (
   if (application.status !== "new") return null;
 
   application.status = "pending";
-  application.reviewer_id = MOCK_ADMIN_ID;
+  application.reviewer_id = MOCK_CURRENT_USER_ID;
 
   return cloneApplication(application);
 };
@@ -179,7 +178,7 @@ export const approveMockMentorApplication = (
   if (application.status !== "pending") return null;
 
   application.status = "approved";
-  application.reviewer_id = MOCK_ADMIN_ID;
+  application.reviewer_id = MOCK_CURRENT_USER_ID;
   application.reviewed_at = new Date().toISOString();
 
   return cloneApplication(application);
@@ -199,7 +198,7 @@ export const rejectMockMentorApplication = (
 
   application.status = "rejected";
   application.comment = comment.trim();
-  application.reviewer_id = MOCK_ADMIN_ID;
+  application.reviewer_id = MOCK_CURRENT_USER_ID;
   application.reviewed_at = new Date().toISOString();
 
   return cloneApplication(application);

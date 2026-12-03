@@ -10,8 +10,6 @@ import { ApiError } from "../../api/ApiError";
 import type { ChatHistory } from "../../api/chats/types";
 import { formatTime } from "../../utils/formatters";
 
-export const DEMO_CURRENT_USER_ID = 42;
-
 const NON_RETRIABLE_CHAT_COMMAND_CODES = new Set([
   "validation_error",
   "conflict",
@@ -171,4 +169,14 @@ export const scrollChatToBottom = (
     body.scrollTop = body.scrollHeight;
     lastScrollTopRef.current = body.scrollTop;
   });
+};
+
+/**
+ * Фоновые сбои не показываем пользователю, но оставляем след в dev-консоли.
+ * В production такие ошибки не засоряют лог.
+ */
+export const logBackgroundError = (message: string, error: unknown) => {
+  if (!import.meta.env.DEV) return;
+
+  console.warn(message, error);
 };

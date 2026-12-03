@@ -1,3 +1,4 @@
+import { MOCK_CURRENT_USER_ID } from "./config";
 import type { ProfileReview } from "../types/review";
 
 type ReviewSeed = {
@@ -135,9 +136,9 @@ export const createMockReview = (
 
   return {
     id: nextMockReviewId++,
-    mentor_id: 42,
+    mentor_id: MOCK_CURRENT_USER_ID,
     author: {
-      id: 42,
+      id: MOCK_CURRENT_USER_ID,
       name: "Иван",
       last_name: "Иванов",
       avatar_url: null,

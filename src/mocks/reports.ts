@@ -1,3 +1,4 @@
+import { MOCK_CURRENT_USER_ID } from "./config";
 import type {
   AdminReport,
   AdminReportDecision,
@@ -8,8 +9,6 @@ import type {
   ReportTargetType,
   UpdateAdminReportRequest,
 } from "../api/reports";
-
-const MOCK_REPORTER_ID = 42;
 
 let nextReportId = 4;
 
@@ -51,7 +50,7 @@ let mockReports: AdminReport[] = [
     decision: {
       action: "dismiss",
       comment: "Нарушение не подтвердилось.",
-      admin_id: 42,
+      admin_id: MOCK_CURRENT_USER_ID,
       decided_at: "2026-11-21T09:20:00.000Z",
     },
   },
@@ -83,7 +82,7 @@ export const createMockReport = (
 ): ReportReceipt | null => {
   const hasOpenReport = mockReports.some(
     (report) =>
-      report.reporter_id === MOCK_REPORTER_ID &&
+      report.reporter_id === MOCK_CURRENT_USER_ID &&
       report.target_type === payload.target_type &&
       report.target_id === payload.target_id &&
       report.status !== "closed",
@@ -96,7 +95,7 @@ export const createMockReport = (
     status: "new",
     target_type: payload.target_type,
     target_id: payload.target_id,
-    reporter_id: MOCK_REPORTER_ID,
+    reporter_id: MOCK_CURRENT_USER_ID,
     created_at: new Date().toISOString(),
     reason: payload.reason,
     decision: null,
@@ -160,7 +159,7 @@ export const updateMockAdminReport = (
       action: payload.decision.action,
       comment: payload.decision.comment,
       fields: payload.decision.fields,
-      admin_id: 42,
+      admin_id: MOCK_CURRENT_USER_ID,
       decided_at: new Date().toISOString(),
     };
 

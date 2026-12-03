@@ -4,6 +4,7 @@
 
 - В production по умолчанию моки отключены: `.env.production` содержит `VITE_USE_MOCKS=false`, запросы идут в API. Для ручного включения моков поставить `true` и пересобрать проект.
 - В development режим задаётся константой `USE_MOCKS_IN_DEV` в `src/mocks/config.ts`: `true` — моки, `false` — API.
+- Роль mock-пользователя задаётся в `src/mocks/config.ts` или переменной окружения `VITE_MOCK_ROLE=mentee|mentor|admin`. По умолчанию — ментор.
 
 ## Как добавить новый мок
 

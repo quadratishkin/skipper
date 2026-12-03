@@ -1,9 +1,8 @@
+import { MOCK_CURRENT_USER_ID } from "./config";
 import type {
   ConsultationOffer,
   CreateConsultationOfferRequest,
 } from "../api/consultationOffers";
-
-const MOCK_CURRENT_USER_ID = 42;
 
 let mockOffers: ConsultationOffer[] = [
   {
@@ -17,7 +16,7 @@ let mockOffers: ConsultationOffer[] = [
     price: 500000,
     consultation_type: "single",
     sessions_count: 1,
-    mentor_id: 42,
+    mentor_id: MOCK_CURRENT_USER_ID,
     mentee_id: 2,
     status: "pending",
     created_at: "2026-11-16T10:15:00.000Z",
@@ -34,7 +33,7 @@ let mockOffers: ConsultationOffer[] = [
     price: 750000,
     consultation_type: "series",
     sessions_count: 5,
-    mentor_id: 42,
+    mentor_id: MOCK_CURRENT_USER_ID,
     mentee_id: 3,
     status: "accepted",
     created_at: "2026-11-14T09:40:00.000Z",
@@ -51,7 +50,7 @@ let mockOffers: ConsultationOffer[] = [
     price: 300000,
     consultation_type: "single",
     sessions_count: 1,
-    mentor_id: 42,
+    mentor_id: MOCK_CURRENT_USER_ID,
     mentee_id: 4,
     status: "rejected",
     created_at: "2026-11-12T14:05:00.000Z",
@@ -69,7 +68,7 @@ let mockOffers: ConsultationOffer[] = [
     consultation_type: "single",
     sessions_count: 1,
     mentor_id: 2,
-    mentee_id: 42,
+    mentee_id: MOCK_CURRENT_USER_ID,
     status: "pending",
     created_at: "2026-11-15T11:20:00.000Z",
     decided_at: null,
@@ -86,7 +85,7 @@ let mockOffers: ConsultationOffer[] = [
     consultation_type: "single",
     sessions_count: 1,
     mentor_id: 3,
-    mentee_id: 42,
+    mentee_id: MOCK_CURRENT_USER_ID,
     status: "accepted",
     created_at: "2026-11-13T18:30:00.000Z",
     decided_at: "2026-11-14T09:10:00.000Z",

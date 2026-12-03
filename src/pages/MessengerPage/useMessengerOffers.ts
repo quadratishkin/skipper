@@ -12,6 +12,7 @@ import type {
 import {
   getChatPartnerId,
   getMessagePreview,
+  logBackgroundError,
   scrollChatToBottom,
 } from "./utils";
 import {
@@ -23,6 +24,7 @@ import {
 } from "../../api/consultationOffers";
 import {
   OFFER_DURATION_MAX_MINUTES,
+  PRICE_MAX_KOPECKS,
   SESSIONS_MAX_COUNT,
 } from "../../constants/values";
 import { formatTime } from "../../utils/formatters";
@@ -111,7 +113,7 @@ export const useMessengerOffers = ({
           !Number.isFinite(parsedPrice) ||
           parsedPrice < 0 ||
           priceKopecks === null ||
-          priceKopecks > 2147483647))
+          priceKopecks > PRICE_MAX_KOPECKS))
     ) {
       toast.error(
         "Проверьте дату, длительность, число встреч и стоимость консультации.",
@@ -196,7 +198,9 @@ export const useMessengerOffers = ({
       // Предложение уже создано; если история не обновилась, её можно перечитать позже.
     }
 
-    void reloadChats().catch(() => undefined);
+    void reloadChats().catch((error: unknown) => {
+      logBackgroundError("Не удалось обновить список чатов", error);
+    });
     toast.success("Предложение отправлено");
     return true;
   };

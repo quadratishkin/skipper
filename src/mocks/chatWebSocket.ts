@@ -1,11 +1,10 @@
+import { MOCK_CURRENT_USER_ID } from "./config";
 import type { ChatTextMessage } from "../api/chats";
 import type {
   ChatReadResponse,
   ChatServerEvent,
   MessageSendResponse,
 } from "../api/chatSocket";
-
-const MOCK_CURRENT_USER_ID = 42;
 const mockSockets = new Set<MockChatWebSocket>();
 let nextMessageId = 9000;
 

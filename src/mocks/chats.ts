@@ -1,3 +1,4 @@
+import { MOCK_CURRENT_USER_ID } from "./config";
 import type {
   ChatHistory,
   ChatListItem,
@@ -6,8 +7,6 @@ import type {
   MarkChatReadResponse,
   OpenChatResponse,
 } from "../api/chats";
-
-const MOCK_CURRENT_USER_ID = 42;
 
 const minutesAgo = (minutes: number): string =>
   new Date(Date.now() - minutes * 60_000).toISOString();

@@ -12,15 +12,11 @@ import { useMessengerChats } from "./useMessengerChats";
 import { useMessengerMessages } from "./useMessengerMessages";
 import { useMessengerOffers } from "./useMessengerOffers";
 import { useMessengerView } from "./useMessengerView";
-import {
-  DEMO_CURRENT_USER_ID,
-  getMessagePreview,
-  getServerMessageId,
-} from "./utils";
+import { getMessagePreview, getServerMessageId } from "./utils";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { useAuth } from "../../hooks/useAuth";
 import { useChatWebSocket } from "../../hooks/useChatWebSocket";
-import { USE_MOCKS } from "../../mocks";
+import { MOCK_CURRENT_USER_ID, USE_MOCKS } from "../../mocks";
 import { UserRole } from "../../types/user";
 import "./MessengerPage.scss";
 
@@ -33,7 +29,7 @@ export const MessengerPage = () => {
     (location.state as MessengerLocationState | null)?.draftMentor ?? null;
   const isDemoMessenger = USE_MOCKS;
   const currentUserId = isDemoMessenger
-    ? DEMO_CURRENT_USER_ID
+    ? MOCK_CURRENT_USER_ID
     : (user?.id ?? 0);
   const isMentor = user?.role === UserRole.MENTOR;
   const isMentee = user?.role === UserRole.MENTEE;
@@ -50,6 +46,7 @@ export const MessengerPage = () => {
     draftChat,
     handleSelectChat,
     historyLoadingChatId,
+    incomingMessageAnnouncement,
     isChatsLoading,
     reloadActiveHistory,
     reloadChats,
@@ -149,6 +146,15 @@ export const MessengerPage = () => {
 
   return (
     <section className="messenger">
+      <p
+        className="visually-hidden"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {incomingMessageAnnouncement}
+      </p>
+
       <div className="container">
         <div
           className={`messenger__layout${
