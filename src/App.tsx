@@ -118,7 +118,7 @@ const AdminRoute = ({ children }: PropsWithChildren) => {
 const AdminSectionPage = () => {
   const { section } = useParams<{ section: string }>();
 
-  if (section !== "applications" && section !== "complaints") {
+  if (section !== "applications" && section !== "reports") {
     return <Navigate to={ROUTES.adminApplications} replace />;
   }
 

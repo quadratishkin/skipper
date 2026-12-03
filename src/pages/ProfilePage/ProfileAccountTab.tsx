@@ -17,13 +17,13 @@ import "./ProfilePage.scss";
 
 export const ProfileAccountTab = () => {
   const { user } = useAuth();
-  const isMentee = user?.role === UserRole.MENTEE;
+  const isMentor = user?.role === UserRole.MENTOR;
   const [activeAccountTab, setActiveAccountTab] =
     useState<AccountTab>("personal");
-  const visibleAccountTabs = isMentee
-    ? ACCOUNT_TABS.filter(({ id }) => id === "personal")
-    : ACCOUNT_TABS;
-  const displayedAccountTab = isMentee ? "personal" : activeAccountTab;
+  const visibleAccountTabs = isMentor
+    ? ACCOUNT_TABS
+    : ACCOUNT_TABS.filter(({ id }) => id === "personal");
+  const displayedAccountTab = isMentor ? activeAccountTab : "personal";
 
   return (
     <div className="profile-tab-content">
@@ -50,9 +50,9 @@ export const ProfileAccountTab = () => {
           </>
         )}
 
-        {!isMentee && activeAccountTab === "profile" && <AboutEditor />}
+        {isMentor && activeAccountTab === "profile" && <AboutEditor />}
 
-        {!isMentee && activeAccountTab === "services" && <ServicesTab />}
+        {isMentor && activeAccountTab === "services" && <ServicesTab />}
       </div>
     </div>
   );

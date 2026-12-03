@@ -85,7 +85,10 @@ const mapMockMentorToList = (mentor: Mentor): MentorListItem => ({
   accepting_new_clients: true,
   stats: {
     completed_sessions_count: mentor.completedWorks,
-    reviews_count: 0,
+    reviews_count:
+      mentor.completedWorks > 0
+        ? Math.max(1, Math.round(mentor.completedWorks * 0.4))
+        : 0,
     rating_average: mentor.rating,
   },
 });
@@ -96,6 +99,7 @@ export const mapMentorListItem = (item: MentorListItem): Mentor => ({
   lastName: item.last_name,
   avatar: item.avatar_url ?? undefined,
   rating: item.stats?.rating_average ?? 0,
+  reviewsCount: item.stats?.reviews_count ?? 0,
   completedWorks: item.stats?.completed_sessions_count ?? 0,
   industries: (item.industries ?? []).map((industry) => industry.name),
   skills: (item.skills ?? []).map((skill) => skill.name),

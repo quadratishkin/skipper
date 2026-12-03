@@ -21,6 +21,7 @@ export const MentorCard = ({ mentor }: MentorCardProps) => {
     lastName,
     avatar,
     rating,
+    reviewsCount,
     completedWorks,
     industries,
     skills,
@@ -69,17 +70,19 @@ export const MentorCard = ({ mentor }: MentorCardProps) => {
           Работ выполнено: {completedWorks}
         </DescriptionElem>
 
-        <span
-          className="mentor-card__rating"
-          aria-label={`Оценка ${rating.toFixed(1)}`}
-        >
-          <RiStarFill
-            className="mentor-card__rating-icon"
-            size={16}
-            aria-hidden="true"
-          />
-          {rating.toFixed(1)}
-        </span>
+        {(reviewsCount ?? 0) > 0 && rating > 0 && (
+          <span
+            className="mentor-card__rating"
+            aria-label={`Оценка ${rating.toFixed(1)}`}
+          >
+            <RiStarFill
+              className="mentor-card__rating-icon"
+              size={16}
+              aria-hidden="true"
+            />
+            {rating.toFixed(1)}
+          </span>
+        )}
       </div>
 
       {skills.length > 0 && (

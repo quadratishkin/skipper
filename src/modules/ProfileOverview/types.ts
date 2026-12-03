@@ -12,6 +12,7 @@ export type ProfileOverviewProps = {
   onAvatarChange?: () => void;
   onAvatarDelete?: () => void;
   onWriteClick?: () => void;
+  onReportClick?: () => void;
   onBecomeMentor?: () => void;
 };
 

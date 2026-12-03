@@ -1,0 +1,295 @@
+import { useEffect, useRef, useState } from "react";
+import { RiArrowLeftSLine, RiInboxLine } from "react-icons/ri";
+
+import {
+  getAdminReport,
+  getAdminReportErrorMessage,
+  getAdminReports,
+  type AdminReport,
+  type AdminReportListItem,
+  type ReportDecisionAction,
+  type ReportStatus,
+  type ReportTargetType,
+} from "../../../api/reports";
+import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
+import { formatDateTime } from "../../../utils/formatters";
+import "./AdminReportsPanel.scss";
+
+const STATUS_LABELS: Record<ReportStatus, string> = {
+  new: "Новое",
+  in_review: "На рассмотрении",
+  closed: "Закрыто",
+};
+
+const TARGET_LABELS: Record<ReportTargetType, string> = {
+  profile: "Профиль",
+  article: "Статья",
+  consultation: "Консультация",
+};
+
+const DECISION_LABELS: Record<ReportDecisionAction, string> = {
+  dismiss: "Обращение отклонено",
+  reset_profile_fields: "Сброшены поля профиля",
+  hide_article: "Статья скрыта",
+  request_article_edit: "Запрошено редактирование статьи",
+  request_refund: "Запрошен возврат",
+};
+
+const getTargetLabel = (type: ReportTargetType, id: number): string =>
+  `${TARGET_LABELS[type]} #${id}`;
+
+export const AdminReportsPanel = () => {
+  const [reports, setReports] = useState<AdminReportListItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [report, setReport] = useState<AdminReport | null>(null);
+  const [isDetailsLoading, setIsDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState<string | null>(null);
+  const detailsRequestRef = useRef(0);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    const loadReports = async () => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const items = await getAdminReports();
+
+        if (!isCancelled) setReports(items);
+      } catch (requestError) {
+        if (!isCancelled) {
+          setError(
+            getAdminReportErrorMessage(
+              requestError,
+              "Не удалось загрузить обращения.",
+            ),
+          );
+        }
+      } finally {
+        if (!isCancelled) setIsLoading(false);
+      }
+    };
+
+    void loadReports();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  const closeDetails = () => {
+    detailsRequestRef.current += 1;
+    setSelectedId(null);
+    setReport(null);
+    setDetailsError(null);
+    setIsDetailsLoading(false);
+  };
+
+  const openReport = async (item: AdminReportListItem) => {
+    const requestId = detailsRequestRef.current + 1;
+
+    detailsRequestRef.current = requestId;
+    setSelectedId(item.id);
+    setReport(null);
+    setDetailsError(null);
+    setIsDetailsLoading(true);
+
+    try {
+      const nextReport = await getAdminReport(item.id);
+
+      if (detailsRequestRef.current !== requestId) return;
+
+      setReport(nextReport);
+    } catch (requestError) {
+      if (detailsRequestRef.current !== requestId) return;
+
+      setDetailsError(
+        getAdminReportErrorMessage(
+          requestError,
+          "Не удалось загрузить обращение.",
+        ),
+      );
+    } finally {
+      if (detailsRequestRef.current === requestId) {
+        setIsDetailsLoading(false);
+      }
+    }
+  };
+
+  if (selectedId !== null) {
+    if (isDetailsLoading) {
+      return (
+        <DescriptionElem className="admin__state">
+          Загрузка обращения…
+        </DescriptionElem>
+      );
+    }
+
+    if (detailsError || !report) {
+      return (
+        <div className="admin__state">
+          <DescriptionElem>
+            {detailsError ?? "Обращение не найдено."}
+          </DescriptionElem>
+          <div className="admin__state-actions">
+            <button
+              type="button"
+              className="admin__link-button"
+              onClick={() => {
+                const item = reports.find((entry) => entry.id === selectedId);
+
+                if (item) void openReport(item);
+              }}
+            >
+              Повторить
+            </button>
+            <button
+              type="button"
+              className="admin__link-button"
+              onClick={closeDetails}
+            >
+              К обращениям
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <article className="admin-report">
+        <button
+          type="button"
+          className="admin-report__back"
+          onClick={closeDetails}
+        >
+          <RiArrowLeftSLine size={20} aria-hidden="true" />К обращениям
+        </button>
+
+        <header className="admin-report__head">
+          <h2 className="admin-report__title">Обращение #{report.id}</h2>
+          <span
+            className={`admin-report__status admin-report__status--${report.status}`}
+          >
+            {STATUS_LABELS[report.status]}
+          </span>
+        </header>
+
+        <dl className="admin-report__facts">
+          <div>
+            <dt>Объект</dt>
+            <dd>{getTargetLabel(report.target_type, report.target_id)}</dd>
+          </div>
+          <div>
+            <dt>Автор обращения</dt>
+            <dd>ID {report.reporter_id}</dd>
+          </div>
+          <div>
+            <dt>Создано</dt>
+            <dd>{formatDateTime(report.created_at)}</dd>
+          </div>
+          <div>
+            <dt>Статус</dt>
+            <dd>{STATUS_LABELS[report.status]}</dd>
+          </div>
+        </dl>
+
+        <section className="admin-report__section">
+          <h3>Причина</h3>
+          <p className="admin-report__text">{report.reason}</p>
+        </section>
+
+        {report.consultation && (
+          <section className="admin-report__section">
+            <h3>Консультация</h3>
+            <p className="admin-report__text">{report.consultation.title}</p>
+            <p className="admin-report__muted">
+              Завершена: {formatDateTime(report.consultation.completed_at)}
+            </p>
+          </section>
+        )}
+
+        <section className="admin-report__section">
+          <h3>Решение</h3>
+
+          {report.decision ? (
+            <>
+              <p className="admin-report__decision">
+                {DECISION_LABELS[report.decision.action]}
+              </p>
+              <p className="admin-report__text">{report.decision.comment}</p>
+              <p className="admin-report__muted">
+                Администратор ID {report.decision.admin_id} ·{" "}
+                {formatDateTime(report.decision.decided_at)}
+              </p>
+            </>
+          ) : (
+            <p className="admin-report__muted">
+              Решение по обращению ещё не принято.
+            </p>
+          )}
+        </section>
+      </article>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <DescriptionElem className="admin__state">
+        Загрузка обращений…
+      </DescriptionElem>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="admin__state">
+        <DescriptionElem>{error}</DescriptionElem>
+      </div>
+    );
+  }
+
+  if (reports.length === 0) {
+    return (
+      <div className="admin__empty">
+        <RiInboxLine size={32} aria-hidden="true" />
+        <h2>Обращений пока нет</h2>
+        <DescriptionElem>
+          Новые обращения пользователей появятся здесь.
+        </DescriptionElem>
+      </div>
+    );
+  }
+
+  return (
+    <div className="admin-reports__list">
+      {reports.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          className="admin-report-card"
+          onClick={() => void openReport(item)}
+        >
+          <div className="admin-report-card__head">
+            <span className="admin-report-card__id">Обращение #{item.id}</span>
+            <span
+              className={`admin-report-card__status admin-report-card__status--${item.status}`}
+            >
+              {STATUS_LABELS[item.status]}
+            </span>
+          </div>
+
+          <p className="admin-report-card__target">
+            {getTargetLabel(item.target_type, item.target_id)}
+          </p>
+
+          <span className="admin-report-card__date">
+            {formatDateTime(item.created_at)}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+};

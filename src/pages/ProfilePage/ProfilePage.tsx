@@ -22,8 +22,12 @@ export const ProfilePage = () => {
   const location = useLocation();
   const initialTab = (location.state as ProfileLocationState | null)
     ?.profileTab;
+  const isAdmin = user?.role === UserRole.ADMIN;
+  const profileTabs = isAdmin
+    ? PROFILE_TABS.filter(({ id }) => id !== "mentorship")
+    : PROFILE_TABS;
   const [activeTab, setActiveTab] = useState<ProfileTab>(() =>
-    initialTab && PROFILE_TABS.some(({ id }) => id === initialTab)
+    initialTab && profileTabs.some(({ id }) => id === initialTab)
       ? initialTab
       : "overview",
   );
@@ -110,7 +114,7 @@ export const ProfilePage = () => {
           <SidebarMenu
             ariaLabel="Разделы профиля"
             navAriaLabel="Навигация по профилю"
-            items={PROFILE_TABS}
+            items={profileTabs}
             activeId={activeTab}
             onSelect={handleTabChange}
             footer={
@@ -142,7 +146,7 @@ export const ProfilePage = () => {
               />
             )}
 
-            {activeTab === "mentorship" && <ProfileMentorshipTab />}
+            {!isAdmin && activeTab === "mentorship" && <ProfileMentorshipTab />}
 
             {activeTab === "account" && <ProfileAccountTab />}
 

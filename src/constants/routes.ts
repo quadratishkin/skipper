@@ -12,7 +12,7 @@ export const ROUTES = {
   profile: "/profile",
   admin: "/admin",
   adminApplications: "/admin/applications",
-  adminComplaints: "/admin/complaints",
+  adminReports: "/admin/reports",
   mentorApplication: "/mentor-applications/new",
   mentorApplicationDetails: (applicationId: number | string) =>
     `/mentor-applications/${applicationId}`,

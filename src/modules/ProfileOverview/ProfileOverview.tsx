@@ -11,6 +11,7 @@ import {
   RiChat3Line,
   RiCheckboxCircleLine,
   RiDeleteBinLine,
+  RiFlagLine,
   RiPencilLine,
   RiStarFill,
   RiUserLine,
@@ -43,6 +44,7 @@ export const ProfileOverview = ({
   onAvatarChange,
   onAvatarDelete,
   onWriteClick,
+  onReportClick,
   onBecomeMentor,
 }: ProfileOverviewProps) => {
   const {
@@ -214,6 +216,7 @@ export const ProfileOverview = ({
 
   const isAvatarEditable = !isGuest && typeof onAvatarChange === "function";
   const hasWriteButton = isGuest && typeof onWriteClick === "function";
+  const hasReportButton = isGuest && typeof onReportClick === "function";
   const hasMeta = completedWorks != null || Boolean(lastSeenDate);
   const isEmptyProfile = !mentorProfile;
   const cardClassName = [
@@ -340,26 +343,42 @@ export const ProfileOverview = ({
               )}
             </div>
 
-            {hasCardRating && (
-              <div className="profile-card__rating">
-                {ratingLabel && (
-                  <span className="profile-card__rating-value">
-                    <RiStarFill size={18} aria-hidden="true" />
-                    {ratingLabel}
-                  </span>
+            {(hasCardRating || hasReportButton) && (
+              <div className="profile-card__top-actions">
+                {hasCardRating && (
+                  <div className="profile-card__rating">
+                    {ratingLabel && (
+                      <span className="profile-card__rating-value">
+                        <RiStarFill size={18} aria-hidden="true" />
+                        {ratingLabel}
+                      </span>
+                    )}
+
+                    {ratingLabel && cardReviewsLabel && (
+                      <span
+                        className="profile-card__rating-divider"
+                        aria-hidden="true"
+                      />
+                    )}
+
+                    {cardReviewsLabel && (
+                      <span className="profile-card__reviews">
+                        {cardReviewsLabel}
+                      </span>
+                    )}
+                  </div>
                 )}
 
-                {ratingLabel && cardReviewsLabel && (
-                  <span
-                    className="profile-card__rating-divider"
-                    aria-hidden="true"
-                  />
-                )}
-
-                {cardReviewsLabel && (
-                  <span className="profile-card__reviews">
-                    {cardReviewsLabel}
-                  </span>
+                {hasReportButton && (
+                  <button
+                    type="button"
+                    className="profile-card__report"
+                    onClick={onReportClick}
+                    aria-label="Пожаловаться на профиль"
+                  >
+                    <RiFlagLine size={16} aria-hidden="true" />
+                    Пожаловаться
+                  </button>
                 )}
               </div>
             )}

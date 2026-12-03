@@ -4,6 +4,7 @@ export type Mentor = {
   lastName: string;
   avatar?: string;
   rating: number;
+  reviewsCount?: number;
   completedWorks: number;
   industries: string[];
   skills: string[];

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { RiAlertLine, RiSearchLine, RiUserLine } from "react-icons/ri";
+import { RiSearchLine, RiUserLine } from "react-icons/ri";
 import { toast } from "sonner";
 
 import { AdminApplicationDetails } from "./components/AdminApplicationDetails";
 import { AdminRejectModal } from "./components/AdminRejectModal";
+import { AdminReportsPanel } from "./components/AdminReportsPanel";
 import type { AdminSection } from "./consts";
 import "./AdminPage.scss";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
@@ -60,6 +61,8 @@ export const AdminPage = ({ section }: AdminPageProps) => {
   }, [selectedCardId]);
 
   useEffect(() => {
+    if (section !== "applications") return;
+
     let isCancelled = false;
 
     const loadApplications = async () => {
@@ -88,7 +91,7 @@ export const AdminPage = ({ section }: AdminPageProps) => {
     return () => {
       isCancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, section]);
 
   const closeDetails = () => {
     detailsRequestRef.current += 1;
@@ -251,7 +254,7 @@ export const AdminPage = ({ section }: AdminPageProps) => {
         new Date(first.created_at).getTime(),
     );
   const sectionTitle =
-    section === "applications" ? "Заявки на менторство" : "Жалобы";
+    section === "applications" ? "Заявки на менторство" : "Обращения";
 
   return (
     <div className="profile">
@@ -281,14 +284,8 @@ export const AdminPage = ({ section }: AdminPageProps) => {
             )}
           </div>
 
-          {section === "complaints" ? (
-            <div className="admin__empty">
-              <RiAlertLine size={32} aria-hidden="true" />
-              <h2>Жалобы</h2>
-              <DescriptionElem>
-                Раздел пока пуст. Здесь будут жалобы пользователей.
-              </DescriptionElem>
-            </div>
+          {section === "reports" ? (
+            <AdminReportsPanel />
           ) : selectedCard ? (
             isDetailsLoading ? (
               <DescriptionElem className="admin__state">

@@ -117,6 +117,35 @@
     min-width: 0;
   }
 
+  &__top-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 14px;
+  }
+
+  &__report {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    font-family: $font-family-base;
+    font-size: 13px;
+    line-height: 18px;
+    color: $color-text-muted;
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    &:hover {
+      color: $error-color;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
   &__name {
     display: block;
     min-width: 0;

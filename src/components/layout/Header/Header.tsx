@@ -218,11 +218,11 @@ export const Header = () => {
                   <li className="nav-menu__item">
                     <Link
                       className={`nav-menu__text${
-                        pathname === ROUTES.adminComplaints
+                        pathname === ROUTES.adminReports
                           ? " nav-menu__text--active"
                           : ""
                       }`}
-                      to={ROUTES.adminComplaints}
+                      to={ROUTES.adminReports}
                       onClick={closeMenu}
                     >
                       <RiAlertLine
@@ -230,7 +230,7 @@ export const Header = () => {
                         size={20}
                         aria-hidden="true"
                       />
-                      Жалобы
+                      Обращения
                     </Link>
                   </li>
                 </>

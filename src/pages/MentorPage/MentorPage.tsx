@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
+import { toast } from "sonner";
 
 import {
   getUserProfile,
   getUserProfileErrorMessage,
   type PublicProfile,
 } from "../../api/profile";
+import { createReport, getCreateReportErrorMessage } from "../../api/reports";
+import { ReportModal } from "../../components/ui/ReportModal/ReportModal";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../../hooks/useAuth";
@@ -26,6 +29,8 @@ export const MentorPage = () => {
   const [apiProfile, setApiProfile] = useState<PublicProfile | null>(null);
   const [isLoading, setIsLoading] = useState(isValidProfileId);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isReporting, setIsReporting] = useState(false);
 
   const mockMentor = USE_MOCKS ? getMockMentorById(mentorId) : null;
   const profile =
@@ -110,6 +115,30 @@ export const MentorPage = () => {
     );
   }
 
+  const displayName = [profile.name, profile.last_name]
+    .filter(Boolean)
+    .join(" ");
+
+  const handleReportSubmit = async (reason: string) => {
+    if (isReporting) return;
+
+    setIsReporting(true);
+
+    try {
+      await createReport({
+        target_type: "profile",
+        target_id: profile.id,
+        reason,
+      });
+      setIsReportOpen(false);
+      toast.success("Жалоба отправлена");
+    } catch (error) {
+      toast.error(getCreateReportErrorMessage(error));
+    } finally {
+      setIsReporting(false);
+    }
+  };
+
   return (
     <div className="profile profile--public">
       <div className="container">
@@ -129,17 +158,24 @@ export const MentorPage = () => {
                   state: {
                     draftMentor: {
                       id: profile.id,
-                      name: [profile.name, profile.last_name]
-                        .filter(Boolean)
-                        .join(" "),
+                      name: displayName,
                     },
                   },
                 })
               }
+              onReportClick={user ? () => setIsReportOpen(true) : undefined}
             />
           </div>
         </div>
       </div>
+
+      {isReportOpen && (
+        <ReportModal
+          isSubmitting={isReporting}
+          onClose={() => setIsReportOpen(false)}
+          onSubmit={(reason) => void handleReportSubmit(reason)}
+        />
+      )}
     </div>
   );
 };
