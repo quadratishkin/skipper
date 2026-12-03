@@ -3,6 +3,7 @@ import { RiCloseLine } from "react-icons/ri";
 
 import { REPORT_REASON_MAX_LENGTH } from "../../../constants/values";
 import { ExtraButton, MainActiveButton } from "../FormButtons";
+import { Modal } from "../Modal/Modal";
 import { TextArea } from "../TextArea/TextArea";
 import "./ReportModal.scss";
 
@@ -34,78 +35,71 @@ export const ReportModal = ({
   };
 
   return (
-    <div className="report-modal">
-      <button
-        type="button"
-        className="report-modal__overlay"
-        onClick={onClose}
-        aria-label="Закрыть окно жалобы"
-        disabled={isSubmitting}
-      />
+    <Modal
+      onClose={onClose}
+      rootClassName="report-modal"
+      overlayClassName="report-modal__overlay"
+      dialogClassName="report-modal__dialog"
+      labelledBy="report-modal-title"
+      overlayLabel="Закрыть окно жалобы"
+      canClose={!isSubmitting}
+    >
+      <div className="report-modal__head">
+        <h2 className="report-modal__title" id="report-modal-title">
+          Оставить жалобу
+        </h2>
 
-      <div
-        className="report-modal__dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="report-modal-title"
-      >
-        <div className="report-modal__head">
-          <h2 className="report-modal__title" id="report-modal-title">
-            Оставить жалобу
-          </h2>
-
-          <button
-            type="button"
-            className="report-modal__close"
-            onClick={onClose}
-            aria-label="Закрыть"
-            disabled={isSubmitting}
-          >
-            <RiCloseLine size={22} aria-hidden="true" />
-          </button>
-        </div>
-
-        <form className="report-modal__form" onSubmit={handleSubmit}>
-          <label className="report-modal__label" htmlFor="report-reason">
-            Причина жалобы
-          </label>
-
-          <TextArea
-            id="report-reason"
-            className="report-modal__textarea"
-            value={reason}
-            onChange={(value) => {
-              setReason(value);
-              if (error) setError(null);
-            }}
-            ariaLabel="Причина жалобы"
-            ariaInvalid={Boolean(error)}
-            ariaDescribedBy={error ? "report-reason-error" : undefined}
-            maxLength={REPORT_REASON_MAX_LENGTH}
-            placeholder="Опишите, что именно нарушает правила"
-          />
-
-          {error && (
-            <span
-              className="report-modal__error"
-              id="report-reason-error"
-              role="alert"
-            >
-              {error}
-            </span>
-          )}
-
-          <div className="report-modal__actions">
-            <ExtraButton onClick={onClose} disabled={isSubmitting}>
-              Отмена
-            </ExtraButton>
-
-            <MainActiveButton type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Отправка..." : "Отправить жалобу"}
-            </MainActiveButton>
-          </div>
-        </form>
+        <button
+          type="button"
+          className="report-modal__close"
+          onClick={onClose}
+          aria-label="Закрыть"
+          disabled={isSubmitting}
+        >
+          <RiCloseLine size={22} aria-hidden="true" />
+        </button>
       </div>
-    </div>
+
+      <form className="report-modal__form" onSubmit={handleSubmit}>
+        <label className="report-modal__label" htmlFor="report-reason">
+          Причина жалобы
+        </label>
+
+        <TextArea
+          id="report-reason"
+          className="report-modal__textarea"
+          value={reason}
+          onChange={(value) => {
+            setReason(value);
+            if (error) setError(null);
+          }}
+          ariaLabel="Причина жалобы"
+          ariaInvalid={Boolean(error)}
+          ariaDescribedBy={error ? "report-reason-error" : undefined}
+          maxLength={REPORT_REASON_MAX_LENGTH}
+          placeholder="Опишите, что именно нарушает правила"
+        />
+
+        {error && (
+          <span
+            className="report-modal__error"
+            id="report-reason-error"
+            role="alert"
+          >
+            {error}
+          </span>
+        )}
+
+        <div className="report-modal__actions">
+          <ExtraButton onClick={onClose} disabled={isSubmitting}>
+            Отмена
+          </ExtraButton>
+
+          <MainActiveButton type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Отправка..." : "Отправить жалобу"}
+          </MainActiveButton>
+        </div>
+      </form>
+    </Modal>
   );
 };

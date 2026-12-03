@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
-import { RiEyeLine, RiEyeOffLine, RiUser3Line } from "react-icons/ri";
+import { RiUser3Line } from "react-icons/ri";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 
@@ -22,6 +22,7 @@ import {
   type RegisterForm,
 } from "../../api/authSchema";
 import { setAccessToken } from "../../api/token";
+import { AuthField } from "../../components/auth/AuthField";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { DOCUMENTS } from "../../constants/documents";
@@ -202,66 +203,39 @@ export const AuthPage = () => {
                 const error = fieldErrors[field.name];
                 const isPassword = field.type === "password";
                 const isPasswordVisible = Boolean(visiblePasswords[field.name]);
-                const Icon = field.icon;
                 const fieldAuthError =
                   field.name === "email" ? authError : null;
                 const errorMessage = error?.message ?? fieldAuthError;
 
                 return (
-                  <div className="auth-form__input" key={field.name}>
-                    <label
-                      className="auth-form__label"
-                      htmlFor={`auth-${field.name}`}
-                    >
-                      {field.label}
-                    </label>
-                    <div className="auth-form__field-wrapper">
-                      <Icon className="auth-form__icon" size={24} />
-                      <input
-                        id={`auth-${field.name}`}
-                        type={
-                          isPassword && isPasswordVisible ? "text" : field.type
-                        }
-                        className={`auth-form__field${
-                          isPassword ? " auth-form__field--password" : ""
-                        }`}
-                        placeholder={field.placeholder}
-                        autoComplete={
-                          field.name === "password" && !isLogin
-                            ? "new-password"
-                            : field.autoComplete
-                        }
-                        aria-invalid={!!errorMessage}
-                        {...register(
-                          field.name,
-                          field.name === "email"
-                            ? { onChange: () => setAuthError(null) }
-                            : undefined,
-                        )}
-                      />
-                      {isPassword && (
-                        <button
-                          type="button"
-                          className="auth-form__eye"
-                          onClick={() => togglePassword(field.name)}
-                          aria-label={
-                            isPasswordVisible
-                              ? "Скрыть пароль"
-                              : "Показать пароль"
-                          }
-                        >
-                          {isPasswordVisible ? (
-                            <RiEyeOffLine size={20} />
-                          ) : (
-                            <RiEyeLine size={20} />
-                          )}
-                        </button>
-                      )}
-                    </div>
-                    {errorMessage && (
-                      <span className="auth-form__error">{errorMessage}</span>
+                  <AuthField
+                    key={field.name}
+                    id={`auth-${field.name}`}
+                    label={field.label}
+                    type={field.type}
+                    placeholder={field.placeholder}
+                    autoComplete={
+                      field.name === "password" && !isLogin
+                        ? "new-password"
+                        : field.autoComplete
+                    }
+                    icon={field.icon}
+                    error={errorMessage ?? undefined}
+                    registration={register(
+                      field.name,
+                      field.name === "email"
+                        ? { onChange: () => setAuthError(null) }
+                        : undefined,
                     )}
-                  </div>
+                    passwordToggle={
+                      isPassword
+                        ? {
+                            isVisible: isPasswordVisible,
+                            onToggle: () => togglePassword(field.name),
+                          }
+                        : undefined
+                    }
+                  />
                 );
               })}
             </div>

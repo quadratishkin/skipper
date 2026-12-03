@@ -9,10 +9,10 @@ import {
   emailRequestSchema,
   type EmailRequestForm,
 } from "../../api/authSchema";
+import { AuthCard } from "../../components/auth/AuthCard";
+import { AuthField } from "../../components/auth/AuthField";
+import { AuthStatus } from "../../components/auth/AuthStatus";
 import { ROUTES } from "../../constants/routes";
-import { AuthCard } from "../AuthPage/components/AuthCard";
-import { AuthField } from "../AuthPage/components/AuthField";
-import { AuthStatus } from "../AuthPage/components/AuthStatus";
 
 export const ForgotPasswordPage = () => {
   const [isSent, setIsSent] = useState(false);

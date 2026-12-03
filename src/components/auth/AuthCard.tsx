@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { RiUser3Line } from "react-icons/ri";
 
-import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
-import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
-import "../AuthPage.scss";
+import { DescriptionElem } from "../ui/TextElem/Description/DescriptionElem";
+import { TitleElem } from "../ui/TextElem/Title/TitleElem";
+import "./AuthForm.scss";
 
 type AuthCardProps = {
   title: string;

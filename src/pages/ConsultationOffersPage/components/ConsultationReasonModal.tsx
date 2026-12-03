@@ -5,6 +5,7 @@ import {
   ExtraButton,
   MainActiveButton,
 } from "../../../components/ui/FormButtons";
+import { Modal } from "../../../components/ui/Modal/Modal";
 import { TextArea } from "../../../components/ui/TextArea/TextArea";
 import { CONSULTATION_REASON_MAX_LENGTH } from "../../../constants/values";
 
@@ -73,82 +74,77 @@ export const ConsultationReasonModal = ({
   };
 
   return (
-    <div className="consultation-reason">
-      <button
-        type="button"
-        className="consultation-reason__overlay"
-        onClick={onClose}
-        aria-label="Закрыть окно"
-      />
+    <Modal
+      onClose={onClose}
+      rootClassName="consultation-reason"
+      overlayClassName="consultation-reason__overlay"
+      dialogClassName="consultation-reason__dialog"
+      labelledBy="consultation-reason-title"
+      overlayLabel="Закрыть окно"
+      canClose={!isSubmitting}
+    >
+      <div className="consultation-reason__head">
+        <h2
+          className="consultation-reason__title"
+          id="consultation-reason-title"
+        >
+          {copy.title}
+        </h2>
 
-      <div
-        className="consultation-reason__dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="consultation-reason-title"
-      >
-        <div className="consultation-reason__head">
-          <h2
-            className="consultation-reason__title"
-            id="consultation-reason-title"
-          >
-            {copy.title}
-          </h2>
-
-          <button
-            type="button"
-            className="consultation-reason__close"
-            onClick={onClose}
-            aria-label="Закрыть"
-          >
-            <RiCloseLine size={22} aria-hidden="true" />
-          </button>
-        </div>
-
-        <form className="consultation-reason__form" onSubmit={handleSubmit}>
-          <label
-            className="consultation-reason__label"
-            htmlFor="consultation-reason-text"
-          >
-            {copy.label}
-          </label>
-
-          <TextArea
-            id="consultation-reason-text"
-            className="consultation-reason__textarea"
-            value={reason}
-            onChange={(value) => {
-              setReason(value);
-              if (error) setError(null);
-            }}
-            ariaLabel={copy.textareaLabel}
-            ariaInvalid={Boolean(error)}
-            ariaDescribedBy={error ? "consultation-reason-error" : undefined}
-            maxLength={CONSULTATION_REASON_MAX_LENGTH}
-            placeholder={copy.placeholder}
-          />
-
-          {error && (
-            <span
-              className="consultation-reason__error"
-              id="consultation-reason-error"
-              role="alert"
-            >
-              {error}
-            </span>
-          )}
-
-          <div className="consultation-reason__actions">
-            <ExtraButton onClick={onClose} disabled={isSubmitting}>
-              Не {mode === "cancel" ? "отменять" : "оспаривать"}
-            </ExtraButton>
-
-            <MainActiveButton type="submit" disabled={isSubmitting}>
-              {isSubmitting ? copy.pendingLabel : copy.submitLabel}
-            </MainActiveButton>
-          </div>
-        </form>
+        <button
+          type="button"
+          className="consultation-reason__close"
+          onClick={onClose}
+          aria-label="Закрыть"
+          disabled={isSubmitting}
+        >
+          <RiCloseLine size={22} aria-hidden="true" />
+        </button>
       </div>
-    </div>
+
+      <form className="consultation-reason__form" onSubmit={handleSubmit}>
+        <label
+          className="consultation-reason__label"
+          htmlFor="consultation-reason-text"
+        >
+          {copy.label}
+        </label>
+
+        <TextArea
+          id="consultation-reason-text"
+          className="consultation-reason__textarea"
+          value={reason}
+          onChange={(value) => {
+            setReason(value);
+            if (error) setError(null);
+          }}
+          ariaLabel={copy.textareaLabel}
+          ariaInvalid={Boolean(error)}
+          ariaDescribedBy={error ? "consultation-reason-error" : undefined}
+          maxLength={CONSULTATION_REASON_MAX_LENGTH}
+          placeholder={copy.placeholder}
+        />
+
+        {error && (
+          <span
+            className="consultation-reason__error"
+            id="consultation-reason-error"
+            role="alert"
+          >
+            {error}
+          </span>
+        )}
+
+        <div className="consultation-reason__actions">
+          <ExtraButton onClick={onClose} disabled={isSubmitting}>
+            Не {mode === "cancel" ? "отменять" : "оспаривать"}
+          </ExtraButton>
+
+          <MainActiveButton type="submit" disabled={isSubmitting}>
+            {isSubmitting ? copy.pendingLabel : copy.submitLabel}
+          </MainActiveButton>
+        </div>
+      </form>
+    </Modal>
   );
 };

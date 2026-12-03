@@ -4,6 +4,7 @@ import { RiCloseLine, RiInformationLine } from "react-icons/ri";
 import type { ConsultationOfferDraft, MessengerOfferType } from "./types";
 import type { PublicProfileService } from "../../api/profile";
 import { getMyServices } from "../../api/services";
+import { Modal } from "../../components/ui/Modal/Modal";
 import { NumberInput } from "../../components/ui/NumberInput/NumberInput";
 import { TextArea } from "../../components/ui/TextArea/TextArea";
 import {
@@ -221,250 +222,243 @@ export const ConsultationOfferModal = ({
   };
 
   return (
-    <div className="offer-modal">
-      <button
-        type="button"
-        className="offer-modal__overlay"
-        onClick={onClose}
-        aria-label="Закрыть форму предложения"
-        disabled={isSubmitting}
-      />
+    <Modal
+      onClose={onClose}
+      rootClassName="offer-modal"
+      overlayClassName="offer-modal__overlay"
+      dialogClassName="offer-modal__dialog"
+      labelledBy="offer-modal-title"
+      overlayLabel="Закрыть форму предложения"
+      canClose={!isSubmitting}
+    >
+      <div className="offer-modal__head">
+        <h2 className="offer-modal__title" id="offer-modal-title">
+          Предложить консультацию
+        </h2>
 
-      <div
-        className="offer-modal__dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="offer-modal-title"
-      >
-        <div className="offer-modal__head">
-          <h2 className="offer-modal__title" id="offer-modal-title">
-            Предложить консультацию
-          </h2>
+        <button
+          type="button"
+          className="offer-modal__close"
+          onClick={onClose}
+          aria-label="Закрыть"
+          disabled={isSubmitting}
+        >
+          <RiCloseLine size={22} aria-hidden="true" />
+        </button>
+      </div>
 
-          <button
-            type="button"
-            className="offer-modal__close"
-            onClick={onClose}
-            aria-label="Закрыть"
-            disabled={isSubmitting}
-          >
-            <RiCloseLine size={22} aria-hidden="true" />
-          </button>
-        </div>
-
-        <form className="offer-modal__form" onSubmit={handleSubmit} noValidate>
-          <div className="offer-modal__service">
-            <div className="offer-modal__service-head">
-              <span className="offer-modal__label">Чат с {chatName}</span>
-              <button
-                type="button"
-                className="offer-modal__service-toggle"
-                onClick={() => setIsServicePickerOpen((prev) => !prev)}
-                aria-expanded={isServicePickerOpen}
-                disabled={
-                  isServicesLoading ||
-                  (!servicesError && services.length === 0) ||
-                  isSubmitting
-                }
-              >
-                Мои услуги
-              </button>
-            </div>
-
-            {isServicePickerOpen && (
-              <div className="offer-modal__service-list" role="listbox">
-                {servicesError ? (
-                  <p className="offer-modal__service-empty">{servicesError}</p>
-                ) : services.length > 0 ? (
-                  services.map((service) => (
-                    <button
-                      key={service.id}
-                      type="button"
-                      className={`offer-modal__service-option${
-                        service.id === selectedServiceId
-                          ? " offer-modal__service-option--selected"
-                          : ""
-                      }`}
-                      role="option"
-                      aria-selected={service.id === selectedServiceId}
-                      onClick={() => handleServiceSelect(service)}
-                      disabled={isSubmitting}
-                    >
-                      <span className="offer-modal__service-option-title">
-                        {service.title}
-                      </span>
-                      <span className="offer-modal__service-option-meta">
-                        {formatCurrency(
-                          service.price_amount / 100,
-                          service.currency,
-                        )}
-                        {service.session_duration_minutes
-                          ? ` · ${service.session_duration_minutes} мин`
-                          : ""}
-                        {service.sessions_count > 0
-                          ? ` · ${formatSessionsCount(service.sessions_count)}`
-                          : ""}
-                      </span>
-                    </button>
-                  ))
-                ) : (
-                  <p className="offer-modal__service-empty">
-                    У вас пока нет доступных услуг.
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          <div
-            className="offer-modal__mode"
-            role="group"
-            aria-label="Формат предложения"
-          >
-            <FieldLabel
-              label="Формат"
-              hint={TYPE_HINTS[offer.consultationType]}
-            />
-            <div className="offer-modal__mode-options">
-              {TYPE_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={`offer-modal__mode-button${
-                    offer.consultationType === option.value
-                      ? " offer-modal__mode-button--active"
-                      : ""
-                  }`}
-                  aria-pressed={offer.consultationType === option.value}
-                  onClick={() => handleTypeChange(option.value)}
-                  disabled={isSubmitting}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <label className="offer-modal__field">
-            <span className="offer-modal__label">Тема консультации</span>
-            <input
-              className="offer-modal__input"
-              value={offer.title}
-              maxLength={TITLE_MAX_LENGTH}
-              onChange={(event) => updateOffer({ title: event.target.value })}
-              placeholder="Например: Подготовка к собеседованию"
-              disabled={isSubmitting}
-            />
-          </label>
-
-          <label className="offer-modal__field">
-            <span className="offer-modal__label">Описание</span>
-            <TextArea
-              id="offer-description"
-              className="offer-modal__textarea"
-              value={offer.description}
-              maxLength={MARKDOWN_TEXT_MAX_LENGTH}
-              onChange={(value) => updateOffer({ description: value })}
-              placeholder="Что обсудим на консультации"
-              ariaLabel="Описание"
-            />
-          </label>
-
-          <div className="offer-modal__row">
-            <label className="offer-modal__field">
-              <FieldLabel
-                label="Начало"
-                hint="Необязательно. Если указать, дата должна быть в будущем."
-              />
-              <input
-                type="datetime-local"
-                className="offer-modal__input"
-                min={minStart}
-                value={offer.startsAt}
-                onChange={(event) =>
-                  updateOffer({ startsAt: event.target.value })
-                }
-                disabled={isSubmitting}
-              />
-            </label>
-
-            {!isGoal && (
-              <label className="offer-modal__field">
-                <FieldLabel label="Длительность, мин" hint="Необязательно." />
-                <NumberInput
-                  min={1}
-                  max={OFFER_DURATION_MAX_MINUTES}
-                  step={15}
-                  className="offer-modal__input"
-                  value={offer.durationMinutes}
-                  onChange={(value) => updateOffer({ durationMinutes: value })}
-                  disabled={isSubmitting}
-                />
-              </label>
-            )}
-          </div>
-
-          <div className="offer-modal__row">
-            <label className="offer-modal__field">
-              <FieldLabel
-                label={isSeries ? "Стоимость серии, ₽" : "Стоимость, ₽"}
-                hint={
-                  isSeries
-                    ? "Общая стоимость всех встреч в серии. Необязательно."
-                    : "Необязательно. Можно оставить пустым."
-                }
-              />
-              <NumberInput
-                min={0}
-                step={100}
-                className="offer-modal__input"
-                value={offer.price}
-                onChange={(value) => updateOffer({ price: value })}
-                placeholder="Например: 1500"
-                ariaLabel="Стоимость консультации в рублях"
-                disabled={isSubmitting}
-              />
-            </label>
-
-            {isSeries && (
-              <label className="offer-modal__field">
-                <FieldLabel
-                  label="Количество встреч"
-                  hint="От 2 до 100 встреч."
-                />
-                <NumberInput
-                  min={2}
-                  max={SESSIONS_MAX_COUNT}
-                  step={1}
-                  className="offer-modal__input"
-                  value={offer.sessionsCount}
-                  onChange={(value) => updateOffer({ sessionsCount: value })}
-                  placeholder="Например: 5"
-                  disabled={isSubmitting}
-                />
-              </label>
-            )}
-          </div>
-
-          <div className="offer-modal__actions">
+      <form className="offer-modal__form" onSubmit={handleSubmit} noValidate>
+        <div className="offer-modal__service">
+          <div className="offer-modal__service-head">
+            <span className="offer-modal__label">Чат с {chatName}</span>
             <button
               type="button"
-              className="offer-modal__button offer-modal__button--secondary"
-              onClick={onClose}
-              disabled={isSubmitting}
+              className="offer-modal__service-toggle"
+              onClick={() => setIsServicePickerOpen((prev) => !prev)}
+              aria-expanded={isServicePickerOpen}
+              disabled={
+                isServicesLoading ||
+                (!servicesError && services.length === 0) ||
+                isSubmitting
+              }
             >
-              Отмена
-            </button>
-            <button
-              type="submit"
-              className="offer-modal__button offer-modal__button--primary"
-              disabled={!isValid || isSubmitting}
-            >
-              {isSubmitting ? "Отправка..." : "Предложить"}
+              Мои услуги
             </button>
           </div>
-        </form>
-      </div>
-    </div>
+
+          {isServicePickerOpen && (
+            <div className="offer-modal__service-list" role="listbox">
+              {servicesError ? (
+                <p className="offer-modal__service-empty">{servicesError}</p>
+              ) : services.length > 0 ? (
+                services.map((service) => (
+                  <button
+                    key={service.id}
+                    type="button"
+                    className={`offer-modal__service-option${
+                      service.id === selectedServiceId
+                        ? " offer-modal__service-option--selected"
+                        : ""
+                    }`}
+                    role="option"
+                    aria-selected={service.id === selectedServiceId}
+                    onClick={() => handleServiceSelect(service)}
+                    disabled={isSubmitting}
+                  >
+                    <span className="offer-modal__service-option-title">
+                      {service.title}
+                    </span>
+                    <span className="offer-modal__service-option-meta">
+                      {formatCurrency(
+                        service.price_amount / 100,
+                        service.currency,
+                      )}
+                      {service.session_duration_minutes
+                        ? ` · ${service.session_duration_minutes} мин`
+                        : ""}
+                      {service.sessions_count > 0
+                        ? ` · ${formatSessionsCount(service.sessions_count)}`
+                        : ""}
+                    </span>
+                  </button>
+                ))
+              ) : (
+                <p className="offer-modal__service-empty">
+                  У вас пока нет доступных услуг.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div
+          className="offer-modal__mode"
+          role="group"
+          aria-label="Формат предложения"
+        >
+          <FieldLabel
+            label="Формат"
+            hint={TYPE_HINTS[offer.consultationType]}
+          />
+          <div className="offer-modal__mode-options">
+            {TYPE_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={`offer-modal__mode-button${
+                  offer.consultationType === option.value
+                    ? " offer-modal__mode-button--active"
+                    : ""
+                }`}
+                aria-pressed={offer.consultationType === option.value}
+                onClick={() => handleTypeChange(option.value)}
+                disabled={isSubmitting}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="offer-modal__field">
+          <span className="offer-modal__label">Тема консультации</span>
+          <input
+            className="offer-modal__input"
+            value={offer.title}
+            maxLength={TITLE_MAX_LENGTH}
+            onChange={(event) => updateOffer({ title: event.target.value })}
+            placeholder="Например: Подготовка к собеседованию"
+            disabled={isSubmitting}
+          />
+        </label>
+
+        <label className="offer-modal__field">
+          <span className="offer-modal__label">Описание</span>
+          <TextArea
+            id="offer-description"
+            className="offer-modal__textarea"
+            value={offer.description}
+            maxLength={MARKDOWN_TEXT_MAX_LENGTH}
+            onChange={(value) => updateOffer({ description: value })}
+            placeholder="Что обсудим на консультации"
+            ariaLabel="Описание"
+          />
+        </label>
+
+        <div className="offer-modal__row">
+          <label className="offer-modal__field">
+            <FieldLabel
+              label="Начало"
+              hint="Необязательно. Если указать, дата должна быть в будущем."
+            />
+            <input
+              type="datetime-local"
+              className="offer-modal__input"
+              min={minStart}
+              value={offer.startsAt}
+              onChange={(event) =>
+                updateOffer({ startsAt: event.target.value })
+              }
+              disabled={isSubmitting}
+            />
+          </label>
+
+          {!isGoal && (
+            <label className="offer-modal__field">
+              <FieldLabel label="Длительность, мин" hint="Необязательно." />
+              <NumberInput
+                min={1}
+                max={OFFER_DURATION_MAX_MINUTES}
+                step={15}
+                className="offer-modal__input"
+                value={offer.durationMinutes}
+                onChange={(value) => updateOffer({ durationMinutes: value })}
+                disabled={isSubmitting}
+              />
+            </label>
+          )}
+        </div>
+
+        <div className="offer-modal__row">
+          <label className="offer-modal__field">
+            <FieldLabel
+              label={isSeries ? "Стоимость серии, ₽" : "Стоимость, ₽"}
+              hint={
+                isSeries
+                  ? "Общая стоимость всех встреч в серии. Необязательно."
+                  : "Необязательно. Можно оставить пустым."
+              }
+            />
+            <NumberInput
+              min={0}
+              step={100}
+              className="offer-modal__input"
+              value={offer.price}
+              onChange={(value) => updateOffer({ price: value })}
+              placeholder="Например: 1500"
+              ariaLabel="Стоимость консультации в рублях"
+              disabled={isSubmitting}
+            />
+          </label>
+
+          {isSeries && (
+            <label className="offer-modal__field">
+              <FieldLabel
+                label="Количество встреч"
+                hint="От 2 до 100 встреч."
+              />
+              <NumberInput
+                min={2}
+                max={SESSIONS_MAX_COUNT}
+                step={1}
+                className="offer-modal__input"
+                value={offer.sessionsCount}
+                onChange={(value) => updateOffer({ sessionsCount: value })}
+                placeholder="Например: 5"
+                disabled={isSubmitting}
+              />
+            </label>
+          )}
+        </div>
+
+        <div className="offer-modal__actions">
+          <button
+            type="button"
+            className="offer-modal__button offer-modal__button--secondary"
+            onClick={onClose}
+            disabled={isSubmitting}
+          >
+            Отмена
+          </button>
+          <button
+            type="submit"
+            className="offer-modal__button offer-modal__button--primary"
+            disabled={!isValid || isSubmitting}
+          >
+            {isSubmitting ? "Отправка..." : "Предложить"}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 };
