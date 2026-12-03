@@ -7,6 +7,7 @@ import {
   RiUserReceived2Line,
   RiUserStarLine,
 } from "react-icons/ri";
+import { useSearchParams } from "react-router";
 import { toast } from "sonner";
 
 import "./ConsultationOffersPage.scss";
@@ -74,6 +75,8 @@ const getCounterpartId = (offer: ConsultationOffer, userId?: number) =>
 
 export const ConsultationOffersPage = () => {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const targetConsultationId = Number(searchParams.get("consultation") ?? 0);
   const isCompactTabs = useMediaQuery("(max-width: 600px)");
   const isMentor = user?.role === UserRole.MENTOR;
   const [activeTab, setActiveTab] = useState<OfferTab>(() =>
@@ -154,6 +157,34 @@ export const ConsultationOffersPage = () => {
             {},
           ),
         );
+
+        if (
+          Number.isInteger(targetConsultationId) &&
+          targetConsultationId > 0
+        ) {
+          const targetConsultation = consultationItems.find(
+            (consultation) => consultation.id === targetConsultationId,
+          );
+
+          if (targetConsultation) {
+            setActiveSection("consultations");
+            setConsultationStatusFilter("all");
+
+            if (isMentor) {
+              setActiveConsultationTab(
+                targetConsultation.offer.mentor_id === user?.id
+                  ? "provided"
+                  : "received",
+              );
+            }
+
+            window.setTimeout(() => {
+              document
+                .getElementById(`consultation-${targetConsultation.id}`)
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }, 100);
+          }
+        }
       } catch (requestError) {
         if (!isCancelled) {
           const isNotFound =
@@ -184,7 +215,7 @@ export const ConsultationOffersPage = () => {
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [isMentor, targetConsultationId, user?.id]);
 
   const activeOffers = offers.filter((offer) => offer.status !== "accepted");
   const sentOffers = activeOffers.filter(

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Вход в аккаунт — Skipper</title>
+    <!--
+      Шаблон письма-уведомления о входе в аккаунт.
+
+      Плейсхолдеры:
+        {{device}}        — устройство и браузер, например: Chrome · Windows.
+        {{location}}      — город/страна, например: Москва, Россия.
+        {{ip}}            — IP-адрес входа.
+        {{time}}          — дата и время входа.
+        {{security_url}}  — ссылка на активные сеансы, например:
+                             https://<frontend>/profile?tab=sessions.
+
+      Стили инлайновые, чтобы письмо корректно отображалось в почтовых клиентах.
+    -->
+  </head>
+
+  <body style="margin: 0; padding: 0; background-color: #e9e9e9">
+    <div
+      style="
+        display: none;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+      "
+    >
+      Новый вход в аккаунт Skipper.
+    </div>
+
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      bgcolor="#e9e9e9"
+      style="background-color: #e9e9e9"
+    >
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="
+              max-width: 640px;
+              background-color: #f4f4f4;
+              border-radius: 12px;
+            "
+          >
+            <tr>
+              <td style="padding: 32px 32px 36px">
+                <h1
+                  style="
+                    margin: 0 0 20px;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 30px;
+                    line-height: 1.2;
+                    font-weight: 700;
+                    color: #111111;
+                  "
+                >
+                  Вход в аккаунт
+                </h1>
+
+                <p
+                  style="
+                    margin: 0 0 24px;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 18px;
+                    line-height: 1.5;
+                    color: #222222;
+                  "
+                >
+                  Здравствуйте! Мы заметили вход в аккаунт Skipper с нового
+                  устройства или браузера.
+                </p>
+
+                <hr
+                  style="
+                    margin: 0 0 24px;
+                    border: 0;
+                    border-top: 1px solid #dcdcdc;
+                  "
+                />
+
+                <p
+                  style="
+                    margin: 0 0 8px;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 16px;
+                    line-height: 1.5;
+                    color: #333333;
+                  "
+                >
+                  <strong>Устройство:</strong> {{device}}
+                </p>
+
+                <p
+                  style="
+                    margin: 0 0 8px;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 16px;
+                    line-height: 1.5;
+                    color: #333333;
+                  "
+                >
+                  <strong>Местоположение:</strong> {{location}} ({{ip}})
+                </p>
+
+                <p
+                  style="
+                    margin: 0;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 16px;
+                    line-height: 1.5;
+                    color: #333333;
+                  "
+                >
+                  <strong>Время:</strong> {{time}}
+                </p>
+
+                <hr
+                  style="
+                    margin: 24px 0;
+                    border: 0;
+                    border-top: 1px solid #dcdcdc;
+                  "
+                />
+
+                <p
+                  style="
+                    margin: 0 0 24px;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 16px;
+                    line-height: 1.5;
+                    color: #333333;
+                  "
+                >
+                  Если это были вы, ничего делать не нужно. Если вы не узнаёте
+                  этот вход, смените пароль и завершите активные сеансы.
+                </p>
+
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="margin: 0 0 24px"
+                >
+                  <tr>
+                    <td
+                      align="center"
+                      bgcolor="#1e4fd8"
+                      style="
+                        background-color: #1e4fd8;
+                        border-radius: 8px;
+                      "
+                    >
+                      <a
+                        href="{{security_url}}"
+                        target="_blank"
+                        rel="noopener"
+                        style="
+                          display: block;
+                          padding: 14px 24px;
+                          font-family: Arial, Helvetica, sans-serif;
+                          font-size: 18px;
+                          line-height: 1.3;
+                          font-weight: 700;
+                          color: #ffffff;
+                          text-decoration: none;
+                          text-align: center;
+                        "
+                      >
+                        Проверить активные сеансы
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+
+                <p
+                  style="
+                    margin: 0;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 14px;
+                    line-height: 1.5;
+                    word-wrap: break-word;
+                    overflow-wrap: break-word;
+                  "
+                >
+                  Если кнопка не работает, перейдите по ссылке:
+                  <a
+                    href="{{security_url}}"
+                    target="_blank"
+                    rel="noopener"
+                    style="color: #1e4fd8; text-decoration: none"
+                  >
+                    {{security_url}}
+                  </a>
+                </p>
+              </td>
+            </tr>
+
+            <tr>
+              <td
+                align="center"
+                bgcolor="#e3e3e3"
+                style="
+                  padding: 16px 24px;
+                  background-color: #e3e3e3;
+                  border-radius: 0 0 12px 12px;
+                  border-top: 1px solid #dcdcdc;
+                  font-family: Arial, Helvetica, sans-serif;
+                  font-size: 14px;
+                  line-height: 1.5;
+                  color: #555555;
+                "
+              >
+                С уважением, администрация сайта Skipper
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Встреча через 24 часа — Skipper</title>
+    <!--
+      Шаблон напоминания о встрече.
+      Отправляется только для разовых (single) консультаций.
+
+      Плейсхолдеры:
+        {{mentor_name}}       — имя ментора.
+        {{meeting_title}}     — тема консультации.
+        {{meeting_time}}      — дата и время встречи.
+        {{duration_minutes}}  — длительность в минутах.
+        {{meeting_url}}       — ссылка на открытую консультацию,
+                                 например: https://<frontend>/consultation-offers?consultation={id}.
+
+      Стили инлайновые, чтобы письмо корректно отображалось в почтовых клиентах.
+    -->
+  </head>
+
+  <body style="margin: 0; padding: 0; background-color: #e9e9e9">
+    <div
+      style="
+        display: none;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        color: transparent;
+      "
+    >
+      Напоминаем: ваша консультация начнётся через 24 часа.
+    </div>
+
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      bgcolor="#e9e9e9"
+      style="background-color: #e9e9e9"
+    >
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="
+              max-width: 640px;
+              background-color: #f4f4f4;
+              border-radius: 12px;
+            "
+          >
+            <tr>
+              <td style="padding: 32px 32px 36px">
+                <h1
+                  style="
+                    margin: 0 0 20px;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 30px;
+                    line-height: 1.2;
+                    font-weight: 700;
+                    color: #111111;
+                  "
+                >
+                  Встреча через 24 часа
+                </h1>
+
+                <p
+                  style="
+                    margin: 0 0 24px;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 18px;
+                    line-height: 1.5;
+                    color: #222222;
+                  "
+                >
+                  Здравствуйте! Напоминаем, что через 24 часа у вас консультация
+                  с ментором {{mentor_name}}.
+                </p>
+
+                <hr
+                  style="
+                    margin: 0 0 24px;
+                    border: 0;
+                    border-top: 1px solid #dcdcdc;
+                  "
+                />
+
+                <p
+                  style="
+                    margin: 0 0 8px;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 16px;
+                    line-height: 1.5;
+                    color: #333333;
+                  "
+                >
+                  <strong>Тема:</strong> {{meeting_title}}
+                </p>
+
+                <p
+                  style="
+                    margin: 0 0 8px;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 16px;
+                    line-height: 1.5;
+                    color: #333333;
+                  "
+                >
+                  <strong>Дата и время:</strong> {{meeting_time}}
+                </p>
+
+                <p
+                  style="
+                    margin: 0 0 8px;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 16px;
+                    line-height: 1.5;
+                    color: #333333;
+                  "
+                >
+                  <strong>Длительность:</strong> {{duration_minutes}} мин.
+                </p>
+
+                <p
+                  style="
+                    margin: 0;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 16px;
+                    line-height: 1.5;
+                    color: #333333;
+                  "
+                >
+                  <strong>Формат:</strong> Разовая консультация
+                </p>
+
+                <hr
+                  style="
+                    margin: 24px 0;
+                    border: 0;
+                    border-top: 1px solid #dcdcdc;
+                  "
+                />
+
+                <p
+                  style="
+                    margin: 0 0 24px;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 16px;
+                    line-height: 1.5;
+                    color: #333333;
+                  "
+                >
+                  Проверьте подключение и подготовьте вопросы к встрече.
+                </p>
+
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="margin: 0 0 24px"
+                >
+                  <tr>
+                    <td
+                      align="center"
+                      bgcolor="#1e4fd8"
+                      style="
+                        background-color: #1e4fd8;
+                        border-radius: 8px;
+                      "
+                    >
+                      <a
+                        href="{{meeting_url}}"
+                        target="_blank"
+                        rel="noopener"
+                        style="
+                          display: block;
+                          padding: 14px 24px;
+                          font-family: Arial, Helvetica, sans-serif;
+                          font-size: 18px;
+                          line-height: 1.3;
+                          font-weight: 700;
+                          color: #ffffff;
+                          text-decoration: none;
+                          text-align: center;
+                        "
+                      >
+                        Перейти к консультации
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+
+                <p
+                  style="
+                    margin: 0;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 14px;
+                    line-height: 1.5;
+                    word-wrap: break-word;
+                    overflow-wrap: break-word;
+                  "
+                >
+                  Если кнопка не работает, перейдите по ссылке:
+                  <a
+                    href="{{meeting_url}}"
+                    target="_blank"
+                    rel="noopener"
+                    style="color: #1e4fd8; text-decoration: none"
+                  >
+                    {{meeting_url}}
+                  </a>
+                </p>
+              </td>
+            </tr>
+
+            <tr>
+              <td
+                align="center"
+                bgcolor="#e3e3e3"
+                style="
+                  padding: 16px 24px;
+                  background-color: #e3e3e3;
+                  border-radius: 0 0 12px 12px;
+                  border-top: 1px solid #dcdcdc;
+                  font-family: Arial, Helvetica, sans-serif;
+                  font-size: 14px;
+                  line-height: 1.5;
+                  color: #555555;
+                "
+              >
+                С уважением, администрация сайта Skipper
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

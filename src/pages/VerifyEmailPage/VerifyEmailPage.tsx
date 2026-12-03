@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { RiMailCheckLine, RiMailLine } from "react-icons/ri";
 import { Link, useLocation, useSearchParams } from "react-router";
@@ -25,8 +25,7 @@ import { AuthCard } from "../AuthPage/components/AuthCard";
 import { AuthField } from "../AuthPage/components/AuthField";
 import { AuthStatus } from "../AuthPage/components/AuthStatus";
 
-type VerifyStatus =
-  "ready" | "checking" | "success" | "error" | "missing" | "awaiting";
+type VerifyStatus = "checking" | "success" | "error" | "missing" | "awaiting";
 
 type VerifyEmailLocationState = {
   email?: string;
@@ -57,12 +56,13 @@ export const VerifyEmailPage = () => {
   const justRegistered = Boolean(locationState?.justRegistered);
   const { user } = useAuth();
   const [status, setStatus] = useState<VerifyStatus>(() => {
-    if (token) return "ready";
+    if (token) return "checking";
     if (justRegistered && registeredEmail) return "awaiting";
     return "missing";
   });
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [resendError, setResendError] = useState<string | null>(null);
+  const verifiedTokenRef = useRef<string | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(
     getStoredCooldownUntil,
   );
@@ -87,6 +87,48 @@ export const VerifyEmailPage = () => {
       setValue("email", user.email);
     }
   }, [registeredEmail, user?.email, setValue]);
+
+  useEffect(() => {
+    if (!token) return;
+
+    if (verifiedTokenRef.current === token) return;
+
+    verifiedTokenRef.current = token;
+    const requestToken = token;
+
+    const runVerification = async () => {
+      setStatus("checking");
+      setVerifyError(null);
+
+      try {
+        await verifyEmail(requestToken);
+
+        if (verifiedTokenRef.current === requestToken) {
+          setStatus("success");
+        }
+      } catch (error) {
+        if (verifiedTokenRef.current !== requestToken) return;
+
+        if (
+          error instanceof ApiError &&
+          error.code === "email_already_verified"
+        ) {
+          setStatus("success");
+          return;
+        }
+
+        setStatus("error");
+        setVerifyError(
+          getAuthFlowErrorMessage(
+            error,
+            "Не удалось подтвердить email. Запросите новое письмо.",
+          ),
+        );
+      }
+    };
+
+    void runVerification();
+  }, [token]);
 
   useEffect(() => {
     if (!cooldownUntil) return;
@@ -140,34 +182,6 @@ export const VerifyEmailPage = () => {
     }
   };
 
-  const handleConfirm = async () => {
-    if (!token || status === "checking") return;
-
-    setStatus("checking");
-    setVerifyError(null);
-
-    try {
-      await verifyEmail(token);
-      setStatus("success");
-    } catch (error) {
-      if (
-        error instanceof ApiError &&
-        error.code === "email_already_verified"
-      ) {
-        setStatus("success");
-        return;
-      }
-
-      setStatus("error");
-      setVerifyError(
-        getAuthFlowErrorMessage(
-          error,
-          "Не удалось подтвердить email. Запросите новое письмо.",
-        ),
-      );
-    }
-  };
-
   const targetRoute = user ? ROUTES.profile : ROUTES.auth;
   const targetLabel = user ? "Перейти в профиль" : "Войти в систему";
 
@@ -207,30 +221,6 @@ export const VerifyEmailPage = () => {
       </div>
     </form>
   );
-
-  if (status === "ready") {
-    return (
-      <AuthCard
-        title="Подтверждение почты"
-        description="Нажмите на кнопку, чтобы подтвердить почту."
-        icon={<RiMailCheckLine size={32} aria-hidden="true" />}
-      >
-        <div className="auth-form__btns">
-          <button
-            className="auth-form__btn"
-            type="button"
-            onClick={() => void handleConfirm()}
-          >
-            Подтвердить email
-          </button>
-
-          <Link className="auth-form__link" to={ROUTES.auth}>
-            Вернуться ко входу
-          </Link>
-        </div>
-      </AuthCard>
-    );
-  }
 
   if (status === "checking") {
     return (

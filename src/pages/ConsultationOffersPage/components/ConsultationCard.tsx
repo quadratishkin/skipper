@@ -68,7 +68,10 @@ export const ConsultationCard = ({
     : CONSULTATION_STATUS_LABELS[consultation.status];
 
   return (
-    <article className="consultation-offers__card">
+    <article
+      className="consultation-offers__card"
+      id={`consultation-${consultation.id}`}
+    >
       <div className="consultation-offers__card-head">
         <PersonBadge profile={counterpart} fallbackId={counterpartId} />
         <span

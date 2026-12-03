@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { RiLogoutBoxRLine } from "react-icons/ri";
-import { useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 
 import { PROFILE_TABS } from "./consts";
 import { ProfileAccountTab } from "./ProfileAccountTab";
@@ -20,12 +20,16 @@ export const ProfilePage = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const initialTab = (location.state as ProfileLocationState | null)
-    ?.profileTab;
+  const [searchParams] = useSearchParams();
   const isAdmin = user?.role === UserRole.ADMIN;
   const profileTabs = isAdmin
     ? PROFILE_TABS.filter(({ id }) => id !== "mentorship")
     : PROFILE_TABS;
+  const requestedTab = searchParams.get("tab");
+  const initialTab =
+    requestedTab && profileTabs.some(({ id }) => id === requestedTab)
+      ? (requestedTab as ProfileTab)
+      : (location.state as ProfileLocationState | null)?.profileTab;
   const [activeTab, setActiveTab] = useState<ProfileTab>(() =>
     initialTab && profileTabs.some(({ id }) => id === initialTab)
       ? initialTab
