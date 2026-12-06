@@ -11,9 +11,9 @@ type ReviewThanksModalProps = {
 export const ReviewThanksModal = ({ onClose }: ReviewThanksModalProps) => (
   <Modal
     onClose={onClose}
-    rootClassName="review-thanks"
-    overlayClassName="review-thanks__overlay"
-    dialogClassName="review-thanks__dialog"
+    rootClassName="review-modal"
+    overlayClassName="review-modal__overlay"
+    dialogClassName="review-modal__dialog"
     labelledBy="review-thanks-title"
     overlayLabel="Закрыть окно благодарности"
   >

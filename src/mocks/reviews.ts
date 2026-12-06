@@ -113,6 +113,18 @@ export const PROFILE_REVIEWS: ProfileReview[] = REVIEWS_POOL.slice(0, 6).map(
   (review) => toProfileReview(review, 1),
 );
 
+const generatedReviews = new Map<number, ProfileReview>();
+const reviewOverrides = new Map<
+  number,
+  Pick<ProfileReview, "rating" | "text">
+>();
+
+const applyReviewOverride = (review: ProfileReview): ProfileReview => {
+  const override = reviewOverrides.get(review.id);
+
+  return override ? { ...review, ...override } : review;
+};
+
 const MENTOR_REVIEWS_MIN = 4;
 const MENTOR_REVIEWS_MAX = 6;
 
@@ -158,11 +170,44 @@ export const getMentorReviews = (mentorId: string): ProfileReview[] => {
 
   return Array.from({ length: count }, (_, index) => {
     const review = REVIEWS_POOL[(start + index) % REVIEWS_POOL.length];
-    const profileReview = toProfileReview(review, seed);
-
-    return {
-      ...profileReview,
+    const profileReview = {
+      ...toProfileReview(review, seed),
       id: seed * 100 + index + 1,
     };
+
+    generatedReviews.set(profileReview.id, profileReview);
+
+    return applyReviewOverride(profileReview);
   });
+};
+
+export type MockReviewUpdateInput = {
+  rating?: number;
+  text?: string | null;
+};
+
+export const updateMockReview = (
+  id: number,
+  input: MockReviewUpdateInput,
+): ProfileReview | null => {
+  const existing =
+    generatedReviews.get(id) ??
+    PROFILE_REVIEWS.find((review) => review.id === id) ??
+    null;
+
+  if (!existing) return null;
+
+  const updated: ProfileReview = {
+    ...existing,
+    ...(input.rating !== undefined ? { rating: input.rating } : {}),
+    ...(input.text !== undefined ? { text: input.text } : {}),
+  };
+
+  reviewOverrides.set(id, {
+    rating: updated.rating,
+    text: updated.text,
+  });
+  generatedReviews.set(id, updated);
+
+  return updated;
 };

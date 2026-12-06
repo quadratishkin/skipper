@@ -1,20 +1,55 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { RiStarFill } from "react-icons/ri";
+import { RiPencilLine, RiStarFill } from "react-icons/ri";
+import { toast } from "sonner";
 
 import type { ProfileReviewCardProps, ReviewsHeadProps } from "./types";
+import { getUpdateReviewErrorMessage, updateReview } from "../../api/reviews";
+import { ReviewModal } from "../../components/domain/ReviewModal/ReviewModal";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
+import { useAuth } from "../../hooks/useAuth";
 import { formatDate, formatPersonName } from "../../utils/formatters";
 import "./ProfileReviews.scss";
 
 export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
+  const { user } = useAuth();
+  const [reviewState, setReviewState] = useState({
+    source: review,
+    current: review,
+  });
+  const currentReview =
+    reviewState.source === review ? reviewState.current : review;
   const [isExpanded, setIsExpanded] = useState(false);
   const [isLongReview, setIsLongReview] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
   const textRef = useRef<HTMLDivElement>(null);
   const authorName = formatPersonName(
-    review.author.name,
-    review.author.last_name,
+    currentReview.author.name,
+    currentReview.author.last_name,
   );
+  const canEditReview = user?.id === currentReview.author.id;
+
+  const handleEditSubmit = async (rating: number, text: string) => {
+    if (isUpdating) return;
+
+    setIsUpdating(true);
+
+    try {
+      const updated = await updateReview(currentReview.id, {
+        rating,
+        text: text.trim() || null,
+      });
+
+      setReviewState({ source: review, current: updated });
+      setIsEditOpen(false);
+      toast.success("Отзыв обновлён");
+    } catch (error) {
+      toast.error(getUpdateReviewErrorMessage(error));
+    } finally {
+      setIsUpdating(false);
+    }
+  };
 
   useLayoutEffect(() => {
     if (isExpanded) return;
@@ -42,64 +77,90 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
     resizeObserver.observe(textElement);
 
     return () => resizeObserver.disconnect();
-  }, [review.text, isExpanded]);
+  }, [currentReview.text, isExpanded]);
 
   return (
-    <article className="profile-review">
-      <div className="profile-review__head">
-        <div
-          className="profile-review__rating"
-          role="img"
-          aria-label={`Оценка ${review.rating} из 5`}
-        >
-          {Array.from({ length: 5 }, (_, index) => (
-            <RiStarFill
-              key={index}
-              size={16}
-              aria-hidden="true"
-              className={`profile-review__star${
-                index < Math.round(review.rating)
-                  ? " profile-review__star--filled"
-                  : ""
-              }`}
-            />
-          ))}
+    <>
+      <article className="profile-review">
+        <div className="profile-review__head">
+          <div
+            className="profile-review__rating"
+            role="img"
+            aria-label={`Оценка ${currentReview.rating} из 5`}
+          >
+            {Array.from({ length: 5 }, (_, index) => (
+              <RiStarFill
+                key={index}
+                size={16}
+                aria-hidden="true"
+                className={`profile-review__star${
+                  index < Math.round(currentReview.rating)
+                    ? " profile-review__star--filled"
+                    : ""
+                }`}
+              />
+            ))}
+          </div>
+
+          {canEditReview && (
+            <button
+              type="button"
+              className="profile-review__edit"
+              onClick={() => setIsEditOpen(true)}
+              aria-label="Редактировать отзыв"
+              title="Редактировать отзыв"
+            >
+              <RiPencilLine size={16} aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        <span className="profile-review__score">
-          {review.rating.toFixed(1)}
-        </span>
-      </div>
-
-      <div ref={textRef} className="profile-review__text-wrap">
-        <DescriptionElem
-          className={`profile-review__text${
-            isLongReview && !isExpanded ? " profile-review__text--clamped" : ""
-          }`}
-        >
-          {review.text}
-        </DescriptionElem>
-
-        {isLongReview && (
-          <button
-            type="button"
-            className="profile-review__more"
-            aria-expanded={isExpanded}
-            onClick={() => setIsExpanded((prev) => !prev)}
+        <div ref={textRef} className="profile-review__text-wrap">
+          <DescriptionElem
+            className={`profile-review__text${
+              isLongReview && !isExpanded
+                ? " profile-review__text--clamped"
+                : ""
+            }`}
           >
-            {isExpanded ? "Свернуть" : "Ещё"}
-          </button>
-        )}
-      </div>
+            {currentReview.text}
+          </DescriptionElem>
 
-      <div className="profile-review__footer">
-        <span className="profile-review__author">{authorName}</span>
+          {isLongReview && (
+            <button
+              type="button"
+              className="profile-review__more"
+              aria-expanded={isExpanded}
+              onClick={() => setIsExpanded((prev) => !prev)}
+            >
+              {isExpanded ? "Свернуть" : "Ещё"}
+            </button>
+          )}
+        </div>
 
-        <span className="profile-review__date">
-          {formatDate(review.created_at)}
-        </span>
-      </div>
-    </article>
+        <div className="profile-review__footer">
+          <span className="profile-review__author">{authorName}</span>
+
+          <span className="profile-review__date">
+            {formatDate(currentReview.created_at)}
+          </span>
+        </div>
+      </article>
+
+      {isEditOpen && (
+        <ReviewModal
+          isSubmitting={isUpdating}
+          onClose={() => setIsEditOpen(false)}
+          onSubmit={(rating, text) => void handleEditSubmit(rating, text)}
+          initialRating={Math.round(currentReview.rating)}
+          initialText={currentReview.text ?? ""}
+          title="Редактировать отзыв"
+          description="Измените оценку или текст отзыва"
+          submitLabel="Сохранить"
+          submittingLabel="Сохранение..."
+        />
+      )}
+    </>
   );
 };
 

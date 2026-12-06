@@ -2,7 +2,6 @@ import "./ConsultationOffersPage.scss";
 import { ConsultationCard } from "./components/ConsultationCard";
 import { ConsultationReasonModal } from "./components/ConsultationReasonModal";
 import { OfferCard } from "./components/OfferCard";
-import { ReviewModal } from "./components/ReviewModal";
 import { ReviewThanksModal } from "./components/ReviewThanksModal";
 import {
   MENU_ITEMS,
@@ -11,6 +10,7 @@ import {
 } from "./consts";
 import { useConsultationOffersPage } from "./useConsultationOffersPage";
 import type { ConsultationOffer } from "../../api/consultationOffers";
+import { ReviewModal } from "../../components/domain/ReviewModal/ReviewModal";
 import { SidebarPageLayout } from "../../components/layout/SidebarPageLayout/SidebarPageLayout";
 import { SubTabsMenu } from "../../components/navigation/SubTabsMenu/SubTabsMenu";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";

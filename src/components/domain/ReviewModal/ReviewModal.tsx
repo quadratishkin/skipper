@@ -1,16 +1,22 @@
 import { useState, type SubmitEvent } from "react";
 import { RiCloseLine, RiStarFill } from "react-icons/ri";
 
-import { MainActiveButton } from "../../../components/ui/FormButtons";
-import { Modal } from "../../../components/ui/Modal/Modal";
-import { TextArea } from "../../../components/ui/TextArea/TextArea";
 import { REVIEW_TEXT_MAX_LENGTH } from "../../../constants/values";
+import { MainActiveButton } from "../../ui/FormButtons";
+import { Modal } from "../../ui/Modal/Modal";
+import { TextArea } from "../../ui/TextArea/TextArea";
 import "./ReviewModal.scss";
 
 type ReviewModalProps = {
   isSubmitting: boolean;
   onClose: () => void;
   onSubmit: (rating: number, text: string) => void;
+  initialRating?: number;
+  initialText?: string;
+  title?: string;
+  description?: string;
+  submitLabel?: string;
+  submittingLabel?: string;
 };
 
 const RATINGS = [1, 2, 3, 4, 5];
@@ -19,10 +25,16 @@ export const ReviewModal = ({
   isSubmitting,
   onClose,
   onSubmit,
+  initialRating = 0,
+  initialText = "",
+  title = "Отзыв",
+  description = "Опишите работу с ментором",
+  submitLabel = "Оставить отзыв",
+  submittingLabel = "Отправка...",
 }: ReviewModalProps) => {
-  const [rating, setRating] = useState(0);
+  const [rating, setRating] = useState(initialRating);
   const [hoveredRating, setHoveredRating] = useState(0);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const visibleRating = hoveredRating || rating;
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -54,10 +66,10 @@ export const ReviewModal = ({
       </button>
 
       <h2 className="review-modal__title" id="review-modal-title">
-        Отзыв
+        {title}
       </h2>
 
-      <p className="review-modal__description">Опишите работу с ментором</p>
+      <p className="review-modal__description">{description}</p>
 
       <form className="review-modal__form" onSubmit={handleSubmit}>
         <TextArea
@@ -102,7 +114,7 @@ export const ReviewModal = ({
           className="review-modal__submit"
           disabled={rating === 0 || isSubmitting}
         >
-          {isSubmitting ? "Отправка..." : "Оставить отзыв"}
+          {isSubmitting ? submittingLabel : submitLabel}
         </MainActiveButton>
       </form>
     </Modal>

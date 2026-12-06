@@ -4,12 +4,17 @@ import { createErrorMessageGetter } from "./createErrorMessageGetter";
 import { parseJsonResponse } from "./parseJsonResponse";
 import { REVIEW_TEXT_MAX_LENGTH } from "../constants/values";
 import { USE_MOCKS } from "../mocks/config";
-import { createMockReview } from "../mocks/reviews";
+import { createMockReview, updateMockReview } from "../mocks/reviews";
 import type { ProfileReview, ReviewAuthor } from "../types/review";
 
 export type CreateReviewRequest = {
   consultation_id: number;
   rating: number;
+  text?: string | null;
+};
+
+export type UpdateReviewRequest = {
+  rating?: number;
   text?: string | null;
 };
 
@@ -97,6 +102,69 @@ export const createReview = async (
   return parseJsonResponse(response, isReview);
 };
 
+export const updateReview = async (
+  id: number,
+  payload: UpdateReviewRequest,
+): Promise<ProfileReview> => {
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ApiError("validation_error", "Некорректный отзыв.");
+  }
+
+  const hasRating = payload.rating !== undefined;
+  const hasText = payload.text !== undefined;
+
+  if (!hasRating && !hasText) {
+    throw new ApiError("validation_error", "Укажите оценку или комментарий.");
+  }
+
+  if (
+    hasRating &&
+    (!Number.isInteger(payload.rating) ||
+      payload.rating === undefined ||
+      payload.rating < 1 ||
+      payload.rating > 5)
+  ) {
+    throw new ApiError("validation_error", "Поставьте оценку от 1 до 5.");
+  }
+
+  const text = hasText ? payload.text?.trim() || null : undefined;
+
+  if (
+    text !== undefined &&
+    text !== null &&
+    text.length > REVIEW_TEXT_MAX_LENGTH
+  ) {
+    throw new ApiError(
+      "validation_error",
+      `Комментарий не должен превышать ${REVIEW_TEXT_MAX_LENGTH} символов.`,
+    );
+  }
+
+  if (USE_MOCKS) {
+    const review = updateMockReview(id, {
+      ...(payload.rating !== undefined ? { rating: payload.rating } : {}),
+      ...(hasText ? { text } : {}),
+    });
+
+    if (!review) {
+      throw new ApiError("not_found", "Отзыв не найден.");
+    }
+
+    return review;
+  }
+
+  const response = await authFetch(`/reviews/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...(payload.rating !== undefined ? { rating: payload.rating } : {}),
+      ...(hasText ? { text } : {}),
+    } satisfies UpdateReviewRequest),
+  });
+
+  return parseJsonResponse(response, isReview);
+};
+
 const REVIEW_ERROR_MESSAGES: Record<string, string> = {
   conflict: "Отзыв по этой консультации уже оставлен.",
   consultation_not_completed:
@@ -108,4 +176,14 @@ const REVIEW_ERROR_MESSAGES: Record<string, string> = {
 export const getCreateReviewErrorMessage = createErrorMessageGetter(
   REVIEW_ERROR_MESSAGES,
   "Не удалось отправить отзыв.",
+);
+
+const UPDATE_REVIEW_ERROR_MESSAGES: Record<string, string> = {
+  forbidden: "Редактировать отзыв может только его автор.",
+  not_found: "Отзыв не найден.",
+};
+
+export const getUpdateReviewErrorMessage = createErrorMessageGetter(
+  UPDATE_REVIEW_ERROR_MESSAGES,
+  "Не удалось обновить отзыв.",
 );
