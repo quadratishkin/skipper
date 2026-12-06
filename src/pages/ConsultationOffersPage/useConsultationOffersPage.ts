@@ -362,12 +362,15 @@ export const useConsultationOffersPage = () => {
     id: number,
     action: () => Promise<Consultation>,
     successMessage: string,
+    onSuccess?: (updated: Consultation) => void,
   ): Promise<boolean> => {
     setActionId(id);
 
     try {
-      updateConsultation(await action());
+      const updated = await action();
+      updateConsultation(updated);
       toast.success(successMessage);
+      onSuccess?.(updated);
       return true;
     } catch (requestError) {
       toast.error(getConsultationActionErrorMessage(requestError));
@@ -382,6 +385,13 @@ export const useConsultationOffersPage = () => {
       consultation.id,
       () => conductConsultation(consultation.id),
       "Консультация отмечена как проведённая",
+      () => {
+        trackGoal("consultation_conducted", {
+          consultation_id: consultation.id,
+          role: "mentor",
+          format: consultation.offer.consultation_type,
+        });
+      },
     );
 
   const handleConfirm = (consultation: Consultation) =>
@@ -389,6 +399,13 @@ export const useConsultationOffersPage = () => {
       consultation.id,
       () => confirmConsultation(consultation.id),
       "Завершение консультации подтверждено",
+      () => {
+        trackGoal("consultation_confirmed", {
+          consultation_id: consultation.id,
+          role: "mentee",
+          format: consultation.offer.consultation_type,
+        });
+      },
     );
 
   const handleSessionsChange = (
@@ -406,6 +423,18 @@ export const useConsultationOffersPage = () => {
       consultation.id,
       () => changeConsultationProgress(consultation.id, nextCompleted),
       "Прогресс консультации обновлён",
+      (updated) => {
+        if (
+          updated.isAwaitingConfirmation &&
+          !consultation.isAwaitingConfirmation
+        ) {
+          trackGoal("consultation_conducted", {
+            consultation_id: consultation.id,
+            role: "mentor",
+            format: consultation.offer.consultation_type,
+          });
+        }
+      },
     );
   };
 
