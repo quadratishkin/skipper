@@ -153,6 +153,10 @@ export const App = () => {
               <Route path={ROUTES.home} element={<MainPage />} />
               <Route path={ROUTES.catalog} element={<CatalogPage />} />
               <Route path={ROUTE_PATTERNS.mentor} element={<MentorPage />} />
+              <Route
+                path={ROUTE_PATTERNS.userProfile}
+                element={<MentorPage />}
+              />
               <Route path={ROUTES.auth} element={<AuthPage />} />
               <Route
                 path={ROUTES.forgotPassword}

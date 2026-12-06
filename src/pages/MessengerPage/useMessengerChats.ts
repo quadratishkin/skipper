@@ -38,7 +38,6 @@ type UseMessengerChatsArgs = {
   currentUserId: number;
   isAuthenticated: boolean;
   isDemoMessenger: boolean;
-  isMentee: boolean;
   draftMentor: MessengerDraftMentor | null;
   isConnected: boolean;
   connectionVersion: number;
@@ -50,7 +49,6 @@ export const useMessengerChats = ({
   currentUserId,
   isAuthenticated,
   isDemoMessenger,
-  isMentee,
   draftMentor,
   isConnected,
   connectionVersion,
@@ -259,7 +257,7 @@ export const useMessengerChats = ({
         let items = await getChats();
         let nextActiveChatId = "";
 
-        if (draftMentor && isMentee) {
+        if (draftMentor) {
           const openedChat = await openChat(draftMentor.id);
           nextActiveChatId = String(openedChat.id);
 
@@ -293,7 +291,7 @@ export const useMessengerChats = ({
     return () => {
       isCancelled = true;
     };
-  }, [draftMentor, isAuthenticated, isDemoMessenger, isMentee]);
+  }, [draftMentor, isAuthenticated, isDemoMessenger]);
 
   useEffect(() => {
     if (

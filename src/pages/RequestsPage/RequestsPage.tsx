@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { RiChat3Line, RiFileList3Line, RiSearchLine } from "react-icons/ri";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { SidebarPageLayout } from "../../components/layout/SidebarPageLayout/SidebarPageLayout";
@@ -237,8 +237,14 @@ export const RequestsPage = () => {
                           {request.description}
                         </span>
                         <span className="requests-page__search-meta">
-                          Автор: {request.authorName} · Создана{" "}
-                          {formatDate(request.createdAt)}
+                          Автор:{" "}
+                          <Link
+                            className="requests-page__search-author"
+                            to={ROUTES.userProfile(request.authorId)}
+                          >
+                            {request.authorName}
+                          </Link>{" "}
+                          · Создана {formatDate(request.createdAt)}
                         </span>
 
                         {canRespond && (

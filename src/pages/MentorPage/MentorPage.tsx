@@ -13,6 +13,7 @@ import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../../hooks/useAuth";
 import { getMockMentorById, USE_MOCKS } from "../../mocks";
 import { getMentorPublicProfile } from "../../mocks/mentorProfile";
+import { getMockPublicProfile } from "../../mocks/profile";
 import { getMentorReviews } from "../../mocks/reviews";
 import { ProfileOverview } from "../../modules/ProfileOverview";
 import { ReportModal } from "../../modules/ProfileOverview/components/ReportModal/ReportModal";
@@ -20,29 +21,41 @@ import { formatPersonName } from "../../utils/formatters";
 import "./MentorPage.scss";
 
 export const MentorPage = () => {
-  const { mentorId } = useParams();
+  const { mentorId, userId } = useParams<{
+    mentorId?: string;
+    userId?: string;
+  }>();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const isOwnProfile = user != null && String(user.id) === mentorId;
-  const profileId = Number(mentorId);
-  const isValidProfileId =
-    !USE_MOCKS && Number.isInteger(profileId) && profileId > 0;
+  const profileIdParam = mentorId ?? userId;
+  const isOwnProfile = user != null && String(user.id) === profileIdParam;
+  const profileId = Number(profileIdParam);
+  const isValidProfileId = Number.isInteger(profileId) && profileId > 0;
+  const shouldLoadFromApi = !USE_MOCKS && isValidProfileId;
   const [apiProfile, setApiProfile] = useState<PublicProfile | null>(null);
-  const [isLoading, setIsLoading] = useState(isValidProfileId);
+  const [isLoading, setIsLoading] = useState(shouldLoadFromApi);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isReporting, setIsReporting] = useState(false);
 
-  const mockMentor = USE_MOCKS ? getMockMentorById(mentorId) : null;
-  const profile =
-    USE_MOCKS && mockMentor
+  const mockMentor =
+    USE_MOCKS && mentorId && isValidProfileId
+      ? getMockMentorById(mentorId)
+      : null;
+  const mockUserProfile =
+    USE_MOCKS && !mentorId && isValidProfileId
+      ? getMockPublicProfile(profileId)
+      : null;
+  const profile = USE_MOCKS
+    ? mockMentor
       ? getMentorPublicProfile(mockMentor)
-      : isValidProfileId
-        ? apiProfile
-        : null;
+      : mockUserProfile
+    : isValidProfileId
+      ? apiProfile
+      : null;
 
   useEffect(() => {
-    if (isOwnProfile) return;
+    if (isOwnProfile || USE_MOCKS) return;
 
     window.scrollTo({ top: 0 });
 
@@ -58,7 +71,7 @@ export const MentorPage = () => {
         const data = await getUserProfile(profileId);
 
         if (!isCancelled) {
-          setApiProfile(data.mentor_profile ? data : null);
+          setApiProfile(data);
         }
       } catch (error) {
         if (!isCancelled) {
@@ -85,7 +98,7 @@ export const MentorPage = () => {
       <div className="profile">
         <div className="container">
           <DescriptionElem className="mentor-page__not-found">
-            Загрузка ментора…
+            Загрузка профиля…
           </DescriptionElem>
         </div>
       </div>
@@ -109,7 +122,7 @@ export const MentorPage = () => {
       <div className="profile">
         <div className="container">
           <DescriptionElem className="mentor-page__not-found">
-            Ментор не найден
+            Профиль не найден
           </DescriptionElem>
         </div>
       </div>

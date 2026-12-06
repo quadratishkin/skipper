@@ -21,6 +21,7 @@ export const ROUTES = {
   editMentorApplication: (applicationId: number | string) =>
     `/mentor-applications/${applicationId}/edit`,
   mentor: (mentorId: string) => `/mentors/${mentorId}`,
+  userProfile: (userId: number | string) => `/users/${userId}`,
   request: (requestId: string) => `/requests/${requestId}`,
   editRequest: (requestId: string) => `/requests/${requestId}/edit`,
 } as const;
@@ -30,6 +31,7 @@ export const ROUTE_PATTERNS = {
   editMentorApplication: "/mentor-applications/:applicationId/edit",
   mentorApplicationDetails: "/mentor-applications/:applicationId",
   mentor: "/mentors/:mentorId",
+  userProfile: "/users/:userId",
   request: "/requests/:requestId",
   editRequest: "/requests/:requestId/edit",
 } as const;

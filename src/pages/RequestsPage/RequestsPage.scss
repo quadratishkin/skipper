@@ -156,6 +156,17 @@
     color: $color-text-muted;
   }
 
+  &__search-author {
+    color: $color-text-secondary;
+    text-decoration: underline;
+    text-decoration-color: rgba(77, 86, 99, 0.35);
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: $color-text-body;
+    }
+  }
+
   &__search-actions {
     display: flex;
     margin-top: 8px;

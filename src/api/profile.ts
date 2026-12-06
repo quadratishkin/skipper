@@ -124,7 +124,7 @@ export const updateMyProfile = async (
 
 export const getUserProfileErrorMessage = (error: unknown): string => {
   if (error instanceof ApiError && error.code === "user_not_found") {
-    return "Ментор не найден";
+    return "Профиль не найден";
   }
 
   return getApiErrorMessage(error, "Не удалось загрузить профиль ментора");
