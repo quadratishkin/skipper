@@ -22,9 +22,9 @@ const CatalogPage = lazy(() =>
     default: module.CatalogPage,
   })),
 );
-const MentorPage = lazy(() =>
-  import("./pages/MentorPage/MentorPage").then((module) => ({
-    default: module.MentorPage,
+const UserProfilePage = lazy(() =>
+  import("./pages/UserProfilePage/UserProfilePage").then((module) => ({
+    default: module.UserProfilePage,
   })),
 );
 const AuthPage = lazy(() =>
@@ -152,10 +152,13 @@ export const App = () => {
               {/* ============ ОБЩИЕ ============ */}
               <Route path={ROUTES.home} element={<MainPage />} />
               <Route path={ROUTES.catalog} element={<CatalogPage />} />
-              <Route path={ROUTE_PATTERNS.mentor} element={<MentorPage />} />
+              <Route
+                path={ROUTE_PATTERNS.mentor}
+                element={<UserProfilePage />}
+              />
               <Route
                 path={ROUTE_PATTERNS.userProfile}
-                element={<MentorPage />}
+                element={<UserProfilePage />}
               />
               <Route path={ROUTES.auth} element={<AuthPage />} />
               <Route

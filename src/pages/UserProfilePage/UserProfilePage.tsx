@@ -18,9 +18,9 @@ import { getMentorReviews } from "../../mocks/reviews";
 import { ProfileOverview } from "../../modules/ProfileOverview";
 import { ReportModal } from "../../modules/ProfileOverview/components/ReportModal/ReportModal";
 import { formatPersonName } from "../../utils/formatters";
-import "./MentorPage.scss";
+import "./UserProfilePage.scss";
 
-export const MentorPage = () => {
+export const UserProfilePage = () => {
   const { mentorId, userId } = useParams<{
     mentorId?: string;
     userId?: string;
@@ -63,7 +63,7 @@ export const MentorPage = () => {
 
     let isCancelled = false;
 
-    const loadMentor = async () => {
+    const loadProfile = async () => {
       setIsLoading(true);
       setLoadError(null);
 
@@ -82,7 +82,7 @@ export const MentorPage = () => {
       }
     };
 
-    loadMentor();
+    loadProfile();
 
     return () => {
       isCancelled = true;
@@ -97,7 +97,7 @@ export const MentorPage = () => {
     return (
       <div className="profile">
         <div className="container">
-          <DescriptionElem className="mentor-page__not-found">
+          <DescriptionElem className="user-profile-page__not-found">
             Загрузка профиля…
           </DescriptionElem>
         </div>
@@ -109,7 +109,7 @@ export const MentorPage = () => {
     return (
       <div className="profile">
         <div className="container">
-          <DescriptionElem className="mentor-page__not-found">
+          <DescriptionElem className="user-profile-page__not-found">
             {loadError}
           </DescriptionElem>
         </div>
@@ -121,7 +121,7 @@ export const MentorPage = () => {
     return (
       <div className="profile">
         <div className="container">
-          <DescriptionElem className="mentor-page__not-found">
+          <DescriptionElem className="user-profile-page__not-found">
             Профиль не найден
           </DescriptionElem>
         </div>
