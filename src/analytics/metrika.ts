@@ -65,7 +65,6 @@ export const initMetrika = () => {
   document.head.appendChild(script);
 
   window.ym?.(METRIKA_ID, "init", {
-    ssr: true,
     webvisor: true,
     clickmap: true,
     trackLinks: true,
