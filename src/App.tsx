@@ -4,10 +4,12 @@ import { Toaster } from "sonner";
 
 import { Footer } from "./components/layout/Footer/Footer";
 import { Header } from "./components/layout/Header/Header";
+import { CookieConsent } from "./components/ui/CookieConsent/CookieConsent";
 import { ErrorBoundary } from "./components/ui/ErrorBoundary/ErrorBoundary";
 import { Loader } from "./components/ui/Loader/Loader";
 import { ROUTES, ROUTE_PATTERNS } from "./constants/routes";
 import { useAuth } from "./hooks/useAuth";
+import { useYandexMetrika } from "./hooks/useYandexMetrika";
 import { UserRole } from "./types/user";
 
 const MainPage = lazy(() =>
@@ -138,6 +140,7 @@ const AdminSectionPage = () => {
 export const App = () => {
   const { pathname } = useLocation();
   const showFooter = !pathname.startsWith(ROUTES.messenger);
+  const { accept, decline, shouldShowCookieConsent } = useYandexMetrika();
 
   return (
     <div className="app">
@@ -260,6 +263,9 @@ export const App = () => {
       </main>
       {showFooter && <Footer />}
       <Toaster position="top-right" richColors closeButton />
+      {shouldShowCookieConsent && (
+        <CookieConsent onAccept={accept} onDecline={decline} />
+      )}
     </div>
   );
 };
