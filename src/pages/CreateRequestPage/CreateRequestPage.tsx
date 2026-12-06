@@ -8,6 +8,7 @@ import {
   createRequestSchema,
   type CreateRequestForm,
 } from "./createRequestSchema";
+import { trackGoal } from "../../analytics/metrika";
 import { IndustrySelect } from "../../components/domain/IndustrySelect/IndustrySelect";
 import { SkillSelect } from "../../components/domain/SkillSelect/SkillSelect";
 import { CalendarInput } from "../../components/ui/CalendarInput/CalendarInput";
@@ -113,6 +114,7 @@ export const CreateRequestPage = () => {
       toast.success("Заявка обновлена");
     } else {
       addMenteeRequest(user.id, request);
+      trackGoal("request_created", { request_id: request.id });
       toast.success("Заявка создана");
     }
 

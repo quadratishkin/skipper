@@ -10,6 +10,7 @@ import {
   type FormErrors,
   type Step,
 } from "./mentorApplicationValidation";
+import { trackGoal } from "../../analytics/metrika";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
   createMentorApplication,
@@ -397,6 +398,7 @@ export const useMentorApplicationForm = () => {
           if (applicationStatus === "rejected") {
             await deleteMentorApplication(applicationIdNumber);
             await createMentorApplication(createPayload);
+            trackGoal("mentor_application_submitted");
             toast.success("Отклонённая заявка удалена, новая отправлена");
           } else {
             await updateMentorApplication(applicationIdNumber, details);
@@ -408,6 +410,7 @@ export const useMentorApplicationForm = () => {
           await createMentorApplication(createPayload);
         }
 
+        trackGoal("mentor_application_submitted");
         toast.success(
           USE_MOCKS ? "Заявка отправлена (демо-режим)" : "Заявка отправлена",
         );

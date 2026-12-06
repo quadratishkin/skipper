@@ -14,6 +14,7 @@ import {
   getMessagePreview,
   scrollChatToBottom,
 } from "./utils";
+import { trackGoal } from "../../analytics/metrika";
 import {
   acceptConsultationOffer,
   createConsultationOffer,
@@ -167,6 +168,11 @@ export const useMessengerOffers = ({
         });
 
         appendLocalProposal(mapConsultationOffer(createdOffer));
+        trackGoal("offer_sent", {
+          offer_id: createdOffer.id,
+          role: "mentor",
+          format: draft.consultationType,
+        });
         toast.success("Предложение отправлено (демо-режим)");
         return true;
       } catch (error) {
@@ -183,9 +189,15 @@ export const useMessengerOffers = ({
     }
 
     try {
-      await createConsultationOffer({
+      const createdOffer = await createConsultationOffer({
         chat_id: serverChatId,
         ...offerPayload,
+      });
+
+      trackGoal("offer_sent", {
+        offer_id: createdOffer.id,
+        role: "mentor",
+        format: draft.consultationType,
       });
     } catch (error) {
       toast.error(getCreateConsultationOfferErrorMessage(error));
@@ -239,6 +251,16 @@ export const useMessengerOffers = ({
         ? "Предложение принято"
         : "Предложение отклонено";
 
+    const trackAcceptedOffer = () => {
+      if (status !== "accepted") return;
+
+      trackGoal("offer_accepted", {
+        offer_id: offerId,
+        role: "mentee",
+        format: proposalMessage.offer.consultationType,
+      });
+    };
+
     if (isDemoMessenger) {
       if (Number.isInteger(offerId) && offerId > 0) {
         try {
@@ -254,12 +276,14 @@ export const useMessengerOffers = ({
       }
 
       setLocalStatus(status);
+      trackAcceptedOffer();
       toast.success(getStatusToast(status));
       return;
     }
 
     if (!activeChat.serverChatId) {
       setLocalStatus(status);
+      trackAcceptedOffer();
       toast.success(getStatusToast(status));
       return;
     }
@@ -286,6 +310,7 @@ export const useMessengerOffers = ({
             : chatMessage,
         ),
       }));
+      trackAcceptedOffer();
       toast.success(getStatusToast(status));
     } catch (error) {
       toast.error(getConsultationOfferActionErrorMessage(error));

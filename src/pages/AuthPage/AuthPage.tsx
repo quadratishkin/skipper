@@ -12,6 +12,7 @@ import {
   EMPTY_FORM,
 } from "./consts";
 import type { AuthFieldName, AuthMode } from "./types";
+import { trackGoal } from "../../analytics/metrika";
 import { ApiError, type ApiErrorFields } from "../../api/ApiError";
 import { getMe, login, register as registerUser } from "../../api/auth";
 import {
@@ -125,6 +126,7 @@ export const AuthPage = () => {
         await registerUser({ email, password, name, last_name });
         // Подтверждение почты отключено: после регистрации сразу входим.
         await completeLogin({ email, password });
+        trackGoal("signup");
       }
     } catch (error) {
       if (error instanceof ApiError && applyServerFieldErrors(error.fields)) {

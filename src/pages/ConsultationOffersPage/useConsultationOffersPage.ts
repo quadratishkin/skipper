@@ -15,6 +15,7 @@ import type {
   OfferTab,
   PageSection,
 } from "./consts";
+import { trackGoal } from "../../analytics/metrika";
 import { ApiError } from "../../api/ApiError";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
@@ -339,6 +340,11 @@ export const useConsultationOffersPage = () => {
       () => acceptConsultationOffer(offer.id),
       "Предложение принято",
       async () => {
+        trackGoal("offer_accepted", {
+          offer_id: offer.id,
+          role: "mentee",
+          format: offer.consultation_type,
+        });
         setConsultations(await getConsultations());
       },
     );
@@ -428,6 +434,10 @@ export const useConsultationOffersPage = () => {
 
     try {
       await createReview(payload);
+      trackGoal("review_submitted", {
+        consultation_id: reviewTarget.id,
+        rating,
+      });
       setReviewedConsultationIds((prev) => {
         const next = new Set(prev);
         next.add(reviewTarget.id);
