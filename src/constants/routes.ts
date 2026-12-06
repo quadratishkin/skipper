@@ -4,7 +4,6 @@ export const ROUTES = {
   auth: "/auth",
   forgotPassword: "/auth/forgot-password",
   resetPassword: "/auth/reset-password",
-  verifyEmail: "/auth/verify-email",
   createRequest: "/requests/new",
   requests: "/requests",
   privacyPolicy: "/privacy",

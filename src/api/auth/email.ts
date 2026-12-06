@@ -9,10 +9,6 @@ export type EmailRequest = {
   email: string;
 };
 
-export type VerifyEmailRequest = {
-  token: string;
-};
-
 export type ResetPasswordRequest = {
   token: string;
   new_password: string;
@@ -69,49 +65,7 @@ export const resetPassword = async (
   await validateResponse(response);
 };
 
-export const verifyEmail = async (token: string): Promise<void> => {
-  const normalizedToken = token.trim();
-
-  if (!normalizedToken) {
-    throw new ApiError("validation_error", "Ссылка недействительна.");
-  }
-
-  if (USE_MOCKS) return;
-
-  const response = await fetch(`${API_URL}/auth/verify-email`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({
-      token: normalizedToken,
-    } satisfies VerifyEmailRequest),
-  });
-
-  await validateResponse(response);
-};
-
-export const resendEmailVerification = async (email: string): Promise<void> => {
-  const normalizedEmail = email.trim();
-
-  if (!normalizedEmail) {
-    throw new ApiError("validation_error", "Введите email.");
-  }
-
-  if (USE_MOCKS) return;
-
-  const response = await fetch(`${API_URL}/auth/resend-verification`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({ email: normalizedEmail } satisfies EmailRequest),
-  });
-
-  await validateResponse(response);
-};
-
 const AUTH_FLOW_ERROR_MESSAGES: Record<string, string> = {
-  email_already_verified: "Email уже подтверждён.",
-  invalid_email_verification_token: "Ссылка недействительна или устарела.",
   invalid_reset_token: "Ссылка недействительна или устарела.",
   invalid_token: "Ссылка недействительна или устарела.",
   too_many_requests: "Слишком много запросов. Попробуйте позже.",

@@ -7,6 +7,7 @@ import {
   getMyServiceSaveErrorMessage,
   updateMyService,
 } from "../../../../api/services";
+import { ContentBlock } from "../../../../components/ui/ContentBlock/ContentBlock";
 import {
   ExtraButton,
   MainActiveButton,
@@ -144,7 +145,7 @@ export const ServiceForm = ({
   };
 
   return (
-    <section className="profile-block service-form" aria-label="Форма услуги">
+    <ContentBlock className="service-form" ariaLabel="Форма услуги">
       <div className="service-form__head">
         <h2 className="service-form__title">
           {service ? "Редактирование услуги" : "Новая услуга"}
@@ -322,6 +323,6 @@ export const ServiceForm = ({
           </MainActiveButton>
         </div>
       </form>
-    </section>
+    </ContentBlock>
   );
 };

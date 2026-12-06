@@ -178,26 +178,13 @@
   }
 }
 
-.profile-block {
-  padding: 26px 28px;
-  margin-top: 20px;
-  background-color: $white;
-  border: 1px solid $border-bottom-header;
-  border-radius: 20px;
-  box-shadow: 0 4px 18px rgba(15, 23, 41, 0.04);
+.profile-block__title {
+  margin-bottom: 10px;
+}
 
-  &__title {
-    margin-bottom: 10px;
-  }
-
-  &__text {
-    max-width: 760px;
-    margin: 0;
-  }
-
-  @include vp-560 {
-    padding: 22px 20px;
-  }
+.profile-block__text {
+  max-width: 760px;
+  margin: 0;
 }
 
 .profile-onboarding {

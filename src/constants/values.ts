@@ -28,6 +28,3 @@ export const AVATAR_MAX_DIMENSION = 4096;
 export const AVATAR_MAX_PIXELS = 4_000_000;
 
 export const MENTOR_APPLICATION_MIN_AGE = 14;
-
-export const VERIFY_EMAIL_COOLDOWN_SECONDS = 60;
-export const VERIFY_EMAIL_COOLDOWN_STORAGE_KEY = "verify-email-cooldown-until";

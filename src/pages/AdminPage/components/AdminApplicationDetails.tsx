@@ -18,7 +18,7 @@ import {
   MainActiveButton,
 } from "../../../components/ui/FormButtons";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
-import { formatDate } from "../../../utils/formatters";
+import { formatDate, formatPersonName } from "../../../utils/formatters";
 
 type AdminApplicationDetailsProps = {
   application: MentorApplication;
@@ -117,9 +117,7 @@ export const AdminApplicationDetails = ({
 
         <div>
           <p className="admin-application__author-name">
-            {[card.author.name, card.author.last_name]
-              .filter(Boolean)
-              .join(" ")}
+            {formatPersonName(card.author.name, card.author.last_name)}
           </p>
           <p className="admin-application__author-id">
             ID автора: {application.user_id}

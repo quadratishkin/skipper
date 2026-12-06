@@ -107,7 +107,7 @@ describe("AuthPage", () => {
     });
   });
 
-  it("регистрирует пользователя и ведёт на подтверждение email", async () => {
+  it("регистрирует пользователя и сразу авторизует его", async () => {
     const user = userEvent.setup();
     renderAuthPage();
 
@@ -136,11 +136,14 @@ describe("AuthPage", () => {
         last_name: "Иванов",
       });
     });
-    expect(mocks.navigate).toHaveBeenCalledWith(ROUTES.verifyEmail, {
-      replace: true,
-      state: { email: "new@example.com", justRegistered: true },
+    expect(login).toHaveBeenCalledWith({
+      email: "new@example.com",
+      password: "password123",
     });
-    expect(login).not.toHaveBeenCalled();
+    expect(mocks.setUser).toHaveBeenCalledWith(mockUser);
+    expect(mocks.navigate).toHaveBeenCalledWith(ROUTES.profile, {
+      replace: true,
+    });
   });
 
   it("показывает ошибку сервера рядом с полем", async () => {

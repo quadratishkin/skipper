@@ -123,11 +123,8 @@ export const AuthPage = () => {
       } else {
         const { email, password, name, last_name } = data as RegisterForm;
         await registerUser({ email, password, name, last_name });
-        // После регистрации не авторизуем: сначала нужно подтвердить email.
-        navigate(ROUTES.verifyEmail, {
-          replace: true,
-          state: { email, justRegistered: true },
-        });
+        // Подтверждение почты отключено: после регистрации сразу входим.
+        await completeLogin({ email, password });
       }
     } catch (error) {
       if (error instanceof ApiError && applyServerFieldErrors(error.fields)) {

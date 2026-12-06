@@ -3,16 +3,10 @@ export { authFetch, login, logout, refresh, register } from "./session";
 export {
   getAuthFlowErrorMessage,
   requestPasswordReset,
-  resendEmailVerification,
   resetPassword,
-  verifyEmail,
 } from "./email";
 
-export type {
-  EmailRequest,
-  ResetPasswordRequest,
-  VerifyEmailRequest,
-} from "./email";
+export type { EmailRequest, ResetPasswordRequest } from "./email";
 
 export {
   deleteAccount,

@@ -166,8 +166,6 @@ export const ProfileMentorshipTab = () => {
             </DescriptionElem>
           ) : mentorRequests.length > 0 ? (
             mentorRequests.map((request) => {
-              const applicantComment =
-                request.application?.applicant_comment?.trim();
               const adminComment = request.application?.comment?.trim();
 
               return (
@@ -250,27 +248,16 @@ export const ProfileMentorshipTab = () => {
                     </button>
                   </div>
 
-                  {(applicantComment || adminComment) && (
+                  {adminComment && (
                     <div className="profile-requests__details">
-                      {applicantComment && (
-                        <p className="profile-requests__detail">
-                          <span className="profile-requests__detail-label">
-                            Опыт:
-                          </span>{" "}
-                          {applicantComment}
-                        </p>
-                      )}
-
-                      {adminComment && (
-                        <p className="profile-requests__detail profile-requests__detail--admin">
-                          <span className="profile-requests__detail-label">
-                            {request.status === "rejected"
-                              ? "Причина отказа:"
-                              : "Комментарий администратора:"}
-                          </span>{" "}
-                          {adminComment}
-                        </p>
-                      )}
+                      <p className="profile-requests__detail profile-requests__detail--admin">
+                        <span className="profile-requests__detail-label">
+                          {request.status === "rejected"
+                            ? "Причина отказа:"
+                            : "Комментарий администратора:"}
+                        </span>{" "}
+                        {adminComment}
+                      </p>
                     </div>
                   )}
                 </div>

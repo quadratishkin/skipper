@@ -13,6 +13,7 @@ import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
 import { useDropdown } from "../../../hooks/useDropdown";
 import {
   formatDateOrNull,
+  formatPersonName,
   formatReviewsCount,
 } from "../../../utils/formatters";
 import type { ProfileOverviewProps } from "../types";
@@ -49,9 +50,7 @@ export const ProfileOverviewHeader = ({
   } = useDropdown();
 
   const mentorProfile = profile.mentor_profile;
-  const profileName = [profile.name, profile.last_name]
-    .filter(Boolean)
-    .join(" ");
+  const profileName = formatPersonName(profile.name, profile.last_name);
   const name = displayName?.trim() || profileName || "Пользователь Skipper";
   const avatarPreview = avatarSrc || profile.avatar_url || null;
 

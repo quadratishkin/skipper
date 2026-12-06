@@ -1,5 +1,6 @@
 import { getProfileContactLink } from "./config";
 import type { ProfileContact } from "../../api/profile";
+import { ContentBlock } from "../../components/ui/ContentBlock/ContentBlock";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import "./ProfileContacts.scss";
 
@@ -20,7 +21,7 @@ export const ProfileContacts = ({ contacts }: ProfileContactsProps) => {
   if (contactItems.length === 0) return null;
 
   return (
-    <section className="profile-block" aria-label="Контакты">
+    <ContentBlock ariaLabel="Контакты">
       <TitleElem level={2} className="profile-block__title">
         Контакты
       </TitleElem>
@@ -67,6 +68,6 @@ export const ProfileContacts = ({ contacts }: ProfileContactsProps) => {
           );
         })}
       </div>
-    </section>
+    </ContentBlock>
   );
 };

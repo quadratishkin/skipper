@@ -1,42 +1,42 @@
 import { RiArrowUpDownLine, RiCheckLine } from "react-icons/ri";
 
+import type { SortSelectProps } from "./types";
+import { useDropdown } from "../../../hooks/useDropdown";
 import "./SortSelect.scss";
-import type { SortSelectProps, SortOption } from "./types";
-import { useDropdown } from "../../../../hooks/useDropdown";
 
-const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: "works", label: "По количеству работ" },
-  { value: "rating", label: "По оценке" },
-];
-
-export const SortSelect = ({
+export function SortSelect<T extends string>({
   value,
+  options,
   onChange,
   isCompact = false,
-}: SortSelectProps) => {
+  className,
+  ariaLabel = "Сортировка",
+}: SortSelectProps<T>) {
   const { isOpen, toggle, close, rootRef } = useDropdown();
 
-  const selectedLabel = SORT_OPTIONS.find(
-    (option) => option.value === value,
-  )?.label;
+  const selectedLabel = options.find((option) => option.value === value)?.label;
+  const classNames = [
+    "sort-select",
+    isCompact && "sort-select--compact",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-  const handleSelect = (option: SortOption) => {
+  const handleSelect = (option: T) => {
     onChange(option);
     close();
   };
 
   return (
-    <div
-      className={`sort-select${isCompact ? " sort-select--compact" : ""}`}
-      ref={rootRef}
-    >
+    <div className={classNames} ref={rootRef}>
       <button
         type="button"
         className="sort-select__toggle"
         onClick={toggle}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        aria-label={`Сортировка: ${selectedLabel}`}
+        aria-label={`${ariaLabel}: ${selectedLabel ?? ""}`}
       >
         <RiArrowUpDownLine
           className="sort-select__icon"
@@ -50,8 +50,8 @@ export const SortSelect = ({
       </button>
 
       {isOpen && (
-        <div className="sort-select__menu" role="menu" aria-label="Сортировка">
-          {SORT_OPTIONS.map((option) => {
+        <div className="sort-select__menu" role="menu" aria-label={ariaLabel}>
+          {options.map((option) => {
             const isActive = option.value === value;
 
             return (
@@ -80,4 +80,4 @@ export const SortSelect = ({
       )}
     </div>
   );
-};
+}

@@ -3,6 +3,7 @@ import { ConsultationCard } from "./components/ConsultationCard";
 import { ConsultationReasonModal } from "./components/ConsultationReasonModal";
 import { OfferCard } from "./components/OfferCard";
 import { ReviewModal } from "./components/ReviewModal";
+import { ReviewThanksModal } from "./components/ReviewThanksModal";
 import {
   MENU_ITEMS,
   type ConsultationStatusFilter,
@@ -10,7 +11,7 @@ import {
 } from "./consts";
 import { useConsultationOffersPage } from "./useConsultationOffersPage";
 import type { ConsultationOffer } from "../../api/consultationOffers";
-import { SidebarMenu } from "../../components/navigation/SidebarMenu/SidebarMenu";
+import { SidebarPageLayout } from "../../components/layout/SidebarPageLayout/SidebarPageLayout";
 import { SubTabsMenu } from "../../components/navigation/SubTabsMenu/SubTabsMenu";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
@@ -25,6 +26,7 @@ export const ConsultationOffersPage = () => {
     activeSection,
     activeTab,
     actionId,
+    closeReviewThanks,
     consultationDirectionItems,
     consultationStatusFilter,
     currentUserId,
@@ -43,6 +45,7 @@ export const ConsultationOffersPage = () => {
     handleSessionsChange,
     isMentor,
     isLoading,
+    isReviewThanksOpen,
     isReviewing,
     offerActionId,
     offerStatusFilter,
@@ -69,151 +72,137 @@ export const ConsultationOffersPage = () => {
     : "Консультации и предложения";
 
   return (
-    <div className="profile">
-      <div className="container">
-        <div className="profile__layout">
-          <SidebarMenu
-            ariaLabel="Разделы предложений и консультаций"
-            navAriaLabel="Навигация по предложениям и консультациям"
-            items={MENU_ITEMS}
-            activeId={activeSection}
-            onSelect={setActiveSection}
-          />
+    <SidebarPageLayout
+      ariaLabel="Разделы предложений и консультаций"
+      navAriaLabel="Навигация по предложениям и консультациям"
+      items={MENU_ITEMS}
+      activeId={activeSection}
+      onSelect={setActiveSection}
+    >
+      <section className="consultation-offers">
+        <div className="consultation-offers__head">
+          <TitleElem level={1} className="consultation-offers__title">
+            {pageTitle}
+          </TitleElem>
 
-          <div className="profile__main">
-            <section className="consultation-offers">
-              <div className="consultation-offers__head">
-                <TitleElem level={1} className="consultation-offers__title">
-                  {pageTitle}
-                </TitleElem>
-
-                <label className="consultation-offers__filter">
-                  <span>Статус</span>
-                  {activeSection === "offers" ? (
-                    <select
-                      value={offerStatusFilter}
-                      onChange={(event) =>
-                        setOfferStatusFilter(
-                          event.target.value as OfferStatusFilter,
-                        )
-                      }
-                    >
-                      <option value="all">Все</option>
-                      <option value="pending">Ожидает ответа</option>
-                      <option value="rejected">Отклонено</option>
-                    </select>
-                  ) : (
-                    <select
-                      value={consultationStatusFilter}
-                      onChange={(event) =>
-                        setConsultationStatusFilter(
-                          event.target.value as ConsultationStatusFilter,
-                        )
-                      }
-                    >
-                      <option value="all">Все</option>
-                      <option value="active">Активна</option>
-                      <option value="completed">Выполнена</option>
-                      <option value="cancelled">Отменена</option>
-                      <option value="disputed">Оспорена</option>
-                    </select>
-                  )}
-                </label>
-              </div>
-
-              {activeSection === "offers" && isMentor && (
-                <SubTabsMenu
-                  ariaLabel="Направление предложений"
-                  items={directionItems}
-                  activeId={activeTab}
-                  onSelect={setActiveTab}
-                />
-              )}
-
-              {activeSection === "consultations" &&
-                consultationDirectionItems.length > 1 && (
-                  <SubTabsMenu
-                    ariaLabel="Направление консультаций"
-                    items={consultationDirectionItems}
-                    activeId={effectiveConsultationTab}
-                    onSelect={setActiveConsultationTab}
-                  />
-                )}
-
-              {isLoading ? (
-                <DescriptionElem className="consultation-offers__state">
-                  Загрузка…
-                </DescriptionElem>
-              ) : error ? (
-                <DescriptionElem className="consultation-offers__state">
-                  {error}
-                </DescriptionElem>
-              ) : activeSection === "offers" ? (
-                visibleOffers.length === 0 ? (
-                  <DescriptionElem className="consultation-offers__state">
-                    Предложений пока нет.
-                  </DescriptionElem>
-                ) : (
-                  <div className="consultation-offers__list">
-                    {visibleOffers.map((offer) => {
-                      const counterpartId =
-                        activeTab === "sent"
-                          ? offer.mentee_id
-                          : offer.mentor_id;
-
-                      return (
-                        <OfferCard
-                          key={offer.id}
-                          offer={offer}
-                          counterpart={profiles[counterpartId]}
-                          counterpartId={counterpartId}
-                          currentUserId={currentUserId}
-                          isBusy={offerActionId === offer.id}
-                          onAccept={handleAcceptOffer}
-                          onReject={handleRejectOffer}
-                        />
-                      );
-                    })}
-                  </div>
-                )
-              ) : visibleConsultations.length === 0 ? (
-                <DescriptionElem className="consultation-offers__state">
-                  Консультаций пока нет.
-                </DescriptionElem>
-              ) : (
-                <div className="consultation-offers__list">
-                  {visibleConsultations.map((consultation) => {
-                    const counterpartId = getCounterpartId(
-                      consultation.offer,
-                      currentUserId,
-                    );
-
-                    return (
-                      <ConsultationCard
-                        key={consultation.id}
-                        consultation={consultation}
-                        counterpart={profiles[counterpartId]}
-                        counterpartId={counterpartId}
-                        currentUserId={currentUserId}
-                        actionId={actionId}
-                        isReviewed={reviewedConsultationIds.has(
-                          consultation.id,
-                        )}
-                        onConduct={(item) => void handleConduct(item)}
-                        onConfirm={(item) => void handleConfirm(item)}
-                        onDispute={handleDispute}
-                        onCancel={handleCancel}
-                        onReview={handleReview}
-                        onSessionsChange={handleSessionsChange}
-                      />
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-          </div>
+          <label className="consultation-offers__filter">
+            <span>Статус</span>
+            {activeSection === "offers" ? (
+              <select
+                value={offerStatusFilter}
+                onChange={(event) =>
+                  setOfferStatusFilter(event.target.value as OfferStatusFilter)
+                }
+              >
+                <option value="all">Все</option>
+                <option value="pending">Ожидает ответа</option>
+                <option value="rejected">Отклонено</option>
+              </select>
+            ) : (
+              <select
+                value={consultationStatusFilter}
+                onChange={(event) =>
+                  setConsultationStatusFilter(
+                    event.target.value as ConsultationStatusFilter,
+                  )
+                }
+              >
+                <option value="all">Все</option>
+                <option value="active">Активна</option>
+                <option value="completed">Выполнена</option>
+                <option value="cancelled">Отменена</option>
+                <option value="disputed">Оспорена</option>
+              </select>
+            )}
+          </label>
         </div>
-      </div>
+
+        {activeSection === "offers" && isMentor && (
+          <SubTabsMenu
+            ariaLabel="Направление предложений"
+            items={directionItems}
+            activeId={activeTab}
+            onSelect={setActiveTab}
+          />
+        )}
+
+        {activeSection === "consultations" &&
+          consultationDirectionItems.length > 1 && (
+            <SubTabsMenu
+              ariaLabel="Направление консультаций"
+              items={consultationDirectionItems}
+              activeId={effectiveConsultationTab}
+              onSelect={setActiveConsultationTab}
+            />
+          )}
+
+        {isLoading ? (
+          <DescriptionElem className="consultation-offers__state">
+            Загрузка…
+          </DescriptionElem>
+        ) : error ? (
+          <DescriptionElem className="consultation-offers__state">
+            {error}
+          </DescriptionElem>
+        ) : activeSection === "offers" ? (
+          visibleOffers.length === 0 ? (
+            <DescriptionElem className="consultation-offers__state">
+              Предложений пока нет.
+            </DescriptionElem>
+          ) : (
+            <div className="consultation-offers__list">
+              {visibleOffers.map((offer) => {
+                const counterpartId =
+                  activeTab === "sent" ? offer.mentee_id : offer.mentor_id;
+
+                return (
+                  <OfferCard
+                    key={offer.id}
+                    offer={offer}
+                    counterpart={profiles[counterpartId]}
+                    counterpartId={counterpartId}
+                    currentUserId={currentUserId}
+                    isBusy={offerActionId === offer.id}
+                    onAccept={handleAcceptOffer}
+                    onReject={handleRejectOffer}
+                  />
+                );
+              })}
+            </div>
+          )
+        ) : visibleConsultations.length === 0 ? (
+          <DescriptionElem className="consultation-offers__state">
+            Консультаций пока нет.
+          </DescriptionElem>
+        ) : (
+          <div className="consultation-offers__list">
+            {visibleConsultations.map((consultation) => {
+              const counterpartId = getCounterpartId(
+                consultation.offer,
+                currentUserId,
+              );
+
+              return (
+                <ConsultationCard
+                  key={consultation.id}
+                  consultation={consultation}
+                  counterpart={profiles[counterpartId]}
+                  counterpartId={counterpartId}
+                  currentUserId={currentUserId}
+                  actionId={actionId}
+                  isReviewed={reviewedConsultationIds.has(consultation.id)}
+                  onConduct={(item) => void handleConduct(item)}
+                  onConfirm={(item) => void handleConfirm(item)}
+                  onDispute={handleDispute}
+                  onCancel={handleCancel}
+                  onReview={handleReview}
+                  onSessionsChange={handleSessionsChange}
+                />
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {reasonTarget && (
         <ConsultationReasonModal
@@ -231,6 +220,8 @@ export const ConsultationOffersPage = () => {
           onSubmit={(rating, text) => void handleReviewSubmit(rating, text)}
         />
       )}
-    </div>
+
+      {isReviewThanksOpen && <ReviewThanksModal onClose={closeReviewThanks} />}
+    </SidebarPageLayout>
   );
 };

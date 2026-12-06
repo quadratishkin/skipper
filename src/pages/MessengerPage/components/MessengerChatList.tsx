@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from "react";
-import { RiSearchLine } from "react-icons/ri";
 
+import { SearchInput } from "../../../components/ui/SearchInput/SearchInput";
 import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
 import { getInitials } from "../../../utils/formatters";
 import type { MessengerChat } from "../types";
@@ -66,20 +66,14 @@ export const MessengerChatList = ({
         Чаты
       </TitleElem>
 
-      <label className="messenger__search">
-        <RiSearchLine
-          className="messenger__search-icon"
-          size={18}
-          aria-hidden="true"
-        />
-        <input
-          className="messenger__search-input"
-          value={searchQuery}
-          onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Поиск"
-          aria-label="Поиск по чатам"
-        />
-      </label>
+      <SearchInput
+        className="messenger__search"
+        size="sm"
+        value={searchQuery}
+        onChange={onSearchChange}
+        placeholder="Поиск"
+        ariaLabel="Поиск по чатам"
+      />
     </div>
 
     {isLoading ? (

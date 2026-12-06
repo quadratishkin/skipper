@@ -40,11 +40,6 @@ const ResetPasswordPage = lazy(() =>
     default: module.ResetPasswordPage,
   })),
 );
-const VerifyEmailPage = lazy(() =>
-  import("./pages/VerifyEmailPage/VerifyEmailPage").then((module) => ({
-    default: module.VerifyEmailPage,
-  })),
-);
 const CreateRequestPage = lazy(() =>
   import("./pages/CreateRequestPage/CreateRequestPage").then((module) => ({
     default: module.CreateRequestPage,
@@ -164,7 +159,6 @@ export const App = () => {
                 path={ROUTES.resetPassword}
                 element={<ResetPasswordPage />}
               />
-              <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
               <Route
                 path={ROUTES.privacyPolicy}
                 element={<LegalDocumentPage documentKey="privacy" />}

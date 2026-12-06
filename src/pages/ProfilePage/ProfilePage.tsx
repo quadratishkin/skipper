@@ -9,11 +9,12 @@ import { ProfileOverviewTab } from "./ProfileOverviewTab";
 import type { ProfileLocationState, ProfileTab } from "./types";
 import { useProfileAvatar } from "./useProfileAvatar";
 import { getUserProfile, type PublicProfile } from "../../api/profile";
-import { SidebarMenu } from "../../components/navigation/SidebarMenu/SidebarMenu";
+import { SidebarPageLayout } from "../../components/layout/SidebarPageLayout/SidebarPageLayout";
 import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../../hooks/useAuth";
 import { SessionsSection } from "../../modules/ProfileSessions";
 import { UserRole } from "../../types/user";
+import { formatPersonName } from "../../utils/formatters";
 import "./ProfilePage.scss";
 
 export const ProfilePage = () => {
@@ -89,10 +90,11 @@ export const ProfilePage = () => {
     mentor_profile: mentorProfile,
   };
 
-  const authName = [user?.name, user?.last_name].filter(Boolean).join(" ");
-  const publicName = [publicProfile.name, publicProfile.last_name]
-    .filter(Boolean)
-    .join(" ");
+  const authName = formatPersonName(user?.name, user?.last_name);
+  const publicName = formatPersonName(
+    publicProfile.name,
+    publicProfile.last_name,
+  );
   const displayName = authName || publicName || "Пользователь Skipper";
   const avatarPreview =
     avatarOverride || publicProfile.avatar_url || user?.avatar_url || null;
@@ -113,52 +115,42 @@ export const ProfilePage = () => {
   };
 
   return (
-    <div className="profile">
-      <div className="container">
-        <div className="profile__layout">
-          <SidebarMenu
-            ariaLabel="Разделы профиля"
-            navAriaLabel="Навигация по профилю"
-            items={profileTabs}
-            activeId={activeTab}
-            onSelect={handleTabChange}
-            footer={
-              <button
-                type="button"
-                className="sidebar-menu__item sidebar-menu__item--danger"
-                onClick={() => void handleLogout()}
-              >
-                <RiLogoutBoxRLine size={18} aria-hidden="true" />
-                <span>Выйти</span>
-              </button>
-            }
-          />
+    <SidebarPageLayout
+      ariaLabel="Разделы профиля"
+      navAriaLabel="Навигация по профилю"
+      items={profileTabs}
+      activeId={activeTab}
+      onSelect={handleTabChange}
+      footer={
+        <button
+          type="button"
+          className="sidebar-menu__item sidebar-menu__item--danger"
+          onClick={() => void handleLogout()}
+        >
+          <RiLogoutBoxRLine size={18} aria-hidden="true" />
+          <span>Выйти</span>
+        </button>
+      }
+    >
+      {activeTab === "overview" && (
+        <ProfileOverviewTab
+          profile={publicProfile}
+          reviews={mentorProfile?.reviews ?? []}
+          displayName={displayName}
+          avatarSrc={avatarPreview}
+          onAvatarChange={() => fileInputRef.current?.click()}
+          onAvatarDelete={handleDeleteAvatar}
+          onBecomeMentor={
+            isMentee ? () => navigate(ROUTES.mentorApplication) : undefined
+          }
+        />
+      )}
 
-          <div className="profile__main">
-            {activeTab === "overview" && (
-              <ProfileOverviewTab
-                profile={publicProfile}
-                reviews={mentorProfile?.reviews ?? []}
-                displayName={displayName}
-                avatarSrc={avatarPreview}
-                onAvatarChange={() => fileInputRef.current?.click()}
-                onAvatarDelete={handleDeleteAvatar}
-                onBecomeMentor={
-                  isMentee
-                    ? () => navigate(ROUTES.mentorApplication)
-                    : undefined
-                }
-              />
-            )}
+      {!isAdmin && activeTab === "mentorship" && <ProfileMentorshipTab />}
 
-            {!isAdmin && activeTab === "mentorship" && <ProfileMentorshipTab />}
+      {activeTab === "account" && <ProfileAccountTab />}
 
-            {activeTab === "account" && <ProfileAccountTab />}
-
-            {activeTab === "sessions" && <SessionsSection />}
-          </div>
-        </div>
-      </div>
+      {activeTab === "sessions" && <SessionsSection />}
 
       <input
         type="file"
@@ -167,6 +159,6 @@ export const ProfilePage = () => {
         onChange={handleFileChange}
         className="visually-hidden"
       />
-    </div>
+    </SidebarPageLayout>
   );
 };

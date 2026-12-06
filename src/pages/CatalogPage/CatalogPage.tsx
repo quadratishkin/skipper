@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { RiArrowUpLine, RiFilterLine, RiSearchLine } from "react-icons/ri";
+import { RiArrowUpLine, RiFilterLine } from "react-icons/ri";
 import { useSearchParams } from "react-router";
 
 import "./CatalogPage.scss";
@@ -19,8 +19,9 @@ import {
 import { FiltersModal } from "./components/FiltersModal/FiltersModal";
 import type { MatchMode } from "./components/MatchModeSelect/types";
 import { MentorCard } from "./components/MentorCard/MentorCard";
-import { SortSelect } from "./components/SortSelect/SortSelect";
-import type { SortOption } from "./components/SortSelect/types";
+import type { CatalogSortOption } from "./types";
+import { SearchInput } from "../../components/ui/SearchInput/SearchInput";
+import { SortSelect } from "../../components/ui/SortSelect/SortSelect";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { FILTER_GROUPS, TOP_FILTER_GROUPS } from "../../data/FilterGroupsData";
@@ -30,6 +31,11 @@ import type { Mentor } from "../../types/mentor";
 const MENTORS_PAGE_SIZE = 30;
 const LOAD_MORE_DELAY = 500;
 const SCROLL_TOP_THRESHOLD = 400;
+
+const SORT_OPTIONS = [
+  { value: "works", label: "По количеству работ" },
+  { value: "rating", label: "По оценке" },
+] as const;
 
 export const CatalogPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -65,7 +71,7 @@ export const CatalogPage = () => {
   );
 
   // Сортировка: по умолчанию по количеству выполненных работ
-  const [sortBy, setSortBy] = useState<SortOption>(() =>
+  const [sortBy, setSortBy] = useState<CatalogSortOption>(() =>
     searchParams.get("sort") === "rating" ? "rating" : "works",
   );
 
@@ -185,7 +191,7 @@ export const CatalogPage = () => {
     resetPagination();
   };
 
-  const handleSortChange = (option: SortOption) => {
+  const handleSortChange = (option: CatalogSortOption) => {
     if (option === sortBy) return;
 
     setSortBy(option);
@@ -305,21 +311,13 @@ export const CatalogPage = () => {
             </div>
 
             <div className="catalog__search-row">
-              <div className="catalog__search">
-                <RiSearchLine
-                  className="catalog__search-icon"
-                  size={20}
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  className="catalog__search-input"
-                  placeholder="Поиск по имени или фамилии"
-                  aria-label="Поиск по имени или фамилии"
-                  value={searchQuery}
-                  onChange={(event) => handleSearchChange(event.target.value)}
-                />
-              </div>
+              <SearchInput
+                className="catalog__search"
+                value={searchQuery}
+                onChange={handleSearchChange}
+                placeholder="Поиск по имени или фамилии"
+                ariaLabel="Поиск по имени или фамилии"
+              />
 
               <button
                 type="button"
@@ -335,12 +333,17 @@ export const CatalogPage = () => {
               </button>
 
               <div className="catalog__sort catalog__sort--desktop">
-                <SortSelect value={sortBy} onChange={handleSortChange} />
+                <SortSelect
+                  value={sortBy}
+                  options={SORT_OPTIONS}
+                  onChange={handleSortChange}
+                />
               </div>
 
               <div className="catalog__sort catalog__sort--mobile">
                 <SortSelect
                   value={sortBy}
+                  options={SORT_OPTIONS}
                   onChange={handleSortChange}
                   isCompact
                 />

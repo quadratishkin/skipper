@@ -10,6 +10,7 @@ import {
   getMyServicesErrorMessage,
 } from "../../../api/services";
 import { ServiceCard } from "../../../components/domain/ServiceCard/ServiceCard";
+import { ContentBlock } from "../../../components/ui/ContentBlock/ContentBlock";
 import { MainActiveButton } from "../../../components/ui/FormButtons";
 import { Loader } from "../../../components/ui/Loader/Loader";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
@@ -115,27 +116,24 @@ export const ServicesTab = () => {
       ) : (
         <>
           {isLoading && (
-            <section className="profile-block profile-services-page__state">
+            <ContentBlock className="profile-services-page__state">
               <Loader label="Загружаем услуги…" variant="inline" />
-            </section>
+            </ContentBlock>
           )}
 
           {!isLoading && error && (
-            <section
-              className="profile-block profile-services-page__state"
-              role="alert"
-            >
+            <ContentBlock className="profile-services-page__state" role="alert">
               <DescriptionElem className="profile-services-page__state-text">
                 {error}
               </DescriptionElem>
               <MainActiveButton onClick={handleRetry}>
                 Повторить
               </MainActiveButton>
-            </section>
+            </ContentBlock>
           )}
 
           {!isLoading && !error && services.length === 0 && (
-            <section className="profile-block profile-services-page__empty">
+            <ContentBlock className="profile-services-page__empty">
               <TitleElem level={2} className="profile-block__title">
                 Услуг пока нет
               </TitleElem>
@@ -144,7 +142,7 @@ export const ServicesTab = () => {
                 Добавьте первую услугу, чтобы клиенты могли записаться к вам на
                 консультацию.
               </DescriptionElem>
-            </section>
+            </ContentBlock>
           )}
 
           {!isLoading && !error && services.length > 0 && (

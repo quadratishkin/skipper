@@ -1,5 +1,5 @@
-@use "../../../../global/variables" as *;
-@use "../../../../global/mixins" as *;
+@use "../../../global/variables" as *;
+@use "../../../global/mixins" as *;
 
 .sort-select {
   position: relative;
@@ -66,9 +66,9 @@
 
   &__option {
     display: flex;
+    gap: 8px;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
     width: 100%;
     padding: 8px 10px;
     font-family: inherit;

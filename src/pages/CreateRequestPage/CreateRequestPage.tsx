@@ -24,6 +24,7 @@ import {
   updateMenteeRequest,
 } from "../../data/MenteeRequestsData";
 import { useAuth } from "../../hooks/useAuth";
+import { formatPersonName } from "../../utils/formatters";
 import "./CreateRequestPage.scss";
 
 const getToday = () => new Date().toISOString().slice(0, 10);
@@ -100,8 +101,7 @@ export const CreateRequestPage = () => {
         values.budgetUnknown ||
         (budgetFrom === undefined && budgetTo === undefined),
       authorId: user.id,
-      authorName:
-        [user.name, user.last_name].filter(Boolean).join(" ") || "Менти",
+      authorName: formatPersonName(user.name, user.last_name) || "Менти",
     });
 
     if (existingRequest) {

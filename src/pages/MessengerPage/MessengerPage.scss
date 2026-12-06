@@ -19,38 +19,7 @@
   }
 
   &__search {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-
-  &__search-icon {
-    position: absolute;
-    left: 12px;
-    color: $color-text-muted;
-    pointer-events: none;
-  }
-
-  &__search-input {
     width: 100%;
-    padding: 9px 12px 9px 38px;
-    font-family: $font-family-base;
-    font-size: 13px;
-    line-height: 18px;
-    color: $input-text-color;
-    background-color: $white;
-    border: 1px solid $color-border-input;
-    border-radius: 999px;
-    outline: none;
-
-    &::placeholder {
-      color: $input-placeholder-color;
-    }
-
-    &:focus {
-      border-color: $hero-accent;
-      box-shadow: 0 0 0 3px rgba(30, 79, 216, 0.1);
-    }
   }
 
   &__no-chats {
@@ -179,10 +148,12 @@
   }
 
   &__chat-name {
+    display: block;
     overflow: hidden;
     font-size: 14px;
     font-weight: 600;
     line-height: 20px;
+    color: $black;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -251,6 +222,25 @@
 
     .messenger__chat-name {
       font-size: 15px;
+    }
+  }
+
+  &__chat-profile-link {
+    display: flex;
+    min-width: 0;
+    gap: 10px;
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover .messenger__chat-name {
+      color: $hero-accent;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+      border-radius: 8px;
     }
   }
 

@@ -177,6 +177,12 @@ export const MessengerPage = () => {
               <MessengerChatHeader
                 chatName={activeChat.name}
                 avatarUrl={activeChat.avatarUrl}
+                peerId={
+                  activeChat.peerId ??
+                  (draftChat?.id === activeChat.id
+                    ? draftMentor?.id
+                    : undefined)
+                }
                 isMentor={isMentor}
                 canProposeOffer={canProposeOffer}
                 onBack={() => setActiveChatId("")}

@@ -43,6 +43,11 @@ export const formatDate = (value: string | Date): string =>
     year: "numeric",
   }).format(typeof value === "string" ? new Date(value) : value);
 
+export const formatPersonName = (
+  name?: string | null,
+  lastName?: string | null,
+): string => [name, lastName].filter(Boolean).join(" ").trim();
+
 export const formatDateOrNull = (value?: string | null): string | null => {
   if (!value) return null;
 

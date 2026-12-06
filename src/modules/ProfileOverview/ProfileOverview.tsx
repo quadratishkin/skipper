@@ -4,6 +4,7 @@ import { ProfileOverviewHeader } from "./components/ProfileOverviewHeader";
 import { ProfileOverviewServices } from "./components/ProfileOverviewServices";
 import { ProfileReviewsSlider } from "./components/ProfileReviewsSlider";
 import type { ProfileOverviewProps } from "./types";
+import { ContentBlock } from "../../components/ui/ContentBlock/ContentBlock";
 import { MainActiveButton } from "../../components/ui/FormButtons";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
@@ -50,10 +51,7 @@ export const ProfileOverview = ({
       />
 
       {!isGuest && isEmptyProfile && onBecomeMentor && (
-        <section
-          className="profile-block profile-onboarding"
-          aria-label="Стать ментором"
-        >
+        <ContentBlock className="profile-onboarding" ariaLabel="Стать ментором">
           <div className="profile-onboarding__content">
             <TitleElem level={2} className="profile-block__title">
               Вы сейчас менти
@@ -67,7 +65,7 @@ export const ProfileOverview = ({
           <MainActiveButton onClick={onBecomeMentor}>
             Стать ментором
           </MainActiveButton>
-        </section>
+        </ContentBlock>
       )}
 
       <ProfileOverviewDetails mentorProfile={mentorProfile} />

@@ -50,6 +50,28 @@ type ReasonTarget = {
   mode: "cancel" | "dispute";
 };
 
+const REVIEWED_CONSULTATIONS_STORAGE_PREFIX = "reviewed-consultations";
+
+const getReviewedConsultationsStorageKey = (userId?: number) =>
+  `${REVIEWED_CONSULTATIONS_STORAGE_PREFIX}:${userId ?? "guest"}`;
+
+const readReviewedConsultationIds = (storageKey: string): Set<number> => {
+  try {
+    const rawValue = localStorage.getItem(storageKey);
+    const parsedValue: unknown = rawValue ? JSON.parse(rawValue) : [];
+
+    if (!Array.isArray(parsedValue)) return new Set();
+
+    return new Set(
+      parsedValue.filter(
+        (value): value is number => Number.isInteger(value) && value > 0,
+      ),
+    );
+  } catch {
+    return new Set();
+  }
+};
+
 export const useConsultationOffersPage = () => {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
@@ -78,8 +100,22 @@ export const useConsultationOffersPage = () => {
   const [reviewTarget, setReviewTarget] = useState<Consultation | null>(null);
   const [reviewedConsultationIds, setReviewedConsultationIds] = useState<
     Set<number>
-  >(() => new Set());
+  >(() =>
+    readReviewedConsultationIds(getReviewedConsultationsStorageKey(user?.id)),
+  );
   const [isReviewing, setIsReviewing] = useState(false);
+  const [isReviewThanksOpen, setIsReviewThanksOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        getReviewedConsultationsStorageKey(user?.id),
+        JSON.stringify([...reviewedConsultationIds]),
+      );
+    } catch {
+      // Локальное сохранение — вспомогательное; при ошибке продолжаем работу.
+    }
+  }, [reviewedConsultationIds, user?.id]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -398,7 +434,7 @@ export const useConsultationOffersPage = () => {
         return next;
       });
       setReviewTarget(null);
-      toast.success("Отзыв отправлен");
+      setIsReviewThanksOpen(true);
     } catch (requestError) {
       if (
         requestError instanceof ApiError &&
@@ -410,6 +446,8 @@ export const useConsultationOffersPage = () => {
           return next;
         });
         setReviewTarget(null);
+        setIsReviewThanksOpen(true);
+        return;
       }
 
       toast.error(getCreateReviewErrorMessage(requestError));
@@ -456,8 +494,10 @@ export const useConsultationOffersPage = () => {
     handleReview,
     handleReviewSubmit,
     handleSessionsChange,
+    closeReviewThanks: () => setIsReviewThanksOpen(false),
     isMentor,
     isLoading,
+    isReviewThanksOpen,
     isReviewing,
     offerActionId,
     offerStatusFilter,

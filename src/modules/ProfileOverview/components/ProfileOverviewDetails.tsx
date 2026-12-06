@@ -1,4 +1,5 @@
 import type { PublicMentorProfile } from "../../../api/profile";
+import { ContentBlock } from "../../../components/ui/ContentBlock/ContentBlock";
 import { MarkdownText } from "../../../components/ui/MarkdownText/MarkdownText";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
@@ -48,7 +49,7 @@ export const ProfileOverviewDetails = ({
   if (!hasProfileDetails) return null;
 
   return (
-    <div className="profile-block profile-details">
+    <ContentBlock className="profile-details">
       {aboutText && (
         <section className="profile-details__section" aria-label="О себе">
           <TitleElem level={2} className="profile-block__title">
@@ -140,6 +141,6 @@ export const ProfileOverviewDetails = ({
           </div>
         </section>
       )}
-    </div>
+    </ContentBlock>
   );
 };

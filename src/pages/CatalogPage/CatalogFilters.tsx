@@ -1,10 +1,10 @@
 import { useMemo } from "react";
-import { RiSearchLine } from "react-icons/ri";
 
 import { filterGroupsByQuery } from "./catalogFiltersUtils";
 import { FilterGroup } from "./components/FilterGroup/FilterGroup";
 import { MatchModeSelect } from "./components/MatchModeSelect/MatchModeSelect";
 import type { CatalogFiltersProps } from "./types";
+import { SearchInput } from "../../components/ui/SearchInput/SearchInput";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 
 export const CatalogFilters = ({
@@ -27,21 +27,14 @@ export const CatalogFilters = ({
 
   return (
     <>
-      <div className="catalog__filter-search">
-        <RiSearchLine
-          className="catalog__filter-search-icon"
-          size={18}
-          aria-hidden="true"
-        />
-        <input
-          type="search"
-          className="catalog__filter-search-input"
-          placeholder="Найти навык"
-          aria-label="Найти навык"
-          value={searchValue}
-          onChange={(event) => onSearchChange(event.target.value)}
-        />
-      </div>
+      <SearchInput
+        className="catalog__filter-search"
+        size="sm"
+        value={searchValue}
+        onChange={onSearchChange}
+        placeholder="Найти навык"
+        ariaLabel="Найти навык"
+      />
 
       <MatchModeSelect value={matchMode} onChange={onMatchModeChange} />
 

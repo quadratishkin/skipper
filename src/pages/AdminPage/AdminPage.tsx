@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { RiSearchLine, RiUserLine } from "react-icons/ri";
+import { RiUserLine } from "react-icons/ri";
 import { toast } from "sonner";
 
 import { AdminApplicationDetails } from "./components/AdminApplicationDetails";
@@ -19,9 +19,10 @@ import {
   type AdminMentorApplicationAuthor,
   type MentorApplication,
 } from "../../api/mentorApplications";
+import { SearchInput } from "../../components/ui/SearchInput/SearchInput";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
-import { formatDate } from "../../utils/formatters";
+import { formatDate, formatPersonName } from "../../utils/formatters";
 
 const getInitials = (author: AdminMentorApplicationAuthor): string =>
   `${author.name.charAt(0)}${author.last_name.charAt(0)}`.toUpperCase();
@@ -266,21 +267,14 @@ export const AdminPage = ({ section }: AdminPageProps) => {
             </TitleElem>
 
             {section === "applications" && !selectedCard && (
-              <label className="admin__search">
-                <RiSearchLine
-                  className="admin__search-icon"
-                  size={18}
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  className="admin__search-input"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Поиск по отрасли"
-                  aria-label="Поиск заявок по названию отрасли"
-                />
-              </label>
+              <SearchInput
+                className="admin__search"
+                size="sm"
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Поиск по отрасли"
+                ariaLabel="Поиск заявок по названию отрасли"
+              />
             )}
           </div>
 
@@ -371,12 +365,10 @@ export const AdminPage = ({ section }: AdminPageProps) => {
                   key={card.id}
                   type="button"
                   className="admin-card"
-                  aria-label={`Открыть заявку: ${[
+                  aria-label={`Открыть заявку: ${formatPersonName(
                     card.author.name,
                     card.author.last_name,
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}, ${card.industry.name}`}
+                  )}, ${card.industry.name}`}
                   onClick={() => void openApplication(card)}
                 >
                   <div className="admin-card__head">
@@ -396,9 +388,10 @@ export const AdminPage = ({ section }: AdminPageProps) => {
 
                     <div className="admin-card__author">
                       <span className="admin-card__name">
-                        {[card.author.name, card.author.last_name]
-                          .filter(Boolean)
-                          .join(" ")}
+                        {formatPersonName(
+                          card.author.name,
+                          card.author.last_name,
+                        )}
                       </span>
                       <span className="admin-card__date">
                         {formatDate(card.created_at)}

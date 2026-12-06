@@ -4,16 +4,17 @@ import { RiStarFill } from "react-icons/ri";
 import type { ProfileReviewCardProps, ReviewsHeadProps } from "./types";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
-import { formatDate } from "../../utils/formatters";
+import { formatDate, formatPersonName } from "../../utils/formatters";
 import "./ProfileReviews.scss";
 
 export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isLongReview, setIsLongReview] = useState(false);
   const textRef = useRef<HTMLDivElement>(null);
-  const authorName = [review.author.name, review.author.last_name]
-    .filter(Boolean)
-    .join(" ");
+  const authorName = formatPersonName(
+    review.author.name,
+    review.author.last_name,
+  );
 
   useLayoutEffect(() => {
     if (isExpanded) return;

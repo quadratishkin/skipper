@@ -1,5 +1,6 @@
 import type { PublicProfileService } from "../../../api/profile";
 import { ServiceCard } from "../../../components/domain/ServiceCard/ServiceCard";
+import { ContentBlock } from "../../../components/ui/ContentBlock/ContentBlock";
 import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
 
 type ProfileOverviewServicesProps = {
@@ -12,7 +13,7 @@ export const ProfileOverviewServices = ({
   if (services.length === 0) return null;
 
   return (
-    <section className="profile-block" aria-label="Услуги">
+    <ContentBlock ariaLabel="Услуги">
       <TitleElem level={2} className="profile-block__title">
         Услуги
       </TitleElem>
@@ -22,6 +23,6 @@ export const ProfileOverviewServices = ({
           <ServiceCard key={service.id} service={service} />
         ))}
       </div>
-    </section>
+    </ContentBlock>
   );
 };

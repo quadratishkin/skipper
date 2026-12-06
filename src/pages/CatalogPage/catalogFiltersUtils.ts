@@ -1,5 +1,4 @@
-import type { SortOption } from "./components/SortSelect/types";
-import type { MentorFilterOptions } from "./types";
+import type { CatalogSortOption, MentorFilterOptions } from "./types";
 import type { FilterGroupData } from "../../data/FilterGroupsData";
 import type { Mentor } from "../../types/mentor";
 
@@ -73,7 +72,10 @@ export const filterMentors = (
   });
 };
 
-export const sortMentors = (mentors: Mentor[], sortBy: SortOption): Mentor[] =>
+export const sortMentors = (
+  mentors: Mentor[],
+  sortBy: CatalogSortOption,
+): Mentor[] =>
   [...mentors].sort((first, second) => {
     if (sortBy === "rating") {
       return (

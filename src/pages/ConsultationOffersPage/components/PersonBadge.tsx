@@ -1,5 +1,5 @@
 import type { PublicProfile } from "../../../api/profile";
-import { getInitials } from "../../../utils/formatters";
+import { formatPersonName, getInitials } from "../../../utils/formatters";
 
 type PersonBadgeProps = {
   profile?: PublicProfile;
@@ -8,7 +8,7 @@ type PersonBadgeProps = {
 
 export const PersonBadge = ({ profile, fallbackId }: PersonBadgeProps) => {
   const name = profile
-    ? [profile.name, profile.last_name].filter(Boolean).join(" ")
+    ? formatPersonName(profile.name, profile.last_name)
     : `Пользователь #${fallbackId}`;
 
   return (

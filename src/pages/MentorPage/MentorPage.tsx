@@ -16,6 +16,7 @@ import { getMentorPublicProfile } from "../../mocks/mentorProfile";
 import { getMentorReviews } from "../../mocks/reviews";
 import { ProfileOverview } from "../../modules/ProfileOverview";
 import { ReportModal } from "../../modules/ProfileOverview/components/ReportModal/ReportModal";
+import { formatPersonName } from "../../utils/formatters";
 import "./MentorPage.scss";
 
 export const MentorPage = () => {
@@ -115,9 +116,7 @@ export const MentorPage = () => {
     );
   }
 
-  const displayName = [profile.name, profile.last_name]
-    .filter(Boolean)
-    .join(" ");
+  const displayName = formatPersonName(profile.name, profile.last_name);
 
   const handleReportSubmit = async (reason: string) => {
     if (isReporting) return;
