@@ -32,6 +32,7 @@ export const MessengerPage = () => {
     ? MOCK_CURRENT_USER_ID
     : (user?.id ?? 0);
   const isMentor = user?.role === UserRole.MENTOR;
+  const isMentee = user?.role === UserRole.MENTEE;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [message, setMessage] = useState("");
@@ -47,6 +48,7 @@ export const MessengerPage = () => {
     historyLoadingChatId,
     incomingMessageAnnouncement,
     isChatsLoading,
+    isNewDraftChat,
     reloadActiveHistory,
     reloadChats,
     setActiveChatId,
@@ -86,6 +88,8 @@ export const MessengerPage = () => {
     currentUserId,
     isDemoMessenger,
     isConnected,
+    isMentee,
+    isNewDraftChat,
     activeChat,
     draftChat,
     draftMentor,

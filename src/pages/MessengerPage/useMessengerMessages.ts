@@ -14,6 +14,7 @@ import {
   isNonRetriableChatCommandError,
   scrollChatToBottom,
 } from "./utils";
+import { trackGoal } from "../../analytics/metrika";
 import {
   createChatMessage,
   getCreateChatMessageErrorMessage,
@@ -26,6 +27,8 @@ type UseMessengerMessagesArgs = {
   currentUserId: number;
   isDemoMessenger: boolean;
   isConnected: boolean;
+  isMentee: boolean;
+  isNewDraftChat: boolean;
   activeChat: MessengerChat | null;
   draftChat: MessengerChat | null;
   draftMentor: MessengerDraftMentor | null;
@@ -45,6 +48,8 @@ export const useMessengerMessages = ({
   currentUserId,
   isDemoMessenger,
   isConnected,
+  isMentee,
+  isNewDraftChat,
   activeChat,
   draftChat,
   draftMentor,
@@ -69,6 +74,21 @@ export const useMessengerMessages = ({
       : (activeChat.peerId ?? getChatPartnerId(activeChat, currentUserId));
 
     if (recipientId === null) return;
+
+    const isFirstDirectMessage =
+      isMentee &&
+      isNewDraftChat &&
+      Boolean(draftMentor) &&
+      activeChat.messages.length === 0;
+
+    const trackChatStarted = () => {
+      if (!isFirstDirectMessage) return;
+
+      trackGoal("chat_started", {
+        role: "mentee",
+        mentor_id: recipientId,
+      });
+    };
 
     const clientMessageId = crypto.randomUUID();
     const pendingMessageId = `pending-${clientMessageId}`;
@@ -143,6 +163,7 @@ export const useMessengerMessages = ({
         );
 
         replacePendingMessage(nextMessage);
+        trackChatStarted();
         return;
       } catch (error) {
         if (isNonRetriableChatCommandError(error)) {
@@ -168,6 +189,7 @@ export const useMessengerMessages = ({
         );
 
         replacePendingMessage(nextMessage);
+        trackChatStarted();
       } catch (error) {
         failPendingMessage(error);
       }
@@ -177,6 +199,7 @@ export const useMessengerMessages = ({
 
     const localMessage = createMessage(text, currentUserId, recipientId);
     replacePendingMessage(localMessage);
+    trackChatStarted();
   };
 
   return { handleSendMessage };

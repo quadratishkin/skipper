@@ -61,6 +61,9 @@ export const useMessengerChats = ({
   const [draftChat, setDraftChat] = useState<MessengerChat | null>(() =>
     isDemoMessenger && draftMentor ? createDraftChat(draftMentor) : null,
   );
+  const [isNewDraftChat, setIsNewDraftChat] = useState(
+    isDemoMessenger && Boolean(draftMentor),
+  );
   const [activeChatId, setActiveChatId] = useState(
     isDemoMessenger && draftMentor ? `draft-${draftMentor.id}` : "",
   );
@@ -256,18 +259,21 @@ export const useMessengerChats = ({
       try {
         let items = await getChats();
         let nextActiveChatId = "";
+        let isNewChat = false;
 
         if (draftMentor) {
           const openedChat = await openChat(draftMentor.id);
           nextActiveChatId = String(openedChat.id);
+          isNewChat = !items.some((item) => item.id === openedChat.id);
 
-          if (!items.some((item) => item.id === openedChat.id)) {
+          if (isNewChat) {
             items = await getChats();
           }
         }
 
         if (isCancelled) return;
 
+        setIsNewDraftChat(isNewChat);
         setChats(items.map(mapApiChatListItem));
 
         if (nextActiveChatId) {
@@ -558,6 +564,7 @@ export const useMessengerChats = ({
     historyLoadingChatId,
     incomingMessageAnnouncement,
     isChatsLoading,
+    isNewDraftChat,
     reloadActiveHistory,
     reloadChats,
     setActiveChatId,
