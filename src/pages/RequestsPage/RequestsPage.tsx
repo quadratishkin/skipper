@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RiChat3Line, RiFileList3Line, RiSearchLine } from "react-icons/ri";
+import { RiFileList3Line, RiSearchLine } from "react-icons/ri";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 
@@ -90,17 +90,6 @@ export const RequestsPage = () => {
       prev.filter((request) => request.id !== requestId),
     );
     toast.success("Заявка удалена");
-  };
-
-  const handleRespond = (request: MenteeRequest) => {
-    navigate(ROUTES.messenger, {
-      state: {
-        draftMentor: {
-          id: request.authorId,
-          name: request.authorName,
-        },
-      },
-    });
   };
 
   if (isAdmin) {
@@ -216,51 +205,35 @@ export const RequestsPage = () => {
                 </section>
               ) : (
                 <div className="requests-page__search-list">
-                  {filteredRequests.map((request) => {
-                    const canRespond = request.authorId !== user?.id;
-
-                    return (
-                      <article
-                        className="requests-page__search-item"
-                        key={request.id}
-                      >
-                        <span className="requests-page__search-title">
-                          {request.title}
-                        </span>
-                        <span className="requests-page__search-industry">
-                          {request.industry}
-                        </span>
-                        <span className="requests-page__search-skills">
-                          {request.skills.join(" • ") || "Навыки не указаны"}
-                        </span>
-                        <span className="requests-page__search-description">
-                          {request.description}
-                        </span>
-                        <span className="requests-page__search-meta">
-                          Автор:{" "}
-                          <Link
-                            className="requests-page__search-author"
-                            to={ROUTES.userProfile(request.authorId)}
-                          >
-                            {request.authorName}
-                          </Link>{" "}
-                          · Создана {formatDate(request.createdAt)}
-                        </span>
-
-                        {canRespond && (
-                          <div className="requests-page__search-actions">
-                            <MainActiveButton
-                              className="requests-page__respond-button"
-                              onClick={() => handleRespond(request)}
-                            >
-                              <RiChat3Line size={18} aria-hidden="true" />
-                              Откликнуться
-                            </MainActiveButton>
-                          </div>
-                        )}
-                      </article>
-                    );
-                  })}
+                  {filteredRequests.map((request) => (
+                    <article
+                      className="requests-page__search-item"
+                      key={request.id}
+                    >
+                      <span className="requests-page__search-title">
+                        {request.title}
+                      </span>
+                      <span className="requests-page__search-industry">
+                        {request.industry}
+                      </span>
+                      <span className="requests-page__search-skills">
+                        {request.skills.join(" • ") || "Навыки не указаны"}
+                      </span>
+                      <span className="requests-page__search-description">
+                        {request.description}
+                      </span>
+                      <span className="requests-page__search-meta">
+                        Автор:{" "}
+                        <Link
+                          className="requests-page__search-author"
+                          to={ROUTES.userProfile(request.authorId)}
+                        >
+                          {request.authorName}
+                        </Link>{" "}
+                        · Создана {formatDate(request.createdAt)}
+                      </span>
+                    </article>
+                  ))}
                 </div>
               )}
             </>

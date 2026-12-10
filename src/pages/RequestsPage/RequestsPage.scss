@@ -167,15 +167,6 @@
     }
   }
 
-  &__search-actions {
-    display: flex;
-    margin-top: 8px;
-  }
-
-  &__respond-button {
-    min-width: 0;
-  }
-
   @include vp-560 {
     &--standalone {
       padding-top: 20px;
