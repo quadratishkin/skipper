@@ -13,10 +13,12 @@ export type {
 } from "./types";
 
 export {
+  addMentorApplicationAttachments,
   createMentorApplication,
   deleteMentorApplication,
   getMentorApplication,
   getMentorApplications,
+  removeMentorApplicationAttachments,
   updateMentorApplication,
 } from "./client";
 

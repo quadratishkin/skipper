@@ -12,6 +12,7 @@ import { getApiErrorMessage } from "../apiErrorMessage";
 import { authFetch } from "../auth";
 import { parseJsonResponse } from "../parseJsonResponse";
 import type {
+  ChatAttachment,
   ChatEntityId,
   ChatHistory,
   ChatListItem,
@@ -63,6 +64,34 @@ export const getChatMessages = async (
   return parseJsonResponse(response, isChatHistory);
 };
 
+export const downloadChatAttachment = async (
+  chatId: ChatEntityId,
+  attachment: ChatAttachment,
+): Promise<void> => {
+  const response = await authFetch(
+    `/chats/${chatId}/attachments/${attachment.id}`,
+    { method: "GET" },
+  );
+
+  if (!response.ok) {
+    throw new ApiError(
+      "attachment_download_failed",
+      "Не удалось скачать вложение.",
+    );
+  }
+
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = objectUrl;
+  link.download = attachment.filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+};
+
 export const openChat = async (
   recipientId: ChatEntityId,
 ): Promise<OpenChatResponse> => {
@@ -83,6 +112,7 @@ export const createChatMessage = async (
   chatId: ChatEntityId,
   text: string,
   clientMessageId: string = crypto.randomUUID(),
+  file?: File,
 ): Promise<ChatTextMessage> => {
   const normalizedText = text.trim();
 
@@ -102,6 +132,21 @@ export const createChatMessage = async (
     }
 
     return message;
+  }
+
+  if (file) {
+    const formData = new FormData();
+
+    formData.append("text", normalizedText);
+    formData.append("client_message_id", clientMessageId);
+    formData.append("file", file);
+
+    const response = await authFetch(`/chats/${chatId}/messages`, {
+      method: "POST",
+      body: formData,
+    });
+
+    return parseJsonResponse(response, isChatTextMessage);
   }
 
   const response = await authFetch(`/chats/${chatId}/messages`, {

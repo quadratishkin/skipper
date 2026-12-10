@@ -239,6 +239,7 @@ export const MessengerPage = () => {
                           <MessengerMessageItem
                             message={chatMessage}
                             chatName={activeChat.name}
+                            chatId={activeChat.serverChatId}
                             chatAvatarUrl={activeChat.avatarUrl}
                             isOwn={isOwn}
                             isPinned={

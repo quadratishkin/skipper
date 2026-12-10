@@ -70,7 +70,10 @@ export const isMentorApplication = (
         attachment !== null &&
         typeof attachment.id === "number" &&
         typeof attachment.filename === "string" &&
-        typeof attachment.download_url === "string",
+        typeof attachment.content_type === "string" &&
+        typeof attachment.size_bytes === "number" &&
+        (attachment.download_url === undefined ||
+          typeof attachment.download_url === "string"),
     ) &&
     (application.applicant_comment === null ||
       application.applicant_comment === undefined ||

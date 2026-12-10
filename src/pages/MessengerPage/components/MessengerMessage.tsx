@@ -1,11 +1,16 @@
+import { useState } from "react";
 import {
+  RiAttachmentLine,
   RiCheckDoubleLine,
   RiCheckLine,
   RiLoader4Line,
   RiPushpin2Line,
 } from "react-icons/ri";
+import { toast } from "sonner";
 
 import { MessengerProposal } from "./MessengerProposal";
+import { downloadChatAttachment } from "../../../api/chats";
+import type { ChatAttachment } from "../../../api/chats";
 import { getInitials } from "../../../utils/formatters";
 import type {
   MessengerMessage,
@@ -16,6 +21,7 @@ import type {
 type MessengerMessageProps = {
   message: MessengerMessage;
   chatName: string;
+  chatId?: number;
   chatAvatarUrl?: string | null;
   isOwn: boolean;
   isPinned: boolean;
@@ -32,6 +38,7 @@ type MessengerMessageProps = {
 export const MessengerMessageItem = ({
   message,
   chatName,
+  chatId,
   chatAvatarUrl,
   isOwn,
   isPinned,
@@ -42,6 +49,23 @@ export const MessengerMessageItem = ({
   onProposalStatusChange,
 }: MessengerMessageProps) => {
   const isProposal = message.type === "consultation_proposal";
+  const [downloadingAttachmentId, setDownloadingAttachmentId] = useState<
+    number | null
+  >(null);
+
+  const handleDownloadAttachment = async (attachment: ChatAttachment) => {
+    if (!chatId || downloadingAttachmentId !== null) return;
+
+    setDownloadingAttachmentId(attachment.id);
+
+    try {
+      await downloadChatAttachment(chatId, attachment);
+    } catch {
+      toast.error("Не удалось скачать вложение");
+    } finally {
+      setDownloadingAttachmentId(null);
+    }
+  };
 
   return (
     <div
@@ -80,6 +104,22 @@ export const MessengerMessageItem = ({
       ) : (
         <div className="messenger__message-content">
           <p className="messenger__message-text">{message.text}</p>
+
+          {message.attachments?.map((attachment) => (
+            <button
+              type="button"
+              className="messenger__message-attachment"
+              key={attachment.id}
+              onClick={() => void handleDownloadAttachment(attachment)}
+              disabled={downloadingAttachmentId === attachment.id}
+            >
+              <RiAttachmentLine size={16} aria-hidden="true" />
+              {downloadingAttachmentId === attachment.id
+                ? "Скачивание..."
+                : attachment.filename}
+            </button>
+          ))}
+
           <div className="messenger__message-meta">
             {isPinned && (
               <span

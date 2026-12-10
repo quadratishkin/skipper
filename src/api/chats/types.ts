@@ -22,6 +22,7 @@ export type ChatTextMessage = {
   sender_id: ChatEntityId;
   type: "text";
   text: string;
+  attachments?: ChatAttachment[];
   created_at: string;
 };
 
@@ -35,6 +36,13 @@ export type ChatConsultationProposalMessage = {
 };
 
 export type ChatMessage = ChatTextMessage | ChatConsultationProposalMessage;
+
+export type ChatAttachment = {
+  id: ChatEntityId;
+  filename: string;
+  content_type: string;
+  size_bytes: number;
+};
 
 export type ChatListItem = {
   id: ChatEntityId;

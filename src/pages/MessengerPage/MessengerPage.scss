@@ -468,6 +468,41 @@
     white-space: pre-line;
   }
 
+  &__message-attachment {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    margin-top: 6px;
+    padding: 4px 8px;
+    font-family: $font-family-base;
+    font-size: 13px;
+    line-height: 18px;
+    color: $hero-accent;
+    text-align: left;
+    text-decoration: none;
+    background-color: $white;
+    border: 1px solid $border-bottom-header;
+    border-radius: 6px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .messenger__message--own & {
+      color: $white;
+      background-color: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+  }
+
   &__message-time {
     display: block;
     font-family: $font-family-base;

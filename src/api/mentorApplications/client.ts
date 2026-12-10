@@ -14,6 +14,17 @@ import {
   isMentorApplicationsResponse,
 } from "./validators";
 
+const toApplicationFormData = (payload: CreateMentorApplicationPayload) => {
+  const formData = new FormData();
+
+  formData.append(
+    "application",
+    new Blob([JSON.stringify(payload)], { type: "application/json" }),
+  );
+
+  return formData;
+};
+
 export const getMentorApplications = async (): Promise<MentorApplication[]> => {
   const response = await authFetch("/mentor-applications", {
     method: "GET",
@@ -48,28 +59,69 @@ export const getMentorApplication = async (
 
 export const createMentorApplication = async (
   payload: CreateMentorApplicationPayload,
-): Promise<void> => {
+  files: File[] = [],
+): Promise<MentorApplication> => {
+  const hasFiles = files.length > 0;
+  let body: BodyInit;
+
+  if (hasFiles) {
+    const formData = toApplicationFormData(payload);
+
+    files.forEach((file) => formData.append("files", file));
+    body = formData;
+  } else {
+    body = JSON.stringify(payload);
+  }
+
   const response = await authFetch("/mentor-applications", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    headers: hasFiles ? undefined : { "Content-Type": "application/json" },
+    body,
   });
 
-  await validateResponse(response);
+  return parseJsonResponse(response, isMentorApplication);
 };
 
 export const updateMentorApplication = async (
   id: number,
   payload: UpdateMentorApplicationPayload,
-): Promise<void> => {
+): Promise<MentorApplication> => {
   const response = await authFetch(`/mentor-applications/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
 
-  // Ответ содержит обновлённую заявку, но она не используется.
-  await validateResponse(response);
+  return parseJsonResponse(response, isMentorApplication);
+};
+
+export const addMentorApplicationAttachments = async (
+  id: number,
+  files: File[],
+): Promise<MentorApplication> => {
+  const formData = new FormData();
+
+  files.forEach((file) => formData.append("files", file));
+
+  const response = await authFetch(`/mentor-applications/${id}`, {
+    method: "PATCH",
+    body: formData,
+  });
+
+  return parseJsonResponse(response, isMentorApplication);
+};
+
+export const removeMentorApplicationAttachments = async (
+  id: number,
+  attachmentIds: number[],
+): Promise<MentorApplication> => {
+  const response = await authFetch(`/mentor-applications/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ remove_attachment_ids: attachmentIds }),
+  });
+
+  return parseJsonResponse(response, isMentorApplication);
 };
 
 export const deleteMentorApplication = async (id: number): Promise<void> => {

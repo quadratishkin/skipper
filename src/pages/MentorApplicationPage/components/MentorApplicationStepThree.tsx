@@ -1,26 +1,14 @@
-import { useRef } from "react";
-import { RiAttachmentLine, RiCloseLine } from "react-icons/ri";
-
 import { CalendarInput } from "../../../components/ui/CalendarInput/CalendarInput";
 import { TextArea } from "../../../components/ui/TextArea/TextArea";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import type { MentorApplicationForm } from "../useMentorApplicationForm";
+import { MentorApplicationAttachments } from "./MentorApplicationAttachments";
 
 type StepThreeProps = {
   form: MentorApplicationForm;
 };
 
 export const MentorApplicationStepThree = ({ form }: StepThreeProps) => {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleRemoveFile = () => {
-    form.handleRemoveFile();
-
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
   return (
     <div className="mentor-application__step">
       <div className="mentor-application__field">
@@ -282,46 +270,7 @@ export const MentorApplicationStepThree = ({ form }: StepThreeProps) => {
         )}
       </div>
 
-      <div className="mentor-application__field">
-        <input
-          ref={fileInputRef}
-          id="mentor-file"
-          type="file"
-          className="visually-hidden"
-          accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp"
-          onChange={form.handleFileChange}
-        />
-
-        <div className="mentor-application__file">
-          <label
-            htmlFor="mentor-file"
-            className="mentor-application__file-label"
-          >
-            <RiAttachmentLine size={18} aria-hidden="true" />
-            Прикрепить файл
-          </label>
-
-          {(form.certificateFile || form.existingFileName) && (
-            <span className="mentor-application__file-name">
-              <span className="mentor-application__file-title">
-                {form.certificateFile?.name ?? form.existingFileName}
-              </span>
-              <button
-                type="button"
-                className="mentor-application__file-remove"
-                onClick={handleRemoveFile}
-                aria-label="Удалить файл"
-              >
-                <RiCloseLine size={14} aria-hidden="true" />
-              </button>
-            </span>
-          )}
-        </div>
-
-        <DescriptionElem className="mentor-application__hint">
-          Если есть документы, подтверждающие навыки, вы можете их прикрепить.
-        </DescriptionElem>
-      </div>
+      <MentorApplicationAttachments form={form} />
     </div>
   );
 };

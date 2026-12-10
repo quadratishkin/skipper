@@ -1,5 +1,6 @@
 import { isConsultationOffer } from "../consultationOffers";
 import type {
+  ChatAttachment,
   ChatConsultationProposalMessage,
   ChatEntityId,
   ChatHistory,
@@ -38,6 +39,22 @@ const isChatParticipant = (value: unknown): value is ChatParticipant => {
   );
 };
 
+const isChatAttachment = (value: unknown): value is ChatAttachment => {
+  if (typeof value !== "object" || value === null) return false;
+
+  const attachment = value as Partial<ChatAttachment>;
+
+  return (
+    isEntityId(attachment.id) &&
+    typeof attachment.filename === "string" &&
+    typeof attachment.content_type === "string" &&
+    typeof attachment.size_bytes === "number" &&
+    Number.isInteger(attachment.size_bytes) &&
+    attachment.size_bytes > 0 &&
+    attachment.size_bytes <= 5 * 1024 * 1024
+  );
+};
+
 export const isChatTextMessage = (value: unknown): value is ChatTextMessage => {
   if (typeof value !== "object" || value === null) return false;
 
@@ -49,6 +66,10 @@ export const isChatTextMessage = (value: unknown): value is ChatTextMessage => {
     isEntityId(message.sender_id) &&
     message.type === "text" &&
     typeof message.text === "string" &&
+    (message.attachments === undefined ||
+      (Array.isArray(message.attachments) &&
+        message.attachments.length <= 1 &&
+        message.attachments.every(isChatAttachment))) &&
     isDateTime(message.created_at)
   );
 };

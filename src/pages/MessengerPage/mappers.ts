@@ -65,6 +65,7 @@ export const mapApiMessage = (
       recipientId,
       type: "text",
       text: message.text,
+      attachments: message.attachments,
       time: formatTime(message.created_at),
       createdAt: message.created_at,
     };

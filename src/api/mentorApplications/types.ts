@@ -27,7 +27,10 @@ export type MentorApplicationSkill = PublicProfileSkill;
 export type MentorApplicationAttachment = {
   id: number;
   filename: string;
-  download_url: string;
+  content_type: string;
+  size_bytes: number;
+  /** Только для моков: data-url вместо запроса presigned-ссылки. */
+  download_url?: string;
 };
 
 export type UpdateMentorApplicationPayload = MentorApplicationDetailsPayload & {

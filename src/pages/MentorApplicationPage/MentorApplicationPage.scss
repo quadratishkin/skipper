@@ -562,6 +562,28 @@
     }
   }
 
+  &__removed-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__restore-file {
+    padding: 4px 8px;
+    font-family: $font-family-base;
+    font-size: 12px;
+    color: $color-text-muted;
+    background-color: $color-surface-muted;
+    border: 1px solid $border-bottom-header;
+    border-radius: 6px;
+    cursor: pointer;
+
+    &:hover {
+      color: $hero-accent;
+      border-color: $color-accent-soft;
+    }
+  }
+
   &__submit {
     display: flex;
     flex-wrap: wrap;

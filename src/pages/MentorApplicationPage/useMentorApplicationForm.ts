@@ -13,10 +13,13 @@ import {
 import { trackGoal } from "../../analytics/metrika";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
+  addMentorApplicationAttachments,
   createMentorApplication,
   deleteMentorApplication,
   getMentorApplication,
+  removeMentorApplicationAttachments,
   updateMentorApplication,
+  type MentorApplicationAttachment,
   type MentorApplicationStatus,
   type UpdateMentorApplicationPayload,
 } from "../../api/mentorApplications";
@@ -42,6 +45,19 @@ const createWorkExperience = (id: string): WorkExperienceValues => ({
   isCurrentJob: false,
   experience: "",
 });
+
+const MAX_APPLICATION_FILES = 5;
+const MAX_APPLICATION_FILE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_APPLICATION_FILE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/avif",
+  "image/heic",
+  "image/heif",
+  "application/pdf",
+]);
 
 export const useMentorApplicationForm = () => {
   const { applicationId } = useParams<{ applicationId?: string }>();
@@ -69,7 +85,6 @@ export const useMentorApplicationForm = () => {
     draft?.generalExperience ?? initialApplication?.generalExperience ?? "";
   const initialWorkExperiences =
     draft?.workExperiences ?? initialApplication?.workExperiences ?? [];
-  const initialFileName = draft ? null : (initialApplication?.fileName ?? null);
 
   const [step, setStep] = useState<Step>(1);
   const [industry, setIndustry] = useState(initialIndustry);
@@ -85,10 +100,13 @@ export const useMentorApplicationForm = () => {
   const [isWorkExperienceOpen, setIsWorkExperienceOpen] = useState(
     () => initialWorkExperiences.length > 0,
   );
-  const [existingFileName, setExistingFileName] = useState<string | null>(
-    initialFileName,
+  const [existingAttachments, setExistingAttachments] = useState<
+    MentorApplicationAttachment[]
+  >([]);
+  const [newFiles, setNewFiles] = useState<File[]>([]);
+  const [removedAttachmentIds, setRemovedAttachmentIds] = useState<number[]>(
+    [],
   );
-  const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [applicationStatus, setApplicationStatus] =
@@ -98,6 +116,7 @@ export const useMentorApplicationForm = () => {
   const [adminComment, setAdminComment] = useState(
     initialMockRequest?.adminComment ?? "",
   );
+  const isAttachmentsOnly = isEditMode && applicationStatus === "pending";
   const [isApplicationLoading, setIsApplicationLoading] = useState(
     isEditMode && !USE_MOCKS && isValidApplicationId,
   );
@@ -138,7 +157,11 @@ export const useMentorApplicationForm = () => {
 
         if (isCancelled) return;
 
-        if (application.status !== "new" && application.status !== "rejected") {
+        if (
+          application.status !== "new" &&
+          application.status !== "rejected" &&
+          application.status !== "pending"
+        ) {
           toast.error("В текущем статусе редактирование запрещено");
           navigate(ROUTES.profile, { state: { profileTab: "mentorship" } });
           return;
@@ -146,6 +169,9 @@ export const useMentorApplicationForm = () => {
 
         setApplicationStatus(application.status);
         setAdminComment(application.comment ?? "");
+        setExistingAttachments(application.attachments);
+        setNewFiles([]);
+        setRemovedAttachmentIds([]);
 
         const formState = toMentorApplicationFormState(application);
 
@@ -280,17 +306,138 @@ export const useMentorApplicationForm = () => {
     if (errorField) clearError(errorField);
   };
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setFile(event.target.files?.[0] ?? null);
-    setExistingFileName(null);
+  const handleFilesSelected = (event: ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = Array.from(event.target.files ?? []);
+
+    event.target.value = "";
+
+    if (selectedFiles.length === 0) return;
+
+    const activeAttachmentsCount =
+      existingAttachments.filter(
+        (attachment) => !removedAttachmentIds.includes(attachment.id),
+      ).length + newFiles.length;
+    const availableSlots = MAX_APPLICATION_FILES - activeAttachmentsCount;
+
+    if (availableSlots <= 0) {
+      toast.error(`Можно прикрепить не более ${MAX_APPLICATION_FILES} файлов.`);
+      return;
+    }
+
+    const acceptedFiles: File[] = [];
+
+    for (const selectedFile of selectedFiles) {
+      const isAllowedType =
+        ALLOWED_APPLICATION_FILE_TYPES.has(selectedFile.type) ||
+        /\.(jpe?g|png|gif|webp|avif|heic|heif|pdf)$/i.test(selectedFile.name);
+
+      if (!isAllowedType) {
+        toast.error(`Формат файла «${selectedFile.name}» не поддерживается.`);
+        continue;
+      }
+
+      if (selectedFile.size > MAX_APPLICATION_FILE_SIZE) {
+        toast.error(`Файл «${selectedFile.name}» больше 5 МБ.`);
+        continue;
+      }
+
+      if (acceptedFiles.length >= availableSlots) {
+        toast.error(
+          `Можно прикрепить не более ${MAX_APPLICATION_FILES} файлов.`,
+        );
+        break;
+      }
+
+      acceptedFiles.push(selectedFile);
+    }
+
+    if (acceptedFiles.length > 0) {
+      setNewFiles((prev) => [...prev, ...acceptedFiles]);
+    }
   };
 
-  const handleRemoveFile = () => {
-    setFile(null);
-    setExistingFileName(null);
+  const handleRemoveNewFile = (index: number) => {
+    setNewFiles((prev) => prev.filter((_, fileIndex) => fileIndex !== index));
+  };
+
+  const handleRemoveExistingAttachment = (attachmentId: number) => {
+    setRemovedAttachmentIds((prev) =>
+      prev.includes(attachmentId) ? prev : [...prev, attachmentId],
+    );
+  };
+
+  const handleRestoreExistingAttachment = (attachmentId: number) => {
+    setRemovedAttachmentIds((prev) => prev.filter((id) => id !== attachmentId));
+  };
+
+  const handleSaveAttachments = async () => {
+    if (submitInFlightRef.current) return;
+
+    if (!isValidApplicationId) {
+      toast.error("Некорректный ID заявки");
+      return;
+    }
+
+    if (newFiles.length === 0 && removedAttachmentIds.length === 0) {
+      toast.info("Изменений нет");
+      return;
+    }
+
+    submitInFlightRef.current = true;
+    setIsSubmitting(true);
+
+    try {
+      if (USE_MOCKS) {
+        setExistingAttachments((prev) =>
+          prev.filter(
+            (attachment) => !removedAttachmentIds.includes(attachment.id),
+          ),
+        );
+        setNewFiles([]);
+        setRemovedAttachmentIds([]);
+        toast.success("Вложения обновлены (демо-режим)");
+        return;
+      }
+
+      let updatedAttachments = existingAttachments;
+
+      if (removedAttachmentIds.length > 0) {
+        const updated = await removeMentorApplicationAttachments(
+          applicationIdNumber,
+          removedAttachmentIds,
+        );
+        updatedAttachments = updated.attachments;
+      }
+
+      if (newFiles.length > 0) {
+        const updated = await addMentorApplicationAttachments(
+          applicationIdNumber,
+          newFiles,
+        );
+        updatedAttachments = updated.attachments;
+      }
+
+      setExistingAttachments(updatedAttachments);
+      setNewFiles([]);
+      setRemovedAttachmentIds([]);
+      toast.success("Вложения обновлены");
+      navigate(ROUTES.profile, { state: { profileTab: "mentorship" } });
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(error, "Не удалось обновить вложения заявки"),
+      );
+    } finally {
+      submitInFlightRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   const handleSubmit = async () => {
+    if (isAttachmentsOnly) {
+      await handleSaveAttachments();
+      return;
+    }
+
     const step1Errors = getStep1Errors(
       industry,
       birthDate,
@@ -397,17 +544,32 @@ export const useMentorApplicationForm = () => {
 
           if (applicationStatus === "rejected") {
             await deleteMentorApplication(applicationIdNumber);
-            await createMentorApplication(createPayload);
+            await createMentorApplication(createPayload, newFiles);
             trackGoal("mentor_application_submitted");
             toast.success("Отклонённая заявка удалена, новая отправлена");
           } else {
             await updateMentorApplication(applicationIdNumber, details);
+
+            if (removedAttachmentIds.length > 0) {
+              await removeMentorApplicationAttachments(
+                applicationIdNumber,
+                removedAttachmentIds,
+              );
+            }
+
+            if (newFiles.length > 0) {
+              await addMentorApplicationAttachments(
+                applicationIdNumber,
+                newFiles,
+              );
+            }
+
             toast.success("Изменения сохранены");
           }
         }
       } else {
         if (!USE_MOCKS) {
-          await createMentorApplication(createPayload);
+          await createMentorApplication(createPayload, newFiles);
         }
 
         trackGoal("mentor_application_submitted");
@@ -444,8 +606,10 @@ export const useMentorApplicationForm = () => {
     setGeneralExperience,
     workExperiences,
     isWorkExperienceOpen,
-    certificateFile: file,
-    existingFileName,
+    existingAttachments,
+    newFiles,
+    removedAttachmentIds,
+    isAttachmentsOnly,
     errors,
     isSubmitting,
     applicationStatus,
@@ -464,8 +628,11 @@ export const useMentorApplicationForm = () => {
     handleToggleWorkExperience,
     handleRemoveWorkExperience,
     updateWorkExperience,
-    handleFileChange,
-    handleRemoveFile,
+    handleFilesSelected,
+    handleRemoveNewFile,
+    handleRemoveExistingAttachment,
+    handleRestoreExistingAttachment,
+    handleSaveAttachments,
     handleSubmit,
     clearError,
   };

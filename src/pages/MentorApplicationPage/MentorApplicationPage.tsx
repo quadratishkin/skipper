@@ -5,6 +5,7 @@ import {
 } from "react-icons/ri";
 import { Link, useNavigate } from "react-router";
 
+import { MentorApplicationAttachments } from "./components/MentorApplicationAttachments";
 import { MentorApplicationStepOne } from "./components/MentorApplicationStepOne";
 import { MentorApplicationStepThree } from "./components/MentorApplicationStepThree";
 import { MentorApplicationStepTwo } from "./components/MentorApplicationStepTwo";
@@ -18,6 +19,66 @@ import "./MentorApplicationPage.scss";
 export const MentorApplicationPage = () => {
   const navigate = useNavigate();
   const form = useMentorApplicationForm();
+
+  if (form.isApplicationLoading) {
+    return (
+      <section className="mentor-application">
+        <div className="container">
+          <div className="mentor-application__wrapper">
+            <TitleElem level={1} className="mentor-application__title">
+              Загрузка заявки…
+            </TitleElem>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (form.isAttachmentsOnly) {
+    return (
+      <section className="mentor-application">
+        <div className="container">
+          <div className="mentor-application__wrapper">
+            <div className="mentor-application__head">
+              <TitleElem level={1} className="mentor-application__title">
+                Изменить вложения
+              </TitleElem>
+
+              <Link
+                to={ROUTES.profile}
+                className="mentor-application__close"
+                aria-label="Закрыть редактирование вложений"
+              >
+                <RiCloseLine size={24} aria-hidden="true" />
+              </Link>
+            </div>
+
+            <MentorApplicationAttachments form={form} />
+
+            <div className="mentor-application__submit">
+              <ExtraButton
+                onClick={() =>
+                  navigate(ROUTES.profile, {
+                    state: { profileTab: "mentorship" },
+                  })
+                }
+              >
+                Отмена
+              </ExtraButton>
+
+              <MainActiveButton
+                type="button"
+                onClick={() => void form.handleSaveAttachments()}
+                disabled={form.isSubmitting || form.isApplicationLoading}
+              >
+                {form.isSubmitting ? "Сохранение..." : "Сохранить"}
+              </MainActiveButton>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="mentor-application">

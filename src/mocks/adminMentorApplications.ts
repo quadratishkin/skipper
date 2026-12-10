@@ -87,6 +87,8 @@ const createMockApplications = (): MentorApplication[] =>
             {
               id: index + 1,
               filename: draft.fileName,
+              content_type: "text/plain",
+              size_bytes: 18,
               download_url: `data:text/plain;charset=utf-8,${encodeURIComponent(
                 `Демо-документ заявки №${draft.id}`,
               )}`,

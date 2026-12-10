@@ -8,12 +8,15 @@ import {
   RiTimeLine,
 } from "react-icons/ri";
 import { useNavigate, useParams } from "react-router";
+import { toast } from "sonner";
 
 import "./MentorApplicationDetailsPage.scss";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
+  downloadMentorApplicationAttachment,
   getMentorApplication,
   type MentorApplication,
+  type MentorApplicationAttachment,
   type MentorApplicationStatus,
 } from "../../api/mentorApplications";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
@@ -37,7 +40,7 @@ type WorkExperienceView = {
 type AttachmentView = {
   id: string;
   filename: string;
-  downloadUrl?: string;
+  attachment?: MentorApplicationAttachment;
 };
 
 type MentorApplicationView = {
@@ -115,7 +118,7 @@ const toApplicationView = (
   attachments: application.attachments.map((attachment) => ({
     id: String(attachment.id),
     filename: attachment.filename,
-    downloadUrl: attachment.download_url,
+    attachment,
   })),
   applicantComment: application.applicant_comment ?? undefined,
   adminComment: application.comment ?? undefined,
@@ -141,7 +144,21 @@ const getMockApplicationView = (
     generalExperience: draft.generalExperience,
     workExperiences: draft.workExperiences,
     attachments: draft.fileName
-      ? [{ id: "mock-attachment", filename: draft.fileName }]
+      ? [
+          {
+            id: "mock-attachment",
+            filename: draft.fileName,
+            attachment: {
+              id: 0,
+              filename: draft.fileName,
+              content_type: "text/plain",
+              size_bytes: 18,
+              download_url: `data:text/plain;charset=utf-8,${encodeURIComponent(
+                `Демо-документ заявки №${draft.id}`,
+              )}`,
+            },
+          },
+        ]
       : [],
     applicantComment: request.applicantComment,
     adminComment: request.adminComment,
@@ -177,6 +194,23 @@ export const MentorApplicationDetailsPage = () => {
   const [error, setError] = useState<string | null>(
     isValidId ? null : "Некорректный ID заявки",
   );
+  const [downloadingAttachmentId, setDownloadingAttachmentId] = useState<
+    string | null
+  >(null);
+
+  const handleDownloadAttachment = async (attachment: AttachmentView) => {
+    if (!attachment.attachment || downloadingAttachmentId !== null) return;
+
+    setDownloadingAttachmentId(attachment.id);
+
+    try {
+      await downloadMentorApplicationAttachment(attachment.attachment);
+    } catch {
+      toast.error("Не удалось скачать документ");
+    } finally {
+      setDownloadingAttachmentId(null);
+    }
+  };
 
   useEffect(() => {
     if (USE_MOCKS || !isValidId) return;
@@ -364,28 +398,22 @@ export const MentorApplicationDetailsPage = () => {
 
           {application.attachments.length > 0 && (
             <section className="mentor-application-details__section">
-              <h2>Файл</h2>
+              <h2>Файлы</h2>
               <div className="mentor-application-details__attachments">
-                {application.attachments.map((attachment) =>
-                  attachment.downloadUrl ? (
-                    <a
-                      className="mentor-application-details__attachment"
-                      href={attachment.downloadUrl}
-                      key={attachment.id}
-                    >
-                      <RiAttachmentLine size={18} aria-hidden="true" />
-                      {attachment.filename}
-                    </a>
-                  ) : (
-                    <span
-                      className="mentor-application-details__attachment"
-                      key={attachment.id}
-                    >
-                      <RiAttachmentLine size={18} aria-hidden="true" />
-                      {attachment.filename}
-                    </span>
-                  ),
-                )}
+                {application.attachments.map((attachment) => (
+                  <button
+                    type="button"
+                    className="mentor-application-details__attachment"
+                    key={attachment.id}
+                    onClick={() => void handleDownloadAttachment(attachment)}
+                    disabled={downloadingAttachmentId === attachment.id}
+                  >
+                    <RiAttachmentLine size={18} aria-hidden="true" />
+                    {downloadingAttachmentId === attachment.id
+                      ? "Скачивание..."
+                      : attachment.filename}
+                  </button>
+                ))}
               </div>
             </section>
           )}

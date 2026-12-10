@@ -1,3 +1,5 @@
+import type { ChatAttachment } from "../../api/chats";
+
 export type MessengerOfferStatus = "pending" | "accepted" | "rejected";
 
 export type MessengerOfferType = "single" | "series" | "goal";
@@ -30,6 +32,7 @@ type MessengerMessageBase = {
 export type MessengerTextMessage = MessengerMessageBase & {
   type: "text";
   text: string;
+  attachments?: ChatAttachment[];
 };
 
 export type MessengerProposalMessage = MessengerMessageBase & {
