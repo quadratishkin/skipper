@@ -22,7 +22,7 @@ type DecisionOption = {
   description: string;
 };
 
-const DECISION_OPTIONS: Record<ReportTargetType, DecisionOption[]> = {
+const DECISION_OPTIONS: Partial<Record<ReportTargetType, DecisionOption[]>> = {
   profile: [
     {
       value: "dismiss",
@@ -51,24 +51,6 @@ const DECISION_OPTIONS: Record<ReportTargetType, DecisionOption[]> = {
       label: "Скрыть отзыв",
       description:
         "Отзыв пропадёт из профиля и не будет учитываться в рейтинге.",
-    },
-  ],
-  article: [
-    {
-      value: "dismiss",
-      label: "Отклонить обращение",
-      description: "Нарушение не подтверждено.",
-    },
-    {
-      value: "hide_article",
-      label: "Скрыть статью",
-      description: "Статья станет недоступна пользователям.",
-    },
-    {
-      value: "request_article_edit",
-      label: "Запросить правки статьи",
-      description:
-        "Автор получит замечания и сможет отправить статью на проверку.",
     },
   ],
   consultation: [
@@ -107,7 +89,7 @@ export const ReportDecisionModal = ({
   onClose,
   onSubmit,
 }: ReportDecisionModalProps) => {
-  const options = DECISION_OPTIONS[targetType];
+  const options = DECISION_OPTIONS[targetType] ?? [];
   const [action, setAction] = useState<ReportDecisionAction>(
     options[0]?.value ?? "dismiss",
   );

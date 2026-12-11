@@ -8,7 +8,6 @@ import {
   RiCompass3Line,
   RiFileList3Line,
   RiLogoutBoxRLine,
-  RiScales3Line,
   RiUserLine,
 } from "react-icons/ri";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -214,24 +213,6 @@ export const Header = () => {
                         aria-hidden="true"
                       />
                       Заявки
-                    </Link>
-                  </li>
-                  <li className="nav-menu__item">
-                    <Link
-                      className={`nav-menu__text${
-                        pathname === ROUTES.adminDisputes
-                          ? " nav-menu__text--active"
-                          : ""
-                      }`}
-                      to={ROUTES.adminDisputes}
-                      onClick={closeMenu}
-                    >
-                      <RiScales3Line
-                        className="nav-menu__icon"
-                        size={20}
-                        aria-hidden="true"
-                      />
-                      Споры
                     </Link>
                   </li>
                   <li className="nav-menu__item">
