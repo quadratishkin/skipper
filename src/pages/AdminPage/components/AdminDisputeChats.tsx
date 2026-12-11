@@ -1,318 +1,19 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useState,
-  type ChangeEvent,
-  type SubmitEvent,
-} from "react";
-import { RiAttachmentLine, RiCloseLine, RiDownloadLine } from "react-icons/ri";
-import { toast } from "sonner";
+import { useCallback, useEffect, useState } from "react";
 
-import { CloseDisputeModal } from "./CloseDisputeModal";
 import { getApiErrorMessage } from "../../../api/apiErrorMessage";
 import {
-  createChatMessage,
-  downloadChatAttachment,
-  getChatMessages,
-  markChatRead,
-  type ChatAttachment,
-  type ChatMessage,
-} from "../../../api/chats";
-import {
   claimAdminDispute,
-  closeAdminDispute,
   getAdminDisputeByConsultation,
   getDispute,
   type Dispute,
-  type DisputeDecision,
 } from "../../../api/disputes";
 import type { ReportStatus } from "../../../api/reports";
-import { ChatMessageComposer } from "../../../components/ui/ChatMessageComposer/ChatMessageComposer";
+import { DisputeChatThread } from "../../../components/domain/DisputeChatThread/DisputeChatThread";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import { useAuth } from "../../../hooks/useAuth";
-import { useChatWebSocket } from "../../../hooks/useChatWebSocket";
 import "./AdminDisputeChats.scss";
 
-const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
-const ALLOWED_ATTACHMENT_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/gif",
-  "image/webp",
-  "image/avif",
-  "image/heic",
-  "image/heif",
-  "application/pdf",
-]);
-
-const getMessageText = (message: ChatMessage): string =>
-  message.type === "text"
-    ? message.text
-    : `Предложение консультации: ${message.offer.title}`;
-
-const getMessageAttachments = (message: ChatMessage): ChatAttachment[] =>
-  message.type === "text" ? (message.attachments ?? []) : [];
-
-const formatMessageTime = (value: string): string =>
-  new Date(value).toLocaleTimeString("ru-RU", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-type AdminDisputeChatWindowProps = {
-  chatId: number;
-  title: string;
-  placeholder: string;
-  isClosed: boolean;
-};
-
-const AdminDisputeChatWindow = ({
-  chatId,
-  title,
-  placeholder,
-  isClosed,
-}: AdminDisputeChatWindowProps) => {
-  const { user } = useAuth();
-  const { subscribe } = useChatWebSocket();
-  const attachmentInputId = useId();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [messageText, setMessageText] = useState("");
-  const [attachment, setAttachment] = useState<File | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isSending, setIsSending] = useState(false);
-  const [downloadingAttachmentId, setDownloadingAttachmentId] = useState<
-    number | null
-  >(null);
-
-  const fetchMessages = useCallback(async () => {
-    const history = await getChatMessages(chatId);
-    const lastMessage = history.messages[history.messages.length - 1];
-
-    if (lastMessage) {
-      void markChatRead(chatId, lastMessage.id).catch(() => {
-        // Отметка прочтения не критична для работы чата.
-      });
-    }
-
-    return history.messages;
-  }, [chatId]);
-
-  useEffect(() => {
-    let isCancelled = false;
-
-    const load = async () => {
-      try {
-        const loadedMessages = await fetchMessages();
-
-        if (!isCancelled) {
-          setMessages(loadedMessages);
-          setError(null);
-        }
-      } catch (requestError) {
-        if (!isCancelled) {
-          setError(
-            getApiErrorMessage(requestError, "Не удалось загрузить чат"),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    void load();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [fetchMessages]);
-
-  useEffect(
-    () =>
-      subscribe((event) => {
-        if (
-          event.event !== "message.created" ||
-          event.data.chat_id !== chatId
-        ) {
-          return;
-        }
-
-        void fetchMessages()
-          .then(setMessages)
-          .catch(() => {
-            // Сокет может прислать сообщение раньше, чем история станет доступна.
-          });
-      }),
-    [chatId, fetchMessages, subscribe],
-  );
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null;
-
-    event.target.value = "";
-
-    if (!file) return;
-
-    const isAllowedType =
-      ALLOWED_ATTACHMENT_TYPES.has(file.type) ||
-      /\.(jpe?g|png|gif|webp|avif|heic|heif|pdf)$/i.test(file.name);
-
-    if (!isAllowedType) {
-      toast.error("Можно прикрепить только изображение или PDF.");
-      return;
-    }
-
-    if (file.size > MAX_ATTACHMENT_SIZE) {
-      toast.error("Файл больше 5 МБ.");
-      return;
-    }
-
-    setAttachment(file);
-  };
-
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const text = messageText.trim();
-
-    if (!text || isSending || isClosed) return;
-
-    setIsSending(true);
-
-    try {
-      await createChatMessage(chatId, text, undefined, attachment ?? undefined);
-      setMessageText("");
-      setAttachment(null);
-      setMessages(await fetchMessages());
-    } catch (requestError) {
-      toast.error(
-        getApiErrorMessage(requestError, "Не удалось отправить сообщение"),
-      );
-    } finally {
-      setIsSending(false);
-    }
-  };
-
-  const handleDownloadAttachment = async (item: ChatAttachment) => {
-    if (downloadingAttachmentId !== null) return;
-
-    setDownloadingAttachmentId(item.id);
-
-    try {
-      await downloadChatAttachment(chatId, item);
-    } catch (requestError) {
-      toast.error(
-        getApiErrorMessage(requestError, "Не удалось скачать вложение"),
-      );
-    } finally {
-      setDownloadingAttachmentId(null);
-    }
-  };
-
-  return (
-    <article className="admin-dispute-chat">
-      <header className="admin-dispute-chat__head">
-        <h4 className="admin-dispute-chat__title">{title}</h4>
-      </header>
-
-      <div className="admin-dispute-chat__messages">
-        {isLoading ? (
-          <p className="admin-dispute-chat__empty">Загрузка сообщений…</p>
-        ) : error ? (
-          <p className="admin-dispute-chat__empty">{error}</p>
-        ) : messages.length === 0 ? (
-          <p className="admin-dispute-chat__empty">Сообщений пока нет.</p>
-        ) : (
-          messages.map((message) => {
-            const isOwn = message.sender_id === user?.id;
-            const attachments = getMessageAttachments(message);
-
-            return (
-              <article
-                className={`admin-dispute-chat__message${
-                  isOwn ? " admin-dispute-chat__message--own" : ""
-                }`}
-                key={message.id}
-              >
-                <p className="admin-dispute-chat__message-text">
-                  {getMessageText(message)}
-                </p>
-
-                {attachments.map((item) => (
-                  <button
-                    type="button"
-                    className="admin-dispute-chat__attachment"
-                    key={item.id}
-                    onClick={() => void handleDownloadAttachment(item)}
-                    disabled={downloadingAttachmentId === item.id}
-                  >
-                    <RiDownloadLine size={14} aria-hidden="true" />
-                    {downloadingAttachmentId === item.id
-                      ? "Скачивание..."
-                      : item.filename}
-                  </button>
-                ))}
-
-                <span className="admin-dispute-chat__time">
-                  {formatMessageTime(message.created_at)}
-                </span>
-              </article>
-            );
-          })
-        )}
-      </div>
-
-      {isClosed ? (
-        <p className="admin-dispute-chat__closed">
-          Спор закрыт. Новые сообщения недоступны.
-        </p>
-      ) : (
-        <ChatMessageComposer
-          value={messageText}
-          onChange={setMessageText}
-          onSubmit={handleSubmit}
-          placeholder={placeholder}
-          ariaLabel={placeholder}
-          isSending={isSending}
-          maxRows={5}
-          leading={
-            <>
-              <input
-                id={attachmentInputId}
-                type="file"
-                className="visually-hidden"
-                accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif"
-                onChange={handleFileChange}
-              />
-              <label
-                className="admin-dispute-chat__attach"
-                htmlFor={attachmentInputId}
-                title="Прикрепить файл"
-              >
-                <RiAttachmentLine size={18} aria-hidden="true" />
-              </label>
-            </>
-          }
-          attachmentPreview={
-            attachment ? (
-              <span className="admin-dispute-chat__file">
-                {attachment.name}
-                <button
-                  type="button"
-                  onClick={() => setAttachment(null)}
-                  aria-label="Убрать файл"
-                >
-                  <RiCloseLine size={12} aria-hidden="true" />
-                </button>
-              </span>
-            ) : null
-          }
-        />
-      )}
-    </article>
-  );
-};
+type ChatTab = "mentor" | "mentee";
 
 type AdminDisputeChatsProps = {
   consultationId: number;
@@ -327,8 +28,7 @@ export const AdminDisputeChats = ({
   const [dispute, setDispute] = useState<Dispute | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
-  const [isClosing, setIsClosing] = useState(false);
+  const [selectedChat, setSelectedChat] = useState<ChatTab>("mentor");
 
   const loadDispute = useCallback(async () => {
     const found = await getAdminDisputeByConsultation(consultationId);
@@ -371,30 +71,18 @@ export const AdminDisputeChats = ({
     };
   }, [loadDispute]);
 
-  const handleCloseDispute = async (
-    decision: DisputeDecision,
-    comment: string,
-  ) => {
-    if (!dispute || isClosing) return;
-
-    setIsClosing(true);
-
-    try {
-      setDispute(await closeAdminDispute(dispute.id, decision, comment));
-      setIsCloseModalOpen(false);
-      toast.success("Спор завершён");
-    } catch (requestError) {
-      toast.error(
-        getApiErrorMessage(requestError, "Не удалось завершить спор"),
-      );
-    } finally {
-      setIsClosing(false);
-    }
-  };
-
   const isAssignedToMe =
     user !== null && dispute !== null && dispute.admin_id === user.id;
   const isClosed = dispute?.status === "closed";
+  const mentorChatId = dispute?.mentor_chat_id;
+  const menteeChatId = dispute?.mentee_chat_id;
+  const selectedChatId =
+    selectedChat === "mentor" ? mentorChatId : menteeChatId;
+  const selectedChatTitle = selectedChat === "mentor" ? "Ментор" : "Менти";
+  const selectedChatHint =
+    selectedChat === "mentor" ? "Переписка с ментором" : "Переписка с менти";
+  const selectedPlaceholder =
+    selectedChat === "mentor" ? "Написать ментору" : "Написать менти";
 
   return (
     <section className="admin-report__section admin-dispute">
@@ -420,20 +108,73 @@ export const AdminDisputeChats = ({
             </p>
           )}
 
-          {dispute.mentor_chat_id && dispute.mentee_chat_id ? (
-            <div className="admin-dispute__chats">
-              <AdminDisputeChatWindow
-                chatId={dispute.mentor_chat_id}
-                title="Ментор"
-                placeholder="Написать ментору"
-                isClosed={Boolean(isClosed)}
-              />
-              <AdminDisputeChatWindow
-                chatId={dispute.mentee_chat_id}
-                title="Менти"
-                placeholder="Написать менти"
-                isClosed={Boolean(isClosed)}
-              />
+          {mentorChatId && menteeChatId ? (
+            <div className="admin-dispute__messenger">
+              <div
+                className="admin-dispute__chat-list"
+                role="tablist"
+                aria-label="Переписки спора"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedChat === "mentor"}
+                  className={`admin-dispute__chat-option${
+                    selectedChat === "mentor"
+                      ? " admin-dispute__chat-option--active"
+                      : ""
+                  }`}
+                  onClick={() => setSelectedChat("mentor")}
+                >
+                  <span className="admin-dispute__chat-option-title">
+                    Ментор
+                  </span>
+                  <span className="admin-dispute__chat-option-hint">
+                    Переписка с ментором
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedChat === "mentee"}
+                  className={`admin-dispute__chat-option${
+                    selectedChat === "mentee"
+                      ? " admin-dispute__chat-option--active"
+                      : ""
+                  }`}
+                  onClick={() => setSelectedChat("mentee")}
+                >
+                  <span className="admin-dispute__chat-option-title">
+                    Менти
+                  </span>
+                  <span className="admin-dispute__chat-option-hint">
+                    Переписка с менти
+                  </span>
+                </button>
+              </div>
+
+              <div className="admin-dispute__chat-pane">
+                <header className="admin-dispute__chat-pane-head">
+                  <span className="admin-dispute__chat-pane-title">
+                    {selectedChatTitle}
+                  </span>
+                  <span className="admin-dispute__chat-pane-hint">
+                    {selectedChatHint}
+                  </span>
+                </header>
+
+                {selectedChatId && (
+                  <DisputeChatThread
+                    chatId={selectedChatId}
+                    isClosed={Boolean(isClosed)}
+                    placeholder={selectedPlaceholder}
+                    ariaLabel={selectedPlaceholder}
+                    modifier="admin"
+                    emptyText="Сообщений пока нет."
+                  />
+                )}
+              </div>
             </div>
           ) : (
             <DescriptionElem className="admin-dispute__state">
@@ -456,18 +197,6 @@ export const AdminDisputeChats = ({
               )}
             </div>
           )}
-
-          {!isClosed && (
-            <div className="admin-dispute__actions">
-              <button
-                type="button"
-                className="admin-dispute__close-button"
-                onClick={() => setIsCloseModalOpen(true)}
-              >
-                Завершить спор
-              </button>
-            </div>
-          )}
         </>
       ) : dispute.admin_id !== undefined ? (
         <p className="admin-dispute__notice">
@@ -475,16 +204,6 @@ export const AdminDisputeChats = ({
         </p>
       ) : (
         <p className="admin-dispute__notice">Спор пока не назначен.</p>
-      )}
-
-      {isCloseModalOpen && dispute && (
-        <CloseDisputeModal
-          isSubmitting={isClosing}
-          onClose={() => {
-            if (!isClosing) setIsCloseModalOpen(false);
-          }}
-          onSubmit={handleCloseDispute}
-        />
       )}
     </section>
   );

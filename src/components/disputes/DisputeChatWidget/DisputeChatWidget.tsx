@@ -1,29 +1,8 @@
-import {
-  useCallback,
-  useEffect,
-  useState,
-  type ChangeEvent,
-  type SubmitEvent,
-} from "react";
-import {
-  RiArrowLeftSLine,
-  RiAttachmentLine,
-  RiCloseLine,
-  RiDownloadLine,
-  RiScales3Line,
-} from "react-icons/ri";
+import { useCallback, useEffect, useState } from "react";
+import { RiArrowLeftSLine, RiCloseLine, RiScales3Line } from "react-icons/ri";
 import { useNavigate } from "react-router";
-import { toast } from "sonner";
 
 import { getApiErrorMessage } from "../../../api/apiErrorMessage";
-import {
-  createChatMessage,
-  downloadChatAttachment,
-  getChatMessages,
-  markChatRead,
-  type ChatAttachment,
-  type ChatMessage,
-} from "../../../api/chats";
 import {
   getConsultations,
   type Consultation,
@@ -31,36 +10,9 @@ import {
 import { getMyDisputes, type Dispute } from "../../../api/disputes";
 import { ROUTES } from "../../../constants/routes";
 import { useAuth } from "../../../hooks/useAuth";
-import { useChatWebSocket } from "../../../hooks/useChatWebSocket";
 import { UserRole } from "../../../types/user";
-import { ChatMessageComposer } from "../../ui/ChatMessageComposer/ChatMessageComposer";
+import { DisputeChatThread } from "../../domain/DisputeChatThread/DisputeChatThread";
 import "./DisputeChatWidget.scss";
-
-const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
-const ALLOWED_ATTACHMENT_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/gif",
-  "image/webp",
-  "image/avif",
-  "image/heic",
-  "image/heif",
-  "application/pdf",
-]);
-
-const getMessageText = (message: ChatMessage): string =>
-  message.type === "text"
-    ? message.text
-    : `Предложение консультации: ${message.offer.title}`;
-
-const getMessageAttachments = (message: ChatMessage): ChatAttachment[] =>
-  message.type === "text" ? (message.attachments ?? []) : [];
-
-const formatMessageTime = (value: string): string =>
-  new Date(value).toLocaleTimeString("ru-RU", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 const getDisputeTitle = (
   dispute: Dispute,
@@ -77,7 +29,6 @@ const getDisputeTitle = (
 export const DisputeChatWidget = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { subscribe } = useChatWebSocket();
   const isAllowed =
     user?.role === UserRole.MENTOR || user?.role === UserRole.MENTEE;
   const [isOpen, setIsOpen] = useState(false);
@@ -90,13 +41,6 @@ export const DisputeChatWidget = () => {
   const [selectedDisputeId, setSelectedDisputeId] = useState<number | null>(
     null,
   );
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [messageText, setMessageText] = useState("");
-  const [attachment, setAttachment] = useState<File | null>(null);
-  const [isSending, setIsSending] = useState(false);
-  const [downloadingAttachmentId, setDownloadingAttachmentId] = useState<
-    number | null
-  >(null);
 
   const selectedDispute =
     disputes.find((dispute) => dispute.id === selectedDisputeId) ?? null;
@@ -141,32 +85,6 @@ export const DisputeChatWidget = () => {
     }
   }, [fetchDisputes]);
 
-  const fetchMessages = useCallback(async (id: number) => {
-    const history = await getChatMessages(id);
-    const lastMessage = history.messages[history.messages.length - 1];
-
-    if (lastMessage) {
-      void markChatRead(id, lastMessage.id).catch(() => {
-        // Отметка прочтения не критична для работы виджета.
-      });
-    }
-
-    return history.messages;
-  }, []);
-
-  const loadMessages = useCallback(
-    async (id: number) => {
-      try {
-        setMessages(await fetchMessages(id));
-      } catch (requestError) {
-        toast.error(
-          getApiErrorMessage(requestError, "Не удалось загрузить чат"),
-        );
-      }
-    },
-    [fetchMessages],
-  );
-
   useEffect(() => {
     if (!isAllowed) return;
 
@@ -199,42 +117,6 @@ export const DisputeChatWidget = () => {
     };
   }, [fetchDisputes, isAllowed]);
 
-  useEffect(() => {
-    if (!isOpen || !chatId) return;
-
-    let isCancelled = false;
-
-    const load = async () => {
-      try {
-        const loadedMessages = await fetchMessages(chatId);
-
-        if (!isCancelled) setMessages(loadedMessages);
-      } catch (requestError) {
-        if (!isCancelled) {
-          toast.error(
-            getApiErrorMessage(requestError, "Не удалось загрузить чат"),
-          );
-        }
-      }
-    };
-
-    void load();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [chatId, fetchMessages, isOpen]);
-
-  useEffect(() => {
-    if (!isOpen || !chatId) return;
-
-    return subscribe((event) => {
-      if (event.event === "message.created" && event.data.chat_id === chatId) {
-        void loadMessages(chatId);
-      }
-    });
-  }, [chatId, isOpen, loadMessages, subscribe]);
-
   if (!isAllowed) return null;
 
   const handleToggle = () => {
@@ -249,79 +131,10 @@ export const DisputeChatWidget = () => {
 
   const handleSelectDispute = (dispute: Dispute) => {
     setSelectedDisputeId(dispute.id);
-    setMessages([]);
-    setMessageText("");
-    setAttachment(null);
   };
 
   const handleBack = () => {
     setSelectedDisputeId(null);
-    setMessages([]);
-    setMessageText("");
-    setAttachment(null);
-  };
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null;
-
-    event.target.value = "";
-
-    if (!file) return;
-
-    const isAllowedType =
-      ALLOWED_ATTACHMENT_TYPES.has(file.type) ||
-      /\.(jpe?g|png|gif|webp|avif|heic|heif|pdf)$/i.test(file.name);
-
-    if (!isAllowedType) {
-      toast.error("Можно прикрепить только изображение или PDF.");
-      return;
-    }
-
-    if (file.size > MAX_ATTACHMENT_SIZE) {
-      toast.error("Файл больше 5 МБ.");
-      return;
-    }
-
-    setAttachment(file);
-  };
-
-  const handleSend = async (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const text = messageText.trim();
-
-    if (!chatId || !text || isClosed || isSending) return;
-
-    setIsSending(true);
-
-    try {
-      await createChatMessage(chatId, text, undefined, attachment ?? undefined);
-      setMessageText("");
-      setAttachment(null);
-      await loadMessages(chatId);
-    } catch (requestError) {
-      toast.error(
-        getApiErrorMessage(requestError, "Не удалось отправить сообщение"),
-      );
-    } finally {
-      setIsSending(false);
-    }
-  };
-
-  const handleDownloadAttachment = async (item: ChatAttachment) => {
-    if (!chatId || downloadingAttachmentId !== null) return;
-
-    setDownloadingAttachmentId(item.id);
-
-    try {
-      await downloadChatAttachment(chatId, item);
-    } catch (requestError) {
-      toast.error(
-        getApiErrorMessage(requestError, "Не удалось скачать вложение"),
-      );
-    } finally {
-      setDownloadingAttachmentId(null);
-    }
   };
 
   return (
@@ -376,110 +189,20 @@ export const DisputeChatWidget = () => {
           </header>
 
           {selectedDispute ? (
-            <>
-              {chatId ? (
-                <>
-                  <div className="dispute-widget__messages">
-                    {messages.length === 0 ? (
-                      <p className="dispute-widget__empty-chat">
-                        Сообщений пока нет. Напишите администратору.
-                      </p>
-                    ) : (
-                      messages.map((message) => {
-                        const isOwn = message.sender_id === user?.id;
-                        const attachments = getMessageAttachments(message);
-
-                        return (
-                          <article
-                            className={`dispute-widget__message${
-                              isOwn ? " dispute-widget__message--own" : ""
-                            }`}
-                            key={message.id}
-                          >
-                            <p className="dispute-widget__message-text">
-                              {getMessageText(message)}
-                            </p>
-
-                            {attachments.map((item) => (
-                              <button
-                                type="button"
-                                className="dispute-widget__attachment"
-                                key={item.id}
-                                onClick={() =>
-                                  void handleDownloadAttachment(item)
-                                }
-                                disabled={downloadingAttachmentId === item.id}
-                              >
-                                <RiDownloadLine size={14} aria-hidden="true" />
-                                {downloadingAttachmentId === item.id
-                                  ? "Скачивание..."
-                                  : item.filename}
-                              </button>
-                            ))}
-
-                            <span className="dispute-widget__message-time">
-                              {formatMessageTime(message.created_at)}
-                            </span>
-                          </article>
-                        );
-                      })
-                    )}
-                  </div>
-
-                  {isClosed ? (
-                    <p className="dispute-widget__closed-note">
-                      Спор закрыт. Новые сообщения недоступны.
-                    </p>
-                  ) : (
-                    <ChatMessageComposer
-                      value={messageText}
-                      onChange={setMessageText}
-                      onSubmit={handleSend}
-                      placeholder="Напишите администратору"
-                      ariaLabel="Сообщение администратору"
-                      isSending={isSending}
-                      maxRows={5}
-                      leading={
-                        <>
-                          <input
-                            id="dispute-attachment"
-                            type="file"
-                            className="visually-hidden"
-                            accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif"
-                            onChange={handleFileChange}
-                          />
-                          <label
-                            className="dispute-widget__attach"
-                            htmlFor="dispute-attachment"
-                            title="Прикрепить файл"
-                          >
-                            <RiAttachmentLine size={18} aria-hidden="true" />
-                          </label>
-                        </>
-                      }
-                      attachmentPreview={
-                        attachment ? (
-                          <span className="dispute-widget__file">
-                            {attachment.name}
-                            <button
-                              type="button"
-                              onClick={() => setAttachment(null)}
-                              aria-label="Убрать файл"
-                            >
-                              <RiCloseLine size={12} aria-hidden="true" />
-                            </button>
-                          </span>
-                        ) : null
-                      }
-                    />
-                  )}
-                </>
-              ) : (
-                <p className="dispute-widget__empty-chat">
-                  Чат с администратором пока недоступен.
-                </p>
-              )}
-            </>
+            chatId ? (
+              <DisputeChatThread
+                chatId={chatId}
+                isClosed={Boolean(isClosed)}
+                placeholder="Напишите администратору"
+                ariaLabel="Сообщение администратору"
+                modifier="widget"
+                emptyText="Сообщений пока нет. Напишите администратору."
+              />
+            ) : (
+              <p className="dispute-widget__empty-chat">
+                Чат с администратором пока недоступен.
+              </p>
+            )
           ) : isLoading ? (
             <p className="dispute-widget__empty-chat">Загрузка споров…</p>
           ) : error ? (
