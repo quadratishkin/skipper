@@ -57,7 +57,6 @@ export const RequestsPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const isAdmin = user?.role === UserRole.ADMIN;
   const canSearchRequests = user?.role === UserRole.MENTOR;
   const menuItems = canSearchRequests
     ? [MY_REQUESTS_ITEM, SEARCH_REQUESTS_ITEM]
@@ -142,34 +141,6 @@ export const RequestsPage = () => {
       );
     }
   };
-
-  if (isAdmin) {
-    return (
-      <section
-        className="requests-page requests-page--standalone"
-        aria-label="Заявки"
-      >
-        <div className="container">
-          <div className="requests-page__wrapper">
-            <div className="requests-page__head">
-              <TitleElem level={1} className="requests-page__title">
-                Заявки
-              </TitleElem>
-            </div>
-
-            <section className="requests-page__empty">
-              <TitleElem level={2} className="requests-page__empty-title">
-                Раздел в разработке
-              </TitleElem>
-              <DescriptionElem className="requests-page__empty-text">
-                Управление заявками для администраторов появится позже.
-              </DescriptionElem>
-            </section>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <SidebarPageLayout

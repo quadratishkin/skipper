@@ -1,5 +1,12 @@
 import { lazy, Suspense, type PropsWithChildren } from "react";
-import { Navigate, Route, Routes, useLocation, useParams } from "react-router";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useParams,
+} from "react-router";
 import { Toaster } from "sonner";
 
 import { DisputeChatWidget } from "./components/disputes/DisputeChatWidget/DisputeChatWidget";
@@ -99,6 +106,11 @@ const AdminPage = lazy(() =>
     default: module.AdminPage,
   })),
 );
+const NotFoundPage = lazy(() =>
+  import("./pages/NotFoundPage/NotFoundPage").then((module) => ({
+    default: module.NotFoundPage,
+  })),
+);
 
 const ProtectedRoute = ({ children }: PropsWithChildren) => {
   const { isAuthenticated, isLoading } = useAuth();
@@ -136,6 +148,20 @@ const AdminSectionPage = () => {
   }
 
   return <AdminPage key={section} section={section} />;
+};
+
+const RequestPagesRoute = () => {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <Loader />;
+  }
+
+  if (user?.role === UserRole.ADMIN) {
+    return <NotFoundPage />;
+  }
+
+  return <Outlet />;
 };
 
 export const App = () => {
@@ -184,31 +210,36 @@ export const App = () => {
               />
 
               {/* ============ ЗАЯВКИ НА КОНСУЛЬТАЦИЮ (Request) ============ */}
-              <Route
-                path={ROUTES.createRequest}
-                element={
-                  <ProtectedRoute>
-                    <CreateRequestPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path={ROUTE_PATTERNS.editRequest}
-                element={
-                  <ProtectedRoute>
-                    <CreateRequestPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path={ROUTE_PATTERNS.request} element={<RequestPage />} />
-              <Route
-                path={ROUTES.requests}
-                element={
-                  <ProtectedRoute>
-                    <RequestsPage />
-                  </ProtectedRoute>
-                }
-              />
+              <Route element={<RequestPagesRoute />}>
+                <Route
+                  path={ROUTES.createRequest}
+                  element={
+                    <ProtectedRoute>
+                      <CreateRequestPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path={ROUTE_PATTERNS.editRequest}
+                  element={
+                    <ProtectedRoute>
+                      <CreateRequestPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path={ROUTE_PATTERNS.request}
+                  element={<RequestPage />}
+                />
+                <Route
+                  path={ROUTES.requests}
+                  element={
+                    <ProtectedRoute>
+                      <RequestsPage />
+                    </ProtectedRoute>
+                  }
+                />
+              </Route>
 
               {/* ============ МЕНТОР ============ */}
               <Route
@@ -265,6 +296,7 @@ export const App = () => {
                   </ProtectedRoute>
                 }
               />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </ErrorBoundary>

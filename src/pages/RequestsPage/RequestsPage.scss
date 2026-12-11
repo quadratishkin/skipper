@@ -4,10 +4,6 @@
 .requests-page {
   padding: 0;
 
-  &--standalone {
-    padding: $page-top-gap 0 64px;
-  }
-
   &__wrapper {
     width: 100%;
     max-width: 920px;
@@ -173,10 +169,6 @@
   }
 
   @include vp-560 {
-    &--standalone {
-      padding-top: 20px;
-    }
-
     &__head {
       flex-direction: column;
       align-items: flex-start;
