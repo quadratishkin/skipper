@@ -10,6 +10,7 @@ import {
   getMyServicesErrorMessage,
 } from "../../../api/services";
 import { ServiceCard } from "../../../components/domain/ServiceCard/ServiceCard";
+import { ConfirmModal } from "../../../components/ui/ConfirmModal/ConfirmModal";
 import { ContentBlock } from "../../../components/ui/ContentBlock/ContentBlock";
 import { MainActiveButton } from "../../../components/ui/FormButtons";
 import { Loader } from "../../../components/ui/Loader/Loader";
@@ -25,6 +26,9 @@ export const ServicesTab = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingService, setEditingService] =
     useState<PublicProfileService | null>(null);
+  const [serviceToDelete, setServiceToDelete] =
+    useState<PublicProfileService | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     let isCancelled = false;
@@ -83,15 +87,26 @@ export const ServicesTab = () => {
     closeForm();
   };
 
-  const handleDelete = async (service: PublicProfileService) => {
-    if (!window.confirm(`Удалить услугу «${service.title}»?`)) return;
+  const handleDelete = (service: PublicProfileService) => {
+    setServiceToDelete(service);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!serviceToDelete || isDeleting) return;
+
+    setIsDeleting(true);
 
     try {
-      await deleteMyService(service.id);
-      setServices((prev) => prev.filter((item) => item.id !== service.id));
+      await deleteMyService(serviceToDelete.id);
+      setServices((prev) =>
+        prev.filter((item) => item.id !== serviceToDelete.id),
+      );
       toast.success("Услуга удалена");
+      setServiceToDelete(null);
     } catch (deleteError) {
       toast.error(getMyServiceDeleteErrorMessage(deleteError));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -158,6 +173,21 @@ export const ServicesTab = () => {
             </div>
           )}
         </>
+      )}
+
+      {serviceToDelete && (
+        <ConfirmModal
+          title="Удалить услугу?"
+          description={`Услуга «${serviceToDelete.title}» будет удалена без возможности восстановления.`}
+          confirmLabel="Удалить"
+          pendingLabel="Удаление..."
+          tone="danger"
+          isSubmitting={isDeleting}
+          onClose={() => {
+            if (!isDeleting) setServiceToDelete(null);
+          }}
+          onConfirm={() => void handleConfirmDelete()}
+        />
       )}
     </div>
   );

@@ -9,6 +9,7 @@ import {
   updateHelpRequest,
   type HelpRequest,
 } from "../../api/helpRequests";
+import { ConfirmModal } from "../../components/ui/ConfirmModal/ConfirmModal";
 import { ExtraButton, MainActiveButton } from "../../components/ui/FormButtons";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
@@ -30,6 +31,9 @@ export const RequestPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isActionPending, setIsActionPending] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<"delete" | "close" | null>(
+    null,
+  );
 
   useEffect(() => {
     let isCancelled = false;
@@ -66,40 +70,42 @@ export const RequestPage = () => {
     };
   }, [numericRequestId]);
 
-  const handleDelete = async () => {
-    if (!request || !window.confirm("Удалить заявку?")) return;
+  const handleDelete = () => {
+    if (!request) return;
 
-    setIsActionPending(true);
-
-    try {
-      await deleteHelpRequest(request.id);
-      toast.success("Заявка удалена");
-      navigate(ROUTES.requests);
-    } catch (requestError) {
-      toast.error(
-        getApiErrorMessage(requestError, "Не удалось удалить заявку"),
-      );
-    } finally {
-      setIsActionPending(false);
-    }
+    setConfirmAction("delete");
   };
 
-  const handleClose = async () => {
-    if (
-      !request ||
-      !window.confirm("Закрыть заявку? Повторно открыть её нельзя.")
-    ) {
-      return;
-    }
+  const handleClose = () => {
+    if (!request) return;
+
+    setConfirmAction("close");
+  };
+
+  const handleConfirmAction = async () => {
+    if (!request || !confirmAction || isActionPending) return;
 
     setIsActionPending(true);
 
     try {
+      if (confirmAction === "delete") {
+        await deleteHelpRequest(request.id);
+        toast.success("Заявка удалена");
+        navigate(ROUTES.requests);
+        return;
+      }
+
       setRequest(await updateHelpRequest(request.id, { status: "closed" }));
       toast.success("Заявка закрыта");
+      setConfirmAction(null);
     } catch (requestError) {
       toast.error(
-        getApiErrorMessage(requestError, "Не удалось закрыть заявку"),
+        getApiErrorMessage(
+          requestError,
+          confirmAction === "delete"
+            ? "Не удалось удалить заявку"
+            : "Не удалось закрыть заявку",
+        ),
       );
     } finally {
       setIsActionPending(false);
@@ -143,89 +149,118 @@ export const RequestPage = () => {
     "Пользователь Skipper";
 
   return (
-    <section className="request-page">
-      <div className="container">
-        <div className="request-page__wrapper">
-          <TitleElem level={1} className="request-page__title">
-            {request.title}
-          </TitleElem>
+    <>
+      <section className="request-page">
+        <div className="container">
+          <div className="request-page__wrapper">
+            <TitleElem level={1} className="request-page__title">
+              {request.title}
+            </TitleElem>
 
-          <div className="request-body">
-            <div className="request-body__meta">
-              <span
-                className={`request-body__status request-body__status--${request.status}`}
-              >
-                {request.status === "open" ? "Открыта" : "Закрыта"}
+            <div className="request-body">
+              <div className="request-body__meta">
+                <span
+                  className={`request-body__status request-body__status--${request.status}`}
+                >
+                  {request.status === "open" ? "Открыта" : "Закрыта"}
+                </span>
+                <span>{request.industry?.name ?? "Отрасль не указана"}</span>
+                <span>
+                  Бюджет:{" "}
+                  {request.budget === null
+                    ? "не указан"
+                    : `до ${formatCurrency(request.budget)}`}
+                </span>
+                {request.deadline && (
+                  <span>Дедлайн: {formatDate(request.deadline)}</span>
+                )}
+              </div>
+
+              <DescriptionElem className="request-body__description">
+                {request.description}
+              </DescriptionElem>
+
+              <span className="request-body__created">
+                Автор:{" "}
+                <Link
+                  className="request-body__author"
+                  to={ROUTES.userProfile(request.author.id)}
+                >
+                  {authorName}
+                </Link>{" "}
+                · Создана {formatDate(request.created_at)}
               </span>
-              <span>{request.industry?.name ?? "Отрасль не указана"}</span>
-              <span>
-                Бюджет:{" "}
-                {request.budget === null
-                  ? "не указан"
-                  : `до ${formatCurrency(request.budget)}`}
-              </span>
-              {request.deadline && (
-                <span>Дедлайн: {formatDate(request.deadline)}</span>
-              )}
             </div>
 
-            <DescriptionElem className="request-body__description">
-              {request.description}
-            </DescriptionElem>
+            <div className="request-page__actions">
+              {isAuthor && (
+                <>
+                  {request.status === "open" && (
+                    <ExtraButton
+                      onClick={() =>
+                        navigate(ROUTES.editRequest(String(request.id)))
+                      }
+                    >
+                      Редактировать
+                    </ExtraButton>
+                  )}
 
-            <span className="request-body__created">
-              Автор:{" "}
-              <Link
-                className="request-body__author"
-                to={ROUTES.userProfile(request.author.id)}
-              >
-                {authorName}
-              </Link>{" "}
-              · Создана {formatDate(request.created_at)}
-            </span>
-          </div>
+                  {request.status === "open" && (
+                    <ExtraButton
+                      onClick={handleClose}
+                      disabled={isActionPending}
+                    >
+                      Закрыть заявку
+                    </ExtraButton>
+                  )}
 
-          <div className="request-page__actions">
-            {isAuthor && (
-              <>
-                {request.status === "open" && (
                   <ExtraButton
-                    onClick={() =>
-                      navigate(ROUTES.editRequest(String(request.id)))
-                    }
-                  >
-                    Редактировать
-                  </ExtraButton>
-                )}
-
-                {request.status === "open" && (
-                  <ExtraButton
-                    onClick={() => void handleClose()}
+                    onClick={handleDelete}
                     disabled={isActionPending}
                   >
-                    Закрыть заявку
+                    Удалить
                   </ExtraButton>
-                )}
+                </>
+              )}
 
-                <ExtraButton
-                  onClick={() => void handleDelete()}
-                  disabled={isActionPending}
+              {!isAuthor && (
+                <MainActiveButton
+                  onClick={() =>
+                    navigate(ROUTES.userProfile(request.author.id))
+                  }
                 >
-                  Удалить
-                </ExtraButton>
-              </>
-            )}
-
-            {!isAuthor && (
-              <MainActiveButton
-                onClick={() => navigate(ROUTES.userProfile(request.author.id))}
-              >
-                Открыть профиль автора
-              </MainActiveButton>
-            )}
+                  Открыть профиль автора
+                </MainActiveButton>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {confirmAction && (
+        <ConfirmModal
+          title={
+            confirmAction === "delete" ? "Удалить заявку?" : "Закрыть заявку?"
+          }
+          description={
+            confirmAction === "delete"
+              ? "Заявка будет удалена без возможности восстановления."
+              : "Повторно открыть заявку нельзя."
+          }
+          confirmLabel={
+            confirmAction === "delete" ? "Удалить" : "Закрыть заявку"
+          }
+          pendingLabel={
+            confirmAction === "delete" ? "Удаление..." : "Закрываем..."
+          }
+          tone={confirmAction === "delete" ? "danger" : "primary"}
+          isSubmitting={isActionPending}
+          onClose={() => {
+            if (!isActionPending) setConfirmAction(null);
+          }}
+          onConfirm={() => void handleConfirmAction()}
+        />
+      )}
+    </>
   );
 };

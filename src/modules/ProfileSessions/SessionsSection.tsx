@@ -12,6 +12,7 @@ import {
   type AuthSession,
 } from "../../api/sessions";
 import { setAccessToken } from "../../api/token";
+import { ConfirmModal } from "../../components/ui/ConfirmModal/ConfirmModal";
 import {
   DeleteButton,
   MainActiveButton,
@@ -31,6 +32,11 @@ export const SessionsSection = () => {
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [isLoggingOutAll, setIsLoggingOutAll] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<
+    | { type: "logout-all" }
+    | { type: "delete-session"; session: AuthSession }
+    | null
+  >(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -62,15 +68,15 @@ export const SessionsSection = () => {
     setReloadKey((prev) => prev + 1);
   };
 
-  const handleLogoutAll = async () => {
-    if (
-      !window.confirm(
-        "Завершить все сессии, включая текущую? Для продолжения работы потребуется войти снова.",
-      )
-    ) {
-      return;
-    }
+  const handleLogoutAll = () => {
+    setConfirmAction({ type: "logout-all" });
+  };
 
+  const handleDelete = (session: AuthSession) => {
+    setConfirmAction({ type: "delete-session", session });
+  };
+
+  const handleConfirmLogoutAll = async () => {
     setIsLoggingOutAll(true);
 
     try {
@@ -78,6 +84,7 @@ export const SessionsSection = () => {
       setAccessToken(null);
       setUser(null);
       toast.success("Все сессии завершены");
+      setConfirmAction(null);
     } catch (logoutError) {
       toast.error(getLogoutAllErrorMessage(logoutError));
     } finally {
@@ -85,15 +92,10 @@ export const SessionsSection = () => {
     }
   };
 
-  const handleDelete = async (session: AuthSession) => {
-    const deviceLabel = getDeviceLabel(session.device);
-    const confirmationMessage = session.is_current
-      ? `Завершить текущую сессию «${deviceLabel}»? Для продолжения работы потребуется войти снова.`
-      : `Завершить сессию «${deviceLabel}»?`;
+  const handleConfirmDelete = async () => {
+    if (confirmAction?.type !== "delete-session") return;
 
-    if (!window.confirm(confirmationMessage)) {
-      return;
-    }
+    const { session } = confirmAction;
 
     setDeletingId(session.id);
 
@@ -104,11 +106,13 @@ export const SessionsSection = () => {
         setAccessToken(null);
         setUser(null);
         toast.success("Текущая сессия завершена");
+        setConfirmAction(null);
         return;
       }
 
       setSessions((prev) => prev.filter((item) => item.id !== session.id));
       toast.success("Сессия завершена");
+      setConfirmAction(null);
     } catch (deleteError) {
       // При обновлении access-токена ID текущей сессии может измениться.
       if (
@@ -117,6 +121,7 @@ export const SessionsSection = () => {
       ) {
         setReloadKey((prev) => prev + 1);
         toast.info("Сессия уже завершена. Список сессий обновлён.");
+        setConfirmAction(null);
         return;
       }
 
@@ -125,6 +130,21 @@ export const SessionsSection = () => {
       setDeletingId(null);
     }
   };
+
+  const handleConfirmAction = () => {
+    if (confirmAction?.type === "logout-all") {
+      void handleConfirmLogoutAll();
+      return;
+    }
+
+    void handleConfirmDelete();
+  };
+
+  const isConfirmSubmitting =
+    confirmAction?.type === "logout-all"
+      ? isLoggingOutAll
+      : confirmAction?.type === "delete-session" &&
+        deletingId === confirmAction.session.id;
 
   return (
     <div className="profile-tab-content">
@@ -224,6 +244,35 @@ export const SessionsSection = () => {
           </div>
         )}
       </section>
+
+      {confirmAction && (
+        <ConfirmModal
+          title={
+            confirmAction.type === "logout-all"
+              ? "Завершить все сессии?"
+              : confirmAction.session.is_current
+                ? "Завершить текущую сессию?"
+                : "Завершить сессию?"
+          }
+          description={
+            confirmAction.type === "logout-all"
+              ? "Для продолжения работы потребуется войти снова."
+              : confirmAction.session.is_current
+                ? "Для продолжения работы потребуется войти снова."
+                : getDeviceLabel(confirmAction.session.device)
+          }
+          confirmLabel={
+            confirmAction.type === "logout-all" ? "Завершить все" : "Завершить"
+          }
+          pendingLabel="Завершаем..."
+          tone="danger"
+          isSubmitting={Boolean(isConfirmSubmitting)}
+          onClose={() => {
+            if (!isConfirmSubmitting) setConfirmAction(null);
+          }}
+          onConfirm={handleConfirmAction}
+        />
+      )}
     </div>
   );
 };
