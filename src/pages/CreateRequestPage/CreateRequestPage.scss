@@ -120,9 +120,15 @@
 
   &__budget-row {
     display: flex;
-    flex-wrap: wrap;
     gap: 12px;
-    align-items: flex-end;
+    align-items: center;
+
+    .create-request__input {
+      flex: 0 0 auto;
+      width: 220px;
+      max-width: 100%;
+      min-width: 0;
+    }
   }
 
   &__budget-field {
@@ -141,7 +147,7 @@
 
   &__budget-row .create-request__checkbox {
     align-self: center;
-    margin-top: 18px;
+    margin-top: 0;
   }
 
   @include vp-560 {
@@ -157,6 +163,10 @@
     &__budget-row {
       flex-direction: column;
       align-items: stretch;
+    }
+
+    &__budget-row .create-request__input {
+      width: 100%;
     }
 
     &__budget-field {
