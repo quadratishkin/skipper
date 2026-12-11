@@ -155,7 +155,7 @@ const formatDateInputMask = (
   let dayDigits = digits.slice(0, 2);
   let monthDigits = digits.slice(2, 4);
   let yearDigits = digits.slice(4, 8);
-  const year =
+  let year =
     yearDigits.length === 4 ? Number.parseInt(yearDigits, 10) : undefined;
   const month =
     monthDigits.length === 2
@@ -164,13 +164,6 @@ const formatDateInputMask = (
 
   if (month !== null) {
     monthDigits = String(month).padStart(2, "0");
-  }
-
-  if (dayDigits.length === 2) {
-    const maxDay = getDaysInMonth(month, year);
-    const day = Math.min(Math.max(Number.parseInt(dayDigits, 10), 1), maxDay);
-
-    dayDigits = String(day).padStart(2, "0");
   }
 
   if (yearDigits.length === 4) {
@@ -184,7 +177,15 @@ const formatDateInputMask = (
       normalizedYear = Math.min(normalizedYear, maxYear);
     }
 
+    year = normalizedYear;
     yearDigits = String(normalizedYear).padStart(4, "0");
+  }
+
+  if (dayDigits.length === 2) {
+    const maxDay = getDaysInMonth(month, year);
+    const day = Math.min(Math.max(Number.parseInt(dayDigits, 10), 1), maxDay);
+
+    dayDigits = String(day).padStart(2, "0");
   }
 
   const normalized = `${dayDigits}${monthDigits}${yearDigits}`;
