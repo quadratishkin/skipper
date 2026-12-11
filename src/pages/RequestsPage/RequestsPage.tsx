@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { RiFileList3Line, RiSearchLine } from "react-icons/ri";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
@@ -17,16 +17,10 @@ import { DescriptionElem } from "../../components/ui/TextElem/Description/Descri
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../../hooks/useAuth";
-import { MenteeRequestCard } from "../../modules/MenteeRequests";
+import { RequestCard } from "../../modules/RequestCard";
 import { UserRole } from "../../types/user";
-import {
-  formatCurrency,
-  formatDate,
-  formatPersonName,
-  getInitials,
-} from "../../utils/formatters";
+import { formatPersonName } from "../../utils/formatters";
 import "./RequestsPage.scss";
-import "../../modules/MenteeRequests/MenteeRequests.scss";
 
 type RequestsSection = "my" | "search";
 
@@ -45,9 +39,6 @@ const SEARCH_REQUESTS_ITEM: SidebarMenuItem<RequestsSection> = {
 const getAuthorName = (request: HelpRequest): string =>
   formatPersonName(request.author.name, request.author.last_name) ||
   "Пользователь Skipper";
-
-const getBudgetLabel = (budget: number | null): string =>
-  budget === null ? "Бюджет не указан" : `Бюджет: до ${formatCurrency(budget)}`;
 
 export const RequestsPage = () => {
   const { user } = useAuth();
@@ -201,11 +192,12 @@ export const RequestsPage = () => {
                 </DescriptionElem>
               </section>
             ) : (
-              <div className="mentee-requests">
+              <div className="request-card-list">
                 {myRequests.map((request) => (
-                  <MenteeRequestCard
+                  <RequestCard
                     key={request.id}
                     request={request}
+                    variant="my"
                     onEdit={(requestId) =>
                       navigate(ROUTES.editRequest(String(requestId)))
                     }
@@ -251,74 +243,14 @@ export const RequestsPage = () => {
                   </DescriptionElem>
                 </section>
               ) : (
-                <div className="requests-page__search-list">
+                <div className="request-card-list">
                   {filteredRequests.map((request) => (
-                    <article
-                      className="requests-page__search-item"
+                    <RequestCard
                       key={request.id}
-                    >
-                      <Link
-                        className="requests-page__search-title"
-                        to={ROUTES.request(String(request.id))}
-                      >
-                        {request.title}
-                      </Link>
-                      <span className="requests-page__search-industry">
-                        {request.industry?.name ?? "Отрасль не указана"}
-                      </span>
-                      <span className="requests-page__search-description">
-                        {request.description}
-                      </span>
-                      <span className="requests-page__search-meta">
-                        {getBudgetLabel(request.budget)}
-                        {request.deadline
-                          ? ` · до ${formatDate(request.deadline)}`
-                          : ""}
-                      </span>
-                      <div className="requests-page__search-footer">
-                        <div className="requests-page__search-author-block">
-                          <Link
-                            className="requests-page__search-person"
-                            to={ROUTES.userProfile(request.author.id)}
-                            aria-label={`Открыть профиль автора: ${getAuthorName(request)}`}
-                          >
-                            <span
-                              className="requests-page__search-avatar"
-                              aria-hidden="true"
-                            >
-                              {request.author.avatar_url ? (
-                                <img
-                                  className="requests-page__search-avatar-image"
-                                  src={request.author.avatar_url}
-                                  alt=""
-                                />
-                              ) : (
-                                getInitials(
-                                  request.author.name,
-                                  request.author.last_name,
-                                )
-                              )}
-                            </span>
-
-                            <span className="requests-page__search-author">
-                              {getAuthorName(request)}
-                            </span>
-                          </Link>
-
-                          <button
-                            type="button"
-                            className="requests-page__search-write"
-                            onClick={() => handleWriteToAuthor(request)}
-                          >
-                            Написать
-                          </button>
-                        </div>
-
-                        <span className="requests-page__search-meta requests-page__search-created">
-                          Создана {formatDate(request.created_at)}
-                        </span>
-                      </div>
-                    </article>
+                      request={request}
+                      variant="search"
+                      onWrite={handleWriteToAuthor}
+                    />
                   ))}
                 </div>
               )}
