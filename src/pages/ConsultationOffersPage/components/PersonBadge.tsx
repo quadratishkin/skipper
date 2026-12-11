@@ -9,7 +9,7 @@ type PersonBadgeProps = {
 export const PersonBadge = ({ profile, fallbackId }: PersonBadgeProps) => {
   const name = profile
     ? formatPersonName(profile.name, profile.last_name)
-    : `Пользователь #${fallbackId}`;
+    : `Пользователь ${fallbackId}`;
 
   return (
     <div className="consultation-offers__person">

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { RiArrowLeftSLine, RiInboxLine } from "react-icons/ri";
+import { Link } from "react-router";
 
 import {
   getAdminReport,
@@ -12,6 +13,7 @@ import {
   type ReportTargetType,
 } from "../../../api/reports";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
+import { ROUTES } from "../../../constants/routes";
 import { formatDateTime } from "../../../utils/formatters";
 import "./AdminReportsPanel.scss";
 
@@ -36,7 +38,7 @@ const DECISION_LABELS: Record<ReportDecisionAction, string> = {
 };
 
 const getTargetLabel = (type: ReportTargetType, id: number): string =>
-  `${TARGET_LABELS[type]} #${id}`;
+  `${TARGET_LABELS[type]} ${id}`;
 
 export const AdminReportsPanel = () => {
   const [reports, setReports] = useState<AdminReportListItem[]>([]);
@@ -169,7 +171,7 @@ export const AdminReportsPanel = () => {
         </button>
 
         <header className="admin-report__head">
-          <h2 className="admin-report__title">Обращение #{report.id}</h2>
+          <h2 className="admin-report__title">Обращение {report.id}</h2>
           <span
             className={`admin-report__status admin-report__status--${report.status}`}
           >
@@ -180,7 +182,18 @@ export const AdminReportsPanel = () => {
         <dl className="admin-report__facts">
           <div>
             <dt>Объект</dt>
-            <dd>{getTargetLabel(report.target_type, report.target_id)}</dd>
+            <dd>
+              {report.target_type === "profile" ? (
+                <Link
+                  className="admin-report__link"
+                  to={ROUTES.userProfile(report.target_id)}
+                >
+                  {getTargetLabel(report.target_type, report.target_id)}
+                </Link>
+              ) : (
+                getTargetLabel(report.target_type, report.target_id)
+              )}
+            </dd>
           </div>
           <div>
             <dt>Автор обращения</dt>
@@ -273,7 +286,7 @@ export const AdminReportsPanel = () => {
           onClick={() => void openReport(item)}
         >
           <div className="admin-report-card__head">
-            <span className="admin-report-card__id">Обращение #{item.id}</span>
+            <span className="admin-report-card__id">Обращение {item.id}</span>
             <span
               className={`admin-report-card__status admin-report-card__status--${item.status}`}
             >

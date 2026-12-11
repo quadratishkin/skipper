@@ -70,7 +70,7 @@ const getDisputeTitle = (
 
   return (
     consultations[dispute.target_id]?.offer.title ??
-    `Консультация #${dispute.target_id}`
+    `Консультация ${dispute.target_id}`
   );
 };
 

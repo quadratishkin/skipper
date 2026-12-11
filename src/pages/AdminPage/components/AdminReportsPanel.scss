@@ -227,6 +227,16 @@
     color: $color-text-muted;
   }
 
+  &__link {
+    color: $hero-accent;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+
   &__decision {
     margin: 0 0 6px;
     font-size: 14px;
