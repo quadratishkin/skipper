@@ -188,13 +188,15 @@ export const RequestPage = () => {
           <div className="request-page__actions">
             {isAuthor && (
               <>
-                <ExtraButton
-                  onClick={() =>
-                    navigate(ROUTES.editRequest(String(request.id)))
-                  }
-                >
-                  Редактировать
-                </ExtraButton>
+                {request.status === "open" && (
+                  <ExtraButton
+                    onClick={() =>
+                      navigate(ROUTES.editRequest(String(request.id)))
+                    }
+                  >
+                    Редактировать
+                  </ExtraButton>
+                )}
 
                 {request.status === "open" && (
                   <ExtraButton

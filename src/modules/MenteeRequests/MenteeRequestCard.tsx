@@ -62,7 +62,11 @@ export const MenteeRequestCard = ({
     </span>
 
     <div className="mentee-request__actions">
-      <EditButton onClick={() => onEdit(request.id)}>Редактировать</EditButton>
+      {request.status === "open" && (
+        <EditButton onClick={() => onEdit(request.id)}>
+          Редактировать
+        </EditButton>
+      )}
 
       {request.status === "open" && (
         <ExtraButton onClick={() => onClose(request.id)}>
