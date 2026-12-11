@@ -17,6 +17,10 @@
     margin: 0 auto;
   }
 
+  &__layout--without-menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   &__main {
     grid-column: 1;
     grid-row: 1;

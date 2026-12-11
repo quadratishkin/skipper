@@ -177,6 +177,7 @@ export const RequestsPage = () => {
       navAriaLabel="Навигация по заявкам"
       items={menuItems}
       activeId={activeSection}
+      hideMenu={!canSearchRequests}
       onSelect={handleSectionChange}
     >
       <section className="requests-page">
