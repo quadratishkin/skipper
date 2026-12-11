@@ -83,6 +83,40 @@ const CHAT_102_MESSAGES: ChatTextMessage[] = [
 
 const CHAT_103_MESSAGES: ChatTextMessage[] = [];
 
+const CHAT_201_MESSAGES: ChatTextMessage[] = [
+  createTextMessage(
+    701,
+    201,
+    15,
+    "Здравствуйте! Менти не вышла на консультацию, хотя встреча была запланирована.",
+    minutesAgo(50),
+  ),
+  createTextMessage(
+    702,
+    201,
+    MOCK_CURRENT_USER_ID,
+    "Добрый день. Разбираемся в ситуации, уточню детали у менти.",
+    minutesAgo(45),
+  ),
+];
+
+const CHAT_202_MESSAGES: ChatTextMessage[] = [
+  createTextMessage(
+    711,
+    202,
+    2,
+    "Ментор не подключился к консультации, но отметил встречу проведённой.",
+    minutesAgo(48),
+  ),
+  createTextMessage(
+    712,
+    202,
+    MOCK_CURRENT_USER_ID,
+    "Здравствуйте! Проверю переписку и вернусь с ответом.",
+    minutesAgo(44),
+  ),
+];
+
 const mockHistories: Record<number, ChatHistory> = {
   101: {
     messages: CHAT_101_MESSAGES,
@@ -105,6 +139,22 @@ const mockHistories: Record<number, ChatHistory> = {
     read_state: {
       self: { last_read_message_id: null },
       peer: { last_read_message_id: null },
+    },
+    unread_count: 0,
+  },
+  201: {
+    messages: CHAT_201_MESSAGES,
+    read_state: {
+      self: { last_read_message_id: 702 },
+      peer: { last_read_message_id: 702 },
+    },
+    unread_count: 0,
+  },
+  202: {
+    messages: CHAT_202_MESSAGES,
+    read_state: {
+      self: { last_read_message_id: 712 },
+      peer: { last_read_message_id: 712 },
     },
     unread_count: 0,
   },

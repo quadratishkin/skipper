@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { RiArrowLeftSLine, RiInboxLine } from "react-icons/ri";
 import { Link } from "react-router";
 
+import { AdminDisputeChats } from "./AdminDisputeChats";
 import {
   getAdminReport,
   getAdminReportErrorMessage,
@@ -222,6 +223,10 @@ export const AdminReportsPanel = () => {
               Завершена: {formatDateTime(report.consultation.completed_at)}
             </p>
           </section>
+        )}
+
+        {report.target_type === "consultation" && (
+          <AdminDisputeChats consultationId={report.target_id} />
         )}
 
         <section className="admin-report__section">

@@ -2,7 +2,12 @@ import { ApiError } from "./ApiError";
 import { authFetch } from "./auth";
 import { parseJsonResponse } from "./parseJsonResponse";
 import { USE_MOCKS } from "../mocks/config";
-import { getMockDispute, getMockMyDisputes } from "../mocks/disputes";
+import {
+  claimMockAdminDispute,
+  getMockAdminDisputes,
+  getMockDispute,
+  getMockMyDisputes,
+} from "../mocks/disputes";
 
 export type DisputeStatus = "open" | "closed";
 export type DisputeDecision = "upheld" | "rejected";
@@ -114,6 +119,45 @@ export const getDispute = async (id: number): Promise<Dispute> => {
   const response = await authFetch(`/disputes/${id}`, {
     method: "GET",
     cache: "no-store",
+  });
+
+  return parseJsonResponse(response, isDispute);
+};
+
+export const getAdminDisputes = async (
+  status: DisputeStatus = "open",
+): Promise<Dispute[]> => {
+  if (USE_MOCKS) return getMockAdminDisputes(status);
+
+  const response = await authFetch(`/admin/disputes?status=${status}`, {
+    method: "GET",
+    cache: "no-store",
+  });
+
+  const data = await parseJsonResponse(response, isDisputesResponse);
+
+  return data.items;
+};
+
+export const claimAdminDispute = async (id: number): Promise<Dispute> => {
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ApiError("validation_error", "Некорректный ID спора.");
+  }
+
+  if (USE_MOCKS) {
+    const dispute = claimMockAdminDispute(id);
+
+    if (!dispute) {
+      throw new ApiError("conflict", "Спор уже взят другим администратором.");
+    }
+
+    return dispute;
+  }
+
+  const response = await authFetch(`/admin/disputes/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "claim" }),
   });
 
   return parseJsonResponse(response, isDispute);
