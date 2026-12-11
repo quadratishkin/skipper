@@ -18,7 +18,11 @@ import {
   MainActiveButton,
 } from "../../../components/ui/FormButtons";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
-import { formatDate, formatPersonName } from "../../../utils/formatters";
+import {
+  formatDate,
+  formatPersonName,
+  getInitials,
+} from "../../../utils/formatters";
 
 type AdminApplicationDetailsProps = {
   application: MentorApplication;
@@ -46,9 +50,6 @@ const formatWorkPeriod = (item: MentorApplication["work_experience"][number]) =>
   `${formatMonth(item.start_date)} — ${
     item.end_date ? formatMonth(item.end_date) : "по настоящее время"
   }`;
-
-const getInitials = (name: string, lastName: string): string =>
-  `${name.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
 
 export const AdminApplicationDetails = ({
   application,

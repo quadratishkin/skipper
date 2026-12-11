@@ -25,9 +25,8 @@ import { ROUTES } from "../../constants/routes";
 import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
 import { useAuth } from "../../hooks/useAuth";
 import { UserRole } from "../../types/user";
+import { getToday } from "../../utils/date";
 import "./CreateRequestPage.scss";
-
-const getToday = () => new Date().toISOString().slice(0, 10);
 
 export const CreateRequestPage = () => {
   const navigate = useNavigate();

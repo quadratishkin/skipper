@@ -10,7 +10,12 @@ import {
   type HelpRequest,
 } from "../../api/helpRequests";
 import { ConfirmModal } from "../../components/ui/ConfirmModal/ConfirmModal";
-import { ExtraButton, MainActiveButton } from "../../components/ui/FormButtons";
+import {
+  DeleteButton,
+  EditButton,
+  ExtraButton,
+  MainActiveButton,
+} from "../../components/ui/FormButtons";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
@@ -196,13 +201,13 @@ export const RequestPage = () => {
               {isAuthor && (
                 <>
                   {request.status === "open" && (
-                    <ExtraButton
+                    <EditButton
                       onClick={() =>
                         navigate(ROUTES.editRequest(String(request.id)))
                       }
                     >
                       Редактировать
-                    </ExtraButton>
+                    </EditButton>
                   )}
 
                   {request.status === "open" && (
@@ -214,12 +219,12 @@ export const RequestPage = () => {
                     </ExtraButton>
                   )}
 
-                  <ExtraButton
+                  <DeleteButton
                     onClick={handleDelete}
                     disabled={isActionPending}
                   >
                     Удалить
-                  </ExtraButton>
+                  </DeleteButton>
                 </>
               )}
 

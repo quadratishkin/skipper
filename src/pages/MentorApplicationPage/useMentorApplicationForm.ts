@@ -3,7 +3,6 @@ import { useLocation, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import {
-  getCurrentMonth,
   getStep1Errors,
   getStep2Errors,
   getStep3Errors,
@@ -32,6 +31,7 @@ import type {
   MentorApplicationFormState,
   WorkExperienceValues,
 } from "../../types/mentorApplication";
+import { getCurrentMonth } from "../../utils/date";
 import { toMentorApplicationFormState } from "../../utils/mentorApplication";
 
 export type MentorApplicationForm = ReturnType<typeof useMentorApplicationForm>;

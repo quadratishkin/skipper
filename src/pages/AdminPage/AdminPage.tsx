@@ -16,16 +16,16 @@ import {
   rejectMentorApplication,
   startMentorApplicationReview,
   type AdminMentorApplicationCard,
-  type AdminMentorApplicationAuthor,
   type MentorApplication,
 } from "../../api/mentorApplications";
 import { SearchInput } from "../../components/ui/SearchInput/SearchInput";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
-import { formatDate, formatPersonName } from "../../utils/formatters";
-
-const getInitials = (author: AdminMentorApplicationAuthor): string =>
-  `${author.name.charAt(0)}${author.last_name.charAt(0)}`.toUpperCase();
+import {
+  formatDate,
+  formatPersonName,
+  getInitials,
+} from "../../utils/formatters";
 
 type AdminPageProps = {
   section: AdminSection;
@@ -380,7 +380,7 @@ export const AdminPage = ({ section }: AdminPageProps) => {
                           alt=""
                         />
                       ) : card.author.name && card.author.last_name ? (
-                        getInitials(card.author)
+                        getInitials(card.author.name, card.author.last_name)
                       ) : (
                         <RiUserLine size={22} aria-hidden="true" />
                       )}

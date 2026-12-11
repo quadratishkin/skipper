@@ -22,6 +22,7 @@ import {
 } from "../../../api/chats";
 import { useAuth } from "../../../hooks/useAuth";
 import { useChatWebSocket } from "../../../hooks/useChatWebSocket";
+import { formatTime } from "../../../utils/formatters";
 import { ChatMessageComposer } from "../../ui/ChatMessageComposer/ChatMessageComposer";
 import { FileChip } from "../../ui/FileChip/FileChip";
 import "./DisputeChatThread.scss";
@@ -45,12 +46,6 @@ const getMessageText = (message: ChatMessage): string =>
 
 const getMessageAttachments = (message: ChatMessage): ChatAttachment[] =>
   message.type === "text" ? (message.attachments ?? []) : [];
-
-const formatMessageTime = (value: string): string =>
-  new Date(value).toLocaleTimeString("ru-RU", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 type DisputeChatThreadProps = {
   chatId: number;
@@ -308,7 +303,7 @@ export const DisputeChatThread = ({
                 ))}
 
                 <span className="dispute-chat__time">
-                  {formatMessageTime(message.created_at)}
+                  {formatTime(message.created_at)}
                 </span>
               </article>
             );

@@ -232,8 +232,8 @@ export const RequestsPage = () => {
                       onEdit={(requestId) =>
                         navigate(ROUTES.editRequest(String(requestId)))
                       }
-                      onDelete={(requestId) => void handleDelete(requestId)}
-                      onClose={(requestId) => void handleClose(requestId)}
+                      onDelete={handleDelete}
+                      onClose={handleClose}
                     />
                   ))}
                 </div>

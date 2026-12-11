@@ -1,6 +1,7 @@
 import { IndustrySelect } from "../../../components/domain/IndustrySelect/IndustrySelect";
 import { CalendarInput } from "../../../components/ui/CalendarInput/CalendarInput";
-import { getMaxBirthDate } from "../mentorApplicationValidation";
+import { MENTOR_APPLICATION_MIN_AGE } from "../../../constants/values";
+import { getMaxBirthDate } from "../../../utils/date";
 import type { MentorApplicationForm } from "../useMentorApplicationForm";
 
 type StepOneProps = {
@@ -49,7 +50,7 @@ export const MentorApplicationStepOne = ({ form }: StepOneProps) => (
         onChange={form.handleBirthDateChange}
         ariaLabel="Дата рождения"
         min="1900-01-01"
-        max={getMaxBirthDate()}
+        max={getMaxBirthDate(MENTOR_APPLICATION_MIN_AGE)}
         showDropdowns
         placeholder="дд.мм.гггг"
       />
