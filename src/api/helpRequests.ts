@@ -2,6 +2,14 @@ import { ApiError } from "./ApiError";
 import { authFetch } from "./auth";
 import { parseJsonResponse } from "./parseJsonResponse";
 import { validateResponse } from "./validateResponse";
+import { USE_MOCKS } from "../mocks/config";
+import {
+  createMockHelpRequest,
+  deleteMockHelpRequest,
+  getMockHelpRequest,
+  getMockHelpRequests,
+  updateMockHelpRequest,
+} from "../mocks/helpRequests";
 import type { ReviewAuthor } from "../types/review";
 
 export type HelpRequestStatus = "open" | "closed";
@@ -101,6 +109,8 @@ const assertValidId = (id: number) => {
 };
 
 export const getHelpRequests = async (): Promise<HelpRequest[]> => {
+  if (USE_MOCKS) return getMockHelpRequests();
+
   const response = await authFetch("/help-requests", {
     method: "GET",
     cache: "no-store",
@@ -114,6 +124,16 @@ export const getHelpRequests = async (): Promise<HelpRequest[]> => {
 export const getHelpRequest = async (id: number): Promise<HelpRequest> => {
   assertValidId(id);
 
+  if (USE_MOCKS) {
+    const request = getMockHelpRequest(id);
+
+    if (!request) {
+      throw new ApiError("not_found", "Заявка не найдена.");
+    }
+
+    return request;
+  }
+
   const response = await authFetch(`/help-requests/${id}`, {
     method: "GET",
     cache: "no-store",
@@ -125,6 +145,8 @@ export const getHelpRequest = async (id: number): Promise<HelpRequest> => {
 export const createHelpRequest = async (
   payload: CreateHelpRequestPayload,
 ): Promise<HelpRequest> => {
+  if (USE_MOCKS) return createMockHelpRequest(payload);
+
   const response = await authFetch("/help-requests", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -140,6 +162,16 @@ export const updateHelpRequest = async (
 ): Promise<HelpRequest> => {
   assertValidId(id);
 
+  if (USE_MOCKS) {
+    const request = updateMockHelpRequest(id, payload);
+
+    if (!request) {
+      throw new ApiError("not_found", "Заявка не найдена.");
+    }
+
+    return request;
+  }
+
   const response = await authFetch(`/help-requests/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -151,6 +183,14 @@ export const updateHelpRequest = async (
 
 export const deleteHelpRequest = async (id: number): Promise<void> => {
   assertValidId(id);
+
+  if (USE_MOCKS) {
+    if (!deleteMockHelpRequest(id)) {
+      throw new ApiError("not_found", "Заявка не найдена.");
+    }
+
+    return;
+  }
 
   const response = await authFetch(`/help-requests/${id}`, {
     method: "DELETE",
