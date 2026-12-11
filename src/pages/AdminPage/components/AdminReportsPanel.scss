@@ -128,27 +128,6 @@
     }
   }
 
-  &__head-main {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-  }
-
-  &__target-link {
-    align-self: flex-start;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 18px;
-    color: $hero-accent;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-
-    &:hover {
-      opacity: 0.8;
-    }
-  }
-
   &__title {
     margin: 0;
     font-family: $font-family-heading;
@@ -246,6 +225,16 @@
     font-size: 12px;
     line-height: 17px;
     color: $color-text-muted;
+  }
+
+  &__link {
+    color: $hero-accent;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      opacity: 0.8;
+    }
   }
 
   &__actions {

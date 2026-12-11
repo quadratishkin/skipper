@@ -222,18 +222,7 @@ export const AdminReportsPanel = () => {
         </button>
 
         <header className="admin-report__head">
-          <div className="admin-report__head-main">
-            <h2 className="admin-report__title">Обращение {report.id}</h2>
-
-            {report.target_type === "profile" && (
-              <Link
-                className="admin-report__target-link"
-                to={ROUTES.userProfile(report.target_id)}
-              >
-                {getTargetLabel(report.target_type, report.target_id)}
-              </Link>
-            )}
-          </div>
+          <h2 className="admin-report__title">Обращение {report.id}</h2>
 
           <span
             className={`admin-report__status admin-report__status--${report.status}`}
@@ -243,6 +232,20 @@ export const AdminReportsPanel = () => {
         </header>
 
         <dl className="admin-report__facts">
+          {report.target_type === "profile" && (
+            <div>
+              <dt>Объект профиля</dt>
+              <dd>
+                <Link
+                  className="admin-report__link"
+                  to={ROUTES.userProfile(report.target_id)}
+                >
+                  {getTargetLabel(report.target_type, report.target_id)}
+                </Link>
+              </dd>
+            </div>
+          )}
+
           <div>
             <dt>Автор обращения</dt>
             <dd>ID {report.reporter_id}</dd>
