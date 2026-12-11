@@ -5,10 +5,12 @@ import { toast } from "sonner";
 
 import { AdminDisputeChats } from "./AdminDisputeChats";
 import { AdminReportReview } from "./AdminReportReview";
+import { ReportDecisionModal } from "./ReportDecisionModal";
 import {
   claimAdminDispute,
   getAdminDisputeByConsultation,
 } from "../../../api/disputes";
+import { updateAdminModeration } from "../../../api/moderation";
 import {
   getAdminReport,
   getAdminReportErrorMessage,
@@ -17,6 +19,7 @@ import {
   type AdminReport,
   type AdminReportListItem,
   type ReportDecisionAction,
+  type ReportDecisionInput,
   type ReportStatus,
   type ReportTargetType,
 } from "../../../api/reports";
@@ -60,6 +63,8 @@ export const AdminReportsPanel = () => {
   const [isDetailsLoading, setIsDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState<string | null>(null);
   const [isTakingToWork, setIsTakingToWork] = useState(false);
+  const [isDecisionModalOpen, setIsDecisionModalOpen] = useState(false);
+  const [isDeciding, setIsDeciding] = useState(false);
   const detailsRequestRef = useRef(0);
 
   useEffect(() => {
@@ -176,6 +181,50 @@ export const AdminReportsPanel = () => {
     }
   };
 
+  const handleDecision = async (decision: ReportDecisionInput) => {
+    if (!report || isDeciding) return;
+
+    setIsDeciding(true);
+
+    try {
+      if (decision.action === "hide_profile") {
+        await updateAdminModeration("profile", report.target_id, {
+          visibility: "hidden",
+          reason: decision.comment,
+        });
+      }
+
+      if (decision.action === "hide_review") {
+        await updateAdminModeration("review", report.target_id, {
+          visibility: "hidden",
+          reason: decision.comment,
+        });
+      }
+
+      const updatedReport = await updateAdminReport(report.id, {
+        status: "closed",
+        decision,
+      });
+
+      setReport(updatedReport);
+      setReports((current) =>
+        current.map((item) =>
+          item.id === updatedReport.id
+            ? { ...item, status: updatedReport.status }
+            : item,
+        ),
+      );
+      setIsDecisionModalOpen(false);
+      toast.success("Решение принято");
+    } catch (requestError) {
+      toast.error(
+        getAdminReportErrorMessage(requestError, "Не удалось принять решение"),
+      );
+    } finally {
+      setIsDeciding(false);
+    }
+  };
+
   if (selectedId !== null) {
     if (isDetailsLoading) {
       return (
@@ -226,7 +275,7 @@ export const AdminReportsPanel = () => {
         </button>
 
         <header className="admin-report__head">
-          <h2 className="admin-report__title">Обращение {report.id}</h2>
+          <h2 className="admin-report__title">ID {report.id}</h2>
 
           <span
             className={`admin-report__status admin-report__status--${report.status}`}
@@ -300,17 +349,38 @@ export const AdminReportsPanel = () => {
           </section>
         )}
 
-        {report.status === "new" && (
+        {report.status !== "closed" && (
           <div className="admin-report__actions">
-            <button
-              type="button"
-              className="admin-report__take-button"
-              onClick={() => void handleTakeToWork()}
-              disabled={isTakingToWork}
-            >
-              {isTakingToWork ? "Берём в работу..." : "Взять в работу"}
-            </button>
+            {report.status === "new" ? (
+              <button
+                type="button"
+                className="admin-report__action-button"
+                onClick={() => void handleTakeToWork()}
+                disabled={isTakingToWork}
+              >
+                {isTakingToWork ? "Берём в работу..." : "Взять в работу"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="admin-report__action-button"
+                onClick={() => setIsDecisionModalOpen(true)}
+              >
+                Принять решение
+              </button>
+            )}
           </div>
+        )}
+
+        {isDecisionModalOpen && report && (
+          <ReportDecisionModal
+            targetType={report.target_type}
+            isSubmitting={isDeciding}
+            onClose={() => {
+              if (!isDeciding) setIsDecisionModalOpen(false);
+            }}
+            onSubmit={handleDecision}
+          />
         )}
       </article>
     );
@@ -354,7 +424,7 @@ export const AdminReportsPanel = () => {
           onClick={() => void openReport(item)}
         >
           <div className="admin-report-card__head">
-            <span className="admin-report-card__id">Обращение {item.id}</span>
+            <span className="admin-report-card__id">ID {item.id}</span>
             <span
               className={`admin-report-card__status admin-report-card__status--${item.status}`}
             >

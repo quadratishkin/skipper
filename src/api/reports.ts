@@ -26,6 +26,14 @@ export type ReportDecisionAction =
   | "request_article_edit"
   | "request_refund";
 
+export type ReportDecisionField = "name" | "avatar" | "description";
+
+export type ReportDecisionInput = {
+  action: ReportDecisionAction;
+  comment: string;
+  fields?: ReportDecisionField[];
+};
+
 export type ReportReceipt = {
   id: number;
   status: "new";
@@ -46,10 +54,7 @@ export type AdminReportListItem = {
   created_at: string;
 };
 
-export type AdminReportDecision = {
-  action: ReportDecisionAction;
-  comment: string;
-  fields?: Array<"name" | "avatar" | "description">;
+export type AdminReportDecision = ReportDecisionInput & {
   admin_id: number;
   decided_at: string;
 };
@@ -66,11 +71,7 @@ export type AdminReport = AdminReportListItem & {
 
 export type UpdateAdminReportRequest = {
   status: "in_review" | "closed";
-  decision?: {
-    action: ReportDecisionAction;
-    comment: string;
-    fields?: Array<"name" | "avatar" | "description">;
-  };
+  decision?: ReportDecisionInput;
 };
 
 type AdminReportListResponse = {
@@ -125,9 +126,7 @@ const isAdminReportListItem = (
   );
 };
 
-const isDecisionFields = (
-  value: unknown,
-): value is Array<"name" | "avatar" | "description"> =>
+const isDecisionFields = (value: unknown): value is ReportDecisionField[] =>
   Array.isArray(value) &&
   value.every(
     (field) =>

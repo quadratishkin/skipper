@@ -1,0 +1,207 @@
+@use "../../../global/mixins" as *;
+@use "../../../global/variables" as *;
+
+.report-decision-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    background-color: rgba(15, 23, 41, 0.45);
+    border: none;
+    cursor: pointer;
+  }
+
+  &__dialog {
+    position: relative;
+    z-index: 1;
+    width: min(600px, 100%);
+    max-height: calc(100vh - 40px);
+    padding: 24px;
+    overflow-y: auto;
+    background-color: $white;
+    border-radius: 20px;
+    box-shadow: 0 24px 70px rgba(15, 23, 41, 0.22);
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-heading;
+    font-size: 22px;
+    line-height: 28px;
+    color: $black;
+  }
+
+  &__close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: $color-text-muted;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: $black;
+      background-color: $color-surface-muted;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__label {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $black;
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 4px;
+    padding: 0;
+    border: none;
+
+    legend {
+      margin-bottom: 4px;
+      padding: 0;
+    }
+  }
+
+  &__option {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+    border-radius: 12px;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+
+    input {
+      flex-shrink: 0;
+      margin: 3px 0 0;
+      accent-color: $hero-accent;
+    }
+
+    &--selected {
+      background-color: $hero-example-bg;
+      border-color: $hero-accent;
+    }
+  }
+
+  &__option-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__option-label {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: $black;
+  }
+
+  &__option-hint {
+    font-size: 12px;
+    line-height: 17px;
+    color: $color-text-muted;
+  }
+
+  &__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: 0 0 4px;
+    padding: 0;
+    border: none;
+
+    legend {
+      width: 100%;
+      margin-bottom: 2px;
+      padding: 0;
+    }
+  }
+
+  &__field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 18px;
+    color: $color-text-body;
+    cursor: pointer;
+
+    input {
+      margin: 0;
+      accent-color: $hero-accent;
+    }
+  }
+
+  &__textarea {
+    min-height: 130px;
+  }
+
+  &__error {
+    font-size: 13px;
+    line-height: 18px;
+    color: $error-color;
+  }
+
+  &__note {
+    margin: 2px 0 0;
+    font-size: 12px;
+    line-height: 17px;
+    color: $color-text-muted;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+
+    @include vp-560 {
+      flex-direction: column-reverse;
+
+      .form-button {
+        width: 100%;
+      }
+    }
+  }
+}
