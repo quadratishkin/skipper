@@ -62,11 +62,23 @@ const getDaysInMonth = (month: number | null, year?: number): number => {
   return [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] ?? 31;
 };
 
-const formatDateInputMask = (value: string): string => {
+const getYearBound = (value?: string): number | undefined => {
+  if (!value) return undefined;
+
+  const year = Number.parseInt(value.slice(0, 4), 10);
+
+  return Number.isFinite(year) ? year : undefined;
+};
+
+const formatDateInputMask = (
+  value: string,
+  minYear?: number,
+  maxYear?: number,
+): string => {
   const digits = value.replace(/\D/g, "").slice(0, 8);
   let dayDigits = digits.slice(0, 2);
   let monthDigits = digits.slice(2, 4);
-  const yearDigits = digits.slice(4, 8);
+  let yearDigits = digits.slice(4, 8);
   const year =
     yearDigits.length === 4 ? Number.parseInt(yearDigits, 10) : undefined;
   const month =
@@ -83,6 +95,20 @@ const formatDateInputMask = (value: string): string => {
     const day = Math.min(Math.max(Number.parseInt(dayDigits, 10), 1), maxDay);
 
     dayDigits = String(day).padStart(2, "0");
+  }
+
+  if (yearDigits.length === 4) {
+    let normalizedYear = Number.parseInt(yearDigits, 10);
+
+    if (minYear !== undefined) {
+      normalizedYear = Math.max(normalizedYear, minYear);
+    }
+
+    if (maxYear !== undefined) {
+      normalizedYear = Math.min(normalizedYear, maxYear);
+    }
+
+    yearDigits = String(normalizedYear).padStart(4, "0");
   }
 
   const normalized = `${dayDigits}${monthDigits}${yearDigits}`;
@@ -131,6 +157,8 @@ export const CalendarInput = ({
   const selected = parseValue(value, mode);
   const minDate = parseValue(min ?? "", mode) ?? undefined;
   const maxDate = parseValue(max ?? "", mode) ?? undefined;
+  const minYear = getYearBound(min);
+  const maxYear = getYearBound(max);
   const displayFormat =
     mode === "month" ? MONTH_DISPLAY_FORMAT : DATE_DISPLAY_FORMAT;
   const [isMonthOpen, setIsMonthOpen] = useState(false);
@@ -262,7 +290,7 @@ export const CalendarInput = ({
 
         const target = event.target as HTMLInputElement;
 
-        target.value = formatDateInputMask(target.value);
+        target.value = formatDateInputMask(target.value, minYear, maxYear);
       }}
       dateFormat={displayFormat}
       locale="ru"
