@@ -2,22 +2,6 @@
 @use "../../../global/variables" as *;
 
 .admin-dispute {
-  &__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 12px;
-    margin-bottom: 10px;
-  }
-
-  &__head-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-
   &__close-button {
     padding: 7px 14px;
     font-family: $font-family-base;
@@ -37,6 +21,12 @@
       color: $white;
       background-color: $hero-accent;
     }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
   }
 
   &__state {

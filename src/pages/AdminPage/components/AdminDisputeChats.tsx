@@ -429,29 +429,7 @@ export const AdminDisputeChats = ({
 
   return (
     <section className="admin-report__section admin-dispute">
-      <div className="admin-dispute__head">
-        <h3>Спор по консультации</h3>
-
-        <div className="admin-dispute__head-actions">
-          {dispute && (
-            <span
-              className={`admin-report__status admin-report__status--${dispute.status}`}
-            >
-              {dispute.status === "open" ? "Открыт" : "Закрыт"}
-            </span>
-          )}
-
-          {isAssignedToMe && !isClosed && (
-            <button
-              type="button"
-              className="admin-dispute__close-button"
-              onClick={() => setIsCloseModalOpen(true)}
-            >
-              Завершить спор
-            </button>
-          )}
-        </div>
-      </div>
+      <h3>Спор по консультации</h3>
 
       {isLoading ? (
         <DescriptionElem className="admin-dispute__state">
@@ -507,6 +485,18 @@ export const AdminDisputeChats = ({
                   {dispute.decision_comment}
                 </p>
               )}
+            </div>
+          )}
+
+          {!isClosed && (
+            <div className="admin-dispute__actions">
+              <button
+                type="button"
+                className="admin-dispute__close-button"
+                onClick={() => setIsCloseModalOpen(true)}
+              >
+                Завершить спор
+              </button>
             </div>
           )}
         </>
