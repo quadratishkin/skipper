@@ -268,21 +268,25 @@ export const AdminReportsPanel = () => {
 
     return (
       <article className="admin-report">
-        <button
-          type="button"
-          className="admin-report__back"
-          onClick={closeDetails}
-        >
-          <RiArrowLeftSLine size={20} aria-hidden="true" />К обращениям
-        </button>
+        <div className="admin-report__topbar">
+          <button
+            type="button"
+            className="admin-report__back"
+            onClick={closeDetails}
+          >
+            <RiArrowLeftSLine size={20} aria-hidden="true" />К обращениям
+          </button>
 
-        <header className="admin-report__head admin-report__head--status-only">
           <span
             className={`admin-report__status admin-report__status--${report.status}`}
           >
             {STATUS_LABELS[report.status]}
           </span>
-        </header>
+        </div>
+
+        <h2 className="admin-report__number">
+          {formatReportNumber(report.id)}
+        </h2>
 
         <dl className="admin-report__facts">
           {report.target_type === "profile" && (
@@ -301,7 +305,7 @@ export const AdminReportsPanel = () => {
 
           <div>
             <dt>Автор обращения</dt>
-            <dd>№ {report.reporter_id}</dd>
+            <dd>ID {report.reporter_id}</dd>
           </div>
           <div>
             <dt>Создано</dt>
@@ -343,7 +347,7 @@ export const AdminReportsPanel = () => {
             </p>
             <p className="admin-report__text">{report.decision.comment}</p>
             <p className="admin-report__muted">
-              Администратор № {report.decision.admin_id} ·{" "}
+              Администратор ID {report.decision.admin_id} ·{" "}
               {formatDateTime(report.decision.decided_at)}
             </p>
           </section>
