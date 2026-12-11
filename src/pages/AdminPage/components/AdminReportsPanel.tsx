@@ -229,26 +229,19 @@ export const AdminReportsPanel = () => {
           <AdminDisputeChats consultationId={report.target_id} />
         )}
 
-        <section className="admin-report__section">
-          <h3>Решение</h3>
-
-          {report.decision ? (
-            <>
-              <p className="admin-report__decision">
-                {DECISION_LABELS[report.decision.action]}
-              </p>
-              <p className="admin-report__text">{report.decision.comment}</p>
-              <p className="admin-report__muted">
-                Администратор ID {report.decision.admin_id} ·{" "}
-                {formatDateTime(report.decision.decided_at)}
-              </p>
-            </>
-          ) : (
-            <p className="admin-report__muted">
-              Решение по обращению ещё не принято.
+        {report.decision && (
+          <section className="admin-report__section">
+            <h3>Решение</h3>
+            <p className="admin-report__decision">
+              {DECISION_LABELS[report.decision.action]}
             </p>
-          )}
-        </section>
+            <p className="admin-report__text">{report.decision.comment}</p>
+            <p className="admin-report__muted">
+              Администратор ID {report.decision.admin_id} ·{" "}
+              {formatDateTime(report.decision.decided_at)}
+            </p>
+          </section>
+        )}
       </article>
     );
   }
