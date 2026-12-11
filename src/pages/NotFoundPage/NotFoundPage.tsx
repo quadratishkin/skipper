@@ -8,7 +8,7 @@ import "./NotFoundPage.scss";
 export const NotFoundPage = () => (
   <section className="not-found" aria-label="Страница не найдена">
     <div className="container">
-      <div className="not-found__card">
+      <div className="not-found__content">
         <span className="not-found__code">404</span>
 
         <TitleElem level={1} className="not-found__title">
