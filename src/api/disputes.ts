@@ -4,6 +4,7 @@ import { parseJsonResponse } from "./parseJsonResponse";
 import { USE_MOCKS } from "../mocks/config";
 import {
   claimMockAdminDispute,
+  closeMockAdminDispute,
   getMockAdminDisputes,
   getMockDispute,
   getMockMyDisputes,
@@ -158,6 +159,44 @@ export const claimAdminDispute = async (id: number): Promise<Dispute> => {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action: "claim" }),
+  });
+
+  return parseJsonResponse(response, isDispute);
+};
+
+export const closeAdminDispute = async (
+  id: number,
+  decision: DisputeDecision,
+  comment: string,
+): Promise<Dispute> => {
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ApiError("validation_error", "Некорректный ID спора.");
+  }
+
+  const normalizedComment = comment.trim();
+
+  if (!normalizedComment) {
+    throw new ApiError("validation_error", "Укажите обоснование решения.");
+  }
+
+  if (USE_MOCKS) {
+    const dispute = closeMockAdminDispute(id, decision, normalizedComment);
+
+    if (!dispute) {
+      throw new ApiError("conflict", "Спор уже закрыт или недоступен.");
+    }
+
+    return dispute;
+  }
+
+  const response = await authFetch(`/admin/disputes/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "close",
+      decision,
+      comment: normalizedComment,
+    }),
   });
 
   return parseJsonResponse(response, isDispute);

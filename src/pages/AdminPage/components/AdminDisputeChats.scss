@@ -11,6 +11,34 @@
     margin-bottom: 10px;
   }
 
+  &__head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__close-button {
+    padding: 7px 14px;
+    font-family: $font-family-base;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+    color: $hero-accent;
+    background-color: $white;
+    border: 1px solid $hero-accent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+
+    &:hover {
+      color: $white;
+      background-color: $hero-accent;
+    }
+  }
+
   &__state {
     margin: 0;
   }
@@ -60,6 +88,27 @@
     @include vp-900 {
       grid-template-columns: 1fr;
     }
+  }
+
+  &__decision {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 20px;
+    color: $black;
+    background-color: $color-surface-muted;
+    border-radius: 12px;
+  }
+
+  &__decision-comment {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: $color-text-secondary;
+    white-space: pre-line;
   }
 }
 

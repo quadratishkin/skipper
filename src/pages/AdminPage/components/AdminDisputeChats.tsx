@@ -9,6 +9,7 @@ import {
 import { RiAttachmentLine, RiCloseLine, RiDownloadLine } from "react-icons/ri";
 import { toast } from "sonner";
 
+import { CloseDisputeModal } from "./CloseDisputeModal";
 import { getApiErrorMessage } from "../../../api/apiErrorMessage";
 import {
   createChatMessage,
@@ -20,9 +21,11 @@ import {
 } from "../../../api/chats";
 import {
   claimAdminDispute,
+  closeAdminDispute,
   getAdminDisputes,
   getDispute,
   type Dispute,
+  type DisputeDecision,
 } from "../../../api/disputes";
 import { ChatMessageComposer } from "../../../components/ui/ChatMessageComposer/ChatMessageComposer";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
@@ -342,6 +345,8 @@ export const AdminDisputeChats = ({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isClaiming, setIsClaiming] = useState(false);
+  const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
 
   const loadDispute = useCallback(async () => {
     const found = await findDisputeByConsultation(consultationId);
@@ -397,6 +402,27 @@ export const AdminDisputeChats = ({
     }
   };
 
+  const handleCloseDispute = async (
+    decision: DisputeDecision,
+    comment: string,
+  ) => {
+    if (!dispute || isClosing) return;
+
+    setIsClosing(true);
+
+    try {
+      setDispute(await closeAdminDispute(dispute.id, decision, comment));
+      setIsCloseModalOpen(false);
+      toast.success("Спор завершён");
+    } catch (requestError) {
+      toast.error(
+        getApiErrorMessage(requestError, "Не удалось завершить спор"),
+      );
+    } finally {
+      setIsClosing(false);
+    }
+  };
+
   const isAssignedToMe =
     user !== null && dispute !== null && dispute.admin_id === user.id;
   const isClosed = dispute?.status === "closed";
@@ -406,13 +432,25 @@ export const AdminDisputeChats = ({
       <div className="admin-dispute__head">
         <h3>Спор по консультации</h3>
 
-        {dispute && (
-          <span
-            className={`admin-report__status admin-report__status--${dispute.status}`}
-          >
-            {dispute.status === "open" ? "Открыт" : "Закрыт"}
-          </span>
-        )}
+        <div className="admin-dispute__head-actions">
+          {dispute && (
+            <span
+              className={`admin-report__status admin-report__status--${dispute.status}`}
+            >
+              {dispute.status === "open" ? "Открыт" : "Закрыт"}
+            </span>
+          )}
+
+          {isAssignedToMe && !isClosed && (
+            <button
+              type="button"
+              className="admin-dispute__close-button"
+              onClick={() => setIsCloseModalOpen(true)}
+            >
+              Завершить спор
+            </button>
+          )}
+        </div>
       </div>
 
       {isLoading ? (
@@ -455,6 +493,22 @@ export const AdminDisputeChats = ({
               Переписки спора пока недоступны.
             </DescriptionElem>
           )}
+
+          {isClosed && dispute.decision && (
+            <div className="admin-dispute__decision">
+              <strong>
+                {dispute.decision === "upheld"
+                  ? "Спор удовлетворён"
+                  : "Спор отклонён"}
+              </strong>
+
+              {dispute.decision_comment && (
+                <p className="admin-dispute__decision-comment">
+                  {dispute.decision_comment}
+                </p>
+              )}
+            </div>
+          )}
         </>
       ) : dispute.admin_id !== undefined ? (
         <p className="admin-dispute__notice">
@@ -474,6 +528,16 @@ export const AdminDisputeChats = ({
             {isClaiming ? "Берём в работу…" : "Взять спор в работу"}
           </button>
         </div>
+      )}
+
+      {isCloseModalOpen && dispute && (
+        <CloseDisputeModal
+          isSubmitting={isClosing}
+          onClose={() => {
+            if (!isClosing) setIsCloseModalOpen(false);
+          }}
+          onSubmit={handleCloseDispute}
+        />
       )}
     </section>
   );

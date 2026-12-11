@@ -1,5 +1,5 @@
 import { MOCK_CURRENT_USER_ID, role } from "./config";
-import type { Dispute, DisputeStatus } from "../api/disputes";
+import type { Dispute, DisputeDecision, DisputeStatus } from "../api/disputes";
 import { UserRole } from "../types/user";
 
 const MOCK_MENTOR_ID = 15;
@@ -94,6 +94,29 @@ export const claimMockAdminDispute = (id: number): Dispute | null => {
   dispute.admin_id = MOCK_CURRENT_USER_ID;
   dispute.mentor_chat_id = MOCK_MENTOR_CHAT_ID;
   dispute.mentee_chat_id = MOCK_MENTEE_CHAT_ID;
+
+  return hidePrivateChatIds(dispute);
+};
+
+export const closeMockAdminDispute = (
+  id: number,
+  decision: DisputeDecision,
+  comment: string,
+): Dispute | null => {
+  const dispute = mockDisputes.find((item) => item.id === id);
+
+  if (
+    !dispute ||
+    dispute.status === "closed" ||
+    dispute.admin_id !== MOCK_CURRENT_USER_ID
+  ) {
+    return null;
+  }
+
+  dispute.status = "closed";
+  dispute.decision = decision;
+  dispute.decision_comment = comment;
+  dispute.closed_at = new Date().toISOString();
 
   return hidePrivateChatIds(dispute);
 };
