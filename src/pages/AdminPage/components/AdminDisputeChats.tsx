@@ -155,6 +155,7 @@ export const AdminDisputeChats = ({
 
                 {selectedChatId && (
                   <DisputeChatThread
+                    key={selectedChatId}
                     chatId={selectedChatId}
                     isClosed={Boolean(isClosed)}
                     placeholder={selectedPlaceholder}

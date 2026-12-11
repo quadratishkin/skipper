@@ -191,6 +191,7 @@ export const DisputeChatWidget = () => {
           {selectedDispute ? (
             chatId ? (
               <DisputeChatThread
+                key={chatId}
                 chatId={chatId}
                 isClosed={Boolean(isClosed)}
                 placeholder="Напишите администратору"
