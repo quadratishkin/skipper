@@ -111,6 +111,17 @@ export const RequestsPage = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleWriteToAuthor = (request: HelpRequest) => {
+    navigate(ROUTES.messenger, {
+      state: {
+        draftMentor: {
+          id: request.author.id,
+          name: getAuthorName(request),
+        },
+      },
+    });
+  };
+
   const handleDelete = async (requestId: number) => {
     if (!window.confirm("Удалить заявку?")) return;
 
@@ -263,16 +274,31 @@ export const RequestsPage = () => {
                           ? ` · до ${formatDate(request.deadline)}`
                           : ""}
                       </span>
-                      <span className="requests-page__search-meta">
-                        Автор:{" "}
-                        <Link
-                          className="requests-page__search-author"
-                          to={ROUTES.userProfile(request.author.id)}
-                        >
-                          {getAuthorName(request)}
-                        </Link>{" "}
-                        · Создана {formatDate(request.created_at)}
-                      </span>
+                      <div className="requests-page__search-footer">
+                        <div className="requests-page__search-author-block">
+                          <span className="requests-page__search-meta">
+                            Автор:{" "}
+                            <Link
+                              className="requests-page__search-author"
+                              to={ROUTES.userProfile(request.author.id)}
+                            >
+                              {getAuthorName(request)}
+                            </Link>
+                          </span>
+
+                          <button
+                            type="button"
+                            className="requests-page__search-write"
+                            onClick={() => handleWriteToAuthor(request)}
+                          >
+                            Написать
+                          </button>
+                        </div>
+
+                        <span className="requests-page__search-meta requests-page__search-created">
+                          Создана {formatDate(request.created_at)}
+                        </span>
+                      </div>
                     </article>
                   ))}
                 </div>

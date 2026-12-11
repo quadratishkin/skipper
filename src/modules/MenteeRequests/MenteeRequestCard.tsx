@@ -53,13 +53,15 @@ export const MenteeRequestCard = ({
       {request.description}
     </DescriptionElem>
 
-    <span className="mentee-request__budget">
-      Бюджет: {formatBudget(request.budget)}
-    </span>
+    <div className="mentee-request__meta">
+      <span className="mentee-request__budget">
+        Бюджет: {formatBudget(request.budget)}
+      </span>
 
-    <span className="mentee-request__created">
-      Создана {formatDate(request.created_at)}
-    </span>
+      <span className="mentee-request__created">
+        Создана {formatDate(request.created_at)}
+      </span>
+    </div>
 
     <div className="mentee-request__actions">
       {request.status === "open" && (
