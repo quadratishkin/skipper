@@ -25,6 +25,7 @@ import {
 } from "../../../api/reports";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import { ROUTES } from "../../../constants/routes";
+import { MODERATION_REASON_MAX_LENGTH } from "../../../constants/values";
 import { formatDateTime } from "../../../utils/formatters";
 import "./AdminReportsPanel.scss";
 
@@ -219,14 +220,14 @@ export const AdminReportsPanel = ({ mode }: AdminReportsPanelProps) => {
       if (decision.action === "hide_profile") {
         await updateAdminModeration("profile", report.target_id, {
           visibility: "hidden",
-          reason: decision.comment,
+          reason: decision.comment.slice(0, MODERATION_REASON_MAX_LENGTH),
         });
       }
 
       if (decision.action === "hide_review") {
         await updateAdminModeration("review", report.target_id, {
           visibility: "hidden",
-          reason: decision.comment,
+          reason: decision.comment.slice(0, MODERATION_REASON_MAX_LENGTH),
         });
       }
 
