@@ -1,46 +1,46 @@
+import { Link } from "react-router";
+
 import type { MenteeRequestCardProps } from "./types";
-import { DeleteButton, EditButton } from "../../components/ui/FormButtons";
+import {
+  DeleteButton,
+  EditButton,
+  ExtraButton,
+} from "../../components/ui/FormButtons";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
-import type { MenteeRequest } from "../../data/MenteeRequestsData";
+import { ROUTES } from "../../constants/routes";
 import { formatCurrency, formatDate } from "../../utils/formatters";
 
-const formatBudget = (request: MenteeRequest): string => {
-  if (
-    request.budgetUnknown ||
-    (request.budgetFrom == null && request.budgetTo == null)
-  ) {
-    return "Затрудняюсь указать";
-  }
-
-  if (request.budgetFrom != null && request.budgetTo != null) {
-    return `${formatCurrency(request.budgetFrom)} — ${formatCurrency(
-      request.budgetTo,
-    )}`;
-  }
-
-  if (request.budgetFrom != null) {
-    return `от ${formatCurrency(request.budgetFrom)}`;
-  }
-
-  return `до ${formatCurrency(request.budgetTo ?? 0)}`;
-};
+const formatBudget = (budget: number | null): string =>
+  budget === null ? "Затрудняюсь указать" : `до ${formatCurrency(budget)}`;
 
 export const MenteeRequestCard = ({
   request,
   onEdit,
   onDelete,
+  onClose,
 }: MenteeRequestCardProps) => (
   <article className="mentee-request">
     <div className="mentee-request__head">
       <div className="mentee-request__heading">
         <TitleElem level={3} className="mentee-request__title">
-          {request.title}
+          <Link
+            className="mentee-request__title-link"
+            to={ROUTES.request(String(request.id))}
+          >
+            {request.title}
+          </Link>
         </TitleElem>
         <DescriptionElem className="mentee-request__industry">
-          {request.industry}
+          {request.industry?.name ?? "Отрасль не указана"}
         </DescriptionElem>
       </div>
+
+      <span
+        className={`mentee-request__status mentee-request__status--${request.status}`}
+      >
+        {request.status === "open" ? "Открыта" : "Закрыта"}
+      </span>
 
       {request.deadline && (
         <span className="mentee-request__deadline">
@@ -49,30 +49,26 @@ export const MenteeRequestCard = ({
       )}
     </div>
 
-    {request.skills.length > 0 && (
-      <ul className="mentee-request__skills">
-        {request.skills.map((skill) => (
-          <li className="mentee-request__skill" key={skill}>
-            {skill}
-          </li>
-        ))}
-      </ul>
-    )}
-
     <DescriptionElem className="mentee-request__description">
       {request.description}
     </DescriptionElem>
 
     <span className="mentee-request__budget">
-      Бюджет: {formatBudget(request)}
+      Бюджет: {formatBudget(request.budget)}
     </span>
 
     <span className="mentee-request__created">
-      Создана {formatDate(request.createdAt)}
+      Создана {formatDate(request.created_at)}
     </span>
 
     <div className="mentee-request__actions">
       <EditButton onClick={() => onEdit(request.id)}>Редактировать</EditButton>
+
+      {request.status === "open" && (
+        <ExtraButton onClick={() => onClose(request.id)}>
+          Закрыть заявку
+        </ExtraButton>
+      )}
 
       <DeleteButton onClick={() => onDelete(request.id)}>Удалить</DeleteButton>
     </div>

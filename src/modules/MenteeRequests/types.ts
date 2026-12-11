@@ -1,7 +1,8 @@
-import type { MenteeRequest } from "../../data/MenteeRequestsData";
+import type { HelpRequest } from "../../api/helpRequests";
 
 export type MenteeRequestCardProps = {
-  request: MenteeRequest;
-  onEdit: (requestId: string) => void;
-  onDelete: (requestId: string) => void;
+  request: HelpRequest;
+  onEdit: (requestId: number) => void;
+  onDelete: (requestId: number) => void;
+  onClose: (requestId: number) => void;
 };

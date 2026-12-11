@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -9,8 +9,13 @@ import {
   type CreateRequestForm,
 } from "./createRequestSchema";
 import { trackGoal } from "../../analytics/metrika";
+import { getApiErrorMessage } from "../../api/apiErrorMessage";
+import {
+  createHelpRequest,
+  getHelpRequest,
+  updateHelpRequest,
+} from "../../api/helpRequests";
 import { IndustrySelect } from "../../components/domain/IndustrySelect/IndustrySelect";
-import { SkillSelect } from "../../components/domain/SkillSelect/SkillSelect";
 import { CalendarInput } from "../../components/ui/CalendarInput/CalendarInput";
 import { ExtraButton, MainActiveButton } from "../../components/ui/FormButtons";
 import { FormField } from "../../components/ui/FormField/FormField";
@@ -18,14 +23,8 @@ import { TextArea } from "../../components/ui/TextArea/TextArea";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
 import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
-import {
-  addMenteeRequest,
-  createMenteeRequest,
-  getMenteeRequestById,
-  updateMenteeRequest,
-} from "../../data/MenteeRequestsData";
 import { useAuth } from "../../hooks/useAuth";
-import { formatPersonName } from "../../utils/formatters";
+import { UserRole } from "../../types/user";
 import "./CreateRequestPage.scss";
 
 const getToday = () => new Date().toISOString().slice(0, 10);
@@ -34,100 +33,163 @@ export const CreateRequestPage = () => {
   const navigate = useNavigate();
   const { requestId } = useParams<{ requestId?: string }>();
   const { user } = useAuth();
-  const existingRequest =
-    requestId && user ? getMenteeRequestById(user.id, requestId) : null;
-  const isEditMode = Boolean(existingRequest);
+  const numericRequestId = Number(requestId);
+  const isEditMode = Boolean(requestId);
+  const isValidRequestId =
+    Number.isInteger(numericRequestId) && numericRequestId > 0;
+  const [isLoading, setIsLoading] = useState(isEditMode && isValidRequestId);
+  const [loadError, setLoadError] = useState<string | null>(
+    isEditMode && !isValidRequestId ? "Некорректный ID заявки" : null,
+  );
+  const [hasNoDeadline, setHasNoDeadline] = useState(false);
 
   const {
     control,
     register,
     setValue,
+    setError,
+    reset,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<CreateRequestForm>({
     resolver: zodResolver(createRequestSchema),
     defaultValues: {
-      title: existingRequest?.title ?? "",
-      industry: existingRequest?.industry ?? "",
-      description: existingRequest?.description ?? "",
-      deadline: existingRequest?.deadline ?? "",
-      budgetFrom:
-        existingRequest?.budgetFrom != null
-          ? String(existingRequest.budgetFrom)
-          : "",
-      budgetTo:
-        existingRequest?.budgetTo != null
-          ? String(existingRequest.budgetTo)
-          : "",
-      budgetUnknown: existingRequest?.budgetUnknown ?? false,
+      title: "",
+      industry: "",
+      description: "",
+      deadline: "",
+      budget: "",
+      budgetUnknown: false,
     },
   });
 
-  const [hasNoDeadline, setHasNoDeadline] = useState(() =>
-    Boolean(existingRequest && !existingRequest.deadline),
-  );
-  const [selectedSkills, setSelectedSkills] = useState<string[]>(
-    () => existingRequest?.skills ?? [],
-  );
-  const [skillQuery, setSkillQuery] = useState("");
-  const industry = useWatch({ control, name: "industry" });
   const budgetUnknown = useWatch({ control, name: "budgetUnknown" });
-  const selectedIndustry = INDUSTRIES_WITH_SKILLS_DATA.find(
-    (item) => item.industry.toLowerCase() === industry.trim().toLowerCase(),
-  );
-  const availableSkills =
-    selectedIndustry?.skills.map((skill) => skill.name) ?? [];
 
-  const onSubmit = (values: CreateRequestForm) => {
-    if (!user) return;
+  useEffect(() => {
+    if (!isEditMode) return;
 
-    const budgetFrom =
-      !values.budgetUnknown && values.budgetFrom?.trim()
-        ? Number(values.budgetFrom)
-        : undefined;
-    const budgetTo =
-      !values.budgetUnknown && values.budgetTo?.trim()
-        ? Number(values.budgetTo)
-        : undefined;
+    if (!isValidRequestId) return;
 
-    const request = createMenteeRequest({
-      title: values.title.trim(),
-      industry: values.industry.trim(),
-      skills: selectedSkills,
-      description: values.description.trim(),
-      deadline: !hasNoDeadline && values.deadline ? values.deadline : undefined,
-      budgetFrom,
-      budgetTo,
-      budgetUnknown:
-        values.budgetUnknown ||
-        (budgetFrom === undefined && budgetTo === undefined),
-      authorId: user.id,
-      authorName: formatPersonName(user.name, user.last_name) || "Менти",
-    });
+    let isCancelled = false;
 
-    if (existingRequest) {
-      updateMenteeRequest(user.id, {
-        ...request,
-        id: existingRequest.id,
-        createdAt: existingRequest.createdAt,
-      });
-      toast.success("Заявка обновлена");
-    } else {
-      addMenteeRequest(user.id, request);
-      trackGoal("request_created", { request_id: request.id });
-      toast.success("Заявка создана");
+    const loadRequest = async () => {
+      setIsLoading(true);
+      setLoadError(null);
+
+      try {
+        const request = await getHelpRequest(numericRequestId);
+
+        if (isCancelled) return;
+
+        if (request.author.id !== user?.id) {
+          setLoadError("Редактировать заявку может только её автор");
+          return;
+        }
+
+        reset({
+          title: request.title,
+          industry: request.industry?.name ?? "",
+          description: request.description,
+          deadline: request.deadline ?? "",
+          budget: request.budget !== null ? String(request.budget) : "",
+          budgetUnknown: request.budget === null,
+        });
+        setHasNoDeadline(request.deadline === null);
+      } catch (error) {
+        if (!isCancelled) {
+          setLoadError(
+            getApiErrorMessage(error, "Не удалось загрузить заявку"),
+          );
+        }
+      } finally {
+        if (!isCancelled) setIsLoading(false);
+      }
+    };
+
+    void loadRequest();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [isEditMode, isValidRequestId, numericRequestId, reset, user?.id]);
+
+  const onSubmit = async (values: CreateRequestForm) => {
+    if (user?.role === UserRole.ADMIN) {
+      toast.error("Создавать заявки может только менти или ментор.");
+      return;
     }
 
-    navigate(ROUTES.requests);
+    const selectedIndustry = INDUSTRIES_WITH_SKILLS_DATA.find(
+      (item) =>
+        item.industry.toLowerCase() === values.industry.trim().toLowerCase(),
+    );
+
+    if (!selectedIndustry) {
+      setError("industry", {
+        type: "manual",
+        message: "Выберите отрасль из списка",
+      });
+      return;
+    }
+
+    const budget =
+      values.budgetUnknown || !values.budget?.trim()
+        ? null
+        : Number(values.budget);
+
+    const payload = {
+      title: values.title.trim(),
+      description: values.description.trim(),
+      budget,
+      industry_id: selectedIndustry.id,
+      deadline: hasNoDeadline || !values.deadline ? null : values.deadline,
+    };
+
+    try {
+      if (isEditMode) {
+        await updateHelpRequest(numericRequestId, payload);
+        toast.success("Заявка обновлена");
+      } else {
+        const createdRequest = await createHelpRequest(payload);
+
+        trackGoal("request_created", { request_id: createdRequest.id });
+        toast.success("Заявка создана");
+      }
+
+      navigate(ROUTES.requests);
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          isEditMode
+            ? "Не удалось сохранить заявку"
+            : "Не удалось создать заявку",
+        ),
+      );
+    }
   };
 
-  if (requestId && !existingRequest) {
+  if (isLoading) {
     return (
       <section className="create-request">
         <div className="container">
           <div className="create-request__wrapper">
             <TitleElem level={1} className="create-request__title">
-              Заявка не найдена
+              Загрузка заявки…
+            </TitleElem>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <section className="create-request">
+        <div className="container">
+          <div className="create-request__wrapper">
+            <TitleElem level={1} className="create-request__title">
+              {loadError}
             </TitleElem>
             <MainActiveButton onClick={() => navigate(ROUTES.requests)}>
               К моим заявкам
@@ -198,22 +260,6 @@ export const CreateRequestPage = () => {
             </FormField>
 
             <FormField
-              label="Необходимые технологии и навыки"
-              htmlFor="request-skill"
-              className="create-request__field"
-              labelClassName="create-request__label"
-            >
-              <SkillSelect
-                id="request-skill"
-                query={skillQuery}
-                options={availableSkills}
-                selected={selectedSkills}
-                onQueryChange={setSkillQuery}
-                onSelectedChange={setSelectedSkills}
-              />
-            </FormField>
-
-            <FormField
               label="Подробное описание задачи"
               htmlFor="request-description"
               className="create-request__field"
@@ -276,6 +322,7 @@ export const CreateRequestPage = () => {
                     checked={hasNoDeadline}
                     onChange={(event) => {
                       const isChecked = event.target.checked;
+
                       setHasNoDeadline(isChecked);
 
                       if (isChecked) {
@@ -289,42 +336,29 @@ export const CreateRequestPage = () => {
             </FormField>
 
             <FormField
-              label="Границы оплаты"
+              label="Бюджет, ₽"
+              htmlFor="request-budget"
               className="create-request__field"
               labelClassName="create-request__label"
+              error={errors.budget?.message}
+              errorClassName="create-request__error"
+              errorId="request-budget-error"
             >
               <div className="create-request__budget-row">
-                <FormField
-                  label="Стоимость от"
-                  className="create-request__budget-field"
-                  labelClassName="create-request__budget-label"
-                >
-                  <input
-                    type="number"
-                    min="0"
-                    step="100"
-                    className="create-request__input"
-                    placeholder="0"
-                    disabled={budgetUnknown}
-                    {...register("budgetFrom")}
-                  />
-                </FormField>
-
-                <FormField
-                  label="Стоимость до"
-                  className="create-request__budget-field"
-                  labelClassName="create-request__budget-label"
-                >
-                  <input
-                    type="number"
-                    min="0"
-                    step="100"
-                    className="create-request__input"
-                    placeholder="0"
-                    disabled={budgetUnknown}
-                    {...register("budgetTo")}
-                  />
-                </FormField>
+                <input
+                  id="request-budget"
+                  type="number"
+                  min="0"
+                  step="1"
+                  className="create-request__input"
+                  placeholder="Например: 5000"
+                  disabled={budgetUnknown}
+                  aria-invalid={!!errors.budget}
+                  aria-describedby={
+                    errors.budget ? "request-budget-error" : undefined
+                  }
+                  {...register("budget")}
+                />
 
                 <label className="create-request__checkbox">
                   <input
@@ -332,25 +366,19 @@ export const CreateRequestPage = () => {
                     {...register("budgetUnknown")}
                     onChange={(event) => {
                       const isChecked = event.target.checked;
+
                       setValue("budgetUnknown", isChecked, {
                         shouldValidate: true,
                       });
 
                       if (isChecked) {
-                        setValue("budgetFrom", "");
-                        setValue("budgetTo", "");
+                        setValue("budget", "");
                       }
                     }}
                   />
                   Затрудняюсь указать
                 </label>
               </div>
-
-              {(errors.budgetFrom || errors.budgetTo) && (
-                <span className="create-request__error">
-                  {errors.budgetFrom?.message ?? errors.budgetTo?.message}
-                </span>
-              )}
             </FormField>
 
             <div className="create-request__actions">

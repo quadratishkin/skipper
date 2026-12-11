@@ -26,6 +26,61 @@
   flex-direction: column;
   gap: 15px;
 
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    align-items: center;
+    font-size: 14px;
+    line-height: 20px;
+    color: $color-text-muted;
+  }
+
+  &__status {
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+
+    &--open {
+      color: $color-success;
+      background-color: $color-success-bg;
+      border-color: $color-success-border;
+    }
+
+    &--closed {
+      color: $color-text-muted;
+      background-color: $color-surface-muted;
+      border-color: $border-bottom-header;
+    }
+  }
+
+  &__description {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.65;
+    color: $color-text-body;
+    white-space: pre-line;
+  }
+
+  &__created {
+    font-size: 13px;
+    line-height: 18px;
+    color: $color-text-muted;
+  }
+
+  &__author {
+    color: $color-text-secondary;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: $color-text-body;
+    }
+  }
+
   &__title {
     margin: 0 0 8px;
   }

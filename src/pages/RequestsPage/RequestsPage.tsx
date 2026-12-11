@@ -1,77 +1,110 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RiFileList3Line, RiSearchLine } from "react-icons/ri";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import { getApiErrorMessage } from "../../api/apiErrorMessage";
+import {
+  deleteHelpRequest,
+  getHelpRequests,
+  updateHelpRequest,
+  type HelpRequest,
+} from "../../api/helpRequests";
 import { SidebarPageLayout } from "../../components/layout/SidebarPageLayout/SidebarPageLayout";
 import type { SidebarMenuItem } from "../../components/navigation/SidebarMenu/types";
 import { MainActiveButton } from "../../components/ui/FormButtons";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
-import {
-  deleteMenteeRequest,
-  getMenteeRequests,
-  getMenteeRequestsForSearch,
-  type MenteeRequest,
-} from "../../data/MenteeRequestsData";
 import { useAuth } from "../../hooks/useAuth";
-import { USE_MOCKS } from "../../mocks";
-import { MOCK_MENTEE_REQUESTS } from "../../mocks/menteeRequests";
 import { MenteeRequestCard } from "../../modules/MenteeRequests";
 import { UserRole } from "../../types/user";
-import { formatDate } from "../../utils/formatters";
+import {
+  formatCurrency,
+  formatDate,
+  formatPersonName,
+} from "../../utils/formatters";
 import "./RequestsPage.scss";
 import "../../modules/MenteeRequests/MenteeRequests.scss";
 
 type RequestsSection = "my" | "search";
 
-const MENU_ITEMS: SidebarMenuItem<RequestsSection>[] = [
-  {
-    id: "my",
-    label: "Мои заявки",
-    icon: RiFileList3Line,
-  },
-  {
-    id: "search",
-    label: "Поиск заявок",
-    icon: RiSearchLine,
-  },
-];
+const MY_REQUESTS_ITEM: SidebarMenuItem<RequestsSection> = {
+  id: "my",
+  label: "Мои заявки",
+  icon: RiFileList3Line,
+};
+
+const SEARCH_REQUESTS_ITEM: SidebarMenuItem<RequestsSection> = {
+  id: "search",
+  label: "Поиск заявок",
+  icon: RiSearchLine,
+};
+
+const getAuthorName = (request: HelpRequest): string =>
+  formatPersonName(request.author.name, request.author.last_name) ||
+  "Пользователь Skipper";
+
+const getBudgetLabel = (budget: number | null): string =>
+  budget === null ? "Бюджет не указан" : `Бюджет: до ${formatCurrency(budget)}`;
 
 export const RequestsPage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<RequestsSection>("my");
   const [searchQuery, setSearchQuery] = useState("");
-  const [requests, setRequests] = useState<MenteeRequest[]>(() =>
-    user ? getMenteeRequests(user.id) : [],
-  );
-  const [searchRequests, setSearchRequests] = useState<MenteeRequest[]>(() => {
-    const localRequests = getMenteeRequestsForSearch();
-    const mockRequests = USE_MOCKS ? MOCK_MENTEE_REQUESTS : [];
-    const uniqueRequests = new Map<string, MenteeRequest>();
-
-    [...mockRequests, ...localRequests].forEach((request) => {
-      uniqueRequests.set(request.id, request);
-    });
-
-    return [...uniqueRequests.values()].sort(
-      (first, second) =>
-        new Date(second.createdAt).getTime() -
-        new Date(first.createdAt).getTime(),
-    );
-  });
+  const [requests, setRequests] = useState<HelpRequest[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const isAdmin = user?.role === UserRole.ADMIN;
+  const canSearchRequests = user?.role === UserRole.MENTOR;
+  const menuItems = canSearchRequests
+    ? [MY_REQUESTS_ITEM, SEARCH_REQUESTS_ITEM]
+    : [MY_REQUESTS_ITEM];
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    const load = async () => {
+      try {
+        const loadedRequests = await getHelpRequests();
+
+        if (!isCancelled) setRequests(loadedRequests);
+      } catch (requestError) {
+        if (!isCancelled) {
+          setError(
+            getApiErrorMessage(requestError, "Не удалось загрузить заявки"),
+          );
+        }
+      } finally {
+        if (!isCancelled) setIsLoading(false);
+      }
+    };
+
+    void load();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  const myRequests = requests.filter(
+    (request) => request.author.id === user?.id,
+  );
+  const searchRequests = requests.filter(
+    (request) => request.author.id !== user?.id,
+  );
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredRequests = searchRequests.filter(
-    ({ title, industry, skills, description }) =>
+    ({ title, industry, description, author }) =>
       !normalizedQuery ||
       title.toLowerCase().includes(normalizedQuery) ||
-      industry.toLowerCase().includes(normalizedQuery) ||
+      (industry?.name.toLowerCase().includes(normalizedQuery) ?? false) ||
       description.toLowerCase().includes(normalizedQuery) ||
-      skills.some((skill) => skill.toLowerCase().includes(normalizedQuery)),
+      formatPersonName(author.name, author.last_name)
+        .toLowerCase()
+        .includes(normalizedQuery),
   );
 
   const handleSectionChange = (section: RequestsSection) => {
@@ -79,17 +112,35 @@ export const RequestsPage = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleDelete = (requestId: string) => {
-    if (!user) return;
-
+  const handleDelete = async (requestId: number) => {
     if (!window.confirm("Удалить заявку?")) return;
 
-    deleteMenteeRequest(user.id, requestId);
-    setRequests((prev) => prev.filter((request) => request.id !== requestId));
-    setSearchRequests((prev) =>
-      prev.filter((request) => request.id !== requestId),
-    );
-    toast.success("Заявка удалена");
+    try {
+      await deleteHelpRequest(requestId);
+      setRequests((prev) => prev.filter((request) => request.id !== requestId));
+      toast.success("Заявка удалена");
+    } catch (requestError) {
+      toast.error(
+        getApiErrorMessage(requestError, "Не удалось удалить заявку"),
+      );
+    }
+  };
+
+  const handleClose = async (requestId: number) => {
+    if (!window.confirm("Закрыть заявку? Повторно открыть её нельзя.")) return;
+
+    try {
+      const updated = await updateHelpRequest(requestId, { status: "closed" });
+
+      setRequests((prev) =>
+        prev.map((request) => (request.id === updated.id ? updated : request)),
+      );
+      toast.success("Заявка закрыта");
+    } catch (requestError) {
+      toast.error(
+        getApiErrorMessage(requestError, "Не удалось закрыть заявку"),
+      );
+    }
   };
 
   if (isAdmin) {
@@ -124,7 +175,7 @@ export const RequestsPage = () => {
     <SidebarPageLayout
       ariaLabel="Разделы заявок"
       navAriaLabel="Навигация по заявкам"
-      items={MENU_ITEMS}
+      items={menuItems}
       activeId={activeSection}
       onSelect={handleSectionChange}
     >
@@ -142,8 +193,20 @@ export const RequestsPage = () => {
             )}
           </div>
 
-          {activeSection === "my" ? (
-            requests.length === 0 ? (
+          {isLoading ? (
+            <section className="requests-page__empty">
+              <DescriptionElem className="requests-page__empty-text">
+                Загрузка заявок…
+              </DescriptionElem>
+            </section>
+          ) : error ? (
+            <section className="requests-page__empty">
+              <DescriptionElem className="requests-page__empty-text">
+                {error}
+              </DescriptionElem>
+            </section>
+          ) : activeSection === "my" ? (
+            myRequests.length === 0 ? (
               <section className="requests-page__empty">
                 <TitleElem level={2} className="requests-page__empty-title">
                   Заявок пока нет
@@ -155,14 +218,15 @@ export const RequestsPage = () => {
               </section>
             ) : (
               <div className="mentee-requests">
-                {requests.map((request) => (
+                {myRequests.map((request) => (
                   <MenteeRequestCard
                     key={request.id}
                     request={request}
                     onEdit={(requestId) =>
-                      navigate(ROUTES.editRequest(requestId))
+                      navigate(ROUTES.editRequest(String(requestId)))
                     }
-                    onDelete={handleDelete}
+                    onDelete={(requestId) => void handleDelete(requestId)}
+                    onClose={(requestId) => void handleClose(requestId)}
                   />
                 ))}
               </div>
@@ -179,7 +243,7 @@ export const RequestsPage = () => {
                   className="requests-page__search-input"
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Поиск по названию, отрасли или навыку"
+                  placeholder="Поиск по названию, отрасли или автору"
                   aria-label="Поиск заявок"
                 />
               </label>
@@ -190,8 +254,7 @@ export const RequestsPage = () => {
                     Заявок пока нет
                   </TitleElem>
                   <DescriptionElem className="requests-page__empty-text">
-                    Здесь появятся заявки, которые менти создали через раздел
-                    «Мои заявки».
+                    Здесь появятся открытые заявки других пользователей.
                   </DescriptionElem>
                 </section>
               ) : filteredRequests.length === 0 ? (
@@ -210,27 +273,33 @@ export const RequestsPage = () => {
                       className="requests-page__search-item"
                       key={request.id}
                     >
-                      <span className="requests-page__search-title">
+                      <Link
+                        className="requests-page__search-title"
+                        to={ROUTES.request(String(request.id))}
+                      >
                         {request.title}
-                      </span>
+                      </Link>
                       <span className="requests-page__search-industry">
-                        {request.industry}
-                      </span>
-                      <span className="requests-page__search-skills">
-                        {request.skills.join(" • ") || "Навыки не указаны"}
+                        {request.industry?.name ?? "Отрасль не указана"}
                       </span>
                       <span className="requests-page__search-description">
                         {request.description}
                       </span>
                       <span className="requests-page__search-meta">
+                        {getBudgetLabel(request.budget)}
+                        {request.deadline
+                          ? ` · до ${formatDate(request.deadline)}`
+                          : ""}
+                      </span>
+                      <span className="requests-page__search-meta">
                         Автор:{" "}
                         <Link
                           className="requests-page__search-author"
-                          to={ROUTES.userProfile(request.authorId)}
+                          to={ROUTES.userProfile(request.author.id)}
                         >
-                          {request.authorName}
+                          {getAuthorName(request)}
                         </Link>{" "}
-                        · Создана {formatDate(request.createdAt)}
+                        · Создана {formatDate(request.created_at)}
                       </span>
                     </article>
                   ))}

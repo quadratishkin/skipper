@@ -55,6 +55,37 @@
     color: $black;
   }
 
+  &__title-link {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__status {
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    border-radius: 999px;
+
+    &--open {
+      color: $color-success;
+      background-color: $color-success-bg;
+      border-color: $color-success-border;
+    }
+
+    &--closed {
+      color: $color-text-muted;
+      background-color: $color-surface-muted;
+      border-color: $border-bottom-header;
+    }
+  }
+
   &__industry {
     margin: 0;
     font-size: 13px;

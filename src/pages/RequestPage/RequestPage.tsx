@@ -1,135 +1,226 @@
-import { useState } from "react";
-import { CgMathMinus, CgMathPlus } from "react-icons/cg";
-import { useParams } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { toast } from "sonner";
 
-import { CLICK_DELAY } from "./consts";
-import type { ActiveSkillState, SkillStatesMap } from "./types";
+import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
-  getOppositeState,
-  getSkillModifier,
-  removeSkill,
-  setSkillState,
-  switchSkillState,
-} from "./utils";
-import { TextArea } from "../../components/ui/TextArea/TextArea";
+  deleteHelpRequest,
+  getHelpRequest,
+  updateHelpRequest,
+  type HelpRequest,
+} from "../../api/helpRequests";
+import { ExtraButton, MainActiveButton } from "../../components/ui/FormButtons";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
-import { REQUESTS_DATA } from "../../data/RequestsData";
+import { ROUTES } from "../../constants/routes";
+import { useAuth } from "../../hooks/useAuth";
+import {
+  formatCurrency,
+  formatDate,
+  formatPersonName,
+} from "../../utils/formatters";
 import "./RequestPage.scss";
 
 export const RequestPage = () => {
   const { requestId } = useParams<{ requestId: string }>();
-  const [skillStates, setSkillStates] = useState<SkillStatesMap>({});
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const numericRequestId = Number(requestId);
+  const [request, setRequest] = useState<HelpRequest | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isActionPending, setIsActionPending] = useState(false);
 
-  const request = REQUESTS_DATA.find((r) => r.id === requestId);
+  useEffect(() => {
+    let isCancelled = false;
 
-  const handleSkillClick = (skill: string, targetState: ActiveSkillState) => {
-    const opposite = getOppositeState(targetState);
-    const current = skillStates[skill];
+    const loadRequest = async () => {
+      if (!Number.isInteger(numericRequestId) || numericRequestId <= 0) {
+        setError("Некорректный ID заявки");
+        setIsLoading(false);
+        return;
+      }
 
-    if (current === opposite) {
-      setTimeout(() => {
-        setSkillStates((prev) =>
-          switchSkillState(prev, skill, opposite, targetState),
-        );
-      }, CLICK_DELAY);
-    } else {
-      setSkillStates((prev) => setSkillState(prev, skill, targetState));
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const loadedRequest = await getHelpRequest(numericRequestId);
+
+        if (!isCancelled) setRequest(loadedRequest);
+      } catch (requestError) {
+        if (!isCancelled) {
+          setError(
+            getApiErrorMessage(requestError, "Не удалось загрузить заявку"),
+          );
+        }
+      } finally {
+        if (!isCancelled) setIsLoading(false);
+      }
+    };
+
+    void loadRequest();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [numericRequestId]);
+
+  const handleDelete = async () => {
+    if (!request || !window.confirm("Удалить заявку?")) return;
+
+    setIsActionPending(true);
+
+    try {
+      await deleteHelpRequest(request.id);
+      toast.success("Заявка удалена");
+      navigate(ROUTES.requests);
+    } catch (requestError) {
+      toast.error(
+        getApiErrorMessage(requestError, "Не удалось удалить заявку"),
+      );
+    } finally {
+      setIsActionPending(false);
     }
   };
 
-  const handleSkillDoubleClick = (skill: string) => {
-    setSkillStates((prev) => removeSkill(prev, skill));
+  const handleClose = async () => {
+    if (
+      !request ||
+      !window.confirm("Закрыть заявку? Повторно открыть её нельзя.")
+    ) {
+      return;
+    }
+
+    setIsActionPending(true);
+
+    try {
+      setRequest(await updateHelpRequest(request.id, { status: "closed" }));
+      toast.success("Заявка закрыта");
+    } catch (requestError) {
+      toast.error(
+        getApiErrorMessage(requestError, "Не удалось закрыть заявку"),
+      );
+    } finally {
+      setIsActionPending(false);
+    }
   };
 
-  if (!request) {
+  if (isLoading) {
     return (
-      <div className="container">
-        <TitleElem level={1} className="request-page__title">
-          Заявка не найдена
-        </TitleElem>
-      </div>
+      <section className="request-page">
+        <div className="container">
+          <div className="request-page__wrapper">
+            <DescriptionElem>Загрузка заявки…</DescriptionElem>
+          </div>
+        </div>
+      </section>
     );
   }
 
-  const skills = request.skills ?? [];
+  if (error || !request) {
+    return (
+      <section className="request-page">
+        <div className="container">
+          <div className="request-page__wrapper">
+            <TitleElem level={1} className="request-page__title">
+              {error ?? "Заявка не найдена"}
+            </TitleElem>
+            <div className="request-page__actions">
+              <MainActiveButton onClick={() => navigate(ROUTES.requests)}>
+                К заявкам
+              </MainActiveButton>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const isAuthor = user?.id === request.author.id;
+  const authorName =
+    formatPersonName(request.author.name, request.author.last_name) ||
+    "Пользователь Skipper";
 
   return (
     <section className="request-page">
       <div className="container">
         <div className="request-page__wrapper">
           <TitleElem level={1} className="request-page__title">
-            Заявка
+            {request.title}
           </TitleElem>
 
           <div className="request-body">
-            <TitleElem level={2}>{request.industry}</TitleElem>
-
-            <div className="request-body__skills-list">
-              {skills.map((skill) => (
-                <div
-                  key={skill}
-                  className={`request-body__skill ${getSkillModifier(skillStates[skill] ?? null)}`}
-                >
-                  <DescriptionElem className="request-body__skill-name">
-                    {skill}
-                  </DescriptionElem>
-
-                  <div className="request-body__btns">
-                    <button
-                      className="request-body__btn"
-                      onClick={() => handleSkillClick(skill, "plus")}
-                      onDoubleClick={() => handleSkillDoubleClick(skill)}
-                    >
-                      <CgMathPlus size={22} />
-                    </button>
-
-                    <button
-                      className="request-body__btn"
-                      onClick={() => handleSkillClick(skill, "minus")}
-                      onDoubleClick={() => handleSkillDoubleClick(skill)}
-                    >
-                      <CgMathMinus size={22} />
-                    </button>
-                  </div>
-                </div>
-              ))}
+            <div className="request-body__meta">
+              <span
+                className={`request-body__status request-body__status--${request.status}`}
+              >
+                {request.status === "open" ? "Открыта" : "Закрыта"}
+              </span>
+              <span>{request.industry?.name ?? "Отрасль не указана"}</span>
+              <span>
+                Бюджет:{" "}
+                {request.budget === null
+                  ? "не указан"
+                  : `до ${formatCurrency(request.budget)}`}
+              </span>
+              {request.deadline && (
+                <span>Дедлайн: {formatDate(request.deadline)}</span>
+              )}
             </div>
 
-            {request.work && request.work.length > 0 && (
+            <DescriptionElem className="request-body__description">
+              {request.description}
+            </DescriptionElem>
+
+            <span className="request-body__created">
+              Автор:{" "}
+              <Link
+                className="request-body__author"
+                to={ROUTES.userProfile(request.author.id)}
+              >
+                {authorName}
+              </Link>{" "}
+              · Создана {formatDate(request.created_at)}
+            </span>
+          </div>
+
+          <div className="request-page__actions">
+            {isAuthor && (
               <>
-                <TitleElem level={3}>Опыт работы</TitleElem>
-                <div className="request-body__work-experience">
-                  {request.work.map((job, index) => (
-                    <div key={index} className="request-body__work-item">
-                      <TitleElem level={3} className="request-body__title">
-                        {job.placeWork}
-                      </TitleElem>
-                      <div className="request-body__work-item-header">
-                        <DescriptionElem className="request-body__worker">
-                          {job.worker}
-                        </DescriptionElem>
-                        <DescriptionElem className="request-body__period">
-                          {job.startAt} — {job.endAt}
-                        </DescriptionElem>
-                      </div>
-                      <DescriptionElem>{job.description}</DescriptionElem>
-                    </div>
-                  ))}
-                </div>
+                <ExtraButton
+                  onClick={() =>
+                    navigate(ROUTES.editRequest(String(request.id)))
+                  }
+                >
+                  Редактировать
+                </ExtraButton>
+
+                {request.status === "open" && (
+                  <ExtraButton
+                    onClick={() => void handleClose()}
+                    disabled={isActionPending}
+                  >
+                    Закрыть заявку
+                  </ExtraButton>
+                )}
+
+                <ExtraButton
+                  onClick={() => void handleDelete()}
+                  disabled={isActionPending}
+                >
+                  Удалить
+                </ExtraButton>
               </>
             )}
 
-            <TitleElem level={3}>Укажите замечания</TitleElem>
-            <TextArea
-              className="request-body__comment"
-              placeholder="Введите комментарий..."
-            />
-
-            <div className="request-page__actions">
-              <button>Принять</button>
-              <button>Отклонить</button>
-            </div>
+            {!isAuthor && (
+              <MainActiveButton
+                onClick={() => navigate(ROUTES.userProfile(request.author.id))}
+              >
+                Открыть профиль автора
+              </MainActiveButton>
+            )}
           </div>
         </div>
       </div>

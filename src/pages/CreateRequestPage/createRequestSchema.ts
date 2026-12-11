@@ -9,37 +9,19 @@ export const createRequestSchema = z
       .trim()
       .min(10, "Опишите задачу подробнее — минимум 10 символов"),
     deadline: z.string().optional(),
-    budgetFrom: z.string().optional(),
-    budgetTo: z.string().optional(),
+    budget: z.string().optional(),
     budgetUnknown: z.boolean(),
   })
   .superRefine((data, ctx) => {
     if (data.budgetUnknown) return;
 
-    const from = data.budgetFrom?.trim() ? Number(data.budgetFrom) : undefined;
-    const to = data.budgetTo?.trim() ? Number(data.budgetTo) : undefined;
+    const budget = data.budget?.trim() ? Number(data.budget) : null;
 
-    if (from !== undefined && (!Number.isFinite(from) || from < 0)) {
+    if (budget !== null && (!Number.isInteger(budget) || budget < 0)) {
       ctx.addIssue({
         code: "custom",
-        path: ["budgetFrom"],
-        message: "Укажите корректную стоимость",
-      });
-    }
-
-    if (to !== undefined && (!Number.isFinite(to) || to < 0)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["budgetTo"],
-        message: "Укажите корректную стоимость",
-      });
-    }
-
-    if (from !== undefined && to !== undefined && from > to) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["budgetTo"],
-        message: "Стоимость «до» не может быть меньше стоимости «от»",
+        path: ["budget"],
+        message: "Укажите корректную стоимость в рублях",
       });
     }
   });
