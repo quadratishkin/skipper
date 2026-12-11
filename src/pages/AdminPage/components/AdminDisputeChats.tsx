@@ -22,11 +22,12 @@ import {
 import {
   claimAdminDispute,
   closeAdminDispute,
-  getAdminDisputes,
+  getAdminDisputeByConsultation,
   getDispute,
   type Dispute,
   type DisputeDecision,
 } from "../../../api/disputes";
+import type { ReportStatus } from "../../../api/reports";
 import { ChatMessageComposer } from "../../../components/ui/ChatMessageComposer/ChatMessageComposer";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import { useAuth } from "../../../hooks/useAuth";
@@ -58,26 +59,6 @@ const formatMessageTime = (value: string): string =>
     hour: "2-digit",
     minute: "2-digit",
   });
-
-const findDisputeByConsultation = async (
-  consultationId: number,
-): Promise<Dispute | null> => {
-  const findMatch = (items: Dispute[]) =>
-    items.find(
-      (dispute) =>
-        dispute.target_type === "consultation" &&
-        dispute.target_id === consultationId,
-    ) ?? null;
-
-  const openDisputes = await getAdminDisputes("open");
-  const openMatch = findMatch(openDisputes);
-
-  if (openMatch) return openMatch;
-
-  const closedDisputes = await getAdminDisputes("closed");
-
-  return findMatch(closedDisputes);
-};
 
 type AdminDisputeChatWindowProps = {
   chatId: number;
@@ -335,27 +316,31 @@ const AdminDisputeChatWindow = ({
 
 type AdminDisputeChatsProps = {
   consultationId: number;
+  reportStatus: ReportStatus;
 };
 
 export const AdminDisputeChats = ({
   consultationId,
+  reportStatus,
 }: AdminDisputeChatsProps) => {
   const { user } = useAuth();
   const [dispute, setDispute] = useState<Dispute | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isClaiming, setIsClaiming] = useState(false);
   const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
 
   const loadDispute = useCallback(async () => {
-    const found = await findDisputeByConsultation(consultationId);
+    const found = await getAdminDisputeByConsultation(consultationId);
 
     if (!found) return null;
     if (found.admin_id === user?.id) return getDispute(found.id);
+    if (!found.admin_id && reportStatus === "in_review") {
+      return claimAdminDispute(found.id);
+    }
 
     return found;
-  }, [consultationId, user?.id]);
+  }, [consultationId, reportStatus, user?.id]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -385,22 +370,6 @@ export const AdminDisputeChats = ({
       isCancelled = true;
     };
   }, [loadDispute]);
-
-  const handleClaim = async () => {
-    if (!dispute || isClaiming) return;
-
-    setIsClaiming(true);
-
-    try {
-      setDispute(await claimAdminDispute(dispute.id));
-    } catch (requestError) {
-      toast.error(
-        getApiErrorMessage(requestError, "Не удалось взять спор в работу"),
-      );
-    } finally {
-      setIsClaiming(false);
-    }
-  };
 
   const handleCloseDispute = async (
     decision: DisputeDecision,
@@ -505,19 +474,11 @@ export const AdminDisputeChats = ({
           Спор уже взят другим администратором.
         </p>
       ) : (
-        <div className="admin-dispute__claim">
-          <p className="admin-dispute__notice">
-            Чтобы открыть переписки со сторонами, возьмите спор в работу.
-          </p>
-          <button
-            type="button"
-            className="admin-dispute__claim-button"
-            onClick={() => void handleClaim()}
-            disabled={isClaiming}
-          >
-            {isClaiming ? "Берём в работу…" : "Взять спор в работу"}
-          </button>
-        </div>
+        <p className="admin-dispute__notice">
+          {reportStatus === "new"
+            ? "Переписки откроются после взятия обращения в работу."
+            : "Спор пока не назначен."}
+        </p>
       )}
 
       {isCloseModalOpen && dispute && (

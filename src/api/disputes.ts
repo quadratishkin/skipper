@@ -140,6 +140,26 @@ export const getAdminDisputes = async (
   return data.items;
 };
 
+export const getAdminDisputeByConsultation = async (
+  consultationId: number,
+): Promise<Dispute | null> => {
+  const findMatch = (items: Dispute[]) =>
+    items.find(
+      (dispute) =>
+        dispute.target_type === "consultation" &&
+        dispute.target_id === consultationId,
+    ) ?? null;
+
+  const openDisputes = await getAdminDisputes("open");
+  const openMatch = findMatch(openDisputes);
+
+  if (openMatch) return openMatch;
+
+  const closedDisputes = await getAdminDisputes("closed");
+
+  return findMatch(closedDisputes);
+};
+
 export const claimAdminDispute = async (id: number): Promise<Dispute> => {
   if (!Number.isInteger(id) || id <= 0) {
     throw new ApiError("validation_error", "Некорректный ID спора.");

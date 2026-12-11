@@ -237,6 +237,39 @@
     }
   }
 
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 14px;
+    border-top: 1px solid $border-bottom-header;
+  }
+
+  &__take-button {
+    padding: 9px 16px;
+    font-family: $font-family-base;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+    color: $white;
+    background-color: $hero-accent;
+    border: 1px solid $hero-accent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background-color: $hero-accent-hover;
+      border-color: $hero-accent-hover;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  }
+
   &__decision {
     margin: 0 0 6px;
     font-size: 14px;

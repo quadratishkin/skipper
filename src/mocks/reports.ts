@@ -26,7 +26,7 @@ let mockReports: AdminReport[] = [
   },
   {
     id: 2,
-    status: "in_review",
+    status: "new",
     target_type: "consultation",
     target_id: 5,
     reporter_id: 13,

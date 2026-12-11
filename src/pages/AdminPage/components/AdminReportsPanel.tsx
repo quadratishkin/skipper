@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { RiArrowLeftSLine, RiInboxLine } from "react-icons/ri";
 import { Link } from "react-router";
+import { toast } from "sonner";
 
 import { AdminDisputeChats } from "./AdminDisputeChats";
+import {
+  claimAdminDispute,
+  getAdminDisputeByConsultation,
+} from "../../../api/disputes";
 import {
   getAdminReport,
   getAdminReportErrorMessage,
   getAdminReports,
+  updateAdminReport,
   type AdminReport,
   type AdminReportListItem,
   type ReportDecisionAction,
@@ -49,6 +55,7 @@ export const AdminReportsPanel = () => {
   const [report, setReport] = useState<AdminReport | null>(null);
   const [isDetailsLoading, setIsDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState<string | null>(null);
+  const [isTakingToWork, setIsTakingToWork] = useState(false);
   const detailsRequestRef = useRef(0);
 
   useEffect(() => {
@@ -89,6 +96,49 @@ export const AdminReportsPanel = () => {
     setReport(null);
     setDetailsError(null);
     setIsDetailsLoading(false);
+  };
+
+  const handleTakeToWork = async () => {
+    if (!report || isTakingToWork) return;
+
+    setIsTakingToWork(true);
+
+    try {
+      if (report.target_type === "consultation") {
+        const dispute = await getAdminDisputeByConsultation(report.target_id);
+
+        if (
+          dispute &&
+          dispute.status === "open" &&
+          dispute.admin_id === undefined
+        ) {
+          await claimAdminDispute(dispute.id);
+        }
+      }
+
+      const updatedReport = await updateAdminReport(report.id, {
+        status: "in_review",
+      });
+
+      setReport(updatedReport);
+      setReports((current) =>
+        current.map((item) =>
+          item.id === updatedReport.id
+            ? { ...item, status: updatedReport.status }
+            : item,
+        ),
+      );
+      toast.success("Обращение взято в работу");
+    } catch (requestError) {
+      toast.error(
+        getAdminReportErrorMessage(
+          requestError,
+          "Не удалось взять обращение в работу",
+        ),
+      );
+    } finally {
+      setIsTakingToWork(false);
+    }
   };
 
   const openReport = async (item: AdminReportListItem) => {
@@ -226,7 +276,10 @@ export const AdminReportsPanel = () => {
         )}
 
         {report.target_type === "consultation" && (
-          <AdminDisputeChats consultationId={report.target_id} />
+          <AdminDisputeChats
+            consultationId={report.target_id}
+            reportStatus={report.status}
+          />
         )}
 
         {report.decision && (
@@ -241,6 +294,19 @@ export const AdminReportsPanel = () => {
               {formatDateTime(report.decision.decided_at)}
             </p>
           </section>
+        )}
+
+        {report.status === "new" && (
+          <div className="admin-report__actions">
+            <button
+              type="button"
+              className="admin-report__take-button"
+              onClick={() => void handleTakeToWork()}
+              disabled={isTakingToWork}
+            >
+              {isTakingToWork ? "Берём в работу..." : "Взять в работу"}
+            </button>
+          </div>
         )}
       </article>
     );
