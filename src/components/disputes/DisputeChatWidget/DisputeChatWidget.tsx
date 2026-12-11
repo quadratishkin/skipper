@@ -329,14 +329,7 @@ export const DisputeChatWidget = () => {
       {isOpen && (
         <section className="dispute-widget__panel" aria-label="Споры">
           <header className="dispute-widget__head">
-            <div>
-              <span className="dispute-widget__eyebrow">Споры</span>
-              <h2 className="dispute-widget__title">
-                {selectedDispute
-                  ? getDisputeTitle(selectedDispute, consultations)
-                  : "Ваши споры"}
-              </h2>
-            </div>
+            <h2 className="dispute-widget__title">Оспариваемые ситуации</h2>
 
             <button
               type="button"
@@ -359,11 +352,16 @@ export const DisputeChatWidget = () => {
               </button>
 
               <div className="dispute-widget__dispute">
-                <span
-                  className={`dispute-widget__status dispute-widget__status--${selectedDispute.status}`}
-                >
-                  {selectedDispute.status === "open" ? "Открыт" : "Закрыт"}
-                </span>
+                <div className="dispute-widget__dispute-head">
+                  <span className="dispute-widget__dispute-title">
+                    {getDisputeTitle(selectedDispute, consultations)}
+                  </span>
+                  <span
+                    className={`dispute-widget__status dispute-widget__status--${selectedDispute.status}`}
+                  >
+                    {selectedDispute.status === "open" ? "Открыт" : "Закрыт"}
+                  </span>
+                </div>
                 <p className="dispute-widget__reason">
                   {selectedDispute.reason}
                 </p>
