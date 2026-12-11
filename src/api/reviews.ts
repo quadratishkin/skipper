@@ -4,7 +4,11 @@ import { createErrorMessageGetter } from "./createErrorMessageGetter";
 import { parseJsonResponse } from "./parseJsonResponse";
 import { REVIEW_TEXT_MAX_LENGTH } from "../constants/values";
 import { USE_MOCKS } from "../mocks/config";
-import { createMockReview, updateMockReview } from "../mocks/reviews";
+import {
+  createMockReview,
+  getMockReviewById,
+  updateMockReview,
+} from "../mocks/reviews";
 import type { ProfileReview, ReviewAuthor } from "../types/review";
 
 export type CreateReviewRequest = {
@@ -160,6 +164,29 @@ export const updateReview = async (
       ...(payload.rating !== undefined ? { rating: payload.rating } : {}),
       ...(hasText ? { text } : {}),
     } satisfies UpdateReviewRequest),
+  });
+
+  return parseJsonResponse(response, isReview);
+};
+
+export const getReviewById = async (id: number): Promise<ProfileReview> => {
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ApiError("validation_error", "Некорректный отзыв.");
+  }
+
+  if (USE_MOCKS) {
+    const review = getMockReviewById(id);
+
+    if (!review) {
+      throw new ApiError("not_found", "Отзыв не найден.");
+    }
+
+    return review;
+  }
+
+  const response = await authFetch(`/reviews/${id}`, {
+    method: "GET",
+    cache: "no-store",
   });
 
   return parseJsonResponse(response, isReview);

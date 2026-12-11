@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { toast } from "sonner";
 
 import { AdminDisputeChats } from "./AdminDisputeChats";
+import { AdminReportReview } from "./AdminReportReview";
 import {
   claimAdminDispute,
   getAdminDisputeByConsultation,
@@ -33,13 +34,16 @@ const STATUS_LABELS: Record<ReportStatus, string> = {
 const TARGET_LABELS: Record<ReportTargetType, string> = {
   profile: "Профиль",
   article: "Статья",
+  review: "Отзыв",
   consultation: "Консультация",
 };
 
 const DECISION_LABELS: Record<ReportDecisionAction, string> = {
   dismiss: "Обращение отклонено",
   reset_profile_fields: "Сброшены поля профиля",
+  hide_profile: "Профиль скрыт",
   hide_article: "Статья скрыта",
+  hide_review: "Отзыв скрыт",
   request_article_edit: "Запрошено редактирование статьи",
   request_refund: "Запрошен возврат",
 };
@@ -276,6 +280,10 @@ export const AdminReportsPanel = () => {
             consultationId={report.target_id}
             reportStatus={report.status}
           />
+        )}
+
+        {report.target_type === "review" && (
+          <AdminReportReview reviewId={report.target_id} />
         )}
 
         {report.decision && (

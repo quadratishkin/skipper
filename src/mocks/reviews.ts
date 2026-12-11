@@ -181,6 +181,15 @@ export const getMentorReviews = (mentorId: string): ProfileReview[] => {
   });
 };
 
+export const getMockReviewById = (id: number): ProfileReview | null => {
+  const review =
+    generatedReviews.get(id) ??
+    PROFILE_REVIEWS.find((item) => item.id === id) ??
+    null;
+
+  return review ? applyReviewOverride(review) : null;
+};
+
 export type MockReviewUpdateInput = {
   rating?: number;
   text?: string | null;

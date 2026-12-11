@@ -10,7 +10,7 @@ import type {
   UpdateAdminReportRequest,
 } from "../api/reports";
 
-let nextReportId = 4;
+let nextReportId = 5;
 
 let mockReports: AdminReport[] = [
   {
@@ -53,6 +53,17 @@ let mockReports: AdminReport[] = [
       admin_id: MOCK_CURRENT_USER_ID,
       decided_at: "2026-11-21T09:20:00.000Z",
     },
+  },
+  {
+    id: 4,
+    status: "new",
+    target_type: "review",
+    target_id: 1,
+    reporter_id: 15,
+    created_at: "2026-12-01T11:40:00.000Z",
+    reason:
+      "В отзыве указаны недостоверные сведения о проведённой консультации.",
+    decision: null,
   },
 ];
 

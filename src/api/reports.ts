@@ -14,12 +14,15 @@ import {
   updateMockAdminReport,
 } from "../mocks/reports";
 
-export type ReportTargetType = "profile" | "article" | "consultation";
+export type ReportTargetType =
+  "profile" | "article" | "review" | "consultation";
 export type ReportStatus = "new" | "in_review" | "closed";
 export type ReportDecisionAction =
   | "dismiss"
   | "reset_profile_fields"
+  | "hide_profile"
   | "hide_article"
+  | "hide_review"
   | "request_article_edit"
   | "request_refund";
 
@@ -75,7 +78,10 @@ type AdminReportListResponse = {
 };
 
 const isReportTargetType = (value: unknown): value is ReportTargetType =>
-  value === "profile" || value === "article" || value === "consultation";
+  value === "profile" ||
+  value === "article" ||
+  value === "review" ||
+  value === "consultation";
 
 const isReportStatus = (value: unknown): value is ReportStatus =>
   value === "new" || value === "in_review" || value === "closed";
@@ -85,7 +91,9 @@ const isReportDecisionAction = (
 ): value is ReportDecisionAction =>
   value === "dismiss" ||
   value === "reset_profile_fields" ||
+  value === "hide_profile" ||
   value === "hide_article" ||
+  value === "hide_review" ||
   value === "request_article_edit" ||
   value === "request_refund";
 

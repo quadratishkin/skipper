@@ -240,7 +240,14 @@
     color: $black;
   }
 
-  &__edit {
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__edit,
+  &__report {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -252,8 +259,6 @@
     border: none;
     border-radius: 6px;
     cursor: pointer;
-    opacity: 0;
-    pointer-events: none;
     transition:
       color 0.2s ease,
       background-color 0.2s ease,
@@ -268,6 +273,11 @@
       outline: 2px solid $hero-accent;
       outline-offset: 2px;
     }
+  }
+
+  &__edit {
+    opacity: 0;
+    pointer-events: none;
   }
 
   &:hover &__edit,

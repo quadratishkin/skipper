@@ -1,14 +1,16 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { RiPencilLine, RiStarFill } from "react-icons/ri";
+import { RiFlagLine, RiPencilLine, RiStarFill } from "react-icons/ri";
 import { toast } from "sonner";
 
 import type { ProfileReviewCardProps, ReviewsHeadProps } from "./types";
+import { createReport, getCreateReportErrorMessage } from "../../api/reports";
 import { getUpdateReviewErrorMessage, updateReview } from "../../api/reviews";
 import { ReviewModal } from "../../components/domain/ReviewModal/ReviewModal";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { useAuth } from "../../hooks/useAuth";
 import { formatDate, formatPersonName } from "../../utils/formatters";
+import { ReportModal } from "./components/ReportModal/ReportModal";
 import "./ProfileReviews.scss";
 
 export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
@@ -23,12 +25,15 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
   const [isLongReview, setIsLongReview] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isReporting, setIsReporting] = useState(false);
   const textRef = useRef<HTMLDivElement>(null);
   const authorName = formatPersonName(
     currentReview.author.name,
     currentReview.author.last_name,
   );
   const canEditReview = user?.id === currentReview.author.id;
+  const canReportReview = user?.id === currentReview.mentor_id;
 
   const handleEditSubmit = async (rating: number, text: string) => {
     if (isUpdating) return;
@@ -48,6 +53,26 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
       toast.error(getUpdateReviewErrorMessage(error));
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  const handleReportSubmit = async (reason: string) => {
+    if (isReporting) return;
+
+    setIsReporting(true);
+
+    try {
+      await createReport({
+        target_type: "review",
+        target_id: currentReview.id,
+        reason,
+      });
+      setIsReportOpen(false);
+      toast.success("Жалоба отправлена");
+    } catch (error) {
+      toast.error(getCreateReportErrorMessage(error));
+    } finally {
+      setIsReporting(false);
     }
   };
 
@@ -102,17 +127,31 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
             ))}
           </div>
 
-          {canEditReview && (
-            <button
-              type="button"
-              className="profile-review__edit"
-              onClick={() => setIsEditOpen(true)}
-              aria-label="Редактировать отзыв"
-              title="Редактировать отзыв"
-            >
-              <RiPencilLine size={16} aria-hidden="true" />
-            </button>
-          )}
+          <div className="profile-review__actions">
+            {canEditReview && (
+              <button
+                type="button"
+                className="profile-review__edit"
+                onClick={() => setIsEditOpen(true)}
+                aria-label="Редактировать отзыв"
+                title="Редактировать отзыв"
+              >
+                <RiPencilLine size={16} aria-hidden="true" />
+              </button>
+            )}
+
+            {canReportReview && (
+              <button
+                type="button"
+                className="profile-review__report"
+                onClick={() => setIsReportOpen(true)}
+                aria-label="Пожаловаться на отзыв"
+                title="Пожаловаться на отзыв"
+              >
+                <RiFlagLine size={16} aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div ref={textRef} className="profile-review__text-wrap">
@@ -158,6 +197,14 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
           description="Измените оценку или текст отзыва"
           submitLabel="Сохранить"
           submittingLabel="Сохранение..."
+        />
+      )}
+
+      {isReportOpen && (
+        <ReportModal
+          isSubmitting={isReporting}
+          onClose={() => setIsReportOpen(false)}
+          onSubmit={(reason) => void handleReportSubmit(reason)}
         />
       )}
     </>
