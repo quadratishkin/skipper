@@ -79,8 +79,6 @@ export const AdminDisputeChats = ({
   const selectedChatId =
     selectedChat === "mentor" ? mentorChatId : menteeChatId;
   const selectedChatTitle = selectedChat === "mentor" ? "Ментор" : "Менти";
-  const selectedChatHint =
-    selectedChat === "mentor" ? "Переписка с ментором" : "Переписка с менти";
   const selectedPlaceholder =
     selectedChat === "mentor" ? "Написать ментору" : "Написать менти";
 
@@ -129,9 +127,6 @@ export const AdminDisputeChats = ({
                   <span className="admin-dispute__chat-option-title">
                     Ментор
                   </span>
-                  <span className="admin-dispute__chat-option-hint">
-                    Переписка с ментором
-                  </span>
                 </button>
 
                 <button
@@ -148,9 +143,6 @@ export const AdminDisputeChats = ({
                   <span className="admin-dispute__chat-option-title">
                     Менти
                   </span>
-                  <span className="admin-dispute__chat-option-hint">
-                    Переписка с менти
-                  </span>
                 </button>
               </div>
 
@@ -158,9 +150,6 @@ export const AdminDisputeChats = ({
                 <header className="admin-dispute__chat-pane-head">
                   <span className="admin-dispute__chat-pane-title">
                     {selectedChatTitle}
-                  </span>
-                  <span className="admin-dispute__chat-pane-hint">
-                    {selectedChatHint}
                   </span>
                 </header>
 

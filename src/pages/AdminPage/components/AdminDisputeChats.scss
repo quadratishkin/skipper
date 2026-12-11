@@ -73,12 +73,6 @@
     color: $black;
   }
 
-  &__chat-option-hint {
-    font-size: 12px;
-    line-height: 17px;
-    color: $color-text-muted;
-  }
-
   &__chat-pane {
     display: flex;
     flex-direction: column;
@@ -108,12 +102,6 @@
     font-weight: 600;
     line-height: 20px;
     color: $black;
-  }
-
-  &__chat-pane-hint {
-    font-size: 12px;
-    line-height: 17px;
-    color: $color-text-muted;
   }
 
   &__decision {
