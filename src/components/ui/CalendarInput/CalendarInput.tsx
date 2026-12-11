@@ -49,15 +49,50 @@ const formatValue = (date: Date | null, mode: CalendarInputProps["mode"]) => {
   );
 };
 
-const formatDateInputMask = (value: string): string => {
-  const digits = value.replace(/\D/g, "").slice(0, 8);
+const getDaysInMonth = (month: number | null, year?: number): number => {
+  if (month === null) return 31;
+  if (month === 2) {
+    if (year === undefined) return 29;
 
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 4) {
-    return `${digits.slice(0, 2)}.${digits.slice(2)}`;
+    const isLeapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+
+    return isLeapYear ? 29 : 28;
   }
 
-  return `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4)}`;
+  return [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] ?? 31;
+};
+
+const formatDateInputMask = (value: string): string => {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+  let dayDigits = digits.slice(0, 2);
+  let monthDigits = digits.slice(2, 4);
+  const yearDigits = digits.slice(4, 8);
+  const year =
+    yearDigits.length === 4 ? Number.parseInt(yearDigits, 10) : undefined;
+  const month =
+    monthDigits.length === 2
+      ? Math.min(Math.max(Number.parseInt(monthDigits, 10), 1), 12)
+      : null;
+
+  if (month !== null) {
+    monthDigits = String(month).padStart(2, "0");
+  }
+
+  if (dayDigits.length === 2) {
+    const maxDay = getDaysInMonth(month, year);
+    const day = Math.min(Math.max(Number.parseInt(dayDigits, 10), 1), maxDay);
+
+    dayDigits = String(day).padStart(2, "0");
+  }
+
+  const normalized = `${dayDigits}${monthDigits}${yearDigits}`;
+
+  if (normalized.length <= 2) return normalized;
+  if (normalized.length <= 4) {
+    return `${normalized.slice(0, 2)}.${normalized.slice(2)}`;
+  }
+
+  return `${normalized.slice(0, 2)}.${normalized.slice(2, 4)}.${normalized.slice(4)}`;
 };
 
 const useIsMobile = () => {
