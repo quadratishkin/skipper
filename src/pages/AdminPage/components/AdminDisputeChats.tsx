@@ -474,11 +474,7 @@ export const AdminDisputeChats = ({
           Спор уже взят другим администратором.
         </p>
       ) : (
-        <p className="admin-dispute__notice">
-          {reportStatus === "new"
-            ? "Переписки откроются после взятия обращения в работу."
-            : "Спор пока не назначен."}
-        </p>
+        <p className="admin-dispute__notice">Спор пока не назначен.</p>
       )}
 
       {isCloseModalOpen && dispute && (

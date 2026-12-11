@@ -328,7 +328,7 @@ export const AdminReportsPanel = () => {
           </section>
         )}
 
-        {report.target_type === "consultation" && (
+        {report.target_type === "consultation" && report.status !== "new" && (
           <AdminDisputeChats
             consultationId={report.target_id}
             reportStatus={report.status}
