@@ -23,6 +23,7 @@ import {
   formatCurrency,
   formatDate,
   formatPersonName,
+  getInitials,
 } from "../../utils/formatters";
 import "./RequestsPage.scss";
 import "../../modules/MenteeRequests/MenteeRequests.scss";
@@ -276,15 +277,33 @@ export const RequestsPage = () => {
                       </span>
                       <div className="requests-page__search-footer">
                         <div className="requests-page__search-author-block">
-                          <span className="requests-page__search-meta">
-                            Автор:{" "}
-                            <Link
-                              className="requests-page__search-author"
-                              to={ROUTES.userProfile(request.author.id)}
+                          <Link
+                            className="requests-page__search-person"
+                            to={ROUTES.userProfile(request.author.id)}
+                            aria-label={`Открыть профиль автора: ${getAuthorName(request)}`}
+                          >
+                            <span
+                              className="requests-page__search-avatar"
+                              aria-hidden="true"
                             >
+                              {request.author.avatar_url ? (
+                                <img
+                                  className="requests-page__search-avatar-image"
+                                  src={request.author.avatar_url}
+                                  alt=""
+                                />
+                              ) : (
+                                getInitials(
+                                  request.author.name,
+                                  request.author.last_name,
+                                )
+                              )}
+                            </span>
+
+                            <span className="requests-page__search-author">
                               {getAuthorName(request)}
-                            </Link>
-                          </span>
+                            </span>
+                          </Link>
 
                           <button
                             type="button"

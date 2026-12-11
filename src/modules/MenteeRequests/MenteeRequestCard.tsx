@@ -41,26 +41,28 @@ export const MenteeRequestCard = ({
       >
         {request.status === "open" ? "Открыта" : "Закрыта"}
       </span>
-
-      {request.deadline && (
-        <span className="mentee-request__deadline">
-          Актуальна до {formatDate(request.deadline)}
-        </span>
-      )}
     </div>
 
     <DescriptionElem className="mentee-request__description">
       {request.description}
     </DescriptionElem>
 
-    <div className="mentee-request__meta">
-      <span className="mentee-request__budget">
-        Бюджет: {formatBudget(request.budget)}
-      </span>
+    <div className="mentee-request__details">
+      {request.deadline && (
+        <span className="mentee-request__deadline">
+          Актуальна до {formatDate(request.deadline)}
+        </span>
+      )}
 
-      <span className="mentee-request__created">
-        Создана {formatDate(request.created_at)}
-      </span>
+      <div className="mentee-request__meta">
+        <span className="mentee-request__budget">
+          Бюджет: {formatBudget(request.budget)}
+        </span>
+
+        <span className="mentee-request__created">
+          Создана {formatDate(request.created_at)}
+        </span>
+      </div>
     </div>
 
     <div className="mentee-request__actions">
