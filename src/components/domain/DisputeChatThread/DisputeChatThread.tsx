@@ -8,7 +8,7 @@ import {
   type DragEvent,
   type SubmitEvent,
 } from "react";
-import { RiAttachmentLine, RiCloseLine, RiDownloadLine } from "react-icons/ri";
+import { RiAttachmentLine, RiDownloadLine } from "react-icons/ri";
 import { toast } from "sonner";
 
 import { getApiErrorMessage } from "../../../api/apiErrorMessage";
@@ -23,6 +23,7 @@ import {
 import { useAuth } from "../../../hooks/useAuth";
 import { useChatWebSocket } from "../../../hooks/useChatWebSocket";
 import { ChatMessageComposer } from "../../ui/ChatMessageComposer/ChatMessageComposer";
+import { FileChip } from "../../ui/FileChip/FileChip";
 import "./DisputeChatThread.scss";
 
 const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
@@ -348,16 +349,12 @@ export const DisputeChatThread = ({
           }
           attachmentPreview={
             attachment ? (
-              <span className="dispute-chat__file">
-                {attachment.name}
-                <button
-                  type="button"
-                  onClick={() => setAttachment(null)}
-                  aria-label="Убрать файл"
-                >
-                  <RiCloseLine size={12} aria-hidden="true" />
-                </button>
-              </span>
+              <FileChip
+                className="dispute-chat__file"
+                filename={attachment.name}
+                onRemove={() => setAttachment(null)}
+                removeLabel="Убрать файл"
+              />
             ) : null
           }
         />

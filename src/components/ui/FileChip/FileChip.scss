@@ -1,0 +1,48 @@
+@use "../../../global/variables" as *;
+
+.file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 8px 5px 12px;
+  font-family: $font-family-base;
+  font-size: 12px;
+  line-height: 16px;
+  color: $color-text-secondary;
+  background-color: $color-surface-muted;
+  border: 1px solid $border-bottom-header;
+  border-radius: 999px;
+
+  &__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__remove {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    color: $color-text-muted;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+
+    &:hover {
+      color: $error-color;
+      background-color: $white;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 1px;
+    }
+  }
+}

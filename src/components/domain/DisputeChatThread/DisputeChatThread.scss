@@ -169,23 +169,6 @@
   }
 
   &__file {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    max-width: 100%;
     margin-bottom: 6px;
-    font-size: 11px;
-    line-height: 15px;
-    color: $color-text-muted;
-    overflow-wrap: anywhere;
-
-    button {
-      display: inline-flex;
-      padding: 0;
-      color: inherit;
-      background: none;
-      border: none;
-      cursor: pointer;
-    }
   }
 }

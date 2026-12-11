@@ -1,6 +1,7 @@
 import { useRef } from "react";
-import { RiAttachmentLine, RiCloseLine } from "react-icons/ri";
+import { RiAttachmentLine } from "react-icons/ri";
 
+import { FileChip } from "../../../components/ui/FileChip/FileChip";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import type { MentorApplicationForm } from "../useMentorApplicationForm";
 
@@ -41,36 +42,21 @@ export const MentorApplicationAttachments = ({
         </label>
 
         {activeExistingAttachments.map((attachment) => (
-          <span className="mentor-application__file-name" key={attachment.id}>
-            <span className="mentor-application__file-title">
-              {attachment.filename}
-            </span>
-            <button
-              type="button"
-              className="mentor-application__file-remove"
-              onClick={() => form.handleRemoveExistingAttachment(attachment.id)}
-              aria-label={`Удалить файл ${attachment.filename}`}
-            >
-              <RiCloseLine size={14} aria-hidden="true" />
-            </button>
-          </span>
+          <FileChip
+            key={attachment.id}
+            filename={attachment.filename}
+            onRemove={() => form.handleRemoveExistingAttachment(attachment.id)}
+            removeLabel={`Удалить файл ${attachment.filename}`}
+          />
         ))}
 
         {form.newFiles.map((file, index) => (
-          <span
-            className="mentor-application__file-name"
+          <FileChip
             key={`${file.name}-${index}`}
-          >
-            <span className="mentor-application__file-title">{file.name}</span>
-            <button
-              type="button"
-              className="mentor-application__file-remove"
-              onClick={() => form.handleRemoveNewFile(index)}
-              aria-label={`Убрать файл ${file.name}`}
-            >
-              <RiCloseLine size={14} aria-hidden="true" />
-            </button>
-          </span>
+            filename={file.name}
+            onRemove={() => form.handleRemoveNewFile(index)}
+            removeLabel={`Убрать файл ${file.name}`}
+          />
         ))}
       </div>
 
