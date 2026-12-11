@@ -138,6 +138,7 @@ export const MentorApplicationStepThree = ({ form }: StepThreeProps) => {
                           mode="month"
                           className="mentor-application__input"
                           value={item.startDate}
+                          min="1900-01"
                           max={form.currentMonth}
                           onChange={(value) =>
                             form.updateWorkExperience(
@@ -160,7 +161,7 @@ export const MentorApplicationStepThree = ({ form }: StepThreeProps) => {
                           mode="month"
                           className="mentor-application__input"
                           value={item.endDate}
-                          min={item.startDate || undefined}
+                          min={item.startDate || "1900-01"}
                           max={form.currentMonth}
                           disabled={item.isCurrentJob}
                           onChange={(value) =>

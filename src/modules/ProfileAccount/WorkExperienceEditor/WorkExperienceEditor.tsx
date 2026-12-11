@@ -17,6 +17,12 @@ const createEmptyExperience = (): PublicProfileWorkExperience => ({
   description: "",
 });
 
+const CURRENT_MONTH = (() => {
+  const date = new Date();
+
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+})();
+
 export const WorkExperienceEditor = ({
   items,
   onChange,
@@ -103,6 +109,8 @@ export const WorkExperienceEditor = ({
                 mode="month"
                 className="work-experience-editor__input"
                 value={item.start_date}
+                min="1900-01"
+                max={CURRENT_MONTH}
                 onChange={(value) => updateItem(index, { start_date: value })}
                 ariaLabel={`Начало работы ${index + 1}`}
                 placeholder="мм.гггг"
@@ -120,6 +128,8 @@ export const WorkExperienceEditor = ({
                 mode="month"
                 className="work-experience-editor__input"
                 value={item.end_date ?? ""}
+                min={item.start_date || "1900-01"}
+                max={CURRENT_MONTH}
                 onChange={(value) =>
                   updateItem(index, { end_date: value || null })
                 }

@@ -70,6 +70,82 @@ const getYearBound = (value?: string): number | undefined => {
   return Number.isFinite(year) ? year : undefined;
 };
 
+type MonthBound = {
+  year: number;
+  month: number;
+};
+
+const getMonthBound = (value?: string): MonthBound | undefined => {
+  if (!value) return undefined;
+
+  const [yearPart, monthPart] = value.split("-");
+  const year = Number.parseInt(yearPart, 10);
+  const month = Number.parseInt(monthPart, 10);
+
+  if (
+    !Number.isFinite(year) ||
+    !Number.isFinite(month) ||
+    month < 1 ||
+    month > 12
+  ) {
+    return undefined;
+  }
+
+  return { year, month };
+};
+
+const formatMonthInputMask = (
+  value: string,
+  minBound?: MonthBound,
+  maxBound?: MonthBound,
+): string => {
+  const digits = value.replace(/\D/g, "").slice(0, 6);
+  let monthDigits = digits.slice(0, 2);
+  let yearDigits = digits.slice(2, 6);
+  const month =
+    monthDigits.length === 2
+      ? Math.min(Math.max(Number.parseInt(monthDigits, 10), 1), 12)
+      : null;
+
+  if (month !== null) {
+    monthDigits = String(month).padStart(2, "0");
+  }
+
+  if (yearDigits.length === 4) {
+    let normalizedYear = Number.parseInt(yearDigits, 10);
+
+    if (minBound !== undefined) {
+      normalizedYear = Math.max(normalizedYear, minBound.year);
+    }
+
+    if (maxBound !== undefined) {
+      normalizedYear = Math.min(normalizedYear, maxBound.year);
+    }
+
+    if (monthDigits.length === 2) {
+      let normalizedMonth = Number.parseInt(monthDigits, 10);
+
+      if (maxBound && normalizedYear === maxBound.year) {
+        normalizedMonth = Math.min(normalizedMonth, maxBound.month);
+      }
+
+      if (minBound && normalizedYear === minBound.year) {
+        normalizedMonth = Math.max(normalizedMonth, minBound.month);
+      }
+
+      monthDigits = String(normalizedMonth).padStart(2, "0");
+    }
+
+    yearDigits = String(normalizedYear).padStart(4, "0");
+  }
+
+  const normalized = `${monthDigits}${yearDigits}`;
+
+  if (normalized.length <= 2) return normalized;
+
+  return `${normalized.slice(0, 2)}.${normalized.slice(2)}`;
+};
+
 const formatDateInputMask = (
   value: string,
   minYear?: number,
@@ -159,6 +235,8 @@ export const CalendarInput = ({
   const maxDate = parseValue(max ?? "", mode) ?? undefined;
   const minYear = getYearBound(min);
   const maxYear = getYearBound(max);
+  const minMonthBound = getMonthBound(min);
+  const maxMonthBound = getMonthBound(max);
   const displayFormat =
     mode === "month" ? MONTH_DISPLAY_FORMAT : DATE_DISPLAY_FORMAT;
   const [isMonthOpen, setIsMonthOpen] = useState(false);
@@ -286,9 +364,18 @@ export const CalendarInput = ({
       selected={selected}
       onChange={(date: Date | null) => onChange(formatValue(date, mode))}
       onChangeRaw={(event) => {
-        if (mode !== "date") return;
-
         const target = event.target as HTMLInputElement;
+
+        if (mode === "month") {
+          target.value = formatMonthInputMask(
+            target.value,
+            minMonthBound,
+            maxMonthBound,
+          );
+          return;
+        }
+
+        if (mode !== "date") return;
 
         target.value = formatDateInputMask(target.value, minYear, maxYear);
       }}
