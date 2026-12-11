@@ -2,6 +2,7 @@ import { lazy, Suspense, type PropsWithChildren } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router";
 import { Toaster } from "sonner";
 
+import { DisputeChatWidget } from "./components/disputes/DisputeChatWidget/DisputeChatWidget";
 import { Footer } from "./components/layout/Footer/Footer";
 import { Header } from "./components/layout/Header/Header";
 import { CookieConsent } from "./components/ui/CookieConsent/CookieConsent";
@@ -270,6 +271,7 @@ export const App = () => {
       </main>
       {showFooter && <Footer />}
       <Toaster position="top-right" richColors closeButton />
+      <DisputeChatWidget />
       {shouldShowCookieConsent && (
         <CookieConsent onAccept={accept} onDecline={decline} />
       )}

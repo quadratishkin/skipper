@@ -1,0 +1,120 @@
+import { ApiError } from "./ApiError";
+import { authFetch } from "./auth";
+import { parseJsonResponse } from "./parseJsonResponse";
+import { USE_MOCKS } from "../mocks/config";
+import { getMockDispute, getMockMyDisputes } from "../mocks/disputes";
+
+export type DisputeStatus = "open" | "closed";
+export type DisputeDecision = "upheld" | "rejected";
+export type DisputeTargetType = "consultation" | "review";
+
+export type Dispute = {
+  id: number;
+  target_type: DisputeTargetType;
+  target_id: number;
+  status: DisputeStatus;
+  mentor_id: number;
+  mentee_id?: number;
+  opened_by: number;
+  admin_id?: number;
+  mentor_chat_id?: number;
+  mentee_chat_id?: number;
+  chat_id?: number;
+  reason: string;
+  comment?: string;
+  created_at: string;
+  closed_at?: string;
+  decision?: DisputeDecision;
+  decision_comment?: string;
+};
+
+type DisputesResponse = {
+  items: Dispute[];
+};
+
+const isDisputeTargetType = (value: unknown): value is DisputeTargetType =>
+  value === "consultation" || value === "review";
+
+const isDisputeStatus = (value: unknown): value is DisputeStatus =>
+  value === "open" || value === "closed";
+
+const isDisputeDecision = (value: unknown): value is DisputeDecision =>
+  value === "upheld" || value === "rejected";
+
+const isOptionalNumber = (value: unknown): value is number | undefined =>
+  value === undefined || (typeof value === "number" && Number.isInteger(value));
+
+const isOptionalString = (value: unknown): value is string | undefined =>
+  value === undefined || typeof value === "string";
+
+export const isDispute = (value: unknown): value is Dispute => {
+  if (typeof value !== "object" || value === null) return false;
+
+  const dispute = value as Partial<Dispute>;
+
+  return (
+    typeof dispute.id === "number" &&
+    isDisputeTargetType(dispute.target_type) &&
+    typeof dispute.target_id === "number" &&
+    isDisputeStatus(dispute.status) &&
+    typeof dispute.mentor_id === "number" &&
+    (dispute.mentee_id === undefined ||
+      typeof dispute.mentee_id === "number") &&
+    typeof dispute.opened_by === "number" &&
+    isOptionalNumber(dispute.admin_id) &&
+    isOptionalNumber(dispute.mentor_chat_id) &&
+    isOptionalNumber(dispute.mentee_chat_id) &&
+    isOptionalNumber(dispute.chat_id) &&
+    typeof dispute.reason === "string" &&
+    isOptionalString(dispute.comment) &&
+    typeof dispute.created_at === "string" &&
+    isOptionalString(dispute.closed_at) &&
+    (dispute.decision === undefined || isDisputeDecision(dispute.decision)) &&
+    isOptionalString(dispute.decision_comment)
+  );
+};
+
+const isDisputesResponse = (value: unknown): value is DisputesResponse => {
+  if (typeof value !== "object" || value === null) return false;
+
+  return (
+    Array.isArray((value as Partial<DisputesResponse>).items) &&
+    (value as DisputesResponse).items.every(isDispute)
+  );
+};
+
+export const getMyDisputes = async (): Promise<Dispute[]> => {
+  if (USE_MOCKS) return getMockMyDisputes();
+
+  const response = await authFetch("/disputes", {
+    method: "GET",
+    cache: "no-store",
+  });
+
+  const data = await parseJsonResponse(response, isDisputesResponse);
+
+  return data.items;
+};
+
+export const getDispute = async (id: number): Promise<Dispute> => {
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ApiError("validation_error", "Некорректный ID спора.");
+  }
+
+  if (USE_MOCKS) {
+    const dispute = getMockDispute(id);
+
+    if (!dispute) {
+      throw new ApiError("not_found", "Спор не найден.");
+    }
+
+    return dispute;
+  }
+
+  const response = await authFetch(`/disputes/${id}`, {
+    method: "GET",
+    cache: "no-store",
+  });
+
+  return parseJsonResponse(response, isDispute);
+};
