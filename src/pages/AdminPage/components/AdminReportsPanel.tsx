@@ -54,6 +54,8 @@ const DECISION_LABELS: Record<ReportDecisionAction, string> = {
 const getTargetLabel = (type: ReportTargetType, id: number): string =>
   `${TARGET_LABELS[type]} ${id}`;
 
+const formatReportNumber = (id: number): string => String(id).padStart(6, "0");
+
 export const AdminReportsPanel = () => {
   const [reports, setReports] = useState<AdminReportListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -274,9 +276,7 @@ export const AdminReportsPanel = () => {
           <RiArrowLeftSLine size={20} aria-hidden="true" />К обращениям
         </button>
 
-        <header className="admin-report__head">
-          <h2 className="admin-report__title">ID {report.id}</h2>
-
+        <header className="admin-report__head admin-report__head--status-only">
           <span
             className={`admin-report__status admin-report__status--${report.status}`}
           >
@@ -301,7 +301,7 @@ export const AdminReportsPanel = () => {
 
           <div>
             <dt>Автор обращения</dt>
-            <dd>ID {report.reporter_id}</dd>
+            <dd>№ {report.reporter_id}</dd>
           </div>
           <div>
             <dt>Создано</dt>
@@ -343,7 +343,7 @@ export const AdminReportsPanel = () => {
             </p>
             <p className="admin-report__text">{report.decision.comment}</p>
             <p className="admin-report__muted">
-              Администратор ID {report.decision.admin_id} ·{" "}
+              Администратор № {report.decision.admin_id} ·{" "}
               {formatDateTime(report.decision.decided_at)}
             </p>
           </section>
@@ -424,7 +424,9 @@ export const AdminReportsPanel = () => {
           onClick={() => void openReport(item)}
         >
           <div className="admin-report-card__head">
-            <span className="admin-report-card__id">ID {item.id}</span>
+            <span className="admin-report-card__id">
+              {formatReportNumber(item.id)}
+            </span>
             <span
               className={`admin-report-card__status admin-report-card__status--${item.status}`}
             >
