@@ -121,7 +121,7 @@ export const ReportDecisionModal = ({
 
     const normalizedComment = comment.trim();
 
-    if (!normalizedComment) {
+    if (!normalizedComment && action !== "dismiss") {
       setError("Укажите комментарий к решению");
       return;
     }
@@ -133,7 +133,7 @@ export const ReportDecisionModal = ({
 
     onSubmit({
       action,
-      comment: normalizedComment,
+      comment: normalizedComment || "Нарушение не подтверждено.",
       ...(isResetFields ? { fields } : {}),
     });
   };
@@ -239,6 +239,9 @@ export const ReportDecisionModal = ({
           htmlFor="report-decision-comment"
         >
           Комментарий к решению
+          {action !== "dismiss" && (
+            <span className="report-decision-modal__required"> *</span>
+          )}
         </label>
 
         <TextArea
@@ -253,7 +256,11 @@ export const ReportDecisionModal = ({
           ariaInvalid={Boolean(error)}
           ariaDescribedBy={error ? "report-decision-error" : undefined}
           maxLength={REPORT_DECISION_COMMENT_MAX_LENGTH}
-          placeholder="Опишите, почему принято такое решение"
+          placeholder={
+            action === "dismiss"
+              ? "Можно оставить пустым — будет «Нарушение не подтверждено»"
+              : "Опишите, почему принято такое решение"
+          }
         />
 
         {error && (

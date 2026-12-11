@@ -85,6 +85,10 @@
     color: $black;
   }
 
+  &__required {
+    color: $error-color;
+  }
+
   &__options {
     display: flex;
     flex-direction: column;
