@@ -429,7 +429,7 @@ export const AdminReportsPanel = () => {
         >
           <div className="admin-report-card__head">
             <span className="admin-report-card__id">
-              {formatReportNumber(item.id)}
+              Обращение {formatReportNumber(item.id)}
             </span>
             <span
               className={`admin-report-card__status admin-report-card__status--${item.status}`}
