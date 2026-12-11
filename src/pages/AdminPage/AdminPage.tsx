@@ -255,7 +255,11 @@ export const AdminPage = ({ section }: AdminPageProps) => {
         new Date(first.created_at).getTime(),
     );
   const sectionTitle =
-    section === "applications" ? "Заявки на менторство" : "Обращения";
+    section === "applications"
+      ? "Заявки на менторство"
+      : section === "disputes"
+        ? "Споры"
+        : "Обращения";
 
   return (
     <div className="profile">
@@ -278,8 +282,8 @@ export const AdminPage = ({ section }: AdminPageProps) => {
             )}
           </div>
 
-          {section === "reports" ? (
-            <AdminReportsPanel />
+          {section !== "applications" ? (
+            <AdminReportsPanel mode={section} />
           ) : selectedCard ? (
             isDetailsLoading ? (
               <DescriptionElem className="admin__state">

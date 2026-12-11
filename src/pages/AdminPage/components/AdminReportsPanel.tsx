@@ -14,7 +14,7 @@ import { updateAdminModeration } from "../../../api/moderation";
 import {
   getAdminReport,
   getAdminReportErrorMessage,
-  getAdminReports,
+  getAdminReportsByTargets,
   updateAdminReport,
   type AdminReport,
   type AdminReportListItem,
@@ -54,9 +54,26 @@ const DECISION_LABELS: Record<ReportDecisionAction, string> = {
 const getTargetLabel = (type: ReportTargetType, id: number): string =>
   `${TARGET_LABELS[type]} ${id}`;
 
+const getDecisionLabel = (
+  action: ReportDecisionAction,
+  isDisputes: boolean,
+): string =>
+  action === "dismiss" && isDisputes
+    ? "Спор отклонён"
+    : DECISION_LABELS[action];
+
 const formatReportNumber = (id: number): string => String(id).padStart(6, "0");
 
-export const AdminReportsPanel = () => {
+export type AdminReportsPanelMode = "reports" | "disputes";
+
+type AdminReportsPanelProps = {
+  mode: AdminReportsPanelMode;
+};
+
+export const AdminReportsPanel = ({ mode }: AdminReportsPanelProps) => {
+  const isDisputes = mode === "disputes";
+  const entityLabel = isDisputes ? "Спор" : "Обращение";
+  const backLabel = isDisputes ? "К спорам" : "К обращениям";
   const [reports, setReports] = useState<AdminReportListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -77,7 +94,9 @@ export const AdminReportsPanel = () => {
       setError(null);
 
       try {
-        const items = await getAdminReports();
+        const items = await getAdminReportsByTargets(
+          isDisputes ? ["consultation"] : ["profile", "article", "review"],
+        );
 
         if (!isCancelled) setReports(items);
       } catch (requestError) {
@@ -85,7 +104,9 @@ export const AdminReportsPanel = () => {
           setError(
             getAdminReportErrorMessage(
               requestError,
-              "Не удалось загрузить обращения.",
+              isDisputes
+                ? "Не удалось загрузить споры."
+                : "Не удалось загрузить обращения.",
             ),
           );
         }
@@ -99,7 +120,7 @@ export const AdminReportsPanel = () => {
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [isDisputes]);
 
   const closeDetails = () => {
     detailsRequestRef.current += 1;
@@ -139,12 +160,16 @@ export const AdminReportsPanel = () => {
             : item,
         ),
       );
-      toast.success("Обращение взято в работу");
+      toast.success(
+        isDisputes ? "Спор взят в работу" : "Обращение взято в работу",
+      );
     } catch (requestError) {
       toast.error(
         getAdminReportErrorMessage(
           requestError,
-          "Не удалось взять обращение в работу",
+          isDisputes
+            ? "Не удалось взять спор в работу"
+            : "Не удалось взять обращение в работу",
         ),
       );
     } finally {
@@ -173,7 +198,9 @@ export const AdminReportsPanel = () => {
       setDetailsError(
         getAdminReportErrorMessage(
           requestError,
-          "Не удалось загрузить обращение.",
+          isDisputes
+            ? "Не удалось загрузить спор."
+            : "Не удалось загрузить обращение.",
         ),
       );
     } finally {
@@ -231,7 +258,7 @@ export const AdminReportsPanel = () => {
     if (isDetailsLoading) {
       return (
         <DescriptionElem className="admin__state">
-          Загрузка обращения…
+          {isDisputes ? "Загрузка спора…" : "Загрузка обращения…"}
         </DescriptionElem>
       );
     }
@@ -240,7 +267,8 @@ export const AdminReportsPanel = () => {
       return (
         <div className="admin__state">
           <DescriptionElem>
-            {detailsError ?? "Обращение не найдено."}
+            {detailsError ??
+              (isDisputes ? "Спор не найден." : "Обращение не найдено.")}
           </DescriptionElem>
           <div className="admin__state-actions">
             <button
@@ -259,7 +287,7 @@ export const AdminReportsPanel = () => {
               className="admin__link-button"
               onClick={closeDetails}
             >
-              К обращениям
+              {backLabel}
             </button>
           </div>
         </div>
@@ -274,7 +302,8 @@ export const AdminReportsPanel = () => {
             className="admin-report__back"
             onClick={closeDetails}
           >
-            <RiArrowLeftSLine size={20} aria-hidden="true" />К обращениям
+            <RiArrowLeftSLine size={20} aria-hidden="true" />
+            {backLabel}
           </button>
 
           <span
@@ -304,7 +333,7 @@ export const AdminReportsPanel = () => {
           )}
 
           <div>
-            <dt>Автор обращения</dt>
+            <dt>{isDisputes ? "Автор спора" : "Автор обращения"}</dt>
             <dd>ID {report.reporter_id}</dd>
           </div>
           <div>
@@ -343,7 +372,7 @@ export const AdminReportsPanel = () => {
           <section className="admin-report__section">
             <h3>Решение</h3>
             <p className="admin-report__decision">
-              {DECISION_LABELS[report.decision.action]}
+              {getDecisionLabel(report.decision.action, isDisputes)}
             </p>
             <p className="admin-report__text">{report.decision.comment}</p>
             <p className="admin-report__muted">
@@ -393,7 +422,7 @@ export const AdminReportsPanel = () => {
   if (isLoading) {
     return (
       <DescriptionElem className="admin__state">
-        Загрузка обращений…
+        {isDisputes ? "Загрузка споров…" : "Загрузка обращений…"}
       </DescriptionElem>
     );
   }
@@ -410,9 +439,11 @@ export const AdminReportsPanel = () => {
     return (
       <div className="admin__empty">
         <RiInboxLine size={32} aria-hidden="true" />
-        <h2>Обращений пока нет</h2>
+        <h2>{isDisputes ? "Споров пока нет" : "Обращений пока нет"}</h2>
         <DescriptionElem>
-          Новые обращения пользователей появятся здесь.
+          {isDisputes
+            ? "Новые споры появятся здесь."
+            : "Новые обращения пользователей появятся здесь."}
         </DescriptionElem>
       </div>
     );
@@ -429,7 +460,7 @@ export const AdminReportsPanel = () => {
         >
           <div className="admin-report-card__head">
             <span className="admin-report-card__id">
-              Обращение {formatReportNumber(item.id)}
+              {entityLabel} {formatReportNumber(item.id)}
             </span>
             <span
               className={`admin-report-card__status admin-report-card__status--${item.status}`}

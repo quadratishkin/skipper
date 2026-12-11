@@ -74,7 +74,7 @@ const DECISION_OPTIONS: Record<ReportTargetType, DecisionOption[]> = {
   consultation: [
     {
       value: "dismiss",
-      label: "Отклонить обращение",
+      label: "Отклонить спор",
       description: "Нарушение не подтверждено.",
     },
     {

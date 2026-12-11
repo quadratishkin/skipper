@@ -279,6 +279,26 @@ export const getAdminReport = async (id: number): Promise<AdminReport> => {
   return parseJsonResponse(response, isAdminReport);
 };
 
+export const getAdminReportsByTargets = async (
+  targetTypes: ReportTargetType[],
+): Promise<AdminReportListItem[]> => {
+  if (targetTypes.length === 0) return [];
+
+  const pages = await Promise.all(
+    targetTypes.map((targetType) =>
+      getAdminReports({ target_type: targetType, limit: 100 }),
+    ),
+  );
+
+  return pages.flat().sort((first, second) => {
+    const dateDifference =
+      new Date(first.created_at).getTime() -
+      new Date(second.created_at).getTime();
+
+    return dateDifference !== 0 ? dateDifference : first.id - second.id;
+  });
+};
+
 export const updateAdminReport = async (
   id: number,
   payload: UpdateAdminReportRequest,
