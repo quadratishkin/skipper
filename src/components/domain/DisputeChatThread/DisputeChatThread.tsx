@@ -2,8 +2,10 @@ import {
   useCallback,
   useEffect,
   useId,
+  useRef,
   useState,
   type ChangeEvent,
+  type DragEvent,
   type SubmitEvent,
 } from "react";
 import { RiAttachmentLine, RiCloseLine, RiDownloadLine } from "react-icons/ri";
@@ -75,6 +77,8 @@ export const DisputeChatThread = ({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const dragDepthRef = useRef(0);
   const [downloadingAttachmentId, setDownloadingAttachmentId] = useState<
     number | null
   >(null);
@@ -140,13 +144,7 @@ export const DisputeChatThread = ({
     [chatId, fetchMessages, subscribe],
   );
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null;
-
-    event.target.value = "";
-
-    if (!file) return;
-
+  const applyAttachment = (file: File) => {
     const isAllowedType =
       ALLOWED_ATTACHMENT_TYPES.has(file.type) ||
       /\.(jpe?g|png|gif|webp|avif|heic|heif|pdf)$/i.test(file.name);
@@ -162,6 +160,56 @@ export const DisputeChatThread = ({
     }
 
     setAttachment(file);
+  };
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+
+    event.target.value = "";
+
+    if (file) applyAttachment(file);
+  };
+
+  const handleDragEnter = (event: DragEvent<HTMLDivElement>) => {
+    if (isClosed) return;
+
+    event.preventDefault();
+
+    if (!Array.from(event.dataTransfer.types).includes("Files")) return;
+
+    dragDepthRef.current += 1;
+    setIsDragOver(true);
+  };
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+
+    if (!isClosed) {
+      event.dataTransfer.dropEffect = "copy";
+    }
+  };
+
+  const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    if (isClosed) return;
+
+    event.preventDefault();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+
+    if (dragDepthRef.current === 0) {
+      setIsDragOver(false);
+    }
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    dragDepthRef.current = 0;
+    setIsDragOver(false);
+
+    if (isClosed) return;
+
+    const file = event.dataTransfer.files?.[0];
+
+    if (file) applyAttachment(file);
   };
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
@@ -204,7 +252,22 @@ export const DisputeChatThread = ({
   };
 
   return (
-    <div className={`dispute-chat dispute-chat--${modifier}`}>
+    <div
+      className={`dispute-chat dispute-chat--${modifier}${
+        isDragOver ? " dispute-chat--dragover" : ""
+      }`}
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      {isDragOver && !isClosed && (
+        <div className="dispute-chat__drop-overlay" aria-hidden="true">
+          <RiAttachmentLine size={24} aria-hidden="true" />
+          <span>Отпустите файл, чтобы прикрепить</span>
+        </div>
+      )}
+
       <div className="dispute-chat__messages">
         {isLoading ? (
           <p className="dispute-chat__empty">Загрузка сообщений…</p>
