@@ -1,4 +1,4 @@
-import { useRef, useState, type SubmitEvent } from "react";
+import { useRef, useState } from "react";
 import { RiCloseLine } from "react-icons/ri";
 
 import type { HelpTopicsEditorProps } from "./types";
@@ -17,9 +17,7 @@ export const HelpTopicsEditor = ({
 
   const isLimitReached = topics.length >= PROFILE_HELP_TOPICS_MAX_COUNT;
 
-  const handleAdd = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
+  const handleAdd = () => {
     const nextValue = value.trim();
 
     if (!nextValue || isLimitReached) return;
@@ -54,7 +52,7 @@ export const HelpTopicsEditor = ({
         </span>
       </div>
 
-      <form className="help-topics-editor__form" onSubmit={handleAdd}>
+      <div className="help-topics-editor__form">
         <input
           ref={inputRef}
           type="text"
@@ -65,6 +63,12 @@ export const HelpTopicsEditor = ({
             setValue(event.target.value);
             if (error) setError(null);
           }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              handleAdd();
+            }
+          }}
           placeholder="Например: карьерный рост"
           aria-label="Новая тема помощи"
           aria-invalid={!!error}
@@ -72,12 +76,13 @@ export const HelpTopicsEditor = ({
         />
 
         <MainActiveButton
-          type="submit"
+          type="button"
+          onClick={handleAdd}
           disabled={isLimitReached || !value.trim()}
         >
           Добавить
         </MainActiveButton>
-      </form>
+      </div>
 
       {error && (
         <span className="help-topics-editor__error" role="alert">
