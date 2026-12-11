@@ -22,7 +22,7 @@ type DecisionOption = {
   description: string;
 };
 
-const DECISION_OPTIONS: Partial<Record<ReportTargetType, DecisionOption[]>> = {
+const DECISION_OPTIONS: Record<ReportTargetType, DecisionOption[]> = {
   profile: [
     {
       value: "dismiss",
@@ -89,7 +89,7 @@ export const ReportDecisionModal = ({
   onClose,
   onSubmit,
 }: ReportDecisionModalProps) => {
-  const options = DECISION_OPTIONS[targetType] ?? [];
+  const options = DECISION_OPTIONS[targetType];
   const [action, setAction] = useState<ReportDecisionAction>(
     options[0]?.value ?? "dismiss",
   );

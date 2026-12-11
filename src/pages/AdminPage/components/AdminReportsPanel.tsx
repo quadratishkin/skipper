@@ -37,7 +37,6 @@ const STATUS_LABELS: Record<ReportStatus, string> = {
 
 const TARGET_LABELS: Record<ReportTargetType, string> = {
   profile: "Профиль",
-  article: "Статья",
   review: "Отзыв",
   consultation: "Консультация",
 };
@@ -46,9 +45,7 @@ const DECISION_LABELS: Record<ReportDecisionAction, string> = {
   dismiss: "Обращение отклонено",
   reset_profile_fields: "Сброшены поля профиля",
   hide_profile: "Профиль скрыт",
-  hide_article: "Статья скрыта",
   hide_review: "Отзыв скрыт",
-  request_article_edit: "Запрошено редактирование статьи",
   request_refund: "Запрошен возврат",
 };
 
