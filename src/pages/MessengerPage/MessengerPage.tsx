@@ -3,7 +3,6 @@ import { useLocation } from "react-router";
 
 import { MessengerChatHeader } from "./components/MessengerChatHeader";
 import { MessengerChatList } from "./components/MessengerChatList";
-import { MessengerComposer } from "./components/MessengerComposer";
 import { MessengerMessageItem } from "./components/MessengerMessage";
 import { PinnedMessage } from "./components/PinnedMessage";
 import { ConsultationOfferModal } from "./ConsultationOfferModal";
@@ -13,6 +12,7 @@ import { useMessengerMessages } from "./useMessengerMessages";
 import { useMessengerOffers } from "./useMessengerOffers";
 import { useMessengerView } from "./useMessengerView";
 import { getMessagePreview, getServerMessageId } from "./utils";
+import { ChatMessageComposer } from "../../components/ui/ChatMessageComposer/ChatMessageComposer";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { useAuth } from "../../hooks/useAuth";
 import { useChatWebSocket } from "../../hooks/useChatWebSocket";
@@ -268,9 +268,9 @@ export const MessengerPage = () => {
                 </div>
               </div>
 
-              <MessengerComposer
-                composerRef={composerRef}
-                message={message}
+              <ChatMessageComposer
+                textareaRef={composerRef}
+                value={message}
                 onChange={setMessage}
                 onSubmit={handleSendMessage}
               />

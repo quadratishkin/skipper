@@ -73,10 +73,21 @@
 
   &__head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 12px;
+  }
+
+  &__head-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  &__head-text {
+    min-width: 0;
   }
 
   &__title {
@@ -89,6 +100,7 @@
 
   &__icon-button {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     width: 32px;
@@ -108,46 +120,39 @@
 
   &__back {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
-    gap: 2px;
-    align-self: flex-start;
-    margin-bottom: 8px;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-left: -4px;
     padding: 0;
-    font-family: $font-family-base;
-    font-size: 13px;
     color: $color-text-muted;
     background: none;
     border: none;
+    border-radius: 8px;
     cursor: pointer;
 
     &:hover {
       color: $black;
+      background-color: $color-surface-muted;
     }
   }
 
-  &__dispute {
-    padding: 12px;
-    margin-bottom: 12px;
-    background-color: $color-surface-muted;
-    border-radius: 12px;
-  }
-
-  &__dispute-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
   &__dispute-title {
-    font-size: 14px;
+    display: block;
+    overflow: hidden;
+    font-size: 15px;
     font-weight: 600;
     line-height: 20px;
     color: $black;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__status {
     display: inline-flex;
+    flex-shrink: 0;
     padding: 3px 8px;
     font-size: 11px;
     font-weight: 600;
@@ -168,19 +173,11 @@
     }
   }
 
-  &__reason {
-    margin: 8px 0 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: $color-text-body;
-    white-space: pre-line;
-  }
-
   &__consultation-link {
-    margin-top: 10px;
     padding: 0;
     font-family: $font-family-base;
-    font-size: 13px;
+    font-size: 12px;
+    line-height: 18px;
     font-weight: 600;
     color: $hero-accent;
     text-decoration: underline;
@@ -240,8 +237,8 @@
     flex: 1;
     flex-direction: column;
     gap: 8px;
-    min-height: 120px;
-    max-height: 300px;
+    min-height: 160px;
+    max-height: 400px;
     padding-right: 2px;
     overflow-y: auto;
   }
@@ -320,12 +317,10 @@
     text-align: center;
   }
 
-  &__composer {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
+  .chat-composer {
+    flex-shrink: 0;
     margin-top: 10px;
-    padding-top: 10px;
+    padding: 10px 0 0;
     border-top: 1px solid $border-bottom-header;
   }
 
@@ -346,17 +341,12 @@
     }
   }
 
-  &__composer-main {
-    flex: 1;
-    min-width: 0;
-  }
-
   &__file {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     max-width: 100%;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
     font-size: 11px;
     line-height: 15px;
     color: $color-text-muted;
@@ -369,48 +359,6 @@
       background: none;
       border: none;
       cursor: pointer;
-    }
-  }
-
-  &__input {
-    width: 100%;
-    min-height: 52px;
-    max-height: 100px;
-    padding: 8px 10px;
-    font-family: $font-family-base;
-    font-size: 13px;
-    line-height: 1.45;
-    color: $input-text-color;
-    background-color: $white;
-    border: 1px solid $input-field-border-color;
-    border-radius: 8px;
-    outline: none;
-    resize: none;
-
-    &:focus-visible {
-      border-color: $hero-accent;
-      outline: 2px solid $hero-accent;
-      outline-offset: 1px;
-    }
-  }
-
-  &__send {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    color: $white;
-    background-color: $hero-accent;
-    border: none;
-    border-radius: 50%;
-    cursor: pointer;
-
-    &:disabled {
-      background-color: $color-disabled;
-      cursor: default;
     }
   }
 

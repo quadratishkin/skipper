@@ -3,7 +3,7 @@ import {
   useEffect,
   useState,
   type ChangeEvent,
-  type FormEvent,
+  type SubmitEvent,
 } from "react";
 import {
   RiArrowLeftSLine,
@@ -11,7 +11,6 @@ import {
   RiCloseLine,
   RiDownloadLine,
   RiScales3Line,
-  RiSendPlane2Line,
 } from "react-icons/ri";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -34,6 +33,7 @@ import { ROUTES } from "../../../constants/routes";
 import { useAuth } from "../../../hooks/useAuth";
 import { useChatWebSocket } from "../../../hooks/useChatWebSocket";
 import { UserRole } from "../../../types/user";
+import { ChatMessageComposer } from "../../ui/ChatMessageComposer/ChatMessageComposer";
 import "./DisputeChatWidget.scss";
 
 const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
@@ -285,7 +285,7 @@ export const DisputeChatWidget = () => {
     setAttachment(file);
   };
 
-  const handleSend = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSend = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const text = messageText.trim();
@@ -329,7 +329,41 @@ export const DisputeChatWidget = () => {
       {isOpen && (
         <section className="dispute-widget__panel" aria-label="Споры">
           <header className="dispute-widget__head">
-            <h2 className="dispute-widget__title">Оспариваемые ситуации</h2>
+            {selectedDispute ? (
+              <div className="dispute-widget__head-info">
+                <button
+                  type="button"
+                  className="dispute-widget__back"
+                  onClick={handleBack}
+                  aria-label="К списку споров"
+                >
+                  <RiArrowLeftSLine size={20} aria-hidden="true" />
+                </button>
+
+                <div className="dispute-widget__head-text">
+                  <span className="dispute-widget__dispute-title">
+                    {getDisputeTitle(selectedDispute, consultations)}
+                  </span>
+
+                  {selectedDispute.target_type === "consultation" && (
+                    <button
+                      type="button"
+                      className="dispute-widget__consultation-link"
+                      onClick={() => {
+                        navigate(
+                          `${ROUTES.consultationOffers}?consultation=${selectedDispute.target_id}`,
+                        );
+                        setIsOpen(false);
+                      }}
+                    >
+                      Перейти к консультации
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <h2 className="dispute-widget__title">Оспариваемые ситуации</h2>
+            )}
 
             <button
               type="button"
@@ -343,45 +377,6 @@ export const DisputeChatWidget = () => {
 
           {selectedDispute ? (
             <>
-              <button
-                type="button"
-                className="dispute-widget__back"
-                onClick={handleBack}
-              >
-                <RiArrowLeftSLine size={18} aria-hidden="true" />К списку споров
-              </button>
-
-              <div className="dispute-widget__dispute">
-                <div className="dispute-widget__dispute-head">
-                  <span className="dispute-widget__dispute-title">
-                    {getDisputeTitle(selectedDispute, consultations)}
-                  </span>
-                  <span
-                    className={`dispute-widget__status dispute-widget__status--${selectedDispute.status}`}
-                  >
-                    {selectedDispute.status === "open" ? "Открыт" : "Закрыт"}
-                  </span>
-                </div>
-                <p className="dispute-widget__reason">
-                  {selectedDispute.reason}
-                </p>
-
-                {selectedDispute.target_type === "consultation" && (
-                  <button
-                    type="button"
-                    className="dispute-widget__consultation-link"
-                    onClick={() => {
-                      navigate(
-                        `${ROUTES.consultationOffers}?consultation=${selectedDispute.target_id}`,
-                      );
-                      setIsOpen(false);
-                    }}
-                  >
-                    Перейти к консультации
-                  </button>
-                )}
-              </div>
-
               {chatId ? (
                 <>
                   <div className="dispute-widget__messages">
@@ -436,27 +431,34 @@ export const DisputeChatWidget = () => {
                       Спор закрыт. Новые сообщения недоступны.
                     </p>
                   ) : (
-                    <form
-                      className="dispute-widget__composer"
+                    <ChatMessageComposer
+                      value={messageText}
+                      onChange={setMessageText}
                       onSubmit={handleSend}
-                    >
-                      <input
-                        id="dispute-attachment"
-                        type="file"
-                        className="visually-hidden"
-                        accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif"
-                        onChange={handleFileChange}
-                      />
-                      <label
-                        className="dispute-widget__attach"
-                        htmlFor="dispute-attachment"
-                        title="Прикрепить файл"
-                      >
-                        <RiAttachmentLine size={18} aria-hidden="true" />
-                      </label>
-
-                      <div className="dispute-widget__composer-main">
-                        {attachment && (
+                      placeholder="Напишите администратору"
+                      ariaLabel="Сообщение администратору"
+                      isSending={isSending}
+                      maxRows={5}
+                      leading={
+                        <>
+                          <input
+                            id="dispute-attachment"
+                            type="file"
+                            className="visually-hidden"
+                            accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif"
+                            onChange={handleFileChange}
+                          />
+                          <label
+                            className="dispute-widget__attach"
+                            htmlFor="dispute-attachment"
+                            title="Прикрепить файл"
+                          >
+                            <RiAttachmentLine size={18} aria-hidden="true" />
+                          </label>
+                        </>
+                      }
+                      attachmentPreview={
+                        attachment ? (
                           <span className="dispute-widget__file">
                             {attachment.name}
                             <button
@@ -467,29 +469,9 @@ export const DisputeChatWidget = () => {
                               <RiCloseLine size={12} aria-hidden="true" />
                             </button>
                           </span>
-                        )}
-
-                        <textarea
-                          className="dispute-widget__input"
-                          rows={2}
-                          value={messageText}
-                          onChange={(event) =>
-                            setMessageText(event.target.value)
-                          }
-                          placeholder="Напишите администратору"
-                          aria-label="Сообщение администратору"
-                        />
-                      </div>
-
-                      <button
-                        type="submit"
-                        className="dispute-widget__send"
-                        disabled={!messageText.trim() || isSending}
-                        aria-label="Отправить сообщение"
-                      >
-                        <RiSendPlane2Line size={18} aria-hidden="true" />
-                      </button>
-                    </form>
+                        ) : null
+                      }
+                    />
                   )}
                 </>
               ) : (
