@@ -165,7 +165,14 @@ export const UserProfilePage = () => {
                   : (profile.mentor_profile?.reviews ?? [])
               }
               isGuest
-              onWriteClick={() =>
+              onWriteClick={() => {
+                if (profile.mentor_profile?.accepting_new_clients === false) {
+                  toast.info(
+                    "Ментор не принимает новых работ, поэтому написать ему нельзя.",
+                  );
+                  return;
+                }
+
                 navigate(ROUTES.messenger, {
                   state: {
                     draftMentor: {
@@ -173,8 +180,8 @@ export const UserProfilePage = () => {
                       name: displayName,
                     },
                   },
-                })
-              }
+                });
+              }}
               onReportClick={user ? () => setIsReportOpen(true) : undefined}
             />
           </div>
