@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { RiArrowLeftSLine, RiAttachmentLine } from "react-icons/ri";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import "./MentorApplicationDetailsPage.scss";
-import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
   downloadMentorApplicationAttachment,
   getMentorApplication,
@@ -16,6 +15,7 @@ import { MentorApplicationStatusBadge } from "../../components/ui/MentorApplicat
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { MENTOR_APPLICATION_STATUS_LABELS } from "../../constants/mentorApplication";
 import { ROUTES } from "../../constants/routes";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { formatDate, formatWorkPeriodNumeric } from "../../utils/formatters";
 
 type WorkExperienceView = {
@@ -103,13 +103,19 @@ export const MentorApplicationDetailsPage = () => {
   const navigate = useNavigate();
   const numericId = Number(applicationId);
   const isValidId = Number.isInteger(numericId) && numericId > 0;
-  const [application, setApplication] = useState<MentorApplicationView | null>(
-    null,
+  const {
+    data: application,
+    isLoading,
+    error: loadError,
+  } = useAsyncData(
+    () => getMentorApplication(numericId).then(toApplicationView),
+    {
+      enabled: isValidId,
+      requestKey: numericId,
+      errorMessage: "Не удалось загрузить заявку",
+    },
   );
-  const [isLoading, setIsLoading] = useState(isValidId);
-  const [error, setError] = useState<string | null>(
-    isValidId ? null : "Некорректный ID заявки",
-  );
+  const error = isValidId ? loadError : "Некорректный ID заявки";
   const [downloadingAttachmentId, setDownloadingAttachmentId] = useState<
     string | null
   >(null);
@@ -127,39 +133,6 @@ export const MentorApplicationDetailsPage = () => {
       setDownloadingAttachmentId(null);
     }
   };
-
-  useEffect(() => {
-    if (!isValidId) return;
-
-    let isCancelled = false;
-
-    const loadApplication = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const result = await getMentorApplication(numericId);
-
-        if (!isCancelled) {
-          setApplication(toApplicationView(result));
-        }
-      } catch (requestError) {
-        if (!isCancelled) {
-          setError(
-            getApiErrorMessage(requestError, "Не удалось загрузить заявку"),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    void loadApplication();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [isValidId, numericId]);
 
   if (isLoading) {
     return (

@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -23,6 +23,7 @@ import { TextArea } from "../../components/ui/TextArea/TextArea";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
 import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
 import { UserRole } from "../../types/user";
 import { getToday } from "../../utils/date";
@@ -36,7 +37,6 @@ export const CreateRequestPage = () => {
   const isEditMode = Boolean(requestId);
   const isValidRequestId =
     Number.isInteger(numericRequestId) && numericRequestId > 0;
-  const [isLoading, setIsLoading] = useState(isEditMode && isValidRequestId);
   const [loadError, setLoadError] = useState<string | null>(
     isEditMode && !isValidRequestId ? "Некорректный ID заявки" : null,
   );
@@ -64,27 +64,19 @@ export const CreateRequestPage = () => {
 
   const budgetUnknown = useWatch({ control, name: "budgetUnknown" });
 
-  useEffect(() => {
-    if (!isEditMode) return;
-
-    if (!isValidRequestId) return;
-
-    let isCancelled = false;
-
-    const loadRequest = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-
-      try {
-        const request = await getHelpRequest(numericRequestId);
-
-        if (isCancelled) return;
-
+  const { isLoading, error: loadRequestError } = useAsyncData(
+    () => getHelpRequest(numericRequestId),
+    {
+      enabled: isEditMode && isValidRequestId,
+      requestKey: numericRequestId,
+      errorMessage: "Не удалось загрузить заявку",
+      onSuccess: (request) => {
         if (request.author.id !== user?.id) {
           setLoadError("Редактировать заявку может только её автор");
           return;
         }
 
+        setLoadError(null);
         reset({
           title: request.title,
           industry: request.industry?.name ?? "",
@@ -94,23 +86,10 @@ export const CreateRequestPage = () => {
           budgetUnknown: request.budget === null,
         });
         setHasNoDeadline(request.deadline === null);
-      } catch (error) {
-        if (!isCancelled) {
-          setLoadError(
-            getApiErrorMessage(error, "Не удалось загрузить заявку"),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    void loadRequest();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [isEditMode, isValidRequestId, numericRequestId, reset, user?.id]);
+      },
+    },
+  );
+  const pageError = loadError ?? loadRequestError;
 
   const onSubmit = async (values: CreateRequestForm) => {
     if (user?.role === UserRole.ADMIN) {
@@ -182,13 +161,13 @@ export const CreateRequestPage = () => {
     );
   }
 
-  if (loadError) {
+  if (pageError) {
     return (
       <section className="create-request">
         <div className="container">
           <div className="create-request__wrapper">
             <TitleElem level={1} className="create-request__title">
-              {loadError}
+              {pageError}
             </TitleElem>
             <MainActiveButton onClick={() => navigate(ROUTES.requests)}>
               К моим заявкам

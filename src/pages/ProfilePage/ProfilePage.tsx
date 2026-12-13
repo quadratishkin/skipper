@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { RiLogoutBoxRLine } from "react-icons/ri";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 
@@ -11,6 +10,7 @@ import { useProfileAvatar } from "./useProfileAvatar";
 import { getUserProfile, type PublicProfile } from "../../api/profile";
 import { SidebarPageLayout } from "../../components/layout/SidebarPageLayout/SidebarPageLayout";
 import { ROUTES } from "../../constants/routes";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
 import { NotificationsSection } from "../../modules/ProfileNotifications";
 import { SessionsSection } from "../../modules/ProfileSessions";
@@ -38,40 +38,20 @@ export const ProfilePage = () => {
     : profileTabs.some(({ id }) => id === stateTab)
       ? (stateTab as ProfileTab)
       : "overview";
-  const [ownPublicProfile, setOwnPublicProfile] =
-    useState<PublicProfile | null>(null);
+  const canLoadOwnPublicProfile =
+    user?.role === UserRole.MENTOR && activeTab === "overview";
+  const { data: ownPublicProfile = null } = useAsyncData(
+    () => (user ? getUserProfile(user.id) : Promise.resolve(null)),
+    {
+      enabled: canLoadOwnPublicProfile,
+      initialData: null,
+      requestKey: `${user?.id ?? "none"}:${activeTab}`,
+      errorMessage: "Не удалось загрузить профиль",
+    },
+  );
   const { avatarOverride, fileInputRef, handleFileChange, handleDeleteAvatar } =
     useProfileAvatar();
   const isMentee = user?.role === UserRole.MENTEE;
-
-  useEffect(() => {
-    if (!user || user.role !== UserRole.MENTOR || activeTab !== "overview") {
-      return;
-    }
-
-    let isCancelled = false;
-
-    const loadOwnPublicProfile = async () => {
-      try {
-        const data = await getUserProfile(user.id);
-
-        if (!isCancelled) {
-          setOwnPublicProfile(data);
-        }
-      } catch {
-        // Публичный профиль может быть недоступен; ниже используется fallback из user.
-        if (!isCancelled) {
-          setOwnPublicProfile(null);
-        }
-      }
-    };
-
-    void loadOwnPublicProfile();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [user, activeTab]);
 
   const mentorProfile =
     user?.role === UserRole.MENTOR

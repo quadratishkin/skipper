@@ -1,4 +1,4 @@
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { RiCloseLine, RiInformationLine } from "react-icons/ri";
 
 import type { ConsultationOfferDraft, MessengerOfferType } from "./types";
@@ -13,6 +13,7 @@ import {
   SESSIONS_MAX_COUNT,
   TITLE_MAX_LENGTH,
 } from "../../constants/values";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { formatCurrency, formatSessionsCount } from "../../utils/formatters";
 import "./ConsultationOfferModal.scss";
 
@@ -92,12 +93,20 @@ export const ConsultationOfferModal = ({
 }: ConsultationOfferModalProps) => {
   const [offer, setOffer] =
     useState<ConsultationOfferDraft>(createInitialOffer);
-  const [services, setServices] = useState<PublicProfileService[]>([]);
+  const {
+    data: services = [],
+    isLoading: isServicesLoading,
+    error: servicesError,
+  } = useAsyncData(
+    () =>
+      getMyServices().then((items) =>
+        items.filter((service) => service.is_active),
+      ),
+    { errorMessage: "Не удалось загрузить услуги" },
+  );
   const [selectedServiceId, setSelectedServiceId] = useState<number | null>(
     null,
   );
-  const [isServicesLoading, setIsServicesLoading] = useState(true);
-  const [servicesError, setServicesError] = useState<string | null>(null);
   const [isServicePickerOpen, setIsServicePickerOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [minStart] = useState(() => {
@@ -107,35 +116,6 @@ export const ConsultationOfferModal = ({
       .toISOString()
       .slice(0, 16);
   });
-
-  useEffect(() => {
-    let isCancelled = false;
-
-    const loadServices = async () => {
-      setIsServicesLoading(true);
-      setServicesError(null);
-
-      try {
-        const items = await getMyServices();
-
-        if (!isCancelled) {
-          setServices(items.filter((service) => service.is_active));
-        }
-      } catch {
-        if (!isCancelled) {
-          setServicesError("Не удалось загрузить услуги");
-        }
-      } finally {
-        if (!isCancelled) setIsServicesLoading(false);
-      }
-    };
-
-    void loadServices();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, []);
 
   const isGoal = offer.consultationType === "goal";
   const isSeries = offer.consultationType === "series";

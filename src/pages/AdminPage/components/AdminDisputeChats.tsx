@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
-import { getApiErrorMessage } from "../../../api/apiErrorMessage";
 import {
   claimAdminDispute,
   getAdminDisputeByConsultation,
@@ -10,6 +9,7 @@ import {
 import type { ReportStatus } from "../../../api/reports";
 import { DisputeChatThread } from "../../../components/domain/DisputeChatThread/DisputeChatThread";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
+import { useAsyncData } from "../../../hooks/useAsyncData";
 import { useAuth } from "../../../hooks/useAuth";
 import "./AdminDisputeChats.scss";
 
@@ -25,12 +25,9 @@ export const AdminDisputeChats = ({
   reportStatus,
 }: AdminDisputeChatsProps) => {
   const { user } = useAuth();
-  const [dispute, setDispute] = useState<Dispute | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [selectedChat, setSelectedChat] = useState<ChatTab>("mentor");
 
-  const loadDispute = useCallback(async () => {
+  const loadDispute = useCallback(async (): Promise<Dispute | null> => {
     const found = await getAdminDisputeByConsultation(consultationId);
 
     if (!found) return null;
@@ -42,37 +39,17 @@ export const AdminDisputeChats = ({
     return found;
   }, [consultationId, reportStatus, user?.id]);
 
-  useEffect(() => {
-    let isCancelled = false;
-
-    const load = async () => {
-      try {
-        const loadedDispute = await loadDispute();
-
-        if (!isCancelled) {
-          setDispute(loadedDispute);
-          setError(null);
-        }
-      } catch (requestError) {
-        if (!isCancelled) {
-          setError(
-            getApiErrorMessage(requestError, "Не удалось загрузить спор"),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    void load();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [loadDispute]);
+  const {
+    data: dispute,
+    isLoading,
+    error,
+  } = useAsyncData(loadDispute, {
+    requestKey: `${consultationId}:${reportStatus}:${user?.id ?? "none"}`,
+    errorMessage: "Не удалось загрузить спор",
+  });
 
   const isAssignedToMe =
-    user !== null && dispute !== null && dispute.admin_id === user.id;
+    user !== null && dispute != null && dispute.admin_id === user.id;
   const isClosed = dispute?.status === "closed";
   const mentorChatId = dispute?.mentor_chat_id;
   const menteeChatId = dispute?.mentee_chat_id;

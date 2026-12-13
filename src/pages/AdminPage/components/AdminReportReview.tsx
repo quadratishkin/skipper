@@ -1,9 +1,6 @@
-import { useEffect, useState } from "react";
-
-import { getApiErrorMessage } from "../../../api/apiErrorMessage";
 import { getReviewById } from "../../../api/reviews";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
-import type { ProfileReview } from "../../../types/review";
+import { useAsyncData } from "../../../hooks/useAsyncData";
 import { formatDate, formatPersonName } from "../../../utils/formatters";
 import "./AdminReportReview.scss";
 
@@ -12,38 +9,14 @@ type AdminReportReviewProps = {
 };
 
 export const AdminReportReview = ({ reviewId }: AdminReportReviewProps) => {
-  const [review, setReview] = useState<ProfileReview | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let isCancelled = false;
-
-    const load = async () => {
-      try {
-        const loadedReview = await getReviewById(reviewId);
-
-        if (!isCancelled) {
-          setReview(loadedReview);
-          setError(null);
-        }
-      } catch (requestError) {
-        if (!isCancelled) {
-          setError(
-            getApiErrorMessage(requestError, "Не удалось загрузить отзыв"),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    void load();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [reviewId]);
+  const {
+    data: review,
+    isLoading,
+    error,
+  } = useAsyncData(() => getReviewById(reviewId), {
+    requestKey: reviewId,
+    errorMessage: "Не удалось загрузить отзыв",
+  });
 
   return (
     <section className="admin-report__section">

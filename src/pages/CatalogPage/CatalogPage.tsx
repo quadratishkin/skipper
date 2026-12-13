@@ -25,8 +25,8 @@ import { SortSelect } from "../../components/ui/SortSelect/SortSelect";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { FILTER_GROUPS, TOP_FILTER_GROUPS } from "../../data/FilterGroupsData";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
-import type { Mentor } from "../../types/mentor";
 
 const MENTORS_PAGE_SIZE = 30;
 const LOAD_MORE_DELAY = 500;
@@ -79,45 +79,23 @@ export const CatalogPage = () => {
   const [visibleMentorsCount, setVisibleMentorsCount] =
     useState(MENTORS_PAGE_SIZE);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [mentors, setMentors] = useState<Mentor[]>([]);
-  const [isMentorsLoading, setIsMentorsLoading] = useState(true);
-  const [mentorsError, setMentorsError] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
+  const {
+    data: mentors = [],
+    isLoading: isMentorsLoading,
+    error: mentorsError,
+    reload,
+  } = useAsyncData(
+    () => getMentors().then((items) => items.map(mapMentorListItem)),
+    {
+      getErrorMessage: getMentorsErrorMessage,
+      onSuccess: () => setVisibleMentorsCount(MENTORS_PAGE_SIZE),
+    },
+  );
   const [isScrollTopVisible, setIsScrollTopVisible] = useState(
     () => window.scrollY > SCROLL_TOP_THRESHOLD,
   );
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const loadMoreTimeoutRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    let isCancelled = false;
-
-    const loadMentors = async () => {
-      setMentorsError(null);
-      setIsMentorsLoading(true);
-
-      try {
-        const items = await getMentors();
-
-        if (!isCancelled) {
-          setMentors(items.map(mapMentorListItem));
-          setVisibleMentorsCount(MENTORS_PAGE_SIZE);
-        }
-      } catch (error) {
-        if (!isCancelled) {
-          setMentorsError(getMentorsErrorMessage(error));
-        }
-      } finally {
-        if (!isCancelled) setIsMentorsLoading(false);
-      }
-    };
-
-    loadMentors();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [reloadKey]);
 
   // Сохраняем состояние каталога в URL, чтобы оно переживало переходы
   useEffect(() => {
@@ -365,7 +343,7 @@ export const CatalogPage = () => {
                 <button
                   type="button"
                   className="catalog__retry"
-                  onClick={() => setReloadKey((current) => current + 1)}
+                  onClick={() => void reload()}
                 >
                   Повторить
                 </button>

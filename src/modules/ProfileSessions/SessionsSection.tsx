@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { ApiError } from "../../api/ApiError";
@@ -19,6 +19,7 @@ import {
 } from "../../components/ui/FormButtons";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
 import { formatDateTime } from "../../utils/formatters";
 import "./SessionsSection.scss";
@@ -27,9 +28,15 @@ const getDeviceLabel = (device: string) => device || "Неизвестное у�
 
 export const SessionsSection = () => {
   const { setUser } = useAuth();
-  const [sessions, setSessions] = useState<AuthSession[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: sessions = [],
+    setData: setSessions,
+    isLoading,
+    error,
+    reload,
+  } = useAsyncData(getAuthSessions, {
+    getErrorMessage: getSessionsErrorMessage,
+  });
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [isLoggingOutAll, setIsLoggingOutAll] = useState(false);
   const [confirmAction, setConfirmAction] = useState<
@@ -37,35 +44,9 @@ export const SessionsSection = () => {
     | { type: "delete-session"; session: AuthSession }
     | null
   >(null);
-  const [reloadKey, setReloadKey] = useState(0);
-
-  useEffect(() => {
-    let isCancelled = false;
-
-    const loadSessions = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const items = await getAuthSessions();
-
-        if (!isCancelled) setSessions(items);
-      } catch (loadError) {
-        if (!isCancelled) setError(getSessionsErrorMessage(loadError));
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    loadSessions();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [reloadKey]);
 
   const handleRetry = () => {
-    setReloadKey((prev) => prev + 1);
+    void reload();
   };
 
   const handleLogoutAll = () => {
@@ -110,7 +91,9 @@ export const SessionsSection = () => {
         return;
       }
 
-      setSessions((prev) => prev.filter((item) => item.id !== session.id));
+      setSessions((prev) =>
+        (prev ?? []).filter((item) => item.id !== session.id),
+      );
       toast.success("Сессия завершена");
       setConfirmAction(null);
     } catch (deleteError) {
@@ -119,7 +102,7 @@ export const SessionsSection = () => {
         deleteError instanceof ApiError &&
         deleteError.code === "session_not_found"
       ) {
-        setReloadKey((prev) => prev + 1);
+        void reload();
         toast.info("Сессия уже завершена. Список сессий обновлён.");
         setConfirmAction(null);
         return;

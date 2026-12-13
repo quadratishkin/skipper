@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { RiCloseLine, RiPencilLine } from "react-icons/ri";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -17,6 +17,7 @@ import { DescriptionElem } from "../../components/ui/TextElem/Description/Descri
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
 import { BECOME_EXPERT_STEPS } from "../../data/BecomeExpertData";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { toMentorApplicationFormState } from "../../utils/mentorApplication";
 import "./ProfileMentorshipTab.scss";
 
@@ -34,51 +35,27 @@ const EDIT_ACTION_LABEL = "Редактировать";
 
 export const ProfileMentorshipTab = () => {
   const navigate = useNavigate();
-  const [mentorRequests, setMentorRequests] = useState<MentorRequestRow[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: mentorRequests = [],
+    setData: setMentorRequests,
+    isLoading,
+    error,
+  } = useAsyncData(
+    () =>
+      getMentorApplications().then((items) =>
+        items.map((application) => ({
+          id: application.id,
+          industry: application.industry.name,
+          status: application.status,
+          application,
+        })),
+      ),
+    { errorMessage: "Не удалось загрузить заявки" },
+  );
   const [deleteTarget, setDeleteTarget] = useState<MentorRequestRow | null>(
     null,
   );
   const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    let isCancelled = false;
-
-    const loadMentorRequests = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const items = await getMentorApplications();
-
-        if (!isCancelled) {
-          setMentorRequests(
-            items.map((application) => ({
-              id: application.id,
-              industry: application.industry.name,
-              status: application.status,
-              application,
-            })),
-          );
-        }
-      } catch (requestError) {
-        if (!isCancelled) {
-          setError(
-            getApiErrorMessage(requestError, "Не удалось загрузить заявки"),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    void loadMentorRequests();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, []);
 
   const handleEditRequest = (request: MentorRequestRow) => {
     if (!canEditMentorRequest(request.status)) return;
@@ -110,7 +87,7 @@ export const ProfileMentorshipTab = () => {
       await deleteMentorApplication(deleteTarget.id);
 
       setMentorRequests((prev) =>
-        prev.filter((item) => item.id !== deleteTarget.id),
+        (prev ?? []).filter((item) => item.id !== deleteTarget.id),
       );
       setDeleteTarget(null);
       toast.success("Заявка удалена");

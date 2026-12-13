@@ -31,6 +31,7 @@ import {
 } from "../../api/chats";
 import type { ChatServerEvent } from "../../api/chatSocket";
 import type { ChatWebSocketContextValue } from "../../context/chatWebSocketContext";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { MESSENGER_CHATS } from "../../mocks/messenger";
 import { logBackgroundError } from "../../utils/logBackgroundError";
 
@@ -67,11 +68,6 @@ export const useMessengerChats = ({
   const [activeChatId, setActiveChatId] = useState(
     isDemoMessenger && draftMentor ? `draft-${draftMentor.id}` : "",
   );
-  const [isChatsLoading, setIsChatsLoading] = useState(!isDemoMessenger);
-  const [chatsError, setChatsError] = useState<string | null>(null);
-  const [historyLoadingChatId, setHistoryLoadingChatId] = useState<
-    string | null
-  >(null);
   const [unreadDivider, setUnreadDivider] = useState<{
     chatId: string;
     messageId: string;
@@ -120,6 +116,44 @@ export const useMessengerChats = ({
     const items = await getChats();
     setChats((prev) => mergeChatList(prev, items));
   }, []);
+
+  const loadInitialChats = useCallback(async () => {
+    let items = await getChats();
+    let nextActiveChatId = "";
+    let isNewChat = false;
+
+    if (draftMentor) {
+      const openedChat = await openChat(draftMentor.id);
+
+      nextActiveChatId = String(openedChat.id);
+      isNewChat = !items.some((item) => item.id === openedChat.id);
+
+      if (isNewChat) {
+        items = await getChats();
+      }
+    }
+
+    return { items, nextActiveChatId, isNewChat };
+  }, [draftMentor]);
+
+  const { isLoading: isChatsLoading, error: chatsError } = useAsyncData(
+    loadInitialChats,
+    {
+      enabled: !isDemoMessenger && isAuthenticated,
+      requestKey: draftMentor?.id ?? "none",
+      getErrorMessage: draftMentor
+        ? getOpenChatErrorMessage
+        : getChatsErrorMessage,
+      onSuccess: ({ items, nextActiveChatId, isNewChat }) => {
+        setIsNewDraftChat(isNewChat);
+        setChats(items.map(mapApiChatListItem));
+
+        if (nextActiveChatId) {
+          setActiveChatId(nextActiveChatId);
+        }
+      },
+    },
+  );
 
   const reloadActiveHistory = useCallback(
     async (serverChatId: number) => {
@@ -247,123 +281,58 @@ export const useMessengerChats = ({
     };
   }, [connectionVersion, isDemoMessenger, reloadActiveHistory, reloadChats]);
 
-  useEffect(() => {
-    if (isDemoMessenger || !isAuthenticated) return;
+  const loadHistory = useCallback(async () => {
+    const chatId = activeChat?.serverChatId;
 
-    let isCancelled = false;
-
-    const loadChats = async () => {
-      setIsChatsLoading(true);
-      setChatsError(null);
-
-      try {
-        let items = await getChats();
-        let nextActiveChatId = "";
-        let isNewChat = false;
-
-        if (draftMentor) {
-          const openedChat = await openChat(draftMentor.id);
-          nextActiveChatId = String(openedChat.id);
-          isNewChat = !items.some((item) => item.id === openedChat.id);
-
-          if (isNewChat) {
-            items = await getChats();
-          }
-        }
-
-        if (isCancelled) return;
-
-        setIsNewDraftChat(isNewChat);
-        setChats(items.map(mapApiChatListItem));
-
-        if (nextActiveChatId) {
-          setActiveChatId(nextActiveChatId);
-        }
-      } catch (error) {
-        if (!isCancelled) {
-          setChatsError(
-            draftMentor
-              ? getOpenChatErrorMessage(error)
-              : getChatsErrorMessage(error),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsChatsLoading(false);
-      }
-    };
-
-    void loadChats();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [draftMentor, isAuthenticated, isDemoMessenger]);
-
-  useEffect(() => {
-    if (
-      isDemoMessenger ||
-      !activeChat?.serverChatId ||
-      activeChat.messagesLoaded
-    ) {
-      return;
+    if (!chatId) {
+      return null;
     }
 
-    let isCancelled = false;
-    const chatId = activeChat.serverChatId;
-    const localChatId = activeChat.id;
+    return getChatMessages(chatId);
+  }, [activeChat?.serverChatId]);
 
-    const loadHistory = async () => {
-      setHistoryLoadingChatId(localChatId);
+  const { isLoading: isHistoryLoading } = useAsyncData(loadHistory, {
+    enabled:
+      !isDemoMessenger &&
+      Boolean(activeChat?.serverChatId) &&
+      !activeChat?.messagesLoaded,
+    requestKey: activeChat?.id,
+    onSuccess: (history) => {
+      if (!history || !activeChat) return;
 
-      try {
-        const history = await getChatMessages(chatId);
+      const historyMessages = mapApiHistory(
+        history,
+        currentUserId,
+        activeChat.peerId,
+      );
+      const firstUnreadMessageId =
+        history.unread_count > 0
+          ? getFirstUnreadMessageId(
+              historyMessages,
+              history.read_state.self.last_read_message_id ?? undefined,
+            )
+          : null;
 
-        if (isCancelled) return;
+      setUnreadDivider(
+        firstUnreadMessageId
+          ? { chatId: activeChat.id, messageId: firstUnreadMessageId }
+          : null,
+      );
 
-        const historyMessages = mapApiHistory(
-          history,
-          currentUserId,
-          activeChat.peerId,
-        );
-        const firstUnreadMessageId =
-          history.unread_count > 0
-            ? getFirstUnreadMessageId(
-                historyMessages,
-                history.read_state.self.last_read_message_id ?? undefined,
-              )
-            : null;
+      updateChat(activeChat.id, (chat) =>
+        applyHistoryToChat(chat, history, currentUserId),
+      );
 
-        setUnreadDivider(
-          firstUnreadMessageId
-            ? { chatId: localChatId, messageId: firstUnreadMessageId }
-            : null,
-        );
+      const lastMessage = history.messages[history.messages.length - 1];
 
-        updateChat(localChatId, (chat) =>
-          applyHistoryToChat(chat, history, currentUserId),
-        );
-
-        const lastMessage = history.messages[history.messages.length - 1];
-
-        if (lastMessage && history.unread_count > 0) {
-          requestMarkRead(chatId, lastMessage.id);
-        }
-      } catch (error) {
-        if (!isCancelled) {
-          toast.error(getChatMessagesErrorMessage(error));
-        }
-      } finally {
-        if (!isCancelled) setHistoryLoadingChatId(null);
+      if (lastMessage && activeChat.serverChatId && history.unread_count > 0) {
+        requestMarkRead(activeChat.serverChatId, lastMessage.id);
       }
-    };
-
-    void loadHistory();
-
-    return () => {
-      isCancelled = true;
-      setHistoryLoadingChatId(null);
-    };
-  }, [activeChat, currentUserId, isDemoMessenger, requestMarkRead, updateChat]);
+    },
+    onError: (error) => {
+      toast.error(getChatMessagesErrorMessage(error));
+    },
+  });
 
   useEffect(
     () =>
@@ -561,7 +530,7 @@ export const useMessengerChats = ({
     chatsError,
     draftChat,
     handleSelectChat,
-    historyLoadingChatId,
+    historyLoadingChatId: isHistoryLoading ? (activeChat?.id ?? null) : null,
     incomingMessageAnnouncement,
     isChatsLoading,
     isNewDraftChat,

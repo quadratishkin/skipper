@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
@@ -7,7 +7,6 @@ import {
   deleteHelpRequest,
   getHelpRequest,
   updateHelpRequest,
-  type HelpRequest,
 } from "../../api/helpRequests";
 import { ConfirmModal } from "../../components/ui/ConfirmModal/ConfirmModal";
 import {
@@ -19,6 +18,7 @@ import {
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
 import {
   formatCurrency,
@@ -32,48 +32,23 @@ export const RequestPage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const numericRequestId = Number(requestId);
-  const [request, setRequest] = useState<HelpRequest | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const isValidRequestId =
+    Number.isInteger(numericRequestId) && numericRequestId > 0;
+  const {
+    data: request,
+    setData: setRequest,
+    isLoading,
+    error: loadError,
+  } = useAsyncData(() => getHelpRequest(numericRequestId), {
+    enabled: isValidRequestId,
+    requestKey: numericRequestId,
+    errorMessage: "Не удалось загрузить заявку",
+  });
+  const error = isValidRequestId ? loadError : "Некорректный ID заявки";
   const [isActionPending, setIsActionPending] = useState(false);
   const [confirmAction, setConfirmAction] = useState<"delete" | "close" | null>(
     null,
   );
-
-  useEffect(() => {
-    let isCancelled = false;
-
-    const loadRequest = async () => {
-      if (!Number.isInteger(numericRequestId) || numericRequestId <= 0) {
-        setError("Некорректный ID заявки");
-        setIsLoading(false);
-        return;
-      }
-
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const loadedRequest = await getHelpRequest(numericRequestId);
-
-        if (!isCancelled) setRequest(loadedRequest);
-      } catch (requestError) {
-        if (!isCancelled) {
-          setError(
-            getApiErrorMessage(requestError, "Не удалось загрузить заявку"),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    void loadRequest();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [numericRequestId]);
 
   const handleDelete = () => {
     if (!request) return;

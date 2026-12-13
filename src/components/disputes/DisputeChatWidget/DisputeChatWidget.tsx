@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { RiArrowLeftSLine, RiCloseLine, RiScales3Line } from "react-icons/ri";
 import { useNavigate } from "react-router";
 
-import { getApiErrorMessage } from "../../../api/apiErrorMessage";
 import {
   getConsultations,
   type Consultation,
 } from "../../../api/consultations";
 import { getMyDisputes, type Dispute } from "../../../api/disputes";
 import { ROUTES } from "../../../constants/routes";
+import { useAsyncData } from "../../../hooks/useAsyncData";
 import { useAuth } from "../../../hooks/useAuth";
 import { UserRole } from "../../../types/user";
 import { DisputeChatThread } from "../../domain/DisputeChatThread/DisputeChatThread";
@@ -32,15 +32,38 @@ export const DisputeChatWidget = () => {
   const isAllowed =
     user?.role === UserRole.MENTOR || user?.role === UserRole.MENTEE;
   const [isOpen, setIsOpen] = useState(false);
-  const [disputes, setDisputes] = useState<Dispute[]>([]);
-  const [consultations, setConsultations] = useState<
-    Record<number, Consultation>
-  >({});
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [selectedDisputeId, setSelectedDisputeId] = useState<number | null>(
     null,
   );
+
+  const fetchDisputes = useCallback(async () => {
+    const [items, loadedConsultations] = await Promise.all([
+      getMyDisputes(),
+      getConsultations().catch(() => []),
+    ]);
+
+    return {
+      items,
+      consultationsById: loadedConsultations.reduce<
+        Record<number, Consultation>
+      >((acc, consultation) => {
+        acc[consultation.id] = consultation;
+        return acc;
+      }, {}),
+    };
+  }, []);
+
+  const {
+    data: disputesData,
+    isLoading,
+    error,
+    reload,
+  } = useAsyncData(fetchDisputes, {
+    enabled: isAllowed,
+    errorMessage: "Не удалось загрузить споры",
+  });
+  const disputes = disputesData?.items ?? [];
+  const consultations = disputesData?.consultationsById ?? {};
 
   const selectedDispute =
     disputes.find((dispute) => dispute.id === selectedDisputeId) ?? null;
@@ -56,67 +79,6 @@ export const DisputeChatWidget = () => {
     (dispute) => dispute.status === "open",
   ).length;
 
-  const fetchDisputes = useCallback(async () => {
-    const [items, loadedConsultations] = await Promise.all([
-      getMyDisputes(),
-      getConsultations().catch(() => []),
-    ]);
-    const consultationsById = loadedConsultations.reduce<
-      Record<number, Consultation>
-    >((acc, consultation) => {
-      acc[consultation.id] = consultation;
-      return acc;
-    }, {});
-
-    return { items, consultationsById };
-  }, []);
-
-  const loadDisputes = useCallback(async () => {
-    try {
-      const { items, consultationsById } = await fetchDisputes();
-
-      setDisputes(items);
-      setConsultations(consultationsById);
-      setError(null);
-    } catch (requestError) {
-      setError(getApiErrorMessage(requestError, "Не удалось загрузить споры"));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [fetchDisputes]);
-
-  useEffect(() => {
-    if (!isAllowed) return;
-
-    let isCancelled = false;
-
-    const load = async () => {
-      try {
-        const { items, consultationsById } = await fetchDisputes();
-
-        if (!isCancelled) {
-          setDisputes(items);
-          setConsultations(consultationsById);
-          setError(null);
-        }
-      } catch (requestError) {
-        if (!isCancelled) {
-          setError(
-            getApiErrorMessage(requestError, "Не удалось загрузить споры"),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    void load();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [fetchDisputes, isAllowed]);
-
   if (!isAllowed) return null;
 
   const handleToggle = () => {
@@ -125,7 +87,7 @@ export const DisputeChatWidget = () => {
     setIsOpen(next);
 
     if (next) {
-      void loadDisputes();
+      void reload({ silent: true });
     }
   };
 

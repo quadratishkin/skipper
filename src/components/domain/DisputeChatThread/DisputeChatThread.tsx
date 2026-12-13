@@ -20,6 +20,7 @@ import {
   type ChatAttachment,
   type ChatMessage,
 } from "../../../api/chats";
+import { useAsyncData } from "../../../hooks/useAsyncData";
 import { useAuth } from "../../../hooks/useAuth";
 import { useChatWebSocket } from "../../../hooks/useChatWebSocket";
 import {
@@ -61,11 +62,8 @@ export const DisputeChatThread = ({
   const { user } = useAuth();
   const { subscribe } = useChatWebSocket();
   const attachmentInputId = useId();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [messageText, setMessageText] = useState("");
   const [attachment, setAttachment] = useState<File | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const dragDepthRef = useRef(0);
@@ -86,34 +84,15 @@ export const DisputeChatThread = ({
     return history.messages;
   }, [chatId]);
 
-  useEffect(() => {
-    let isCancelled = false;
-
-    const load = async () => {
-      try {
-        const loadedMessages = await fetchMessages();
-
-        if (!isCancelled) {
-          setMessages(loadedMessages);
-          setError(null);
-        }
-      } catch (requestError) {
-        if (!isCancelled) {
-          setError(
-            getApiErrorMessage(requestError, "Не удалось загрузить чат"),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    void load();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [fetchMessages]);
+  const {
+    data: messages = [],
+    setData: setMessages,
+    isLoading,
+    error,
+  } = useAsyncData(fetchMessages, {
+    requestKey: chatId,
+    errorMessage: "Не удалось загрузить чат",
+  });
 
   useEffect(
     () =>
@@ -131,7 +110,7 @@ export const DisputeChatThread = ({
             // Сокет может прислать сообщение раньше, чем история станет доступна.
           });
       }),
-    [chatId, fetchMessages, subscribe],
+    [chatId, fetchMessages, setMessages, subscribe],
   );
 
   const applyAttachment = (file: File) => {

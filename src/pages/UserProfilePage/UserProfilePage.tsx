@@ -2,14 +2,11 @@ import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
-import {
-  getUserProfile,
-  getUserProfileErrorMessage,
-  type PublicProfile,
-} from "../../api/profile";
+import { getUserProfile, getUserProfileErrorMessage } from "../../api/profile";
 import { createReport, getCreateReportErrorMessage } from "../../api/reports";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { ROUTES } from "../../constants/routes";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
 import { getMockMentorById, USE_MOCKS } from "../../mocks";
 import { getMentorPublicProfile } from "../../mocks/mentorProfile";
@@ -33,9 +30,15 @@ export const UserProfilePage = () => {
   const profileId = Number(profileIdParam);
   const isValidProfileId = Number.isInteger(profileId) && profileId > 0;
   const shouldLoadFromApi = !USE_MOCKS && isValidProfileId;
-  const [apiProfile, setApiProfile] = useState<PublicProfile | null>(null);
-  const [isLoading, setIsLoading] = useState(shouldLoadFromApi);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const {
+    data: apiProfile,
+    isLoading,
+    error: loadError,
+  } = useAsyncData(() => getUserProfile(profileId), {
+    enabled: shouldLoadFromApi,
+    requestKey: profileId,
+    getErrorMessage: getUserProfileErrorMessage,
+  });
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isReporting, setIsReporting] = useState(false);
 
@@ -69,36 +72,7 @@ export const UserProfilePage = () => {
     if (isOwnProfile || USE_MOCKS) return;
 
     window.scrollTo({ top: 0 });
-
-    if (!isValidProfileId) return;
-
-    let isCancelled = false;
-
-    const loadProfile = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-
-      try {
-        const data = await getUserProfile(profileId);
-
-        if (!isCancelled) {
-          setApiProfile(data);
-        }
-      } catch (error) {
-        if (!isCancelled) {
-          setLoadError(getUserProfileErrorMessage(error));
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    loadProfile();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [isOwnProfile, isValidProfileId, profileId]);
+  }, [isOwnProfile, profileId]);
 
   if (isOwnProfile) {
     return <Navigate to={ROUTES.profile} replace />;

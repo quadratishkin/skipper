@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { RiFileList3Line, RiSearchLine } from "react-icons/ri";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -17,6 +17,7 @@ import { MainActiveButton } from "../../components/ui/FormButtons";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
 import { RequestCard } from "../../modules/RequestCard";
 import { UserRole } from "../../types/user";
@@ -51,9 +52,14 @@ export const RequestsPage = () => {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<RequestsSection>("my");
   const [searchQuery, setSearchQuery] = useState("");
-  const [requests, setRequests] = useState<HelpRequest[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: requests = [],
+    setData: setRequests,
+    isLoading,
+    error,
+  } = useAsyncData(getHelpRequests, {
+    errorMessage: "Не удалось загрузить заявки",
+  });
   const [confirmAction, setConfirmAction] =
     useState<RequestConfirmAction | null>(null);
   const [isActionPending, setIsActionPending] = useState(false);
@@ -62,32 +68,6 @@ export const RequestsPage = () => {
   const menuItems = canSearchRequests
     ? [MY_REQUESTS_ITEM, SEARCH_REQUESTS_ITEM]
     : [MY_REQUESTS_ITEM];
-
-  useEffect(() => {
-    let isCancelled = false;
-
-    const load = async () => {
-      try {
-        const loadedRequests = await getHelpRequests();
-
-        if (!isCancelled) setRequests(loadedRequests);
-      } catch (requestError) {
-        if (!isCancelled) {
-          setError(
-            getApiErrorMessage(requestError, "Не удалось загрузить заявки"),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    void load();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, []);
 
   const myRequests = requests.filter(
     (request) => request.author.id === user?.id,
@@ -142,7 +122,7 @@ export const RequestsPage = () => {
       if (type === "delete") {
         await deleteHelpRequest(requestId);
         setRequests((prev) =>
-          prev.filter((request) => request.id !== requestId),
+          (prev ?? []).filter((request) => request.id !== requestId),
         );
         toast.success("Заявка удалена");
       } else {
@@ -151,7 +131,7 @@ export const RequestsPage = () => {
         });
 
         setRequests((prev) =>
-          prev.map((request) =>
+          (prev ?? []).map((request) =>
             request.id === updated.id ? updated : request,
           ),
         );

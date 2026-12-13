@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { ServiceForm } from "./ServiceForm/ServiceForm";
@@ -16,13 +16,19 @@ import { MainActiveButton } from "../../../components/ui/FormButtons";
 import { Loader } from "../../../components/ui/Loader/Loader";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
+import { useAsyncData } from "../../../hooks/useAsyncData";
 import "./ServicesTab.scss";
 
 export const ServicesTab = () => {
-  const [services, setServices] = useState<PublicProfileService[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
+  const {
+    data: services = [],
+    setData: setServices,
+    isLoading,
+    error,
+    reload,
+  } = useAsyncData(getMyServices, {
+    getErrorMessage: getMyServicesErrorMessage,
+  });
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingService, setEditingService] =
     useState<PublicProfileService | null>(null);
@@ -30,33 +36,8 @@ export const ServicesTab = () => {
     useState<PublicProfileService | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  useEffect(() => {
-    let isCancelled = false;
-
-    const loadServices = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const items = await getMyServices();
-
-        if (!isCancelled) setServices(items);
-      } catch (loadError) {
-        if (!isCancelled) setError(getMyServicesErrorMessage(loadError));
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    loadServices();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [reloadKey]);
-
   const handleRetry = () => {
-    setReloadKey((prev) => prev + 1);
+    void reload();
   };
 
   const openCreateForm = () => {
@@ -76,13 +57,14 @@ export const ServicesTab = () => {
 
   const handleSaved = (savedService: PublicProfileService) => {
     setServices((prev) => {
-      const exists = prev.some((service) => service.id === savedService.id);
+      const current = prev ?? [];
+      const exists = current.some((service) => service.id === savedService.id);
 
       return exists
-        ? prev.map((service) =>
+        ? current.map((service) =>
             service.id === savedService.id ? savedService : service,
           )
-        : [...prev, savedService];
+        : [...current, savedService];
     });
     closeForm();
   };
@@ -99,7 +81,7 @@ export const ServicesTab = () => {
     try {
       await deleteMyService(serviceToDelete.id);
       setServices((prev) =>
-        prev.filter((item) => item.id !== serviceToDelete.id),
+        (prev ?? []).filter((item) => item.id !== serviceToDelete.id),
       );
       toast.success("Услуга удалена");
       setServiceToDelete(null);

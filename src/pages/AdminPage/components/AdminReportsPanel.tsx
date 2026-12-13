@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { RiArrowLeftSLine, RiInboxLine } from "react-icons/ri";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -29,6 +29,7 @@ import {
 } from "../../../constants/reports";
 import { ROUTES } from "../../../constants/routes";
 import { MODERATION_REASON_MAX_LENGTH } from "../../../constants/values";
+import { useAsyncData } from "../../../hooks/useAsyncData";
 import { formatDateTime } from "../../../utils/formatters";
 import "./AdminReportsPanel.scss";
 
@@ -38,9 +39,21 @@ const getTargetLabel = (type: ReportTargetType, id: number): string =>
 const formatReportNumber = (id: number): string => String(id).padStart(6, "0");
 
 export const AdminReportsPanel = () => {
-  const [reports, setReports] = useState<AdminReportListItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: reports = [],
+    setData: setReports,
+    isLoading,
+    error,
+  } = useAsyncData(
+    () => getAdminReportsByTargets(["profile", "review", "consultation"]),
+    {
+      getErrorMessage: (requestError) =>
+        getAdminReportErrorMessage(
+          requestError,
+          "Не удалось загрузить обращения.",
+        ),
+    },
+  );
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [report, setReport] = useState<AdminReport | null>(null);
   const [isDetailsLoading, setIsDetailsLoading] = useState(false);
@@ -49,42 +62,6 @@ export const AdminReportsPanel = () => {
   const [isDecisionModalOpen, setIsDecisionModalOpen] = useState(false);
   const [isDeciding, setIsDeciding] = useState(false);
   const detailsRequestRef = useRef(0);
-
-  useEffect(() => {
-    let isCancelled = false;
-
-    const loadReports = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const items = await getAdminReportsByTargets([
-          "profile",
-          "review",
-          "consultation",
-        ]);
-
-        if (!isCancelled) setReports(items);
-      } catch (requestError) {
-        if (!isCancelled) {
-          setError(
-            getAdminReportErrorMessage(
-              requestError,
-              "Не удалось загрузить обращения.",
-            ),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    void loadReports();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, []);
 
   const closeDetails = () => {
     detailsRequestRef.current += 1;
@@ -118,7 +95,7 @@ export const AdminReportsPanel = () => {
 
       setReport(updatedReport);
       setReports((current) =>
-        current.map((item) =>
+        (current ?? []).map((item) =>
           item.id === updatedReport.id
             ? { ...item, status: updatedReport.status }
             : item,
@@ -195,7 +172,7 @@ export const AdminReportsPanel = () => {
 
       setReport(updatedReport);
       setReports((current) =>
-        current.map((item) =>
+        (current ?? []).map((item) =>
           item.id === updatedReport.id
             ? { ...item, status: updatedReport.status }
             : item,

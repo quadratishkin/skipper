@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   RiInboxArchiveLine,
   RiSendPlaneLine,
@@ -17,7 +17,6 @@ import type {
 } from "./consts";
 import { trackGoal } from "../../analytics/metrika";
 import { ApiError } from "../../api/ApiError";
-import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
   acceptConsultationOffer,
   getConsultationOfferActionErrorMessage,
@@ -42,6 +41,7 @@ import {
   type CreateReviewRequest,
 } from "../../api/reviews";
 import type { SubTabsMenuItem } from "../../components/navigation/SubTabsMenu/types";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
 import { UserRole } from "../../types/user";
 import { logBackgroundError } from "../../utils/logBackgroundError";
@@ -93,8 +93,6 @@ export const useConsultationOffersPage = () => {
   const [offers, setOffers] = useState<ConsultationOffer[]>([]);
   const [consultations, setConsultations] = useState<Consultation[]>([]);
   const [profiles, setProfiles] = useState<Record<number, PublicProfile>>({});
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [actionId, setActionId] = useState<number | null>(null);
   const [offerActionId, setOfferActionId] = useState<number | null>(null);
   const [reasonTarget, setReasonTarget] = useState<ReasonTarget | null>(null);
@@ -106,34 +104,15 @@ export const useConsultationOffersPage = () => {
   );
   const [isReviewing, setIsReviewing] = useState(false);
   const [isReviewThanksOpen, setIsReviewThanksOpen] = useState(false);
+  const scrollTimeoutRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        getReviewedConsultationsStorageKey(user?.id),
-        JSON.stringify([...reviewedConsultationIds]),
-      );
-    } catch {
-      // Локальное сохранение — вспомогательное; при ошибке продолжаем работу.
-    }
-  }, [reviewedConsultationIds, user?.id]);
-
-  useEffect(() => {
-    let isCancelled = false;
-    let scrollTimeoutId: number | null = null;
-
-    const loadData = async () => {
-      setIsLoading(true);
-      setError(null);
-
+  const { isLoading, error } = useAsyncData(
+    async () => {
       try {
         const [offerItems, consultationItems] = await Promise.all([
           getConsultationOffers(),
           getConsultations(),
         ]);
-
-        if (isCancelled) return;
-
         const userIds = [
           ...new Set([
             ...offerItems.flatMap((offer) => [
@@ -157,8 +136,29 @@ export const useConsultationOffersPage = () => {
           }),
         );
 
-        if (isCancelled) return;
+        return { offerItems, consultationItems, loadedProfiles };
+      } catch (requestError) {
+        const isNotFound =
+          requestError instanceof ApiError &&
+          (requestError.code === "not_found" ||
+            requestError.message.toLowerCase() === "not found");
 
+        if (isNotFound) {
+          return {
+            offerItems: [],
+            consultationItems: [],
+            loadedProfiles: [],
+          };
+        }
+
+        throw requestError;
+      }
+    },
+    {
+      requestKey: `${isMentor}:${targetConsultationId}:${user?.id ?? "none"}`,
+      errorMessage:
+        "Не удалось загрузить консультации и предложения. Попробуйте позже.",
+      onSuccess: ({ offerItems, consultationItems, loadedProfiles }) => {
         setOffers(offerItems);
         setConsultations(consultationItems);
         setProfiles(
@@ -191,45 +191,39 @@ export const useConsultationOffersPage = () => {
               );
             }
 
-            scrollTimeoutId = window.setTimeout(() => {
+            if (scrollTimeoutRef.current !== null) {
+              window.clearTimeout(scrollTimeoutRef.current);
+            }
+
+            scrollTimeoutRef.current = window.setTimeout(() => {
               document
                 .getElementById(`consultation-${targetConsultation.id}`)
                 ?.scrollIntoView({ behavior: "smooth", block: "center" });
             }, 100);
           }
         }
-      } catch (requestError) {
-        if (!isCancelled) {
-          const isNotFound =
-            requestError instanceof ApiError &&
-            (requestError.code === "not_found" ||
-              requestError.message.toLowerCase() === "not found");
+      },
+    },
+  );
 
-          if (isNotFound) {
-            setOffers([]);
-            setConsultations([]);
-            setError(null);
-          } else {
-            setError(
-              getApiErrorMessage(
-                requestError,
-                "Не удалось загрузить консультации и предложения. Попробуйте позже.",
-              ),
-            );
-          }
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        getReviewedConsultationsStorageKey(user?.id),
+        JSON.stringify([...reviewedConsultationIds]),
+      );
+    } catch {
+      // Локальное сохранение — вспомогательное; при ошибке продолжаем работу.
+    }
+  }, [reviewedConsultationIds, user?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollTimeoutRef.current !== null) {
+        window.clearTimeout(scrollTimeoutRef.current);
       }
     };
-
-    void loadData();
-
-    return () => {
-      isCancelled = true;
-      if (scrollTimeoutId !== null) window.clearTimeout(scrollTimeoutId);
-    };
-  }, [isMentor, targetConsultationId, user?.id]);
+  }, []);
 
   const activeOffers = offers.filter((offer) => offer.status !== "accepted");
   const sentOffers = activeOffers.filter(

@@ -23,6 +23,7 @@ import { MentorApplicationStatusBadge } from "../../components/ui/MentorApplicat
 import { SearchInput } from "../../components/ui/SearchInput/SearchInput";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { formatDate, formatPersonName } from "../../utils/formatters";
 
 type AdminPageProps = {
@@ -45,9 +46,6 @@ const APPLICATION_STATUS_OPTIONS: {
 ];
 
 export const AdminPage = ({ section }: AdminPageProps) => {
-  const [cards, setCards] = useState<AdminMentorApplicationCard[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] =
     useState<ApplicationStatusFilter>("active");
@@ -62,8 +60,18 @@ export const AdminPage = ({ section }: AdminPageProps) => {
     "start-review" | "approve" | "reject" | null
   >(null);
   const [isRejectOpen, setIsRejectOpen] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
   const detailsRequestRef = useRef(0);
+  const {
+    data: cards = [],
+    setData: setCards,
+    isLoading,
+    error: loadError,
+    reload,
+  } = useAsyncData(getAdminMentorApplications, {
+    enabled: section === "applications",
+    requestKey: section,
+    errorMessage: "Не удалось загрузить заявки.",
+  });
 
   const selectedCardId = selectedCard?.id;
 
@@ -72,39 +80,6 @@ export const AdminPage = ({ section }: AdminPageProps) => {
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [selectedCardId]);
-
-  useEffect(() => {
-    if (section !== "applications") return;
-
-    let isCancelled = false;
-
-    const loadApplications = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-
-      try {
-        const items = await getAdminMentorApplications();
-
-        if (!isCancelled) {
-          setCards(items);
-        }
-      } catch (error) {
-        if (!isCancelled) {
-          setLoadError(
-            getApiErrorMessage(error, "Не удалось загрузить заявки."),
-          );
-        }
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    void loadApplications();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [reloadKey, section]);
 
   const closeDetails = () => {
     detailsRequestRef.current += 1;
@@ -146,7 +121,7 @@ export const AdminPage = ({ section }: AdminPageProps) => {
   const updateApplication = (updated: MentorApplication) => {
     setApplication(updated);
     setCards((prev) =>
-      prev.map((card) =>
+      (prev ?? []).map((card) =>
         card.id === updated.id
           ? {
               ...card,
@@ -366,7 +341,7 @@ export const AdminPage = ({ section }: AdminPageProps) => {
               <button
                 type="button"
                 className="admin__link-button"
-                onClick={() => setReloadKey((prev) => prev + 1)}
+                onClick={() => void reload()}
               >
                 Повторить
               </button>

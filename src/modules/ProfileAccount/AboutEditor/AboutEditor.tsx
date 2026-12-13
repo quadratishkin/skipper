@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type SubmitEvent } from "react";
+import { lazy, Suspense, useState, type SubmitEvent } from "react";
 import { RiInformationLine } from "react-icons/ri";
 import { toast } from "sonner";
 
@@ -20,6 +20,7 @@ import { Loader } from "../../../components/ui/Loader/Loader";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
 import { MARKDOWN_TEXT_MAX_LENGTH } from "../../../constants/values";
+import { useAsyncData } from "../../../hooks/useAsyncData";
 import { useAuth } from "../../../hooks/useAuth";
 import {
   getProfileContactLink,
@@ -103,13 +104,10 @@ export const AboutEditor = () => {
   const [helpTopics, setHelpTopics] = useState<string[]>([]);
   const [contacts, setContacts] = useState<ContactDraft[]>([]);
   const [acceptingNewClients, setAcceptingNewClients] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [formErrors, setFormErrors] = useState<AboutFormErrors>({});
   const [savedState, setSavedState] = useState<AboutFormState | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
   const [editorVersion, setEditorVersion] = useState(0);
 
   const applyFormState = (state: AboutFormState) => {
@@ -142,20 +140,23 @@ export const AboutEditor = () => {
     }
   };
 
-  useEffect(() => {
-    if (!user) return;
+  const {
+    isLoading,
+    error: loadError,
+    reload,
+  } = useAsyncData(
+    () => {
+      if (!user) {
+        return Promise.reject(new Error("Пользователь не авторизован"));
+      }
 
-    let isCancelled = false;
-
-    const loadProfile = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-
-      try {
-        const data = await getUserProfile(user.id);
-
-        if (isCancelled) return;
-
+      return getUserProfile(user.id);
+    },
+    {
+      enabled: Boolean(user),
+      requestKey: user?.id,
+      getErrorMessage: getUserProfileErrorMessage,
+      onSuccess: (data) => {
         setProfile(data);
         setHeadline(data.mentor_profile?.headline ?? "");
         setAbout(data.mentor_profile?.about ?? "");
@@ -168,19 +169,9 @@ export const AboutEditor = () => {
         );
         setFormErrors({});
         setSavedState(getFormState(data));
-      } catch (error) {
-        if (!isCancelled) setLoadError(getUserProfileErrorMessage(error));
-      } finally {
-        if (!isCancelled) setIsLoading(false);
-      }
-    };
-
-    loadProfile();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [user, reloadKey]);
+      },
+    },
+  );
 
   const handleCancel = () => {
     if (!savedState) return;
@@ -267,7 +258,7 @@ export const AboutEditor = () => {
       {!isLoading && loadError && (
         <div className="profile-about__state">
           <DescriptionElem>{loadError}</DescriptionElem>
-          <MainActiveButton onClick={() => setReloadKey((prev) => prev + 1)}>
+          <MainActiveButton onClick={() => void reload()}>
             Повторить
           </MainActiveButton>
         </div>
