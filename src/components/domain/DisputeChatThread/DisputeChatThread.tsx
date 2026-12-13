@@ -203,7 +203,7 @@ export const DisputeChatThread = ({
 
     const text = messageText.trim();
 
-    if ((!text && !attachment) || isSending || isClosed) return;
+    if (!text || isSending || isClosed) return;
 
     setIsSending(true);
 
@@ -265,7 +265,6 @@ export const DisputeChatThread = ({
           messages.map((message) => {
             const isOwn = message.sender_id === user?.id;
             const attachments = getMessageAttachments(message);
-            const text = getMessageText(message);
 
             return (
               <article
@@ -274,7 +273,9 @@ export const DisputeChatThread = ({
                 }`}
                 key={message.id}
               >
-                {text && <p className="dispute-chat__message-text">{text}</p>}
+                <p className="dispute-chat__message-text">
+                  {getMessageText(message)}
+                </p>
 
                 {attachments.map((item) => (
                   <button
@@ -312,7 +313,6 @@ export const DisputeChatThread = ({
           placeholder={placeholder}
           ariaLabel={ariaLabel}
           isSending={isSending}
-          hasPayload={attachment !== null}
           maxRows={5}
           leading={
             <>

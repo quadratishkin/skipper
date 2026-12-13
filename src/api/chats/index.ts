@@ -64,25 +64,10 @@ export const getChatMessages = async (
   return parseJsonResponse(response, isChatHistory);
 };
 
-const createDownloadLink = (url: string, filename: string) => {
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-};
-
 export const downloadChatAttachment = async (
   chatId: ChatEntityId,
   attachment: ChatAttachment,
 ): Promise<void> => {
-  if (attachment.download_url) {
-    createDownloadLink(attachment.download_url, attachment.filename);
-    return;
-  }
-
   const response = await authFetch(
     `/chats/${chatId}/attachments/${attachment.id}`,
     { method: "GET" },
@@ -97,8 +82,13 @@ export const downloadChatAttachment = async (
 
   const blob = await response.blob();
   const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
 
-  createDownloadLink(objectUrl, attachment.filename);
+  link.href = objectUrl;
+  link.download = attachment.filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 };
 
@@ -126,28 +116,15 @@ export const createChatMessage = async (
 ): Promise<ChatTextMessage> => {
   const normalizedText = text.trim();
 
-  if (!normalizedText && !file) {
+  if (!normalizedText) {
     throw new ApiError("validation_error", "Сообщение не может быть пустым.");
   }
 
   if (USE_MOCKS) {
-    const attachment: ChatAttachment | undefined = file
-      ? {
-          id: Date.now(),
-          filename: file.name,
-          content_type: file.type || "application/octet-stream",
-          size_bytes: file.size,
-          download_url:
-            typeof URL.createObjectURL === "function"
-              ? URL.createObjectURL(file)
-              : undefined,
-        }
-      : undefined;
     const message = sendMockChatMessage(
       chatId,
       normalizedText,
       clientMessageId,
-      attachment,
     );
 
     if (!message) {
