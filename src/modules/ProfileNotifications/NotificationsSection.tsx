@@ -1,16 +1,12 @@
-import { useEffect, useState } from "react";
-import { RiMailUnreadLine, RiNotification3Line } from "react-icons/ri";
+import { useEffect } from "react";
 
 import { NotificationItem } from "../../components/domain/NotificationItem/NotificationItem";
 import { NotificationsActionsMenu } from "../../components/domain/NotificationsActionsMenu/NotificationsActionsMenu";
-import { SubTabsMenu } from "../../components/navigation/SubTabsMenu/SubTabsMenu";
 import { MainActiveButton } from "../../components/ui/FormButtons";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { useNotifications } from "../../hooks/useNotifications";
 import "./NotificationsSection.scss";
-
-type NotificationsFilter = "all" | "unread";
 
 export const NotificationsSection = () => {
   const {
@@ -25,7 +21,6 @@ export const NotificationsSection = () => {
     markAllRead,
     deleteAll,
   } = useNotifications();
-  const [filter, setFilter] = useState<NotificationsFilter>("all");
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -34,26 +29,6 @@ export const NotificationsSection = () => {
 
     return () => window.clearTimeout(timeoutId);
   }, [refresh]);
-
-  const filterItems = [
-    {
-      id: "all" as const,
-      label: "Все",
-      icon: RiNotification3Line,
-      count: notifications.length,
-    },
-    {
-      id: "unread" as const,
-      label: "Непрочитанные",
-      icon: RiMailUnreadLine,
-      count: unreadCount,
-    },
-  ];
-
-  const visibleNotifications =
-    filter === "unread"
-      ? notifications.filter((notification) => !notification.is_read)
-      : notifications;
 
   return (
     <div className="profile-tab-content">
@@ -75,13 +50,6 @@ export const NotificationsSection = () => {
           }
         />
       </div>
-
-      <SubTabsMenu
-        ariaLabel="Фильтр уведомлений"
-        items={filterItems}
-        activeId={filter}
-        onSelect={setFilter}
-      />
 
       <section className="profile-notifications" aria-label="Уведомления">
         {isLoading && (
@@ -107,19 +75,17 @@ export const NotificationsSection = () => {
           </div>
         )}
 
-        {!isLoading && !error && visibleNotifications.length === 0 && (
+        {!isLoading && !error && notifications.length === 0 && (
           <div className="profile-notifications__state">
             <DescriptionElem className="profile-notifications__state-text">
-              {filter === "unread"
-                ? "Непрочитанных уведомлений нет."
-                : "Уведомлений пока нет."}
+              Уведомлений пока нет.
             </DescriptionElem>
           </div>
         )}
 
-        {!isLoading && !error && visibleNotifications.length > 0 && (
+        {!isLoading && !error && notifications.length > 0 && (
           <div className="profile-notifications__list">
-            {visibleNotifications.map((notification) => (
+            {notifications.map((notification) => (
               <NotificationItem
                 key={notification.id}
                 notification={notification}

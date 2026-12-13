@@ -106,7 +106,7 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
 
   return (
     <>
-      <article className="profile-review">
+      <article className="profile-review" id={`review-${currentReview.id}`}>
         <div className="profile-review__head">
           <div
             className="profile-review__rating"

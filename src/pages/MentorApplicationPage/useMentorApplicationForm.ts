@@ -25,9 +25,13 @@ import {
 import { ROUTES } from "../../constants/routes";
 import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
 import { USE_MOCKS } from "../../mocks";
-import { getMentorApplicationById } from "../../mocks/mentorApplications";
+import {
+  addMockMentorApplicationDraft,
+  getMentorApplicationById,
+} from "../../mocks/mentorApplications";
 import { PROFILE_MENTOR_REQUESTS } from "../../mocks/profileData";
 import type {
+  MentorApplicationDraft,
   MentorApplicationFormState,
   WorkExperienceValues,
 } from "../../types/mentorApplication";
@@ -570,6 +574,30 @@ export const useMentorApplicationForm = () => {
       } else {
         if (!USE_MOCKS) {
           await createMentorApplication(createPayload, newFiles);
+        } else {
+          const nextId =
+            Math.max(
+              ...PROFILE_MENTOR_REQUESTS.map((request) => request.id),
+              0,
+            ) + 1;
+          const draft: MentorApplicationDraft = {
+            id: nextId,
+            industry: industry.trim(),
+            birthDate,
+            skills: [...skills],
+            generalExperience: generalExperience.trim(),
+            workExperiences: (isWorkExperienceOpen ? workExperiences : []).map(
+              (item) => ({ ...item }),
+            ),
+            fileName: newFiles[0]?.name,
+          };
+
+          addMockMentorApplicationDraft(draft);
+          PROFILE_MENTOR_REQUESTS.push({
+            id: nextId,
+            industry: industry.trim(),
+            status: "new",
+          });
         }
 
         trackGoal("mentor_application_submitted");

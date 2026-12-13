@@ -77,7 +77,6 @@ export type UpdateMentorProfilePayload = {
   mentor_profile: {
     headline?: string;
     about?: string;
-    work_experience?: PublicProfileWorkExperience[];
     contacts?: ProfileContact[];
     accepting_new_clients?: boolean;
     help_topics?: string[];

@@ -1,5 +1,3 @@
-import type { PublicProfileWorkExperience } from "../../../api/profile";
-
 export type ContactDraft = {
   id: string;
   key: string;
@@ -11,7 +9,6 @@ export type AboutFormState = {
   headline: string;
   about: string;
   helpTopics: string[];
-  workExperiences: PublicProfileWorkExperience[];
   contacts: ContactDraft[];
   acceptingNewClients: boolean;
 };

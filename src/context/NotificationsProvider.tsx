@@ -111,36 +111,33 @@ export const NotificationsProvider = ({ children }: PropsWithChildren) => {
     [loadNotifications],
   );
 
-  const markRead = useCallback(
-    async (notification: AppNotification) => {
-      if (notification.is_read || updatingId !== null) return;
+  const markRead = useCallback(async (notification: AppNotification) => {
+    if (notification.is_read) return;
 
-      setUpdatingId(notification.id);
-      readIdsRef.current.add(notification.id);
+    setUpdatingId(notification.id);
+    readIdsRef.current.add(notification.id);
+    setNotifications((current) =>
+      current.map((item) =>
+        item.id === notification.id ? { ...item, is_read: true } : item,
+      ),
+    );
+
+    try {
+      await markNotificationRead(notification.id);
+    } catch (requestError) {
+      readIdsRef.current.delete(notification.id);
       setNotifications((current) =>
         current.map((item) =>
-          item.id === notification.id ? { ...item, is_read: true } : item,
+          item.id === notification.id ? { ...item, is_read: false } : item,
         ),
       );
-
-      try {
-        await markNotificationRead(notification.id);
-      } catch (requestError) {
-        readIdsRef.current.delete(notification.id);
-        setNotifications((current) =>
-          current.map((item) =>
-            item.id === notification.id ? { ...item, is_read: false } : item,
-          ),
-        );
-        toast.error(
-          getApiErrorMessage(requestError, "Не удалось отметить уведомление"),
-        );
-      } finally {
-        setUpdatingId(null);
-      }
-    },
-    [updatingId],
-  );
+      toast.error(
+        getApiErrorMessage(requestError, "Не удалось отметить уведомление"),
+      );
+    } finally {
+      setUpdatingId(null);
+    }
+  }, []);
 
   const markAllRead = useCallback(async () => {
     if (pendingAction !== null || updatingId !== null || unreadCount === 0) {

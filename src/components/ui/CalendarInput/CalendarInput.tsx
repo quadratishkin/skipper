@@ -367,7 +367,9 @@ export const CalendarInput = ({
       onChangeRaw={(event) => {
         if (!event) return;
 
-        const target = event.target as HTMLInputElement;
+        const target = event.target;
+
+        if (!(target instanceof HTMLInputElement)) return;
 
         if (mode === "month") {
           target.value = formatMonthInputMask(

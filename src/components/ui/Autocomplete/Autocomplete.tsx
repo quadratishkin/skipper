@@ -52,6 +52,7 @@ export const Autocomplete = ({
         value={value}
         autoComplete="off"
         onFocus={open}
+        onClick={open}
         onChange={(event) => {
           onChange(event.target.value);
           open();

@@ -160,6 +160,7 @@
   border: 1px solid $border-bottom-header;
   border-radius: 16px;
   box-shadow: 0 2px 8px rgba(15, 23, 41, 0.04);
+  scroll-margin-top: calc(var(--header-height, 70px) + 16px);
 
   &__head {
     display: flex;

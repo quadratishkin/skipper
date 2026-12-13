@@ -7,16 +7,26 @@ let mockNotifications: AppNotification[] = [
   {
     id: 1,
     kind: "report",
-    title: "Жалоба на отзыв",
-    description: "Ваша жалоба принята в работу.",
+    title: "Решение по жалобе на профиль",
+    description: "Профиль без изменений.",
+    admin_comment: "Нарушение не подтверждено.",
+    link: {
+      url: "/mentors/2",
+      label: "Открыть профиль",
+    },
     created_at: minutesAgo(35),
     is_read: false,
   },
   {
     id: 2,
     kind: "report",
-    title: "Ответ на жалобу",
-    description: "Администратор отклонил жалобу на профиль.",
+    title: "Решение по жалобе на отзыв",
+    description: "Отзыв без изменений.",
+    admin_comment: "Нарушение не подтверждено.",
+    link: {
+      url: "/mentors/2#review-201",
+      label: "Открыть отзыв",
+    },
     created_at: minutesAgo(24 * 60 + 20),
     is_read: false,
   },
@@ -24,6 +34,7 @@ let mockNotifications: AppNotification[] = [
 
 const cloneNotification = (notification: AppNotification): AppNotification => ({
   ...notification,
+  link: notification.link ? { ...notification.link } : notification.link,
 });
 
 export const getMockNotifications = (): AppNotification[] =>

@@ -13,12 +13,24 @@ type AdminRejectModalProps = {
   isSubmitting: boolean;
   onClose: () => void;
   onConfirm: (comment: string) => void;
+  title?: string;
+  commentLabel?: string;
+  placeholder?: string;
+  hint?: string;
+  submitLabel?: string;
+  pendingLabel?: string;
 };
 
 export const AdminRejectModal = ({
   isSubmitting,
   onClose,
   onConfirm,
+  title = "Отклонить заявку",
+  commentLabel = "Комментарий к отказу",
+  placeholder = "Объясните, что нужно исправить в заявке",
+  hint = "Комментарий обязателен и будет показан автору заявки.",
+  submitLabel = "Отклонить заявку",
+  pendingLabel = "Отклонение...",
 }: AdminRejectModalProps) => {
   const [comment, setComment] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +60,7 @@ export const AdminRejectModal = ({
     >
       <div className="admin-reject__head">
         <h2 className="admin-reject__title" id="admin-reject-title">
-          Отклонить заявку
+          {title}
         </h2>
 
         <button
@@ -64,7 +76,7 @@ export const AdminRejectModal = ({
 
       <form className="admin-reject__form" onSubmit={handleSubmit}>
         <label className="admin-reject__label" htmlFor="admin-reject-comment">
-          Комментарий к отказу
+          {commentLabel}
         </label>
 
         <TextArea
@@ -79,12 +91,10 @@ export const AdminRejectModal = ({
           ariaInvalid={Boolean(error)}
           ariaDescribedBy={error ? "admin-reject-comment-error" : undefined}
           maxLength={ADMIN_COMMENT_MAX_LENGTH}
-          placeholder="Объясните, что нужно исправить в заявке"
+          placeholder={placeholder}
         />
 
-        <span className="admin-reject__hint">
-          Комментарий обязателен и будет показан автору заявки.
-        </span>
+        <span className="admin-reject__hint">{hint}</span>
 
         {error && (
           <span
@@ -102,7 +112,7 @@ export const AdminRejectModal = ({
           </ExtraButton>
 
           <MainActiveButton type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Отклонение..." : "Отклонить заявку"}
+            {isSubmitting ? pendingLabel : submitLabel}
           </MainActiveButton>
         </div>
       </form>

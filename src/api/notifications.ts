@@ -9,7 +9,11 @@ import {
   markAllMockNotificationsRead,
   markMockNotificationRead,
 } from "../mocks/notifications";
-import type { AppNotification, NotificationKind } from "../types/notification";
+import type {
+  AppNotification,
+  AppNotificationLink,
+  NotificationKind,
+} from "../types/notification";
 
 type NotificationsResponse = {
   items: AppNotification[];
@@ -17,6 +21,14 @@ type NotificationsResponse = {
 
 const isNotificationKind = (value: unknown): value is NotificationKind =>
   value === "report";
+
+const isNotificationLink = (value: unknown): value is AppNotificationLink => {
+  if (typeof value !== "object" || value === null) return false;
+
+  const link = value as Partial<AppNotificationLink>;
+
+  return typeof link.url === "string" && typeof link.label === "string";
+};
 
 const isAppNotification = (value: unknown): value is AppNotification => {
   if (typeof value !== "object" || value === null) return false;
@@ -29,7 +41,13 @@ const isAppNotification = (value: unknown): value is AppNotification => {
     typeof notification.title === "string" &&
     typeof notification.description === "string" &&
     typeof notification.created_at === "string" &&
-    typeof notification.is_read === "boolean"
+    typeof notification.is_read === "boolean" &&
+    (notification.admin_comment === undefined ||
+      notification.admin_comment === null ||
+      typeof notification.admin_comment === "string") &&
+    (notification.link === undefined ||
+      notification.link === null ||
+      isNotificationLink(notification.link))
   );
 };
 

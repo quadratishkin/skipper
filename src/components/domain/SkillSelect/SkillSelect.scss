@@ -18,6 +18,11 @@
     color: $color-error-text;
     background-color: $color-error-soft;
     border-radius: 999px;
+
+    &--added {
+      color: $color-success;
+      background-color: $color-success-bg;
+    }
   }
 
   &__chip-remove {

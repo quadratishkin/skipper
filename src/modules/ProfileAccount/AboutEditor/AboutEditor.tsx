@@ -10,7 +10,6 @@ import {
   updateMyProfile,
   type ProfileContact,
   type PublicProfile,
-  type PublicProfileWorkExperience,
 } from "../../../api/profile";
 import {
   ExtraButton,
@@ -28,7 +27,6 @@ import {
 } from "../../ProfileContacts";
 import { ContactsEditor } from "../ContactsEditor/ContactsEditor";
 import { HelpTopicsEditor } from "../HelpTopicsEditor/HelpTopicsEditor";
-import { WorkExperienceEditor } from "../WorkExperienceEditor/WorkExperienceEditor";
 import "./AboutEditor.scss";
 
 const MarkdownEditor = lazy(async () => {
@@ -75,7 +73,6 @@ const getFormState = (profile: PublicProfile): AboutFormState => ({
   headline: profile.mentor_profile?.headline ?? "",
   about: profile.mentor_profile?.about ?? "",
   helpTopics: profile.mentor_profile?.help_topics ?? [],
-  workExperiences: profile.mentor_profile?.work_experience ?? [],
   contacts: getContactDrafts(
     profile.mentor_profile?.contacts ?? profile.contacts,
   ),
@@ -104,9 +101,6 @@ export const AboutEditor = () => {
   const [headline, setHeadline] = useState("");
   const [about, setAbout] = useState("");
   const [helpTopics, setHelpTopics] = useState<string[]>([]);
-  const [workExperiences, setWorkExperiences] = useState<
-    PublicProfileWorkExperience[]
-  >([]);
   const [contacts, setContacts] = useState<ContactDraft[]>([]);
   const [acceptingNewClients, setAcceptingNewClients] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
@@ -122,7 +116,6 @@ export const AboutEditor = () => {
     setHeadline(state.headline);
     setAbout(state.about);
     setHelpTopics(state.helpTopics);
-    setWorkExperiences(state.workExperiences);
     setContacts(state.contacts);
     setAcceptingNewClients(state.acceptingNewClients);
     setFormErrors({});
@@ -167,7 +160,6 @@ export const AboutEditor = () => {
         setHeadline(data.mentor_profile?.headline ?? "");
         setAbout(data.mentor_profile?.about ?? "");
         setHelpTopics(data.mentor_profile?.help_topics ?? []);
-        setWorkExperiences(data.mentor_profile?.work_experience ?? []);
         setContacts(
           getContactDrafts(data.mentor_profile?.contacts ?? data.contacts),
         );
@@ -216,16 +208,6 @@ export const AboutEditor = () => {
         mentor_profile: {
           headline: headline.trim(),
           about: about.trim(),
-          work_experience: workExperiences
-            .map((item) => ({
-              ...item,
-              company_name: item.company_name.trim(),
-              position: item.position.trim(),
-              description: item.description?.trim() || null,
-            }))
-            .filter(
-              (item) => item.company_name && item.position && item.start_date,
-            ),
           accepting_new_clients: acceptingNewClients,
           help_topics: helpTopics,
           contacts: contactsPayload,
@@ -246,9 +228,6 @@ export const AboutEditor = () => {
       setHeadline(profileWithContacts.mentor_profile?.headline ?? "");
       setAbout(profileWithContacts.mentor_profile?.about ?? "");
       setHelpTopics(profileWithContacts.mentor_profile?.help_topics ?? []);
-      setWorkExperiences(
-        profileWithContacts.mentor_profile?.work_experience ?? [],
-      );
       setContacts(
         getContactDrafts(
           profileWithContacts.mentor_profile?.contacts ??
@@ -362,17 +341,6 @@ export const AboutEditor = () => {
                 {about.length} / {MARKDOWN_TEXT_MAX_LENGTH}
               </span>
             </div>
-          </FormField>
-
-          <FormField
-            label="Опыт работы"
-            className="profile-about__field"
-            labelClassName="profile-about__label"
-          >
-            <WorkExperienceEditor
-              items={workExperiences}
-              onChange={setWorkExperiences}
-            />
           </FormField>
 
           <FormField

@@ -1,4 +1,4 @@
-import { CalendarInput } from "../../../components/ui/CalendarInput/CalendarInput";
+import { WorkPeriodFields } from "../../../components/domain/WorkPeriodFields/WorkPeriodFields";
 import { TextArea } from "../../../components/ui/TextArea/TextArea";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import type { MentorApplicationForm } from "../useMentorApplicationForm";
@@ -123,88 +123,40 @@ export const MentorApplicationStepThree = ({ form }: StepThreeProps) => {
                     )}
                   </div>
 
-                  <div className="mentor-application__field">
-                    <span className="mentor-application__label">
-                      Укажите период
-                    </span>
-
-                    <div className="mentor-application__period">
-                      <label className="mentor-application__period-field">
-                        <span className="mentor-application__period-label">
-                          Начало работы
-                        </span>
-                        <CalendarInput
-                          id={`${prefix}-start-date`}
-                          mode="month"
-                          className="mentor-application__input"
-                          value={item.startDate}
-                          min="1900-01"
-                          max={form.currentMonth}
-                          onChange={(value) =>
-                            form.updateWorkExperience(
-                              item.id,
-                              { startDate: value },
-                              `${prefix}.startDate`,
-                            )
-                          }
-                          ariaLabel="Начало работы"
-                          placeholder="мм.гггг"
-                        />
-                      </label>
-
-                      <label className="mentor-application__period-field">
-                        <span className="mentor-application__period-label">
-                          Конец работы
-                        </span>
-                        <CalendarInput
-                          id={`${prefix}-end-date`}
-                          mode="month"
-                          className="mentor-application__input"
-                          value={item.endDate}
-                          min={item.startDate || "1900-01"}
-                          max={form.currentMonth}
-                          disabled={item.isCurrentJob}
-                          onChange={(value) =>
-                            form.updateWorkExperience(
-                              item.id,
-                              { endDate: value },
-                              `${prefix}.endDate`,
-                            )
-                          }
-                          ariaLabel="Окончание работы"
-                          placeholder="мм.гггг"
-                        />
-                      </label>
-
-                      <label className="mentor-application__checkbox">
-                        <input
-                          type="checkbox"
-                          checked={item.isCurrentJob}
-                          onChange={(event) => {
-                            const isCurrentJob = event.target.checked;
-
-                            form.updateWorkExperience(
-                              item.id,
-                              {
-                                isCurrentJob,
-                                ...(isCurrentJob ? { endDate: "" } : {}),
-                              },
-                              `${prefix}.endDate`,
-                            );
-                          }}
-                        />
-                        Работаю сейчас
-                      </label>
-                    </div>
-
-                    {(form.errors[`${prefix}.startDate`] ||
-                      form.errors[`${prefix}.endDate`]) && (
-                      <span className="mentor-application__error">
-                        {form.errors[`${prefix}.startDate`] ??
-                          form.errors[`${prefix}.endDate`]}
-                      </span>
-                    )}
-                  </div>
+                  <WorkPeriodFields
+                    idPrefix={`${prefix}-period`}
+                    startDate={item.startDate}
+                    endDate={item.endDate}
+                    isCurrentJob={item.isCurrentJob}
+                    currentMonth={form.currentMonth}
+                    ariaLabelPrefix={`Место работы ${index + 1}`}
+                    onChange={(patch) => {
+                      form.updateWorkExperience(
+                        item.id,
+                        {
+                          ...(patch.startDate !== undefined
+                            ? { startDate: patch.startDate }
+                            : {}),
+                          ...(patch.endDate !== undefined
+                            ? { endDate: patch.endDate }
+                            : {}),
+                          ...(patch.isCurrentJob !== undefined
+                            ? { isCurrentJob: patch.isCurrentJob }
+                            : {}),
+                        },
+                        patch.startDate !== undefined
+                          ? `${prefix}.startDate`
+                          : patch.endDate !== undefined ||
+                              patch.isCurrentJob !== undefined
+                            ? `${prefix}.endDate`
+                            : undefined,
+                      );
+                    }}
+                    errors={{
+                      startDate: form.errors[`${prefix}.startDate`],
+                      endDate: form.errors[`${prefix}.endDate`],
+                    }}
+                  />
 
                   <div className="mentor-application__field">
                     <label

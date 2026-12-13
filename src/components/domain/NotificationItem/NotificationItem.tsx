@@ -1,5 +1,6 @@
 import type { IconType } from "react-icons";
 import { RiFlagLine } from "react-icons/ri";
+import { Link } from "react-router";
 
 import type {
   AppNotification,
@@ -45,6 +46,21 @@ export const NotificationItem = ({
         <span className="notification-item__time">
           {formatRelativeTime(notification.created_at)}
         </span>
+
+        {notification.admin_comment && (
+          <span className="notification-item__admin-comment">
+            <span className="notification-item__admin-label">
+              Комментарий администратора:{" "}
+            </span>
+            {notification.admin_comment}
+          </span>
+        )}
+
+        {notification.link && (
+          <Link className="notification-item__link" to={notification.link.url}>
+            {notification.link.label}
+          </Link>
+        )}
       </span>
 
       {isUnread && (
@@ -56,18 +72,21 @@ export const NotificationItem = ({
     </>
   );
 
-  if (notification.is_read || !onRead) {
-    return <div className={className}>{content}</div>;
-  }
+  const handleRead = () => {
+    if (!notification.is_read && onRead) {
+      onRead(notification);
+    }
+  };
 
   return (
-    <button
-      type="button"
+    <div
       className={className}
-      onClick={() => onRead(notification)}
-      disabled={isUpdating}
+      onMouseEnter={handleRead}
+      onFocus={handleRead}
+      tabIndex={isUnread ? 0 : undefined}
+      aria-busy={isUpdating || undefined}
     >
       {content}
-    </button>
+    </div>
   );
 };

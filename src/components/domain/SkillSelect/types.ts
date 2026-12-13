@@ -3,6 +3,7 @@ export type SkillSelectProps = {
   query: string;
   options: string[];
   selected: string[];
+  addedSkills?: ReadonlySet<string>;
   onQueryChange: (value: string) => void;
   onSelectedChange: (skills: string[]) => void;
   placeholder?: string;

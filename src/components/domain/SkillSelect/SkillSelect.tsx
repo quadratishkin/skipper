@@ -9,6 +9,7 @@ export const SkillSelect = ({
   query,
   options,
   selected,
+  addedSkills,
   onQueryChange,
   onSelectedChange,
   placeholder = "Введите название навыка...",
@@ -54,7 +55,12 @@ export const SkillSelect = ({
       {selected.length > 0 && (
         <div className="skill-select__chips">
           {selected.map((skill) => (
-            <span className="skill-select__chip" key={skill}>
+            <span
+              className={`skill-select__chip${
+                addedSkills?.has(skill) ? " skill-select__chip--added" : ""
+              }`}
+              key={skill}
+            >
               {skill}
               <button
                 type="button"

@@ -39,8 +39,7 @@ type MentorRequestRow = {
 const canEditMentorRequest = (status: MentorApplicationStatus): boolean =>
   status === "new" || status === "rejected" || status === "pending";
 
-const getEditActionLabel = (status: MentorApplicationStatus): string =>
-  status === "pending" ? "Изменить вложения" : "Редактировать заявку";
+const EDIT_ACTION_LABEL = "Редактировать";
 
 export const ProfileMentorshipTab = () => {
   const navigate = useNavigate();
@@ -225,14 +224,12 @@ export const ProfileMentorshipTab = () => {
                           event.stopPropagation();
                           void handleEditRequest(request);
                         }}
-                        title={getEditActionLabel(request.status)}
-                        aria-label={getEditActionLabel(request.status)}
+                        title={EDIT_ACTION_LABEL}
+                        aria-label={EDIT_ACTION_LABEL}
                       >
                         <RiPencilLine size={16} aria-hidden="true" />
                         <span className="profile-requests__action-label">
-                          {request.status === "pending"
-                            ? "Изменить вложения"
-                            : "Редактировать"}
+                          Редактировать
                         </span>
                       </button>
                     )}

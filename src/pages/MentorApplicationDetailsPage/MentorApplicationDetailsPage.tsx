@@ -141,7 +141,7 @@ const getMockApplicationView = (
     status: request.status,
     birthDate: draft.birthDate,
     skills: draft.skills,
-    generalExperience: draft.generalExperience,
+    generalExperience: request.applicantComment ?? draft.generalExperience,
     workExperiences: draft.workExperiences,
     attachments: draft.fileName
       ? [

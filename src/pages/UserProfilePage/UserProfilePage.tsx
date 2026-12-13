@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import {
@@ -27,6 +27,7 @@ export const UserProfilePage = () => {
   }>();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const profileIdParam = mentorId ?? userId;
   const isOwnProfile = user != null && String(user.id) === profileIdParam;
   const profileId = Number(profileIdParam);
@@ -53,6 +54,16 @@ export const UserProfilePage = () => {
     : isValidProfileId
       ? apiProfile
       : null;
+
+  const profileIdForHash = profile?.id;
+
+  useEffect(() => {
+    if (!location.hash || profileIdForHash === undefined) return;
+
+    const element = document.getElementById(location.hash.slice(1));
+
+    element?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [location.hash, profileIdForHash]);
 
   useEffect(() => {
     if (isOwnProfile || USE_MOCKS) return;

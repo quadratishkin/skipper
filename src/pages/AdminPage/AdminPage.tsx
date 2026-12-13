@@ -22,6 +22,7 @@ import { SearchInput } from "../../components/ui/SearchInput/SearchInput";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { formatDate, formatPersonName } from "../../utils/formatters";
+import { MENTOR_REQUEST_STATUS_LABELS } from "../ProfilePage/consts";
 
 type AdminPageProps = {
   section: AdminSection;
@@ -238,13 +239,22 @@ export const AdminPage = ({ section }: AdminPageProps) => {
   };
 
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
+  const isUserIdSearch = /^\d+$/.test(normalizedSearchQuery);
   const visibleCards = [...cards]
-    .filter((card) => card.status === "new" || card.status === "pending")
-    .filter(
-      (card) =>
-        !normalizedSearchQuery ||
-        card.industry.name.toLowerCase().includes(normalizedSearchQuery),
-    )
+    .filter((card) => {
+      if (!normalizedSearchQuery) {
+        return card.status === "new" || card.status === "pending";
+      }
+
+      if (isUserIdSearch) {
+        return String(card.author.id).includes(normalizedSearchQuery);
+      }
+
+      return (
+        (card.status === "new" || card.status === "pending") &&
+        card.industry.name.toLowerCase().includes(normalizedSearchQuery)
+      );
+    })
     .sort(
       (first, second) =>
         new Date(second.created_at).getTime() -
@@ -268,8 +278,8 @@ export const AdminPage = ({ section }: AdminPageProps) => {
                 size="sm"
                 value={searchQuery}
                 onChange={setSearchQuery}
-                placeholder="Поиск по отрасли"
-                ariaLabel="Поиск заявок по названию отрасли"
+                placeholder="Отрасль или ID пользователя"
+                ariaLabel="Поиск заявок по отрасли или ID пользователя"
               />
             )}
           </div>
@@ -350,7 +360,7 @@ export const AdminPage = ({ section }: AdminPageProps) => {
               </h2>
               <DescriptionElem>
                 {normalizedSearchQuery
-                  ? "Попробуйте изменить название отрасли."
+                  ? "Попробуйте изменить отрасль или ID пользователя."
                   : "Новые заявки появятся здесь."}
               </DescriptionElem>
             </div>
@@ -384,9 +394,15 @@ export const AdminPage = ({ section }: AdminPageProps) => {
                         )}
                       </span>
                       <span className="admin-card__date">
-                        {formatDate(card.created_at)}
+                        ID {card.author.id} · {formatDate(card.created_at)}
                       </span>
                     </div>
+
+                    <span
+                      className={`admin-card__status admin-card__status--${card.status}`}
+                    >
+                      {MENTOR_REQUEST_STATUS_LABELS[card.status]}
+                    </span>
                   </div>
 
                   <p className="admin-card__industry">{card.industry.name}</p>

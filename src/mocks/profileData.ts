@@ -104,6 +104,8 @@ export const PROFILE_MENTOR_REQUESTS: ProfileMentorRequest[] = [
     id: 2,
     industry: "Бэкенд-разработчик",
     status: "approved",
+    applicantComment:
+      "Много лет работаю в backend-разработке, готов разбирать реальные задачи и готовить к собеседованиям.",
   },
   {
     id: 3,

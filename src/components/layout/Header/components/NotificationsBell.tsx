@@ -1,4 +1,4 @@
-import { RiArrowRightLine, RiNotification3Line } from "react-icons/ri";
+import { RiNotification3Line } from "react-icons/ri";
 import { useNavigate } from "react-router";
 
 import { ROUTES } from "../../../../constants/routes";
@@ -111,7 +111,6 @@ export const NotificationsBell = () => {
                 onClick={handleShowAll}
               >
                 Показать все
-                <RiArrowRightLine size={16} aria-hidden="true" />
               </button>
             </>
           )}
