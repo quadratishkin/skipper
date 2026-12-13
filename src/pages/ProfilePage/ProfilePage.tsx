@@ -25,7 +25,9 @@ export const ProfilePage = () => {
   const [searchParams] = useSearchParams();
   const isAdmin = user?.role === UserRole.ADMIN;
   const profileTabs = isAdmin
-    ? PROFILE_TABS.filter(({ id }) => id !== "mentorship")
+    ? PROFILE_TABS.filter(
+        ({ id }) => id !== "mentorship" && id !== "notifications",
+      )
     : PROFILE_TABS;
   const requestedTab = searchParams.get("tab");
   const stateTab = (location.state as ProfileLocationState | null)?.profileTab;

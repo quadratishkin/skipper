@@ -301,7 +301,7 @@ export const Header = () => {
               </button>
             ) : isAuthenticated ? (
               <div className="nav-menu__actions">
-                <NotificationsBell />
+                {!isAdmin && <NotificationsBell />}
 
                 <Link
                   to={ROUTES.profile}

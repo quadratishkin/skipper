@@ -20,11 +20,13 @@ import {
 } from "../api/notifications";
 import { useAuth } from "../hooks/useAuth";
 import type { AppNotification } from "../types/notification";
+import { UserRole } from "../types/user";
 
 const POLL_INTERVAL_MS = 60_000;
 
 export const NotificationsProvider = ({ children }: PropsWithChildren) => {
-  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const canLoadNotifications = isAuthenticated && user?.role !== UserRole.ADMIN;
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +38,7 @@ export const NotificationsProvider = ({ children }: PropsWithChildren) => {
 
   const loadNotifications = useCallback(
     async (silent = false) => {
-      if (!isAuthenticated) return;
+      if (!canLoadNotifications) return;
 
       const requestId = requestIdRef.current + 1;
       requestIdRef.current = requestId;
@@ -66,21 +68,21 @@ export const NotificationsProvider = ({ children }: PropsWithChildren) => {
         if (requestIdRef.current === requestId) setIsLoading(false);
       }
     },
-    [isAuthenticated],
+    [canLoadNotifications],
   );
 
   useEffect(() => {
-    if (isAuthLoading || !isAuthenticated) return;
+    if (isAuthLoading || !canLoadNotifications) return;
 
     const timeoutId = window.setTimeout(() => {
       void loadNotifications(true);
     }, 0);
 
     return () => window.clearTimeout(timeoutId);
-  }, [isAuthLoading, isAuthenticated, loadNotifications]);
+  }, [canLoadNotifications, isAuthLoading, loadNotifications]);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!canLoadNotifications) return;
 
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -98,7 +100,7 @@ export const NotificationsProvider = ({ children }: PropsWithChildren) => {
       window.clearInterval(intervalId);
       window.removeEventListener("focus", handleFocus);
     };
-  }, [isAuthenticated, loadNotifications]);
+  }, [canLoadNotifications, loadNotifications]);
 
   const unreadCount = notifications.filter(
     (notification) => !notification.is_read,
