@@ -1,12 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  RiArrowLeftSLine,
-  RiAttachmentLine,
-  RiCheckLine,
-  RiFileAddLine,
-  RiSubtractLine,
-  RiTimeLine,
-} from "react-icons/ri";
+import { RiArrowLeftSLine, RiAttachmentLine } from "react-icons/ri";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
@@ -19,13 +12,11 @@ import {
   type MentorApplicationAttachment,
   type MentorApplicationStatus,
 } from "../../api/mentorApplications";
+import { MentorApplicationStatusBadge } from "../../components/ui/MentorApplicationStatusBadge/MentorApplicationStatusBadge";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
+import { MENTOR_APPLICATION_STATUS_LABELS } from "../../constants/mentorApplication";
 import { ROUTES } from "../../constants/routes";
-import { USE_MOCKS } from "../../mocks";
-import { getMentorApplicationById } from "../../mocks/mentorApplications";
-import { PROFILE_MENTOR_REQUESTS } from "../../mocks/profileData";
 import { formatDate } from "../../utils/formatters";
-import { MENTOR_REQUEST_STATUS_LABELS } from "../ProfilePage/consts";
 
 type WorkExperienceView = {
   id: string;
@@ -125,59 +116,6 @@ const toApplicationView = (
   createdAt: application.created_at,
 });
 
-const getMockApplicationView = (
-  applicationId: number,
-): MentorApplicationView | null => {
-  const draft = getMentorApplicationById(String(applicationId));
-  const request = PROFILE_MENTOR_REQUESTS.find(
-    (item) => item.id === applicationId,
-  );
-
-  if (!draft || !request) return null;
-
-  return {
-    id: draft.id,
-    industry: draft.industry,
-    status: request.status,
-    birthDate: draft.birthDate,
-    skills: draft.skills,
-    generalExperience: request.applicantComment ?? draft.generalExperience,
-    workExperiences: draft.workExperiences,
-    attachments: draft.fileName
-      ? [
-          {
-            id: "mock-attachment",
-            filename: draft.fileName,
-            attachment: {
-              id: 0,
-              filename: draft.fileName,
-              content_type: "text/plain",
-              size_bytes: 18,
-              download_url: `data:text/plain;charset=utf-8,${encodeURIComponent(
-                `Демо-документ заявки №${draft.id}`,
-              )}`,
-            },
-          },
-        ]
-      : [],
-    applicantComment: request.applicantComment,
-    adminComment: request.adminComment,
-  };
-};
-
-const getStatusIcon = (status: MentorApplicationStatus) => {
-  switch (status) {
-    case "approved":
-      return <RiCheckLine size={14} aria-hidden="true" />;
-    case "rejected":
-      return <RiSubtractLine size={14} aria-hidden="true" />;
-    case "new":
-      return <RiFileAddLine size={14} aria-hidden="true" />;
-    default:
-      return <RiTimeLine size={14} aria-hidden="true" />;
-  }
-};
-
 const goBackToRequests = (navigate: ReturnType<typeof useNavigate>) => {
   navigate(ROUTES.profile, { state: { profileTab: "mentorship" } });
 };
@@ -188,9 +126,9 @@ export const MentorApplicationDetailsPage = () => {
   const numericId = Number(applicationId);
   const isValidId = Number.isInteger(numericId) && numericId > 0;
   const [application, setApplication] = useState<MentorApplicationView | null>(
-    () => (USE_MOCKS && isValidId ? getMockApplicationView(numericId) : null),
+    null,
   );
-  const [isLoading, setIsLoading] = useState(!USE_MOCKS && isValidId);
+  const [isLoading, setIsLoading] = useState(isValidId);
   const [error, setError] = useState<string | null>(
     isValidId ? null : "Некорректный ID заявки",
   );
@@ -213,7 +151,7 @@ export const MentorApplicationDetailsPage = () => {
   };
 
   useEffect(() => {
-    if (USE_MOCKS || !isValidId) return;
+    if (!isValidId) return;
 
     let isCancelled = false;
 
@@ -307,12 +245,10 @@ export const MentorApplicationDetailsPage = () => {
               </h1>
             </div>
 
-            <span
-              className={`mentor-application-details__status mentor-application-details__status--${application.status}`}
-            >
-              {getStatusIcon(application.status)}
-              {MENTOR_REQUEST_STATUS_LABELS[application.status]}
-            </span>
+            <MentorApplicationStatusBadge
+              status={application.status}
+              showIcon
+            />
           </header>
 
           {isRejected && (
@@ -339,7 +275,7 @@ export const MentorApplicationDetailsPage = () => {
             )}
             <div className="mentor-application-details__fact">
               <dt>Статус</dt>
-              <dd>{MENTOR_REQUEST_STATUS_LABELS[application.status]}</dd>
+              <dd>{MENTOR_APPLICATION_STATUS_LABELS[application.status]}</dd>
             </div>
             {application.createdAt && (
               <div className="mentor-application-details__fact">

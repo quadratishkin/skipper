@@ -1,0 +1,49 @@
+@use "../../../global/variables" as *;
+
+.mentor-status {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  align-items: center;
+  width: fit-content;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  &--sm {
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  &--md {
+    padding: 5px 10px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  &--new {
+    color: $hero-accent;
+    background-color: $hero-example-bg;
+    border-color: $hero-example-border;
+  }
+
+  &--pending {
+    color: $mentor-card-rating-text;
+    background-color: $mentor-card-rating-bg;
+    border-color: $color-warning-border;
+  }
+
+  &--approved {
+    color: $color-success;
+    background-color: $color-success-bg;
+    border-color: $color-success-border;
+  }
+
+  &--rejected {
+    color: $color-error-text;
+    background-color: $input-field-error-bc;
+    border-color: $color-error-soft;
+  }
+}

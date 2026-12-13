@@ -126,16 +126,3 @@ export const MENTOR_APPLICATIONS_MOCK: MentorApplicationDraft[] = [
     ],
   },
 ];
-
-export const addMockMentorApplicationDraft = (
-  draft: MentorApplicationDraft,
-): void => {
-  MENTOR_APPLICATIONS_MOCK.push(draft);
-};
-
-export const getMentorApplicationById = (
-  id?: string,
-): MentorApplicationDraft | null =>
-  MENTOR_APPLICATIONS_MOCK.find(
-    (application) => String(application.id) === id,
-  ) ?? null;

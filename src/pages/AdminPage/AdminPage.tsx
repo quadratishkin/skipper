@@ -16,23 +16,41 @@ import {
   startMentorApplicationReview,
   type AdminMentorApplicationCard,
   type MentorApplication,
+  type MentorApplicationStatus,
 } from "../../api/mentorApplications";
 import { Avatar } from "../../components/ui/Avatar/Avatar";
+import { MentorApplicationStatusBadge } from "../../components/ui/MentorApplicationStatusBadge/MentorApplicationStatusBadge";
 import { SearchInput } from "../../components/ui/SearchInput/SearchInput";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { formatDate, formatPersonName } from "../../utils/formatters";
-import { MENTOR_REQUEST_STATUS_LABELS } from "../ProfilePage/consts";
 
 type AdminPageProps = {
   section: AdminSection;
 };
+
+type ApplicationStatusFilter =
+  "active" | "all" | "new" | "pending" | "approved" | "rejected";
+
+const APPLICATION_STATUS_OPTIONS: {
+  value: ApplicationStatusFilter;
+  label: string;
+}[] = [
+  { value: "active", label: "Активные" },
+  { value: "all", label: "Все" },
+  { value: "new", label: "Новые" },
+  { value: "pending", label: "На рассмотрении" },
+  { value: "approved", label: "Принятые" },
+  { value: "rejected", label: "Отклонённые" },
+];
 
 export const AdminPage = ({ section }: AdminPageProps) => {
   const [cards, setCards] = useState<AdminMentorApplicationCard[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] =
+    useState<ApplicationStatusFilter>("active");
   const [selectedCard, setSelectedCard] =
     useState<AdminMentorApplicationCard | null>(null);
   const [application, setApplication] = useState<MentorApplication | null>(
@@ -44,9 +62,6 @@ export const AdminPage = ({ section }: AdminPageProps) => {
     "start-review" | "approve" | "reject" | null
   >(null);
   const [isRejectOpen, setIsRejectOpen] = useState(false);
-  const [ownedSkillsByApplication, setOwnedSkillsByApplication] = useState<
-    Record<number, number[]>
-  >({});
   const [reloadKey, setReloadKey] = useState(0);
   const detailsRequestRef = useRef(0);
 
@@ -156,24 +171,6 @@ export const AdminPage = ({ section }: AdminPageProps) => {
     );
   };
 
-  const handleToggleSkill = (
-    applicationId: number,
-    skillId: number,
-    allSkillIds: number[],
-  ) => {
-    setOwnedSkillsByApplication((prev) => {
-      const current = new Set(prev[applicationId] ?? allSkillIds);
-
-      if (current.has(skillId)) {
-        current.delete(skillId);
-      } else {
-        current.add(skillId);
-      }
-
-      return { ...prev, [applicationId]: [...current] };
-    });
-  };
-
   const handleStartReview = async () => {
     if (!application || action !== null) return;
 
@@ -240,20 +237,25 @@ export const AdminPage = ({ section }: AdminPageProps) => {
 
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
   const isUserIdSearch = /^\d+$/.test(normalizedSearchQuery);
+  const matchesStatusFilter = (status: MentorApplicationStatus) => {
+    if (statusFilter === "active") {
+      return status === "new" || status === "pending";
+    }
+
+    if (statusFilter === "all") return true;
+
+    return status === statusFilter;
+  };
   const visibleCards = [...cards]
+    .filter((card) => matchesStatusFilter(card.status))
     .filter((card) => {
-      if (!normalizedSearchQuery) {
-        return card.status === "new" || card.status === "pending";
-      }
+      if (!normalizedSearchQuery) return true;
 
       if (isUserIdSearch) {
         return String(card.author.id).includes(normalizedSearchQuery);
       }
 
-      return (
-        (card.status === "new" || card.status === "pending") &&
-        card.industry.name.toLowerCase().includes(normalizedSearchQuery)
-      );
+      return card.industry.name.toLowerCase().includes(normalizedSearchQuery);
     })
     .sort(
       (first, second) =>
@@ -262,6 +264,17 @@ export const AdminPage = ({ section }: AdminPageProps) => {
     );
   const sectionTitle =
     section === "applications" ? "Заявки на менторство" : "Обращения";
+  const hasSearchQuery = normalizedSearchQuery.length > 0;
+  const emptyTitle = hasSearchQuery
+    ? "Ничего не найдено"
+    : statusFilter === "active"
+      ? "Заявок пока нет"
+      : "Нет заявок с таким статусом";
+  const emptyDescription = hasSearchQuery
+    ? "Попробуйте изменить отрасль, ID пользователя или статус."
+    : statusFilter === "active"
+      ? "Новые заявки появятся здесь."
+      : "Попробуйте выбрать другой статус.";
 
   return (
     <div className="profile">
@@ -271,8 +284,10 @@ export const AdminPage = ({ section }: AdminPageProps) => {
             <TitleElem level={1} className="admin__title">
               {sectionTitle}
             </TitleElem>
+          </div>
 
-            {section === "applications" && !selectedCard && (
+          {section === "applications" && !selectedCard && (
+            <div className="admin__toolbar">
               <SearchInput
                 className="admin__search"
                 size="sm"
@@ -281,8 +296,26 @@ export const AdminPage = ({ section }: AdminPageProps) => {
                 placeholder="Отрасль или ID пользователя"
                 ariaLabel="Поиск заявок по отрасли или ID пользователя"
               />
-            )}
-          </div>
+
+              <label className="admin__filter">
+                <span>Статус</span>
+                <select
+                  value={statusFilter}
+                  onChange={(event) =>
+                    setStatusFilter(
+                      event.target.value as ApplicationStatusFilter,
+                    )
+                  }
+                >
+                  {APPLICATION_STATUS_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
 
           {section === "reports" ? (
             <AdminReportsPanel />
@@ -316,21 +349,8 @@ export const AdminPage = ({ section }: AdminPageProps) => {
                 key={application.id}
                 application={application}
                 card={selectedCard}
-                ownedSkillIds={
-                  new Set(
-                    ownedSkillsByApplication[application.id] ??
-                      application.skills.map((skill) => skill.id),
-                  )
-                }
                 isSubmitting={action !== null}
                 onBack={closeDetails}
-                onToggleSkill={(skillId) =>
-                  handleToggleSkill(
-                    application.id,
-                    skillId,
-                    application.skills.map((skill) => skill.id),
-                  )
-                }
                 onStartReview={() => void handleStartReview()}
                 onApprove={() => void handleApprove()}
                 onReject={() => setIsRejectOpen(true)}
@@ -353,16 +373,8 @@ export const AdminPage = ({ section }: AdminPageProps) => {
             </div>
           ) : visibleCards.length === 0 ? (
             <div className="admin__empty">
-              <h2>
-                {normalizedSearchQuery
-                  ? "Ничего не найдено"
-                  : "Заявок пока нет"}
-              </h2>
-              <DescriptionElem>
-                {normalizedSearchQuery
-                  ? "Попробуйте изменить отрасль или ID пользователя."
-                  : "Новые заявки появятся здесь."}
-              </DescriptionElem>
+              <h2>{emptyTitle}</h2>
+              <DescriptionElem>{emptyDescription}</DescriptionElem>
             </div>
           ) : (
             <div className="admin__list">
@@ -398,11 +410,11 @@ export const AdminPage = ({ section }: AdminPageProps) => {
                       </span>
                     </div>
 
-                    <span
-                      className={`admin-card__status admin-card__status--${card.status}`}
-                    >
-                      {MENTOR_REQUEST_STATUS_LABELS[card.status]}
-                    </span>
+                    <MentorApplicationStatusBadge
+                      status={card.status}
+                      size="sm"
+                      className="admin-card__status"
+                    />
                   </div>
 
                   <p className="admin-card__industry">{card.industry.name}</p>

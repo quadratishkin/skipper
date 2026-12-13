@@ -9,7 +9,6 @@ import {
 } from "react-icons/ri";
 
 import type { ProfileField } from "./types";
-import type { ProfileMentorRequestStatus } from "../../mocks/profileData";
 
 export const PROFILE_TABS = [
   {
@@ -99,13 +98,3 @@ export const PROFILE_FIELDS: ProfileField[] = [
     readOnly: true,
   },
 ];
-
-export const MENTOR_REQUEST_STATUS_LABELS: Record<
-  ProfileMentorRequestStatus,
-  string
-> = {
-  new: "Новая",
-  pending: "На рассмотрении",
-  approved: "Принято",
-  rejected: "Отклонено",
-};

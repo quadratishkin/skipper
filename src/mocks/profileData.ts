@@ -5,15 +5,13 @@ import {
   createResumeReviewService,
 } from "./profileServices";
 import { PROFILE_REVIEWS } from "./reviews";
+import type { MentorApplicationStatus } from "../api/mentorApplications";
 import type { PublicProfile } from "../api/profile";
-
-export type ProfileMentorRequestStatus =
-  "new" | "pending" | "approved" | "rejected";
 
 type ProfileMentorRequest = {
   id: number;
   industry: string;
-  status: ProfileMentorRequestStatus;
+  status: MentorApplicationStatus;
   applicantComment?: string;
   adminComment?: string;
 };

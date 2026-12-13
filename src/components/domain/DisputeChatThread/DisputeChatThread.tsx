@@ -22,22 +22,16 @@ import {
 } from "../../../api/chats";
 import { useAuth } from "../../../hooks/useAuth";
 import { useChatWebSocket } from "../../../hooks/useChatWebSocket";
+import {
+  ATTACHMENT_ACCEPT,
+  isAllowedAttachmentFile,
+  MAX_ATTACHMENT_FILE_SIZE,
+  MAX_ATTACHMENT_FILE_SIZE_MB,
+} from "../../../utils/attachments";
 import { formatTime } from "../../../utils/formatters";
 import { ChatMessageComposer } from "../../ui/ChatMessageComposer/ChatMessageComposer";
 import { FileChip } from "../../ui/FileChip/FileChip";
 import "./DisputeChatThread.scss";
-
-const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
-const ALLOWED_ATTACHMENT_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/gif",
-  "image/webp",
-  "image/avif",
-  "image/heic",
-  "image/heif",
-  "application/pdf",
-]);
 
 const getMessageText = (message: ChatMessage): string =>
   message.type === "text"
@@ -141,17 +135,13 @@ export const DisputeChatThread = ({
   );
 
   const applyAttachment = (file: File) => {
-    const isAllowedType =
-      ALLOWED_ATTACHMENT_TYPES.has(file.type) ||
-      /\.(jpe?g|png|gif|webp|avif|heic|heif|pdf)$/i.test(file.name);
-
-    if (!isAllowedType) {
+    if (!isAllowedAttachmentFile(file)) {
       toast.error("Можно прикрепить только изображение или PDF.");
       return;
     }
 
-    if (file.size > MAX_ATTACHMENT_SIZE) {
-      toast.error("Файл больше 5 МБ.");
+    if (file.size > MAX_ATTACHMENT_FILE_SIZE) {
+      toast.error(`Файл больше ${MAX_ATTACHMENT_FILE_SIZE_MB} МБ.`);
       return;
     }
 
@@ -330,7 +320,7 @@ export const DisputeChatThread = ({
                 id={attachmentInputId}
                 type="file"
                 className="visually-hidden"
-                accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif"
+                accept={ATTACHMENT_ACCEPT}
                 onChange={handleFileChange}
               />
               <label

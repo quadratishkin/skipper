@@ -63,48 +63,9 @@
   }
 
   &__status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    width: fit-content;
-    padding: 4px 10px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 18px;
-    border: 1px solid transparent;
-    border-radius: 999px;
-  }
-
-  &__status-icon {
-    display: none;
-  }
-
-  &__status-label {
-    display: inline;
-  }
-
-  &__status--new {
-    color: $hero-accent;
-    background-color: $hero-example-bg;
-    border-color: $hero-example-border;
-  }
-
-  &__status--pending {
-    color: $mentor-card-rating-text;
-    background-color: $mentor-card-rating-bg;
-    border-color: $color-warning-border;
-  }
-
-  &__status--approved {
-    color: $color-success;
-    background-color: $color-success-bg;
-    border-color: $color-success-border;
-  }
-
-  &__status--rejected {
-    color: $color-error-text;
-    background-color: $input-field-error-bc;
-    border-color: $color-error-soft;
+    .mentor-status__icon {
+      display: none;
+    }
   }
 
   &__actions {
@@ -226,16 +187,16 @@
       height: 28px;
       padding: 0;
       border-radius: 50%;
-    }
 
-    &__status-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
+      .mentor-status__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
 
-    &__status-label {
-      display: none;
+      .mentor-status__label {
+        display: none;
+      }
     }
 
     &__actions {

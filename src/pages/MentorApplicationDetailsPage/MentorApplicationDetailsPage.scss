@@ -69,44 +69,6 @@
     }
   }
 
-  &__status {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 18px;
-    white-space: nowrap;
-    border: 1px solid transparent;
-    border-radius: 999px;
-
-    &--new {
-      color: $hero-accent;
-      background-color: $hero-example-bg;
-      border-color: $hero-example-border;
-    }
-
-    &--pending {
-      color: $mentor-card-rating-text;
-      background-color: $mentor-card-rating-bg;
-      border-color: $color-warning-border;
-    }
-
-    &--approved {
-      color: $color-success;
-      background-color: $color-success-bg;
-      border-color: $color-success-border;
-    }
-
-    &--rejected {
-      color: $color-error-text;
-      background-color: $input-field-error-bc;
-      border-color: $color-error-soft;
-    }
-  }
-
   &__problem {
     margin-top: 24px;
     padding: 16px 18px;

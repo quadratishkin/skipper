@@ -18,39 +18,22 @@ import {
   updateAdminReport,
   type AdminReport,
   type AdminReportListItem,
-  type ReportDecisionAction,
   type ReportDecisionInput,
-  type ReportStatus,
   type ReportTargetType,
 } from "../../../api/reports";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
+import {
+  REPORT_DECISION_LABELS,
+  REPORT_STATUS_LABELS,
+  REPORT_TARGET_LABELS,
+} from "../../../constants/reports";
 import { ROUTES } from "../../../constants/routes";
 import { MODERATION_REASON_MAX_LENGTH } from "../../../constants/values";
 import { formatDateTime } from "../../../utils/formatters";
 import "./AdminReportsPanel.scss";
 
-const STATUS_LABELS: Record<ReportStatus, string> = {
-  new: "Новое",
-  in_review: "На рассмотрении",
-  closed: "Закрыто",
-};
-
-const TARGET_LABELS: Record<ReportTargetType, string> = {
-  profile: "Профиль",
-  review: "Отзыв",
-  consultation: "Консультация",
-};
-
-const DECISION_LABELS: Record<ReportDecisionAction, string> = {
-  dismiss: "Обращение отклонено",
-  reset_profile_fields: "Сброшены поля профиля",
-  hide_profile: "Профиль скрыт",
-  hide_review: "Отзыв скрыт",
-  request_refund: "Запрошен возврат",
-};
-
 const getTargetLabel = (type: ReportTargetType, id: number): string =>
-  `${TARGET_LABELS[type]} ${id}`;
+  `${REPORT_TARGET_LABELS[type]} ${id}`;
 
 const formatReportNumber = (id: number): string => String(id).padStart(6, "0");
 
@@ -282,7 +265,7 @@ export const AdminReportsPanel = () => {
           <span
             className={`admin-report__status admin-report__status--${report.status}`}
           >
-            {STATUS_LABELS[report.status]}
+            {REPORT_STATUS_LABELS[report.status]}
           </span>
         </div>
 
@@ -345,7 +328,7 @@ export const AdminReportsPanel = () => {
           <section className="admin-report__section">
             <h3>Решение</h3>
             <p className="admin-report__decision">
-              {DECISION_LABELS[report.decision.action]}
+              {REPORT_DECISION_LABELS[report.decision.action]}
             </p>
             <p className="admin-report__text">{report.decision.comment}</p>
             <p className="admin-report__muted">
@@ -436,7 +419,7 @@ export const AdminReportsPanel = () => {
             <span
               className={`admin-report-card__status admin-report-card__status--${item.status}`}
             >
-              {STATUS_LABELS[item.status]}
+              {REPORT_STATUS_LABELS[item.status]}
             </span>
           </div>
 

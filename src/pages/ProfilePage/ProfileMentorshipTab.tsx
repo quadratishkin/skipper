@@ -1,16 +1,8 @@
 import { useEffect, useState } from "react";
-import {
-  RiCheckLine,
-  RiCloseLine,
-  RiFileAddLine,
-  RiPencilLine,
-  RiSubtractLine,
-  RiTimeLine,
-} from "react-icons/ri";
+import { RiCloseLine, RiPencilLine } from "react-icons/ri";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
-import { MENTOR_REQUEST_STATUS_LABELS } from "./consts";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
   deleteMentorApplication,
@@ -19,13 +11,12 @@ import {
   type MentorApplicationStatus,
 } from "../../api/mentorApplications";
 import { ConfirmActionModal } from "../../components/ui/ConfirmActionModal/ConfirmActionModal";
+import { MentorApplicationStatusBadge } from "../../components/ui/MentorApplicationStatusBadge/MentorApplicationStatusBadge";
 import { StepItem } from "../../components/ui/StepItem/StepItem";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
 import { BECOME_EXPERT_STEPS } from "../../data/BecomeExpertData";
-import { USE_MOCKS } from "../../mocks";
-import { PROFILE_MENTOR_REQUESTS } from "../../mocks/profileData";
 import { toMentorApplicationFormState } from "../../utils/mentorApplication";
 import "./ProfileMentorshipTab.scss";
 
@@ -43,10 +34,8 @@ const EDIT_ACTION_LABEL = "Редактировать";
 
 export const ProfileMentorshipTab = () => {
   const navigate = useNavigate();
-  const [mentorRequests, setMentorRequests] = useState<MentorRequestRow[]>(
-    () => (USE_MOCKS ? PROFILE_MENTOR_REQUESTS : []),
-  );
-  const [isLoading, setIsLoading] = useState(!USE_MOCKS);
+  const [mentorRequests, setMentorRequests] = useState<MentorRequestRow[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<MentorRequestRow | null>(
     null,
@@ -54,8 +43,6 @@ export const ProfileMentorshipTab = () => {
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    if (USE_MOCKS) return;
-
     let isCancelled = false;
 
     const loadMentorRequests = async () => {
@@ -96,15 +83,13 @@ export const ProfileMentorshipTab = () => {
   const handleEditRequest = (request: MentorRequestRow) => {
     if (!canEditMentorRequest(request.status)) return;
 
-    if (!USE_MOCKS && !request.application) {
+    if (!request.application) {
       toast.error("Не удалось загрузить заявку для редактирования");
       return;
     }
 
     navigate(ROUTES.editMentorApplication(request.id), {
-      state: request.application
-        ? toMentorApplicationFormState(request.application)
-        : undefined,
+      state: toMentorApplicationFormState(request.application),
     });
   };
 
@@ -122,17 +107,13 @@ export const ProfileMentorshipTab = () => {
     setIsDeleting(true);
 
     try {
-      if (!USE_MOCKS) {
-        await deleteMentorApplication(deleteTarget.id);
-      }
+      await deleteMentorApplication(deleteTarget.id);
 
       setMentorRequests((prev) =>
         prev.filter((item) => item.id !== deleteTarget.id),
       );
       setDeleteTarget(null);
-      toast.success(
-        USE_MOCKS ? "Заявка удалена (демо-режим)" : "Заявка удалена",
-      );
+      toast.success("Заявка удалена");
     } catch (requestError) {
       toast.error(
         getApiErrorMessage(requestError, "Не удалось удалить заявку"),
@@ -191,29 +172,11 @@ export const ProfileMentorshipTab = () => {
                     {request.industry}
                   </span>
 
-                  <span
-                    className={`profile-requests__status profile-requests__status--${request.status}`}
-                    title={MENTOR_REQUEST_STATUS_LABELS[request.status]}
-                    aria-label={MENTOR_REQUEST_STATUS_LABELS[request.status]}
-                  >
-                    <span
-                      className="profile-requests__status-icon"
-                      aria-hidden="true"
-                    >
-                      {request.status === "approved" ? (
-                        <RiCheckLine size={14} />
-                      ) : request.status === "rejected" ? (
-                        <RiSubtractLine size={14} />
-                      ) : request.status === "new" ? (
-                        <RiFileAddLine size={14} />
-                      ) : (
-                        <RiTimeLine size={14} />
-                      )}
-                    </span>
-                    <span className="profile-requests__status-label">
-                      {MENTOR_REQUEST_STATUS_LABELS[request.status]}
-                    </span>
-                  </span>
+                  <MentorApplicationStatusBadge
+                    status={request.status}
+                    showIcon
+                    className="profile-requests__status"
+                  />
 
                   <div className="profile-requests__actions">
                     {canEditMentorRequest(request.status) && (
@@ -286,8 +249,8 @@ export const ProfileMentorshipTab = () => {
           </ol>
 
           <DescriptionElem className="profile-expert__note">
-            Работаете в нескольких сферах? Для каждой можно подать отдельную
-            заявку.
+            Можно подать несколько заявок — например, чтобы обновить данные или
+            добавить новое направление.
           </DescriptionElem>
         </div>
 
@@ -305,7 +268,7 @@ export const ProfileMentorshipTab = () => {
           title="Удалить заявку?"
           description={
             deleteTarget.status === "approved"
-              ? "Принятая заявка будет удалена, подтверждение направления снимется. Это действие нельзя отменить."
+              ? "Принятая заявка будет удалена. Если других принятых заявок по этому направлению нет, подтверждение направления снимется. Это действие нельзя отменить."
               : "Заявка будет удалена без возможности восстановления."
           }
           confirmText={deleteTarget.industry}

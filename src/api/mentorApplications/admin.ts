@@ -1,11 +1,11 @@
 import { ADMIN_COMMENT_MAX_LENGTH } from "../../constants/values";
+import { USE_MOCKS } from "../../mocks/config";
 import {
   approveMockMentorApplication,
   getMockAdminMentorApplications,
   rejectMockMentorApplication,
   startMockMentorApplicationReview,
-} from "../../mocks/adminMentorApplications";
-import { USE_MOCKS } from "../../mocks/config";
+} from "../../mocks/mentorApplicationStore";
 import { ApiError } from "../ApiError";
 import { authFetch } from "../auth";
 import { getMappedErrorMessage } from "../createErrorMessageGetter";

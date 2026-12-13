@@ -1,9 +1,5 @@
 import { useState } from "react";
-import {
-  RiArrowLeftSLine,
-  RiAttachmentLine,
-  RiCheckLine,
-} from "react-icons/ri";
+import { RiArrowLeftSLine, RiAttachmentLine } from "react-icons/ri";
 import { toast } from "sonner";
 
 import {
@@ -23,10 +19,8 @@ import { formatDate, formatPersonName } from "../../../utils/formatters";
 type AdminApplicationDetailsProps = {
   application: MentorApplication;
   card: AdminMentorApplicationCard;
-  ownedSkillIds: ReadonlySet<number>;
   isSubmitting: boolean;
   onBack: () => void;
-  onToggleSkill: (skillId: number) => void;
   onStartReview: () => void;
   onApprove: () => void;
   onReject: () => void;
@@ -50,10 +44,8 @@ const formatWorkPeriod = (item: MentorApplication["work_experience"][number]) =>
 export const AdminApplicationDetails = ({
   application,
   card,
-  ownedSkillIds,
   isSubmitting,
   onBack,
-  onToggleSkill,
   onStartReview,
   onApprove,
   onReject,
@@ -63,7 +55,6 @@ export const AdminApplicationDetails = ({
   >(null);
   const isNew = application.status === "new";
   const isPending = application.status === "pending";
-  const canReviewSkills = isNew || isPending;
 
   const handleDownloadAttachment = async (
     attachment: MentorApplicationAttachment,
@@ -122,52 +113,15 @@ export const AdminApplicationDetails = ({
       </section>
 
       <section className="admin-application__section">
-        <div className="admin-application__section-head">
-          <h3>Навыки</h3>
-          <span className="admin-application__section-note">
-            Отмечено {ownedSkillIds.size} из {application.skills.length}
-          </span>
-        </div>
+        <h3>Навыки</h3>
 
         <div className="admin-application__skills">
-          {application.skills.map((skill) => {
-            const isOwned = ownedSkillIds.has(skill.id);
-
-            return (
-              <label
-                key={skill.id}
-                className={`admin-application__skill${
-                  isOwned ? " admin-application__skill--owned" : ""
-                }${
-                  canReviewSkills ? "" : " admin-application__skill--disabled"
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  className="visually-hidden"
-                  checked={isOwned}
-                  disabled={!canReviewSkills}
-                  onChange={() => onToggleSkill(skill.id)}
-                />
-                <span
-                  className="admin-application__skill-check"
-                  aria-hidden="true"
-                >
-                  {isOwned && <RiCheckLine size={15} />}
-                </span>
-                <span className="admin-application__skill-name">
-                  {skill.name}
-                </span>
-              </label>
-            );
-          })}
+          {application.skills.map((skill) => (
+            <span className="admin-application__skill" key={skill.id}>
+              {skill.name}
+            </span>
+          ))}
         </div>
-
-        {canReviewSkills && (
-          <p className="admin-application__hint">
-            Снимите отметку, если кандидат не владеет навыком.
-          </p>
-        )}
       </section>
 
       <section className="admin-application__section">

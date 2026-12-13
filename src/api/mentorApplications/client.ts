@@ -1,5 +1,13 @@
-import { getMockAdminMentorApplication } from "../../mocks/adminMentorApplications";
 import { USE_MOCKS } from "../../mocks/config";
+import {
+  addMockMentorApplicationAttachments,
+  createMockMentorApplication,
+  deleteMockMentorApplication,
+  getMockMentorApplication,
+  getMockMentorApplications,
+  removeMockMentorApplicationAttachments,
+  updateMockMentorApplication,
+} from "../../mocks/mentorApplicationStore";
 import { ApiError } from "../ApiError";
 import { authFetch } from "../auth";
 import { parseJsonResponse } from "../parseJsonResponse";
@@ -26,6 +34,8 @@ const toApplicationFormData = (payload: CreateMentorApplicationPayload) => {
 };
 
 export const getMentorApplications = async (): Promise<MentorApplication[]> => {
+  if (USE_MOCKS) return getMockMentorApplications();
+
   const response = await authFetch("/mentor-applications", {
     method: "GET",
     cache: "no-store",
@@ -40,7 +50,7 @@ export const getMentorApplication = async (
   id: number,
 ): Promise<MentorApplication> => {
   if (USE_MOCKS) {
-    const application = getMockAdminMentorApplication(id);
+    const application = getMockMentorApplication(id);
 
     if (!application) {
       throw new ApiError("mentor_application_not_found", "Заявка не найдена.");
@@ -61,6 +71,8 @@ export const createMentorApplication = async (
   payload: CreateMentorApplicationPayload,
   files: File[] = [],
 ): Promise<MentorApplication> => {
+  if (USE_MOCKS) return createMockMentorApplication(payload, files);
+
   const hasFiles = files.length > 0;
   let body: BodyInit;
 
@@ -86,6 +98,16 @@ export const updateMentorApplication = async (
   id: number,
   payload: UpdateMentorApplicationPayload,
 ): Promise<MentorApplication> => {
+  if (USE_MOCKS) {
+    const application = updateMockMentorApplication(id, payload);
+
+    if (!application) {
+      throw new ApiError("mentor_application_not_found", "Заявка не найдена.");
+    }
+
+    return application;
+  }
+
   const response = await authFetch(`/mentor-applications/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -99,6 +121,16 @@ export const addMentorApplicationAttachments = async (
   id: number,
   files: File[],
 ): Promise<MentorApplication> => {
+  if (USE_MOCKS) {
+    const application = addMockMentorApplicationAttachments(id, files);
+
+    if (!application) {
+      throw new ApiError("mentor_application_not_found", "Заявка не найдена.");
+    }
+
+    return application;
+  }
+
   const formData = new FormData();
 
   files.forEach((file) => formData.append("files", file));
@@ -115,6 +147,19 @@ export const removeMentorApplicationAttachments = async (
   id: number,
   attachmentIds: number[],
 ): Promise<MentorApplication> => {
+  if (USE_MOCKS) {
+    const application = removeMockMentorApplicationAttachments(
+      id,
+      attachmentIds,
+    );
+
+    if (!application) {
+      throw new ApiError("mentor_application_not_found", "Заявка не найдена.");
+    }
+
+    return application;
+  }
+
   const response = await authFetch(`/mentor-applications/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -125,6 +170,14 @@ export const removeMentorApplicationAttachments = async (
 };
 
 export const deleteMentorApplication = async (id: number): Promise<void> => {
+  if (USE_MOCKS) {
+    if (!deleteMockMentorApplication(id)) {
+      throw new ApiError("mentor_application_not_found", "Заявка не найдена.");
+    }
+
+    return;
+  }
+
   const response = await authFetch(`/mentor-applications/${id}`, {
     method: "DELETE",
   });

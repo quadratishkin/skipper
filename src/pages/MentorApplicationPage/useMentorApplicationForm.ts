@@ -14,7 +14,6 @@ import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import {
   addMentorApplicationAttachments,
   createMentorApplication,
-  deleteMentorApplication,
   getMentorApplication,
   removeMentorApplicationAttachments,
   updateMentorApplication,
@@ -24,17 +23,16 @@ import {
 } from "../../api/mentorApplications";
 import { ROUTES } from "../../constants/routes";
 import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
-import { USE_MOCKS } from "../../mocks";
-import {
-  addMockMentorApplicationDraft,
-  getMentorApplicationById,
-} from "../../mocks/mentorApplications";
-import { PROFILE_MENTOR_REQUESTS } from "../../mocks/profileData";
 import type {
-  MentorApplicationDraft,
   MentorApplicationFormState,
   WorkExperienceValues,
 } from "../../types/mentorApplication";
+import {
+  isAllowedAttachmentFile,
+  MAX_ATTACHMENT_FILES,
+  MAX_ATTACHMENT_FILE_SIZE,
+  MAX_ATTACHMENT_FILE_SIZE_MB,
+} from "../../utils/attachments";
 import { getCurrentMonth } from "../../utils/date";
 import { toMentorApplicationFormState } from "../../utils/mentorApplication";
 
@@ -50,45 +48,20 @@ const createWorkExperience = (id: string): WorkExperienceValues => ({
   experience: "",
 });
 
-const MAX_APPLICATION_FILES = 5;
-const MAX_APPLICATION_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_APPLICATION_FILE_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/gif",
-  "image/webp",
-  "image/avif",
-  "image/heic",
-  "image/heif",
-  "application/pdf",
-]);
-
 export const useMentorApplicationForm = () => {
   const { applicationId } = useParams<{ applicationId?: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const initialApplication = USE_MOCKS
-    ? getMentorApplicationById(applicationId)
-    : null;
-  const initialMockRequest =
-    USE_MOCKS && applicationId
-      ? PROFILE_MENTOR_REQUESTS.find(
-          (request) => request.id === Number(applicationId),
-        )
-      : undefined;
   const draft = location.state as MentorApplicationFormState | null;
   const isEditMode = Boolean(applicationId);
   const applicationIdNumber = Number(applicationId);
   const isValidApplicationId =
     Number.isInteger(applicationIdNumber) && applicationIdNumber > 0;
-  const initialIndustry = draft?.industry ?? initialApplication?.industry ?? "";
-  const initialBirthDate =
-    draft?.birthDate ?? initialApplication?.birthDate ?? "";
-  const initialSkills = draft?.skills ?? initialApplication?.skills ?? [];
-  const initialGeneralExperience =
-    draft?.generalExperience ?? initialApplication?.generalExperience ?? "";
-  const initialWorkExperiences =
-    draft?.workExperiences ?? initialApplication?.workExperiences ?? [];
+  const initialIndustry = draft?.industry ?? "";
+  const initialBirthDate = draft?.birthDate ?? "";
+  const initialSkills = draft?.skills ?? [];
+  const initialGeneralExperience = draft?.generalExperience ?? "";
+  const initialWorkExperiences = draft?.workExperiences ?? [];
 
   const [step, setStep] = useState<Step>(1);
   const [industry, setIndustry] = useState(initialIndustry);
@@ -114,16 +87,13 @@ export const useMentorApplicationForm = () => {
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [applicationStatus, setApplicationStatus] =
-    useState<MentorApplicationStatus | null>(
-      initialMockRequest?.status ?? null,
-    );
-  const [adminComment, setAdminComment] = useState(
-    initialMockRequest?.adminComment ?? "",
-  );
+    useState<MentorApplicationStatus | null>(null);
+  const [adminComment, setAdminComment] = useState("");
   const isAttachmentsOnly = isEditMode && applicationStatus === "pending";
   const [isApplicationLoading, setIsApplicationLoading] = useState(
-    isEditMode && !USE_MOCKS && isValidApplicationId,
+    isEditMode && isValidApplicationId,
   );
+
   const industriesWithSkills = INDUSTRIES_WITH_SKILLS_DATA;
   const submitInFlightRef = useRef(false);
   const experienceIdRef = useRef(
@@ -144,7 +114,7 @@ export const useMentorApplicationForm = () => {
     selectedIndustry?.skills.map((skill) => skill.name) ?? [];
 
   useEffect(() => {
-    if (!isEditMode || USE_MOCKS) return;
+    if (!isEditMode) return;
 
     if (!isValidApplicationId) {
       toast.error("Некорректный ID заявки");
@@ -321,33 +291,31 @@ export const useMentorApplicationForm = () => {
       existingAttachments.filter(
         (attachment) => !removedAttachmentIds.includes(attachment.id),
       ).length + newFiles.length;
-    const availableSlots = MAX_APPLICATION_FILES - activeAttachmentsCount;
+    const availableSlots = MAX_ATTACHMENT_FILES - activeAttachmentsCount;
 
     if (availableSlots <= 0) {
-      toast.error(`Можно прикрепить не более ${MAX_APPLICATION_FILES} файлов.`);
+      toast.error(`Можно прикрепить не более ${MAX_ATTACHMENT_FILES} файлов.`);
       return;
     }
 
     const acceptedFiles: File[] = [];
 
     for (const selectedFile of selectedFiles) {
-      const isAllowedType =
-        ALLOWED_APPLICATION_FILE_TYPES.has(selectedFile.type) ||
-        /\.(jpe?g|png|gif|webp|avif|heic|heif|pdf)$/i.test(selectedFile.name);
-
-      if (!isAllowedType) {
+      if (!isAllowedAttachmentFile(selectedFile)) {
         toast.error(`Формат файла «${selectedFile.name}» не поддерживается.`);
         continue;
       }
 
-      if (selectedFile.size > MAX_APPLICATION_FILE_SIZE) {
-        toast.error(`Файл «${selectedFile.name}» больше 5 МБ.`);
+      if (selectedFile.size > MAX_ATTACHMENT_FILE_SIZE) {
+        toast.error(
+          `Файл «${selectedFile.name}» больше ${MAX_ATTACHMENT_FILE_SIZE_MB} МБ.`,
+        );
         continue;
       }
 
       if (acceptedFiles.length >= availableSlots) {
         toast.error(
-          `Можно прикрепить не более ${MAX_APPLICATION_FILES} файлов.`,
+          `Можно прикрепить не более ${MAX_ATTACHMENT_FILES} файлов.`,
         );
         break;
       }
@@ -391,18 +359,6 @@ export const useMentorApplicationForm = () => {
     setIsSubmitting(true);
 
     try {
-      if (USE_MOCKS) {
-        setExistingAttachments((prev) =>
-          prev.filter(
-            (attachment) => !removedAttachmentIds.includes(attachment.id),
-          ),
-        );
-        setNewFiles([]);
-        setRemovedAttachmentIds([]);
-        toast.success("Вложения обновлены (демо-режим)");
-        return;
-      }
-
       let updatedAttachments = existingAttachments;
 
       if (removedAttachmentIds.length > 0) {
@@ -534,76 +490,38 @@ export const useMentorApplicationForm = () => {
       setIsSubmitting(true);
 
       if (isEditMode) {
-        if (USE_MOCKS) {
-          toast.success(
-            applicationStatus === "rejected"
-              ? "Заявка отправлена повторно (демо-режим)"
-              : "Изменения сохранены (демо-режим)",
-          );
+        if (!isValidApplicationId) {
+          toast.error("Некорректный ID заявки");
+          return;
+        }
+
+        if (applicationStatus === "rejected") {
+          await createMentorApplication(createPayload, newFiles);
+          trackGoal("mentor_application_submitted");
+          toast.success("Новая заявка отправлена");
         } else {
-          if (!isValidApplicationId) {
-            toast.error("Некорректный ID заявки");
-            return;
+          await updateMentorApplication(applicationIdNumber, details);
+
+          if (removedAttachmentIds.length > 0) {
+            await removeMentorApplicationAttachments(
+              applicationIdNumber,
+              removedAttachmentIds,
+            );
           }
 
-          if (applicationStatus === "rejected") {
-            await deleteMentorApplication(applicationIdNumber);
-            await createMentorApplication(createPayload, newFiles);
-            trackGoal("mentor_application_submitted");
-            toast.success("Отклонённая заявка удалена, новая отправлена");
-          } else {
-            await updateMentorApplication(applicationIdNumber, details);
-
-            if (removedAttachmentIds.length > 0) {
-              await removeMentorApplicationAttachments(
-                applicationIdNumber,
-                removedAttachmentIds,
-              );
-            }
-
-            if (newFiles.length > 0) {
-              await addMentorApplicationAttachments(
-                applicationIdNumber,
-                newFiles,
-              );
-            }
-
-            toast.success("Изменения сохранены");
+          if (newFiles.length > 0) {
+            await addMentorApplicationAttachments(
+              applicationIdNumber,
+              newFiles,
+            );
           }
+
+          toast.success("Изменения сохранены");
         }
       } else {
-        if (!USE_MOCKS) {
-          await createMentorApplication(createPayload, newFiles);
-        } else {
-          const nextId =
-            Math.max(
-              ...PROFILE_MENTOR_REQUESTS.map((request) => request.id),
-              0,
-            ) + 1;
-          const draft: MentorApplicationDraft = {
-            id: nextId,
-            industry: industry.trim(),
-            birthDate,
-            skills: [...skills],
-            generalExperience: generalExperience.trim(),
-            workExperiences: (isWorkExperienceOpen ? workExperiences : []).map(
-              (item) => ({ ...item }),
-            ),
-            fileName: newFiles[0]?.name,
-          };
-
-          addMockMentorApplicationDraft(draft);
-          PROFILE_MENTOR_REQUESTS.push({
-            id: nextId,
-            industry: industry.trim(),
-            status: "new",
-          });
-        }
-
+        await createMentorApplication(createPayload, newFiles);
         trackGoal("mentor_application_submitted");
-        toast.success(
-          USE_MOCKS ? "Заявка отправлена (демо-режим)" : "Заявка отправлена",
-        );
+        toast.success("Заявка отправлена");
       }
 
       navigate(ROUTES.profile, { state: { profileTab: "mentorship" } });

@@ -3,6 +3,11 @@ import { RiAttachmentLine } from "react-icons/ri";
 
 import { FileChip } from "../../../components/ui/FileChip/FileChip";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
+import {
+  ATTACHMENT_ACCEPT,
+  MAX_ATTACHMENT_FILES,
+  MAX_ATTACHMENT_FILE_SIZE_MB,
+} from "../../../utils/attachments";
 import type { MentorApplicationForm } from "../useMentorApplicationForm";
 
 type MentorApplicationAttachmentsProps = {
@@ -28,7 +33,7 @@ export const MentorApplicationAttachments = ({
         type="file"
         multiple
         className="visually-hidden"
-        accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif"
+        accept={ATTACHMENT_ACCEPT}
         onChange={form.handleFilesSelected}
       />
 
@@ -78,8 +83,8 @@ export const MentorApplicationAttachments = ({
       )}
 
       <DescriptionElem className="mentor-application__hint">
-        Можно прикрепить до 5 файлов: JPEG, PNG, GIF, WebP, AVIF, HEIC или PDF,
-        до 5 МБ каждый.
+        Можно прикрепить до {MAX_ATTACHMENT_FILES} файлов: JPEG, PNG, GIF, WebP,
+        AVIF, HEIC или PDF, до {MAX_ATTACHMENT_FILE_SIZE_MB} МБ каждый.
       </DescriptionElem>
     </div>
   );
