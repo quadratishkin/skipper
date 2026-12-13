@@ -14,6 +14,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 
 import "./Header.scss";
 import { NotificationsBell } from "./components/NotificationsBell";
+import { Avatar } from "../../../components/ui/Avatar/Avatar";
 import { ROUTES } from "../../../constants/routes";
 import { NAV_ITEMS, Pages } from "../../../data/Pages";
 import { useAuth } from "../../../hooks/useAuth";
@@ -38,7 +39,6 @@ export const Header = () => {
   const isAdmin = user?.role === UserRole.ADMIN;
   const [isOpen, setIsOpen] = useState(false);
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
-  const [brokenAvatarUrl, setBrokenAvatarUrl] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -309,20 +309,14 @@ export const Header = () => {
                   aria-label="Перейти в профиль"
                   onClick={closeMenu}
                 >
-                  <span className="nav-menu__user-avatar" aria-hidden="true">
-                    {user?.avatar_url && brokenAvatarUrl !== user.avatar_url ? (
-                      <img
-                        className="nav-menu__user-avatar-image"
-                        src={user.avatar_url}
-                        alt=""
-                        onError={() =>
-                          setBrokenAvatarUrl(user.avatar_url ?? null)
-                        }
-                      />
-                    ) : (
-                      <RiUserLine size={22} aria-hidden="true" />
-                    )}
-                  </span>
+                  <Avatar
+                    src={user?.avatar_url}
+                    name={user?.name ?? ""}
+                    lastName={user?.last_name}
+                    size={38}
+                    color="placeholder"
+                    fallback="icon"
+                  />
                 </Link>
               </div>
             ) : (

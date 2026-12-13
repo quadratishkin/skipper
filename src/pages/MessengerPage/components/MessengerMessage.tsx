@@ -11,12 +11,12 @@ import { toast } from "sonner";
 import { MessengerProposal } from "./MessengerProposal";
 import { downloadChatAttachment } from "../../../api/chats";
 import type { ChatAttachment } from "../../../api/chats";
+import { Avatar } from "../../../components/ui/Avatar/Avatar";
 import type {
   MessengerMessage,
   MessengerMessageDeliveryStatus,
   MessengerOfferStatus,
 } from "../types";
-import { ChatAvatar } from "./ChatAvatar";
 
 type MessengerMessageProps = {
   message: MessengerMessage;
@@ -75,7 +75,7 @@ export const MessengerMessageItem = ({
       }${isHighlighted ? " messenger__message--highlighted" : ""}`}
     >
       {!isOwn && (
-        <ChatAvatar avatarUrl={chatAvatarUrl} name={chatName} size="message" />
+        <Avatar src={chatAvatarUrl} name={chatName} size={32} color="accent" />
       )}
 
       {isProposal ? (

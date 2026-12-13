@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { RiUserLine } from "react-icons/ri";
 import { toast } from "sonner";
 
 import { AdminApplicationDetails } from "./components/AdminApplicationDetails";
@@ -18,14 +17,11 @@ import {
   type AdminMentorApplicationCard,
   type MentorApplication,
 } from "../../api/mentorApplications";
+import { Avatar } from "../../components/ui/Avatar/Avatar";
 import { SearchInput } from "../../components/ui/SearchInput/SearchInput";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
-import {
-  formatDate,
-  formatPersonName,
-  getInitials,
-} from "../../utils/formatters";
+import { formatDate, formatPersonName } from "../../utils/formatters";
 
 type AdminPageProps = {
   section: AdminSection;
@@ -372,19 +368,13 @@ export const AdminPage = ({ section }: AdminPageProps) => {
                   onClick={() => void openApplication(card)}
                 >
                   <div className="admin-card__head">
-                    <span className="admin-card__avatar" aria-hidden="true">
-                      {card.author.avatar_url ? (
-                        <img
-                          className="admin-card__avatar-image"
-                          src={card.author.avatar_url}
-                          alt=""
-                        />
-                      ) : card.author.name && card.author.last_name ? (
-                        getInitials(card.author.name, card.author.last_name)
-                      ) : (
-                        <RiUserLine size={22} aria-hidden="true" />
-                      )}
-                    </span>
+                    <Avatar
+                      src={card.author.avatar_url}
+                      name={card.author.name}
+                      lastName={card.author.last_name}
+                      size={42}
+                      color="outlined"
+                    />
 
                     <div className="admin-card__author">
                       <span className="admin-card__name">

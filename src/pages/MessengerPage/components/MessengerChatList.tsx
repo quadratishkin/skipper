@@ -1,9 +1,9 @@
 import type { KeyboardEvent } from "react";
 
+import { Avatar } from "../../../components/ui/Avatar/Avatar";
 import { SearchInput } from "../../../components/ui/SearchInput/SearchInput";
 import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
 import type { MessengerChat } from "../types";
-import { ChatAvatar } from "./ChatAvatar";
 
 type MessengerChatListProps = {
   chats: MessengerChat[];
@@ -100,10 +100,11 @@ export const MessengerChatList = ({
                 onKeyDown={handleChatItemKeyDown}
                 aria-current={isActive ? "true" : undefined}
               >
-                <ChatAvatar
-                  avatarUrl={chat.avatarUrl}
+                <Avatar
+                  src={chat.avatarUrl}
                   name={chat.name}
-                  size="small"
+                  size={38}
+                  color="accent"
                 />
                 <span className="messenger__chat-preview">
                   <span className="messenger__chat-name">{chat.name}</span>

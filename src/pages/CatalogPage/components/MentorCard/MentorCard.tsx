@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { RiCheckboxCircleLine, RiStarFill, RiUserLine } from "react-icons/ri";
+import { RiCheckboxCircleLine, RiStarFill } from "react-icons/ri";
 import { Link } from "react-router";
 
 import type { MentorCardProps } from "./types";
+import { Avatar } from "../../../../components/ui/Avatar/Avatar";
 import { DescriptionElem } from "../../../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../../../constants/routes";
@@ -40,13 +41,16 @@ export const MentorCard = ({ mentor }: MentorCardProps) => {
 
   return (
     <article className="mentor-card">
-      <div className="mentor-card__avatar">
-        {avatar ? (
-          <img className="mentor-card__avatar-image" src={avatar} alt="" />
-        ) : (
-          <RiUserLine size={34} aria-hidden="true" />
-        )}
-      </div>
+      <Avatar
+        className="mentor-card__avatar"
+        src={avatar}
+        name={firstName}
+        lastName={lastName}
+        size={72}
+        color="muted"
+        shape="rounded"
+        fallback="icon"
+      />
 
       <div className="mentor-card__info">
         <TitleElem level={3} className="mentor-card__name">

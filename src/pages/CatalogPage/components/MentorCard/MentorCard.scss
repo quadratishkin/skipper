@@ -26,28 +26,7 @@
   }
 
   &__avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
     grid-area: avatar;
-    width: 72px;
-    height: 72px;
-    overflow: hidden;
-    color: $color-text-muted;
-    background-color: $mentor-card-avatar-bg;
-    border-radius: 12px;
-
-    @include vp-560 {
-      width: 64px;
-      height: 64px;
-    }
-  }
-
-  &__avatar-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 
   &__info {

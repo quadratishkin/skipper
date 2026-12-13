@@ -3,7 +3,6 @@ import {
   RiArrowLeftSLine,
   RiAttachmentLine,
   RiCheckLine,
-  RiUserLine,
 } from "react-icons/ri";
 import { toast } from "sonner";
 
@@ -13,16 +12,13 @@ import {
   type MentorApplication,
   type MentorApplicationAttachment,
 } from "../../../api/mentorApplications";
+import { Avatar } from "../../../components/ui/Avatar/Avatar";
 import {
   ExtraButton,
   MainActiveButton,
 } from "../../../components/ui/FormButtons";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
-import {
-  formatDate,
-  formatPersonName,
-  getInitials,
-} from "../../../utils/formatters";
+import { formatDate, formatPersonName } from "../../../utils/formatters";
 
 type AdminApplicationDetailsProps = {
   application: MentorApplication;
@@ -102,19 +98,13 @@ export const AdminApplicationDetails = ({
       </header>
 
       <section className="admin-application__author">
-        <span className="admin-application__avatar" aria-hidden="true">
-          {card.author.avatar_url ? (
-            <img
-              className="admin-application__avatar-image"
-              src={card.author.avatar_url}
-              alt=""
-            />
-          ) : card.author.name && card.author.last_name ? (
-            getInitials(card.author.name, card.author.last_name)
-          ) : (
-            <RiUserLine size={22} aria-hidden="true" />
-          )}
-        </span>
+        <Avatar
+          src={card.author.avatar_url}
+          name={card.author.name}
+          lastName={card.author.last_name}
+          size={46}
+          color="outlined"
+        />
 
         <div>
           <p className="admin-application__author-name">

@@ -335,26 +335,6 @@
     }
   }
 
-  &__user-avatar {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    overflow: hidden;
-    color: $color-avatar-placeholder;
-    background-color: $color-avatar-placeholder-bg;
-    border-radius: 50%;
-  }
-
-  &__user-avatar-image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
   &__button {
     display: inline-flex;
     align-items: center;

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   RiChat3Line,
   RiCheckboxCircleLine,
@@ -6,9 +5,9 @@ import {
   RiFlagLine,
   RiPencilLine,
   RiStarFill,
-  RiUserLine,
 } from "react-icons/ri";
 
+import { Avatar } from "../../../components/ui/Avatar/Avatar";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
 import { useDropdown } from "../../../hooks/useDropdown";
@@ -54,9 +53,6 @@ export const ProfileOverviewHeader = ({
   const profileName = formatPersonName(profile.name, profile.last_name);
   const name = displayName?.trim() || profileName || "Пользователь Skipper";
   const avatarPreview = avatarSrc || profile.avatar_url || null;
-  const [brokenAvatarUrl, setBrokenAvatarUrl] = useState<string | null>(null);
-  const showAvatarImage =
-    avatarPreview !== null && brokenAvatarUrl !== avatarPreview;
 
   const isOnline = profile.is_online === true;
   const showOnlineStatus = isGuest && isOnline;
@@ -87,19 +83,15 @@ export const ProfileOverviewHeader = ({
     .filter(Boolean)
     .join(" ");
 
-  const avatarContent = showAvatarImage ? (
-    <img
+  const avatarContent = (
+    <Avatar
       src={avatarPreview}
-      width="152"
-      height="152"
-      alt=""
-      className="profile-avatar__image"
-      onError={() => setBrokenAvatarUrl(avatarPreview)}
+      name={name}
+      size="fill"
+      color="placeholder"
+      fallback="icon"
+      className="profile-avatar__content"
     />
-  ) : (
-    <span className="profile-avatar__placeholder" aria-hidden="true">
-      <RiUserLine />
-    </span>
   );
 
   const avatarElement = isAvatarEditable ? (

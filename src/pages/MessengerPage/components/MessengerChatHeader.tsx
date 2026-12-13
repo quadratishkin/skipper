@@ -1,7 +1,7 @@
 import { RiArrowLeftLine } from "react-icons/ri";
 import { Link } from "react-router";
 
-import { ChatAvatar } from "./ChatAvatar";
+import { Avatar } from "../../../components/ui/Avatar/Avatar";
 import { ROUTES } from "../../../constants/routes";
 
 type MessengerChatHeaderProps = {
@@ -25,7 +25,7 @@ export const MessengerChatHeader = ({
 }: MessengerChatHeaderProps) => {
   const personContent = (
     <>
-      <ChatAvatar avatarUrl={avatarUrl} name={chatName} size="header" />
+      <Avatar src={avatarUrl} name={chatName} size={40} color="accent" />
       <span className="messenger__chat-name">{chatName}</span>
     </>
   );

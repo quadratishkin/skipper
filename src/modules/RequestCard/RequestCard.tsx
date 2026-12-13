@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 import type { RequestCardProps } from "./types";
+import { Avatar } from "../../components/ui/Avatar/Avatar";
 import {
   DeleteButton,
   EditButton,
@@ -13,7 +14,6 @@ import {
   formatCurrency,
   formatDate,
   formatPersonName,
-  getInitials,
 } from "../../utils/formatters";
 import "./RequestCard.scss";
 
@@ -91,17 +91,13 @@ export const RequestCard = ({
               to={ROUTES.userProfile(request.author.id)}
               aria-label={`Открыть профиль автора: ${authorName}`}
             >
-              <span className="request-card__avatar" aria-hidden="true">
-                {request.author.avatar_url ? (
-                  <img
-                    className="request-card__avatar-image"
-                    src={request.author.avatar_url}
-                    alt=""
-                  />
-                ) : (
-                  getInitials(request.author.name, request.author.last_name)
-                )}
-              </span>
+              <Avatar
+                src={request.author.avatar_url}
+                name={request.author.name}
+                lastName={request.author.last_name}
+                size={28}
+                color="soft"
+              />
 
               <span className="request-card__author">{authorName}</span>
             </Link>

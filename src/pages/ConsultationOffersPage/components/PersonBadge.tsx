@@ -1,5 +1,6 @@
 import type { PublicProfile } from "../../../api/profile";
-import { formatPersonName, getInitials } from "../../../utils/formatters";
+import { Avatar } from "../../../components/ui/Avatar/Avatar";
+import { formatPersonName } from "../../../utils/formatters";
 
 type PersonBadgeProps = {
   profile?: PublicProfile;
@@ -13,17 +14,13 @@ export const PersonBadge = ({ profile, fallbackId }: PersonBadgeProps) => {
 
   return (
     <div className="consultation-offers__person">
-      <span className="consultation-offers__avatar" aria-hidden="true">
-        {profile?.avatar_url ? (
-          <img
-            className="consultation-offers__avatar-image"
-            src={profile.avatar_url}
-            alt=""
-          />
-        ) : (
-          getInitials(profile?.name ?? "П", profile?.last_name)
-        )}
-      </span>
+      <Avatar
+        src={profile?.avatar_url}
+        name={profile?.name ?? "П"}
+        lastName={profile?.last_name}
+        size={40}
+        color="muted"
+      />
       <span className="consultation-offers__person-name">{name}</span>
     </div>
   );

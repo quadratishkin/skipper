@@ -17,27 +17,7 @@
   border-radius: 50%;
   cursor: pointer;
 
-  &__image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    background-color: $mentor-card-avatar-bg;
-    border: 4px solid $white;
-    border-radius: 50%;
-    box-shadow:
-      0 0 0 1px $border-bottom-header,
-      0 8px 22px rgba(15, 23, 41, 0.18);
-    transition: filter 0.2s ease;
-  }
-
-  &__placeholder {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: 100%;
-    color: $color-avatar-placeholder;
-    background-color: $color-avatar-placeholder-bg;
+  &__content {
     border: 4px solid $white;
     border-radius: 50%;
     box-shadow:
@@ -45,7 +25,7 @@
       0 8px 22px rgba(15, 23, 41, 0.18);
     transition: filter 0.2s ease;
 
-    svg {
+    .avatar__fallback-icon {
       width: 40%;
       height: 40%;
     }
@@ -69,10 +49,8 @@
       transform 0.2s ease;
   }
 
-  &:hover &__image,
-  &:hover &__placeholder,
-  &:focus-visible &__image,
-  &:focus-visible &__placeholder {
+  &:hover &__content,
+  &:focus-visible &__content {
     filter: brightness(0.92);
   }
 
@@ -96,8 +74,7 @@
     cursor: default;
   }
 
-  &--static:hover &__image,
-  &--static:hover &__placeholder {
+  &--static:hover &__content {
     filter: none;
   }
 
