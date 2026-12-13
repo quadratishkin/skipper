@@ -1,5 +1,6 @@
 import { MOCK_CURRENT_USER_ID } from "./config";
 import type {
+  ChatAttachment,
   ChatHistory,
   ChatListItem,
   ChatTextMessage,
@@ -237,18 +238,22 @@ export const sendMockChatMessage = (
   chatId: number,
   text: string,
   _clientMessageId: string,
+  attachment?: ChatAttachment,
 ): ChatTextMessage | null => {
   const history = mockHistories[chatId];
 
   if (!history) return null;
 
-  const nextMessage = createTextMessage(
-    getNextMessageId(history),
-    chatId,
-    MOCK_CURRENT_USER_ID,
-    text,
-    new Date().toISOString(),
-  );
+  const nextMessage: ChatTextMessage = {
+    ...createTextMessage(
+      getNextMessageId(history),
+      chatId,
+      MOCK_CURRENT_USER_ID,
+      text,
+      new Date().toISOString(),
+    ),
+    ...(attachment ? { attachments: [attachment] } : {}),
+  };
 
   history.messages = [...history.messages, nextMessage];
 

@@ -18,6 +18,7 @@ type ChatMessageComposerProps = {
   textareaRef?: RefObject<HTMLTextAreaElement | null>;
   disabled?: boolean;
   isSending?: boolean;
+  hasPayload?: boolean;
   maxRows?: number;
   leading?: ReactNode;
   attachmentPreview?: ReactNode;
@@ -32,6 +33,7 @@ export const ChatMessageComposer = ({
   textareaRef,
   disabled = false,
   isSending = false,
+  hasPayload = false,
   maxRows = 5,
   leading,
   attachmentPreview,
@@ -91,7 +93,7 @@ export const ChatMessageComposer = ({
       <button
         type="submit"
         className="chat-composer__send"
-        disabled={!value.trim() || disabled || isSending}
+        disabled={(!value.trim() && !hasPayload) || disabled || isSending}
         aria-label="Отправить сообщение"
       >
         <RiSendPlane2Line size={20} aria-hidden="true" />
