@@ -14,7 +14,11 @@ import {
   MainActiveButton,
 } from "../../../components/ui/FormButtons";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
-import { formatDate, formatPersonName } from "../../../utils/formatters";
+import {
+  formatDate,
+  formatPersonName,
+  formatWorkPeriodNumeric,
+} from "../../../utils/formatters";
 
 type AdminApplicationDetailsProps = {
   application: MentorApplication;
@@ -25,21 +29,6 @@ type AdminApplicationDetailsProps = {
   onApprove: () => void;
   onReject: () => void;
 };
-
-const formatMonth = (value: string): string => {
-  if (!value) return "";
-
-  const [year, month] = value.split("-");
-
-  if (!year || !month) return value;
-
-  return `${month}.${year}`;
-};
-
-const formatWorkPeriod = (item: MentorApplication["work_experience"][number]) =>
-  `${formatMonth(item.start_date)} — ${
-    item.end_date ? formatMonth(item.end_date) : "по настоящее время"
-  }`;
 
 export const AdminApplicationDetails = ({
   application,
@@ -148,7 +137,9 @@ export const AdminApplicationDetails = ({
                       {item.position}
                     </p>
                   </div>
-                  <span>{formatWorkPeriod(item)}</span>
+                  <span>
+                    {formatWorkPeriodNumeric(item.start_date, item.end_date)}
+                  </span>
                 </div>
 
                 {item.description && (

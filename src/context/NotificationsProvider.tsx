@@ -30,10 +30,13 @@ export const NotificationsProvider = ({ children }: PropsWithChildren) => {
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [updatingIds, setUpdatingIds] = useState<ReadonlySet<number>>(
+    () => new Set(),
+  );
   const [pendingAction, setPendingAction] =
     useState<NotificationPendingAction | null>(null);
   const readIdsRef = useRef(new Set<number>());
+  const readRequestsRef = useRef(new Set<number>());
   const requestIdRef = useRef(0);
 
   const loadNotifications = useCallback(
@@ -111,36 +114,56 @@ export const NotificationsProvider = ({ children }: PropsWithChildren) => {
     [loadNotifications],
   );
 
-  const markRead = useCallback(async (notification: AppNotification) => {
-    if (notification.is_read) return;
+  const markRead = useCallback(
+    async (notification: AppNotification) => {
+      const { id } = notification;
 
-    setUpdatingId(notification.id);
-    readIdsRef.current.add(notification.id);
-    setNotifications((current) =>
-      current.map((item) =>
-        item.id === notification.id ? { ...item, is_read: true } : item,
-      ),
-    );
+      if (
+        notification.is_read ||
+        pendingAction !== null ||
+        readRequestsRef.current.has(id)
+      ) {
+        return;
+      }
 
-    try {
-      await markNotificationRead(notification.id);
-    } catch (requestError) {
-      readIdsRef.current.delete(notification.id);
+      readRequestsRef.current.add(id);
+      setUpdatingIds((current) => new Set(current).add(id));
+      readIdsRef.current.add(id);
       setNotifications((current) =>
         current.map((item) =>
-          item.id === notification.id ? { ...item, is_read: false } : item,
+          item.id === id ? { ...item, is_read: true } : item,
         ),
       );
-      toast.error(
-        getApiErrorMessage(requestError, "Не удалось отметить уведомление"),
-      );
-    } finally {
-      setUpdatingId(null);
-    }
-  }, []);
+
+      try {
+        await markNotificationRead(id);
+      } catch (requestError) {
+        readIdsRef.current.delete(id);
+        setNotifications((current) =>
+          current.map((item) =>
+            item.id === id ? { ...item, is_read: false } : item,
+          ),
+        );
+        toast.error(
+          getApiErrorMessage(requestError, "Не удалось отметить уведомление"),
+        );
+      } finally {
+        readRequestsRef.current.delete(id);
+        setUpdatingIds((current) => {
+          if (!current.has(id)) return current;
+
+          const next = new Set(current);
+
+          next.delete(id);
+          return next;
+        });
+      }
+    },
+    [pendingAction],
+  );
 
   const markAllRead = useCallback(async () => {
-    if (pendingAction !== null || updatingId !== null || unreadCount === 0) {
+    if (pendingAction !== null || updatingIds.size > 0 || unreadCount === 0) {
       return;
     }
 
@@ -161,12 +184,12 @@ export const NotificationsProvider = ({ children }: PropsWithChildren) => {
     } finally {
       setPendingAction(null);
     }
-  }, [notifications, pendingAction, unreadCount, updatingId]);
+  }, [notifications, pendingAction, unreadCount, updatingIds]);
 
   const deleteAll = useCallback(async () => {
     if (
       pendingAction !== null ||
-      updatingId !== null ||
+      updatingIds.size > 0 ||
       notifications.length === 0
     ) {
       return;
@@ -188,7 +211,7 @@ export const NotificationsProvider = ({ children }: PropsWithChildren) => {
     } finally {
       setPendingAction(null);
     }
-  }, [notifications.length, pendingAction, updatingId]);
+  }, [notifications.length, pendingAction, updatingIds]);
 
   return (
     <NotificationsContext.Provider
@@ -197,7 +220,7 @@ export const NotificationsProvider = ({ children }: PropsWithChildren) => {
         unreadCount,
         isLoading,
         error,
-        updatingId,
+        updatingIds,
         pendingAction,
         refresh,
         markRead,

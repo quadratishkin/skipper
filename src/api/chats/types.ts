@@ -42,6 +42,8 @@ export type ChatAttachment = {
   filename: string;
   content_type: string;
   size_bytes: number;
+  /** Только для моков: data-url или object-url вместо запроса файла. */
+  download_url?: string;
 };
 
 export type ChatListItem = {

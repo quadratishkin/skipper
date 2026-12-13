@@ -16,7 +16,7 @@ import { MentorApplicationStatusBadge } from "../../components/ui/MentorApplicat
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { MENTOR_APPLICATION_STATUS_LABELS } from "../../constants/mentorApplication";
 import { ROUTES } from "../../constants/routes";
-import { formatDate } from "../../utils/formatters";
+import { formatDate, formatWorkPeriodNumeric } from "../../utils/formatters";
 
 type WorkExperienceView = {
   id: string;
@@ -46,28 +46,6 @@ type MentorApplicationView = {
   applicantComment?: string;
   adminComment?: string;
   createdAt?: string;
-};
-
-const formatMonth = (value: string): string => {
-  if (!value) return "";
-
-  const [year, month] = value.split("-");
-
-  if (!year || !month) return value;
-
-  return `${month}.${year}`;
-};
-
-const formatWorkPeriod = (item: WorkExperienceView): string => {
-  const start = formatMonth(item.startDate);
-  const end = item.isCurrentJob
-    ? "по настоящее время"
-    : formatMonth(item.endDate);
-
-  if (!start) return end;
-  if (!end) return start;
-
-  return `${start} — ${end}`;
 };
 
 const toWorkExperienceView = (
@@ -319,7 +297,12 @@ export const MentorApplicationDetailsPage = () => {
                         <h3>{item.company}</h3>
                         <p>{item.position}</p>
                       </div>
-                      <span>{formatWorkPeriod(item)}</span>
+                      <span>
+                        {formatWorkPeriodNumeric(
+                          item.startDate,
+                          item.isCurrentJob ? null : item.endDate,
+                        )}
+                      </span>
                     </div>
                     {item.experience && (
                       <p className="mentor-application-details__work-text">

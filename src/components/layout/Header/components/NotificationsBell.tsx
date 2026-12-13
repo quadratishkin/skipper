@@ -16,7 +16,7 @@ export const NotificationsBell = () => {
     unreadCount,
     isLoading,
     error,
-    updatingId,
+    updatingIds,
     pendingAction,
     refresh,
     markRead,
@@ -75,12 +75,12 @@ export const NotificationsBell = () => {
               markAllDisabled={
                 unreadCount === 0 ||
                 pendingAction !== null ||
-                updatingId !== null
+                updatingIds.size > 0
               }
               deleteAllDisabled={
                 notifications.length === 0 ||
                 pendingAction !== null ||
-                updatingId !== null
+                updatingIds.size > 0
               }
             />
           </div>
@@ -99,7 +99,7 @@ export const NotificationsBell = () => {
                     <NotificationItem
                       notification={notification}
                       onRead={(item) => void markRead(item)}
-                      isUpdating={updatingId === notification.id}
+                      isUpdating={updatingIds.has(notification.id)}
                     />
                   </li>
                 ))}

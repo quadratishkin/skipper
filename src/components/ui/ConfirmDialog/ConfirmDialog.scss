@@ -1,7 +1,7 @@
 @use "../../../global/mixins" as *;
 @use "../../../global/variables" as *;
 
-.confirm-action {
+.confirm-dialog {
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -22,11 +22,15 @@
   &__dialog {
     position: relative;
     z-index: 1;
-    width: min(520px, 100%);
+    width: min(480px, 100%);
     padding: 24px;
     background-color: $white;
     border-radius: 20px;
     box-shadow: 0 24px 70px rgba(15, 23, 41, 0.22);
+  }
+
+  &--wide &__dialog {
+    width: min(520px, 100%);
   }
 
   &__head {
@@ -34,7 +38,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   &__title {
@@ -71,7 +75,7 @@
   }
 
   &__description {
-    margin: 0 0 12px;
+    margin: 0 0 16px;
     font-size: 14px;
     line-height: 1.55;
     color: $color-text-secondary;
@@ -129,7 +133,7 @@
     display: flex;
     justify-content: flex-end;
     gap: 10px;
-    margin-top: 12px;
+    margin-top: 16px;
 
     @include vp-560 {
       flex-direction: column-reverse;

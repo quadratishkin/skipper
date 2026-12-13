@@ -9,7 +9,7 @@ export type NotificationsContextValue = {
   unreadCount: number;
   isLoading: boolean;
   error: string | null;
-  updatingId: number | null;
+  updatingIds: ReadonlySet<number>;
   pendingAction: NotificationPendingAction | null;
   refresh: (silent?: boolean) => Promise<void>;
   markRead: (notification: AppNotification) => Promise<void>;

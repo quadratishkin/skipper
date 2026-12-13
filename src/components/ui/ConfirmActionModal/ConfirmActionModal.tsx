@@ -1,9 +1,7 @@
-import { useRef, useState, type SubmitEvent } from "react";
-import { RiCloseLine } from "react-icons/ri";
+import { useId, useRef, useState, type SubmitEvent } from "react";
 
+import { ConfirmDialog } from "../ConfirmDialog/ConfirmDialog";
 import { DeleteButton, ExtraButton } from "../FormButtons";
-import { Modal } from "../Modal/Modal";
-import "./ConfirmActionModal.scss";
 
 type ConfirmActionModalProps = {
   title: string;
@@ -33,6 +31,8 @@ export const ConfirmActionModal = ({
 }: ConfirmActionModalProps) => {
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const formId = useId();
+  const inputId = useId();
   const isConfirmed = normalizeValue(value) === normalizeValue(confirmText);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -44,46 +44,43 @@ export const ConfirmActionModal = ({
   };
 
   return (
-    <Modal
-      onClose={onClose}
-      rootClassName="confirm-action"
-      overlayClassName="confirm-action__overlay"
-      dialogClassName="confirm-action__dialog"
-      labelledBy="confirm-action-title"
-      overlayLabel="Закрыть окно подтверждения"
-      canClose={!isSubmitting}
+    <ConfirmDialog
+      title={title}
+      description={description}
+      isSubmitting={isSubmitting}
+      isWide
       initialFocusRef={inputRef}
+      onClose={onClose}
+      footer={
+        <>
+          <ExtraButton onClick={onClose} disabled={isSubmitting}>
+            Отмена
+          </ExtraButton>
+
+          <DeleteButton
+            type="submit"
+            form={formId}
+            disabled={!isConfirmed || isSubmitting}
+          >
+            {isSubmitting ? pendingLabel : submitLabel}
+          </DeleteButton>
+        </>
+      }
     >
-      <div className="confirm-action__head">
-        <h2 className="confirm-action__title" id="confirm-action-title">
-          {title}
-        </h2>
-
-        <button
-          type="button"
-          className="confirm-action__close"
-          onClick={onClose}
-          aria-label="Закрыть"
-          disabled={isSubmitting}
-        >
-          <RiCloseLine size={22} aria-hidden="true" />
-        </button>
-      </div>
-
-      {description && (
-        <p className="confirm-action__description">{description}</p>
-      )}
-
-      <p className="confirm-action__prompt">
+      <p className="confirm-dialog__prompt">
         Для подтверждения введите:{" "}
-        <strong className="confirm-action__value">{confirmText}</strong>
+        <strong className="confirm-dialog__value">{confirmText}</strong>
       </p>
 
-      <form className="confirm-action__form" onSubmit={handleSubmit}>
+      <form
+        id={formId}
+        className="confirm-dialog__form"
+        onSubmit={handleSubmit}
+      >
         <input
           ref={inputRef}
-          id="confirm-action-input"
-          className="confirm-action__input"
+          id={inputId}
+          className="confirm-dialog__input"
           value={value}
           onChange={(event) => setValue(event.target.value)}
           placeholder={confirmText}
@@ -93,17 +90,7 @@ export const ConfirmActionModal = ({
           onPaste={(event) => event.preventDefault()}
           onDrop={(event) => event.preventDefault()}
         />
-
-        <div className="confirm-action__actions">
-          <ExtraButton onClick={onClose} disabled={isSubmitting}>
-            Отмена
-          </ExtraButton>
-
-          <DeleteButton type="submit" disabled={!isConfirmed || isSubmitting}>
-            {isSubmitting ? pendingLabel : submitLabel}
-          </DeleteButton>
-        </div>
       </form>
-    </Modal>
+    </ConfirmDialog>
   );
 };

@@ -83,7 +83,7 @@ export const NotificationItem = ({
       className={className}
       onMouseEnter={handleRead}
       onFocus={handleRead}
-      tabIndex={isUnread ? 0 : undefined}
+      tabIndex={isUnread && !notification.link ? 0 : undefined}
       aria-busy={isUpdating || undefined}
     >
       {content}

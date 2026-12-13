@@ -14,7 +14,7 @@ export const NotificationsSection = () => {
     unreadCount,
     isLoading,
     error,
-    updatingId,
+    updatingIds,
     pendingAction,
     refresh,
     markRead,
@@ -41,12 +41,12 @@ export const NotificationsSection = () => {
           onMarkAllRead={() => void markAllRead()}
           onDeleteAll={() => void deleteAll()}
           markAllDisabled={
-            unreadCount === 0 || pendingAction !== null || updatingId !== null
+            unreadCount === 0 || pendingAction !== null || updatingIds.size > 0
           }
           deleteAllDisabled={
             notifications.length === 0 ||
             pendingAction !== null ||
-            updatingId !== null
+            updatingIds.size > 0
           }
         />
       </div>
@@ -90,7 +90,7 @@ export const NotificationsSection = () => {
                 key={notification.id}
                 notification={notification}
                 onRead={(item) => void markRead(item)}
-                isUpdating={updatingId === notification.id}
+                isUpdating={updatingIds.has(notification.id)}
                 variant="page"
               />
             ))}

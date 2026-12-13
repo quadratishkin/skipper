@@ -1,9 +1,5 @@
-import { useId } from "react";
-import { RiCloseLine } from "react-icons/ri";
-
+import { ConfirmDialog } from "../ConfirmDialog/ConfirmDialog";
 import { DeleteButton, ExtraButton, MainActiveButton } from "../FormButtons";
-import { Modal } from "../Modal/Modal";
-import "./ConfirmModal.scss";
 
 type ConfirmModalProps = {
   title: string;
@@ -27,40 +23,14 @@ export const ConfirmModal = ({
   isSubmitting = false,
   onClose,
   onConfirm,
-}: ConfirmModalProps) => {
-  const titleId = useId();
-
-  return (
-    <Modal
-      onClose={onClose}
-      rootClassName="confirm-modal"
-      overlayClassName="confirm-modal__overlay"
-      dialogClassName="confirm-modal__dialog"
-      labelledBy={titleId}
-      overlayLabel="Закрыть окно подтверждения"
-      canClose={!isSubmitting}
-    >
-      <div className="confirm-modal__head">
-        <h2 className="confirm-modal__title" id={titleId}>
-          {title}
-        </h2>
-
-        <button
-          type="button"
-          className="confirm-modal__close"
-          onClick={onClose}
-          aria-label="Закрыть"
-          disabled={isSubmitting}
-        >
-          <RiCloseLine size={22} aria-hidden="true" />
-        </button>
-      </div>
-
-      {description && (
-        <p className="confirm-modal__description">{description}</p>
-      )}
-
-      <div className="confirm-modal__actions">
+}: ConfirmModalProps) => (
+  <ConfirmDialog
+    title={title}
+    description={description}
+    isSubmitting={isSubmitting}
+    onClose={onClose}
+    footer={
+      <>
         <ExtraButton onClick={onClose} disabled={isSubmitting}>
           {cancelLabel}
         </ExtraButton>
@@ -82,7 +52,7 @@ export const ConfirmModal = ({
             {isSubmitting ? pendingLabel : confirmLabel}
           </MainActiveButton>
         )}
-      </div>
-    </Modal>
-  );
-};
+      </>
+    }
+  />
+);

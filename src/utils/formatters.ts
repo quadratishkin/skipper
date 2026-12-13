@@ -80,22 +80,42 @@ export const formatMonthYear = (value?: string | null): string => {
     .replace(/\s*г\.$/, "");
 };
 
-export const formatWorkPeriod = (
-  start?: string | null,
-  end?: string | null,
+export const formatMonthNumeric = (value?: string | null): string => {
+  if (!value) return "";
+
+  const match = /^(\d{4})-(\d{2})/.exec(value);
+
+  if (!match) return value;
+
+  return `${match[2]}.${match[1]}`;
+};
+
+const formatWorkPeriodValue = (
+  start: string | null | undefined,
+  end: string | null | undefined,
+  formatMonth: (value?: string | null) => string,
+  currentLabel: string,
 ): string => {
-  const startLabel = formatMonthYear(start);
-  const endLabel = end
-    ? formatMonthYear(end)
-    : startLabel
-      ? "настоящее время"
-      : "";
+  const startLabel = formatMonth(start);
+  const endLabel = end ? formatMonth(end) : startLabel ? currentLabel : "";
 
   if (!startLabel) return endLabel;
   if (!endLabel) return startLabel;
 
   return `${startLabel} — ${endLabel}`;
 };
+
+export const formatWorkPeriod = (
+  start?: string | null,
+  end?: string | null,
+): string =>
+  formatWorkPeriodValue(start, end, formatMonthYear, "настоящее время");
+
+export const formatWorkPeriodNumeric = (
+  start?: string | null,
+  end?: string | null,
+): string =>
+  formatWorkPeriodValue(start, end, formatMonthNumeric, "по настоящее время");
 
 export const getInitials = (name: string, lastName?: string): string => {
   const parts = (lastName ? [name, lastName] : name.split(" "))
