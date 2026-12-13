@@ -13,6 +13,7 @@ import {
 import { Link, useLocation, useNavigate } from "react-router";
 
 import "./Header.scss";
+import { NotificationsBell } from "./components/NotificationsBell";
 import { ROUTES } from "../../../constants/routes";
 import { NAV_ITEMS, Pages } from "../../../data/Pages";
 import { useAuth } from "../../../hooks/useAuth";
@@ -299,27 +300,31 @@ export const Header = () => {
                 Загрузка…
               </button>
             ) : isAuthenticated ? (
-              <Link
-                to={ROUTES.profile}
-                className="nav-menu__user-button nav-menu__user-button--desktop"
-                aria-label="Перейти в профиль"
-                onClick={closeMenu}
-              >
-                <span className="nav-menu__user-avatar" aria-hidden="true">
-                  {user?.avatar_url && brokenAvatarUrl !== user.avatar_url ? (
-                    <img
-                      className="nav-menu__user-avatar-image"
-                      src={user.avatar_url}
-                      alt=""
-                      onError={() =>
-                        setBrokenAvatarUrl(user.avatar_url ?? null)
-                      }
-                    />
-                  ) : (
-                    <RiUserLine size={22} aria-hidden="true" />
-                  )}
-                </span>
-              </Link>
+              <div className="nav-menu__actions">
+                <NotificationsBell />
+
+                <Link
+                  to={ROUTES.profile}
+                  className="nav-menu__user-button nav-menu__user-button--desktop"
+                  aria-label="Перейти в профиль"
+                  onClick={closeMenu}
+                >
+                  <span className="nav-menu__user-avatar" aria-hidden="true">
+                    {user?.avatar_url && brokenAvatarUrl !== user.avatar_url ? (
+                      <img
+                        className="nav-menu__user-avatar-image"
+                        src={user.avatar_url}
+                        alt=""
+                        onError={() =>
+                          setBrokenAvatarUrl(user.avatar_url ?? null)
+                        }
+                      />
+                    ) : (
+                      <RiUserLine size={22} aria-hidden="true" />
+                    )}
+                  </span>
+                </Link>
+              </div>
             ) : (
               <button
                 type="button"

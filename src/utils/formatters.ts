@@ -137,6 +137,28 @@ export const formatTime = (value: string | Date): string =>
     minute: "2-digit",
   }).format(typeof value === "string" ? new Date(value) : value);
 
+export const formatRelativeTime = (value: string | Date): string => {
+  const date = typeof value === "string" ? new Date(value) : value;
+  const diffMinutes = Math.floor((Date.now() - date.getTime()) / 60_000);
+
+  if (diffMinutes < 1) return "только что";
+  if (diffMinutes < 60) return `${diffMinutes} мин назад`;
+
+  const diffHours = Math.floor(diffMinutes / 60);
+
+  if (diffHours < 24) return `${diffHours} ч назад`;
+
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffDays === 1) return "вчера";
+  if (diffDays < 7) return `${diffDays} дн назад`;
+
+  return new Intl.DateTimeFormat("ru-RU", {
+    day: "numeric",
+    month: "short",
+  }).format(date);
+};
+
 /**
  * Переводит локальное время из формы или Date в UTC ISO 8601.
  * Именно в таком виде даты отправляются на бэкенд.

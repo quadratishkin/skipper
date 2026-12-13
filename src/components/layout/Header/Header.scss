@@ -294,6 +294,17 @@
     }
   }
 
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: end;
+
+    @include vp-900 {
+      display: none;
+    }
+  }
+
   &__user-button {
     display: flex;
     align-items: center;

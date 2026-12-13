@@ -1,0 +1,77 @@
+import { ApiError } from "./ApiError";
+import { authFetch } from "./auth";
+import { parseJsonResponse } from "./parseJsonResponse";
+import { validateResponse } from "./validateResponse";
+import { USE_MOCKS } from "../mocks/config";
+import {
+  getMockNotifications,
+  markMockNotificationRead,
+} from "../mocks/notifications";
+import type { AppNotification, NotificationKind } from "../types/notification";
+
+type NotificationsResponse = {
+  items: AppNotification[];
+};
+
+const isNotificationKind = (value: unknown): value is NotificationKind =>
+  value === "report" || value === "consultation" || value === "request";
+
+const isAppNotification = (value: unknown): value is AppNotification => {
+  if (typeof value !== "object" || value === null) return false;
+
+  const notification = value as Partial<AppNotification>;
+
+  return (
+    typeof notification.id === "number" &&
+    isNotificationKind(notification.kind) &&
+    typeof notification.title === "string" &&
+    typeof notification.description === "string" &&
+    typeof notification.created_at === "string" &&
+    typeof notification.is_read === "boolean"
+  );
+};
+
+const isNotificationsResponse = (
+  value: unknown,
+): value is NotificationsResponse => {
+  if (typeof value !== "object" || value === null) return false;
+
+  return (
+    Array.isArray((value as Partial<NotificationsResponse>).items) &&
+    (value as NotificationsResponse).items.every(isAppNotification)
+  );
+};
+
+export const getNotifications = async (): Promise<AppNotification[]> => {
+  if (USE_MOCKS) return getMockNotifications();
+
+  const response = await authFetch("/notifications", {
+    method: "GET",
+    cache: "no-store",
+  });
+  const data = await parseJsonResponse(response, isNotificationsResponse);
+
+  return data.items;
+};
+
+export const markNotificationRead = async (id: number): Promise<void> => {
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ApiError("validation_error", "Некорректный ID уведомления.");
+  }
+
+  if (USE_MOCKS) {
+    const notification = markMockNotificationRead(id);
+
+    if (!notification) {
+      throw new ApiError("not_found", "Уведомление не найдено.");
+    }
+
+    return;
+  }
+
+  const response = await authFetch(`/notifications/${id}/read`, {
+    method: "PATCH",
+  });
+
+  await validateResponse(response);
+};
