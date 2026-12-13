@@ -12,6 +12,7 @@ import { getUserProfile, type PublicProfile } from "../../api/profile";
 import { SidebarPageLayout } from "../../components/layout/SidebarPageLayout/SidebarPageLayout";
 import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../../hooks/useAuth";
+import { NotificationsSection } from "../../modules/ProfileNotifications";
 import { SessionsSection } from "../../modules/ProfileSessions";
 import { UserRole } from "../../types/user";
 import { formatPersonName } from "../../utils/formatters";
@@ -27,15 +28,14 @@ export const ProfilePage = () => {
     ? PROFILE_TABS.filter(({ id }) => id !== "mentorship")
     : PROFILE_TABS;
   const requestedTab = searchParams.get("tab");
-  const initialTab =
-    requestedTab && profileTabs.some(({ id }) => id === requestedTab)
-      ? (requestedTab as ProfileTab)
-      : (location.state as ProfileLocationState | null)?.profileTab;
-  const [activeTab, setActiveTab] = useState<ProfileTab>(() =>
-    initialTab && profileTabs.some(({ id }) => id === initialTab)
-      ? initialTab
-      : "overview",
-  );
+  const stateTab = (location.state as ProfileLocationState | null)?.profileTab;
+  const activeTab: ProfileTab = profileTabs.some(
+    ({ id }) => id === requestedTab,
+  )
+    ? (requestedTab as ProfileTab)
+    : profileTabs.some(({ id }) => id === stateTab)
+      ? (stateTab as ProfileTab)
+      : "overview";
   const [ownPublicProfile, setOwnPublicProfile] =
     useState<PublicProfile | null>(null);
   const { avatarOverride, fileInputRef, handleFileChange, handleDeleteAvatar } =
@@ -100,7 +100,10 @@ export const ProfilePage = () => {
     avatarOverride || publicProfile.avatar_url || user?.avatar_url || null;
 
   const handleTabChange = (tab: ProfileTab) => {
-    setActiveTab(tab);
+    navigate(
+      tab === "overview" ? ROUTES.profile : `${ROUTES.profile}?tab=${tab}`,
+      { replace: true },
+    );
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -149,6 +152,8 @@ export const ProfilePage = () => {
       {!isAdmin && activeTab === "mentorship" && <ProfileMentorshipTab />}
 
       {activeTab === "account" && <ProfileAccountTab />}
+
+      {activeTab === "notifications" && <NotificationsSection />}
 
       {activeTab === "sessions" && <SessionsSection />}
 
