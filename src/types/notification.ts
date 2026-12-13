@@ -1,4 +1,4 @@
-export type NotificationKind = "report" | "consultation" | "request";
+export type NotificationKind = "report";
 
 export type AppNotification = {
   id: number;

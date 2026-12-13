@@ -3,7 +3,7 @@ import type { AppNotification } from "../types/notification";
 const minutesAgo = (minutes: number): string =>
   new Date(Date.now() - minutes * 60_000).toISOString();
 
-const mockNotifications: AppNotification[] = [
+let mockNotifications: AppNotification[] = [
   {
     id: 1,
     kind: "report",
@@ -19,22 +19,6 @@ const mockNotifications: AppNotification[] = [
     description: "Администратор отклонил жалобу на профиль.",
     created_at: minutesAgo(24 * 60 + 20),
     is_read: false,
-  },
-  {
-    id: 3,
-    kind: "consultation",
-    title: "Предложение консультации",
-    description: "Ментор предложил консультацию «Разбор карьерного плана».",
-    created_at: minutesAgo(2 * 24 * 60),
-    is_read: true,
-  },
-  {
-    id: 4,
-    kind: "request",
-    title: "Отклик на заявку",
-    description: "На вашу заявку «Помощь с деплоем» откликнулись.",
-    created_at: minutesAgo(3 * 24 * 60),
-    is_read: true,
   },
 ];
 
@@ -55,4 +39,15 @@ export const markMockNotificationRead = (
   notification.is_read = true;
 
   return cloneNotification(notification);
+};
+
+export const markAllMockNotificationsRead = (): void => {
+  mockNotifications = mockNotifications.map((notification) => ({
+    ...notification,
+    is_read: true,
+  }));
+};
+
+export const clearMockNotifications = (): void => {
+  mockNotifications = [];
 };

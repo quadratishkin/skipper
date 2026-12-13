@@ -4,7 +4,9 @@ import { parseJsonResponse } from "./parseJsonResponse";
 import { validateResponse } from "./validateResponse";
 import { USE_MOCKS } from "../mocks/config";
 import {
+  clearMockNotifications,
   getMockNotifications,
+  markAllMockNotificationsRead,
   markMockNotificationRead,
 } from "../mocks/notifications";
 import type { AppNotification, NotificationKind } from "../types/notification";
@@ -14,7 +16,7 @@ type NotificationsResponse = {
 };
 
 const isNotificationKind = (value: unknown): value is NotificationKind =>
-  value === "report" || value === "consultation" || value === "request";
+  value === "report";
 
 const isAppNotification = (value: unknown): value is AppNotification => {
   if (typeof value !== "object" || value === null) return false;
@@ -71,6 +73,32 @@ export const markNotificationRead = async (id: number): Promise<void> => {
 
   const response = await authFetch(`/notifications/${id}/read`, {
     method: "PATCH",
+  });
+
+  await validateResponse(response);
+};
+
+export const markAllNotificationsRead = async (): Promise<void> => {
+  if (USE_MOCKS) {
+    markAllMockNotificationsRead();
+    return;
+  }
+
+  const response = await authFetch("/notifications/read-all", {
+    method: "PATCH",
+  });
+
+  await validateResponse(response);
+};
+
+export const deleteAllNotifications = async (): Promise<void> => {
+  if (USE_MOCKS) {
+    clearMockNotifications();
+    return;
+  }
+
+  const response = await authFetch("/notifications", {
+    method: "DELETE",
   });
 
   await validateResponse(response);

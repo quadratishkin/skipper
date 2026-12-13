@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import {
-  RiCalendarCheckLine,
-  RiFileList3Line,
+  RiCheckLine,
+  RiDeleteBinLine,
   RiFlagLine,
+  RiMoreFill,
   RiNotification3Line,
 } from "react-icons/ri";
 import { toast } from "sonner";
 
 import { getApiErrorMessage } from "../../../../api/apiErrorMessage";
 import {
+  deleteAllNotifications,
   getNotifications,
+  markAllNotificationsRead,
   markNotificationRead,
 } from "../../../../api/notifications";
 import { useDropdown } from "../../../../hooks/useDropdown";
@@ -25,16 +28,23 @@ const POLL_INTERVAL_MS = 60_000;
 
 const KIND_ICONS: Record<NotificationKind, IconType> = {
   report: RiFlagLine,
-  consultation: RiCalendarCheckLine,
-  request: RiFileList3Line,
 };
 
 export const NotificationsBell = () => {
   const { isOpen, toggle, rootRef } = useDropdown();
+  const {
+    isOpen: isMenuOpen,
+    toggle: toggleMenu,
+    close: closeMenu,
+    rootRef: menuRef,
+  } = useDropdown();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [pendingAction, setPendingAction] = useState<
+    "read-all" | "delete-all" | null
+  >(null);
   const readIdsRef = useRef(new Set<number>());
   const requestIdRef = useRef(0);
 
@@ -100,6 +110,10 @@ export const NotificationsBell = () => {
   ).length;
 
   const handleToggle = () => {
+    if (isOpen) {
+      closeMenu();
+    }
+
     toggle();
 
     if (!isOpen) {
@@ -135,6 +149,59 @@ export const NotificationsBell = () => {
     }
   };
 
+  const handleMarkAll = async () => {
+    if (pendingAction !== null || updatingId !== null || unreadCount === 0) {
+      return;
+    }
+
+    closeMenu();
+    setPendingAction("read-all");
+
+    try {
+      await markAllNotificationsRead();
+      notifications.forEach((notification) => {
+        readIdsRef.current.add(notification.id);
+      });
+      setNotifications((current) =>
+        current.map((notification) => ({ ...notification, is_read: true })),
+      );
+    } catch (requestError) {
+      toast.error(
+        getApiErrorMessage(requestError, "Не удалось отметить уведомления"),
+      );
+    } finally {
+      setPendingAction(null);
+    }
+  };
+
+  const handleDeleteAll = async () => {
+    if (
+      pendingAction !== null ||
+      updatingId !== null ||
+      notifications.length === 0
+    ) {
+      return;
+    }
+
+    closeMenu();
+    setPendingAction("delete-all");
+
+    try {
+      await deleteAllNotifications();
+      requestIdRef.current += 1;
+      readIdsRef.current.clear();
+      setNotifications([]);
+      setError(null);
+      setIsLoading(false);
+    } catch (requestError) {
+      toast.error(
+        getApiErrorMessage(requestError, "Не удалось удалить уведомления"),
+      );
+    } finally {
+      setPendingAction(null);
+    }
+  };
+
   return (
     <div className="notifications-bell" ref={rootRef}>
       <button
@@ -164,7 +231,56 @@ export const NotificationsBell = () => {
           role="dialog"
           aria-label="Уведомления"
         >
-          <h2 className="notifications-bell__title">Уведомления</h2>
+          <div className="notifications-bell__head">
+            <h2 className="notifications-bell__title">Уведомления</h2>
+
+            <div className="notifications-bell__menu-wrapper" ref={menuRef}>
+              <button
+                type="button"
+                className="notifications-bell__more"
+                onClick={toggleMenu}
+                aria-label="Действия с уведомлениями"
+                aria-haspopup="menu"
+                aria-expanded={isMenuOpen}
+              >
+                <RiMoreFill size={20} aria-hidden="true" />
+              </button>
+
+              {isMenuOpen && (
+                <div className="notifications-bell__menu" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="notifications-bell__menu-item"
+                    onClick={() => void handleMarkAll()}
+                    disabled={
+                      unreadCount === 0 ||
+                      pendingAction !== null ||
+                      updatingId !== null
+                    }
+                  >
+                    <RiCheckLine size={18} aria-hidden="true" />
+                    Отметить все как прочитанные
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="notifications-bell__menu-item notifications-bell__menu-item--danger"
+                    onClick={() => void handleDeleteAll()}
+                    disabled={
+                      notifications.length === 0 ||
+                      pendingAction !== null ||
+                      updatingId !== null
+                    }
+                  >
+                    <RiDeleteBinLine size={18} aria-hidden="true" />
+                    Удалить все уведомления
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
 
           {isLoading ? (
             <p className="notifications-bell__empty">Загрузка уведомлений…</p>
