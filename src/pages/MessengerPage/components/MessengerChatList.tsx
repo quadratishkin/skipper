@@ -2,8 +2,8 @@ import type { KeyboardEvent } from "react";
 
 import { SearchInput } from "../../../components/ui/SearchInput/SearchInput";
 import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";
-import { getInitials } from "../../../utils/formatters";
 import type { MessengerChat } from "../types";
+import { ChatAvatar } from "./ChatAvatar";
 
 type MessengerChatListProps = {
   chats: MessengerChat[];
@@ -100,20 +100,11 @@ export const MessengerChatList = ({
                 onKeyDown={handleChatItemKeyDown}
                 aria-current={isActive ? "true" : undefined}
               >
-                <span
-                  className="messenger__avatar messenger__avatar--small"
-                  aria-hidden="true"
-                >
-                  {chat.avatarUrl ? (
-                    <img
-                      className="messenger__avatar-image"
-                      src={chat.avatarUrl}
-                      alt=""
-                    />
-                  ) : (
-                    getInitials(chat.name)
-                  )}
-                </span>
+                <ChatAvatar
+                  avatarUrl={chat.avatarUrl}
+                  name={chat.name}
+                  size="small"
+                />
                 <span className="messenger__chat-preview">
                   <span className="messenger__chat-name">{chat.name}</span>
                   <span className="messenger__chat-last-message">

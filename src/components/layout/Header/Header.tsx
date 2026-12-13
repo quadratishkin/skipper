@@ -37,6 +37,7 @@ export const Header = () => {
   const isAdmin = user?.role === UserRole.ADMIN;
   const [isOpen, setIsOpen] = useState(false);
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
+  const [brokenAvatarUrl, setBrokenAvatarUrl] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -305,11 +306,14 @@ export const Header = () => {
                 onClick={closeMenu}
               >
                 <span className="nav-menu__user-avatar" aria-hidden="true">
-                  {user?.avatar_url ? (
+                  {user?.avatar_url && brokenAvatarUrl !== user.avatar_url ? (
                     <img
                       className="nav-menu__user-avatar-image"
                       src={user.avatar_url}
                       alt=""
+                      onError={() =>
+                        setBrokenAvatarUrl(user.avatar_url ?? null)
+                      }
                     />
                   ) : (
                     <RiUserLine size={22} aria-hidden="true" />

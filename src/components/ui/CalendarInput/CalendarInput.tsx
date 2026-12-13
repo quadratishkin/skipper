@@ -365,6 +365,8 @@ export const CalendarInput = ({
       selected={selected}
       onChange={(date: Date | null) => onChange(formatValue(date, mode))}
       onChangeRaw={(event) => {
+        if (!event) return;
+
         const target = event.target as HTMLInputElement;
 
         if (mode === "month") {

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   RiChat3Line,
   RiCheckboxCircleLine,
@@ -53,6 +54,9 @@ export const ProfileOverviewHeader = ({
   const profileName = formatPersonName(profile.name, profile.last_name);
   const name = displayName?.trim() || profileName || "Пользователь Skipper";
   const avatarPreview = avatarSrc || profile.avatar_url || null;
+  const [brokenAvatarUrl, setBrokenAvatarUrl] = useState<string | null>(null);
+  const showAvatarImage =
+    avatarPreview !== null && brokenAvatarUrl !== avatarPreview;
 
   const isOnline = profile.is_online === true;
   const showOnlineStatus = isGuest && isOnline;
@@ -83,13 +87,14 @@ export const ProfileOverviewHeader = ({
     .filter(Boolean)
     .join(" ");
 
-  const avatarContent = avatarPreview ? (
+  const avatarContent = showAvatarImage ? (
     <img
       src={avatarPreview}
       width="152"
       height="152"
-      alt="Фотография профиля"
+      alt=""
       className="profile-avatar__image"
+      onError={() => setBrokenAvatarUrl(avatarPreview)}
     />
   ) : (
     <span className="profile-avatar__placeholder" aria-hidden="true">
