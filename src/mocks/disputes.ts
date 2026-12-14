@@ -1,4 +1,5 @@
 import { MOCK_CURRENT_USER_ID, role } from "./config";
+import { getMockReviewById } from "./reviews";
 import type { Dispute, DisputeStatus } from "../api/disputes";
 import { UserRole } from "../types/user";
 
@@ -34,6 +35,9 @@ const mockDisputes: Dispute[] = [
   },
 ];
 
+let nextDisputeId =
+  Math.max(0, ...mockDisputes.map((dispute) => dispute.id)) + 1;
+
 const cloneDispute = (dispute: Dispute): Dispute => ({ ...dispute });
 
 const hidePrivateChatIds = (dispute: Dispute): Dispute => {
@@ -46,6 +50,41 @@ const hidePrivateChatIds = (dispute: Dispute): Dispute => {
   }
 
   return clone;
+};
+
+export const disputeMockReview = (
+  reviewId: number,
+  reason: string,
+  comment?: string,
+): Dispute | null => {
+  const existingDispute = mockDisputes.find(
+    (dispute) =>
+      dispute.target_type === "review" && dispute.target_id === reviewId,
+  );
+
+  if (existingDispute) return cloneDispute(existingDispute);
+
+  const review = getMockReviewById(reviewId);
+
+  if (!review) return null;
+
+  const dispute: Dispute = {
+    id: nextDisputeId++,
+    target_type: "review",
+    target_id: reviewId,
+    status: "open",
+    mentor_id: MOCK_CURRENT_USER_ID,
+    mentee_id: review.author.id,
+    opened_by: MOCK_CURRENT_USER_ID,
+    chat_id: MOCK_MENTOR_CHAT_ID,
+    reason,
+    ...(comment ? { comment } : {}),
+    created_at: new Date().toISOString(),
+  };
+
+  mockDisputes.push(dispute);
+
+  return cloneDispute(dispute);
 };
 
 export const getMockMyDisputes = (): Dispute[] => {

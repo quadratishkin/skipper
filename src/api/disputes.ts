@@ -4,6 +4,7 @@ import { parseJsonResponse } from "./parseJsonResponse";
 import { USE_MOCKS } from "../mocks/config";
 import {
   claimMockAdminDispute,
+  disputeMockReview,
   getMockAdminDisputes,
   getMockDispute,
   getMockMyDisputes,
@@ -12,6 +13,11 @@ import {
 export type DisputeStatus = "open" | "closed";
 export type DisputeDecision = "upheld" | "rejected";
 export type DisputeTargetType = "consultation" | "review";
+
+export type DisputeReviewRequest = {
+  reason: string;
+  comment?: string;
+};
 
 export type Dispute = {
   id: number;
@@ -157,6 +163,43 @@ export const getAdminDisputeByConsultation = async (
   const closedDisputes = await getAdminDisputes("closed");
 
   return findMatch(closedDisputes);
+};
+
+export const disputeReview = async (
+  reviewId: number,
+  payload: DisputeReviewRequest,
+): Promise<Dispute> => {
+  if (!Number.isInteger(reviewId) || reviewId <= 0) {
+    throw new ApiError("validation_error", "Некорректный ID отзыва.");
+  }
+
+  const reason = payload.reason.trim();
+  const comment = payload.comment?.trim();
+
+  if (!reason) {
+    throw new ApiError("validation_error", "Укажите причину спора.");
+  }
+
+  if (USE_MOCKS) {
+    const dispute = disputeMockReview(reviewId, reason, comment);
+
+    if (!dispute) {
+      throw new ApiError("not_found", "Отзыв не найден.");
+    }
+
+    return dispute;
+  }
+
+  const response = await authFetch(`/reviews/${reviewId}/dispute`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      reason,
+      ...(comment ? { comment } : {}),
+    } satisfies DisputeReviewRequest),
+  });
+
+  return parseJsonResponse(response, isDispute);
 };
 
 export const claimAdminDispute = async (id: number): Promise<Dispute> => {

@@ -12,12 +12,26 @@ import "./ReportModal.scss";
 
 type ReportModalProps = {
   isSubmitting: boolean;
+  title?: string;
+  description?: string;
+  reasonLabel?: string;
+  placeholder?: string;
+  submitLabel?: string;
+  pendingLabel?: string;
+  errorMessage?: string;
   onClose: () => void;
   onSubmit: (reason: string) => void;
 };
 
 export const ReportModal = ({
   isSubmitting,
+  title = "Оставить жалобу",
+  description,
+  reasonLabel = "Причина жалобы",
+  placeholder = "Опишите, что именно нарушает правила",
+  submitLabel = "Отправить жалобу",
+  pendingLabel = "Отправка...",
+  errorMessage = "Укажите причину жалобы",
   onClose,
   onSubmit,
 }: ReportModalProps) => {
@@ -30,7 +44,7 @@ export const ReportModal = ({
     const normalizedReason = reason.trim();
 
     if (!normalizedReason) {
-      setError("Укажите причину жалобы");
+      setError(errorMessage);
       return;
     }
 
@@ -49,7 +63,7 @@ export const ReportModal = ({
     >
       <div className="report-modal__head">
         <h2 className="report-modal__title" id="report-modal-title">
-          Оставить жалобу
+          {title}
         </h2>
 
         <button
@@ -63,9 +77,13 @@ export const ReportModal = ({
         </button>
       </div>
 
+      {description && (
+        <p className="report-modal__description">{description}</p>
+      )}
+
       <form className="report-modal__form" onSubmit={handleSubmit}>
         <label className="report-modal__label" htmlFor="report-reason">
-          Причина жалобы
+          {reasonLabel}
         </label>
 
         <TextArea
@@ -76,11 +94,11 @@ export const ReportModal = ({
             setReason(value);
             if (error) setError(null);
           }}
-          ariaLabel="Причина жалобы"
+          ariaLabel={reasonLabel}
           ariaInvalid={Boolean(error)}
           ariaDescribedBy={error ? "report-reason-error" : undefined}
           maxLength={REPORT_REASON_MAX_LENGTH}
-          placeholder="Опишите, что именно нарушает правила"
+          placeholder={placeholder}
         />
 
         {error && (
@@ -99,7 +117,7 @@ export const ReportModal = ({
           </ExtraButton>
 
           <MainActiveButton type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Отправка..." : "Отправить жалобу"}
+            {isSubmitting ? pendingLabel : submitLabel}
           </MainActiveButton>
         </div>
       </form>

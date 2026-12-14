@@ -1,8 +1,15 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { RiFlagLine, RiPencilLine, RiStarFill } from "react-icons/ri";
+import {
+  RiFlagLine,
+  RiPencilLine,
+  RiScales3Line,
+  RiStarFill,
+} from "react-icons/ri";
 import { toast } from "sonner";
 
 import type { ProfileReviewCardProps, ReviewsHeadProps } from "./types";
+import { getApiErrorMessage } from "../../api/apiErrorMessage";
+import { disputeReview } from "../../api/disputes";
 import { createReport, getCreateReportErrorMessage } from "../../api/reports";
 import { getUpdateReviewErrorMessage, updateReview } from "../../api/reviews";
 import { ReviewModal } from "../../components/domain/ReviewModal/ReviewModal";
@@ -27,13 +34,16 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isReporting, setIsReporting] = useState(false);
+  const [isDisputeOpen, setIsDisputeOpen] = useState(false);
+  const [isDisputing, setIsDisputing] = useState(false);
   const textRef = useRef<HTMLDivElement>(null);
   const authorName = formatPersonName(
     currentReview.author.name,
     currentReview.author.last_name,
   );
   const canEditReview = user?.id === currentReview.author.id;
-  const canReportReview = user?.id === currentReview.mentor_id;
+  const canReportReview = Boolean(user && user.id !== currentReview.author.id);
+  const canDisputeReview = user?.id === currentReview.mentor_id;
 
   const handleEditSubmit = async (rating: number, text: string) => {
     if (isUpdating) return;
@@ -73,6 +83,22 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
       toast.error(getCreateReportErrorMessage(error));
     } finally {
       setIsReporting(false);
+    }
+  };
+
+  const handleDisputeSubmit = async (reason: string) => {
+    if (isDisputing) return;
+
+    setIsDisputing(true);
+
+    try {
+      await disputeReview(currentReview.id, { reason });
+      setIsDisputeOpen(false);
+      toast.success("Спор открыт");
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Не удалось открыть спор"));
+    } finally {
+      setIsDisputing(false);
     }
   };
 
@@ -151,6 +177,18 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
                 <RiFlagLine size={16} aria-hidden="true" />
               </button>
             )}
+
+            {canDisputeReview && (
+              <button
+                type="button"
+                className="profile-review__dispute"
+                onClick={() => setIsDisputeOpen(true)}
+                aria-label="Оспорить отзыв"
+                title="Оспорить отзыв"
+              >
+                <RiScales3Line size={16} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -205,6 +243,21 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
           isSubmitting={isReporting}
           onClose={() => setIsReportOpen(false)}
           onSubmit={(reason) => void handleReportSubmit(reason)}
+        />
+      )}
+
+      {isDisputeOpen && (
+        <ReportModal
+          isSubmitting={isDisputing}
+          title="Оспорить отзыв"
+          description="Если отзыв оставлен некорректно, опишите, что именно не так. Администратор проверит отзыв и примет решение."
+          reasonLabel="Что не так с отзывом"
+          placeholder="Например: недостоверные факты, нарушение правил или несправедливая оценка."
+          submitLabel="Открыть спор"
+          pendingLabel="Открытие..."
+          errorMessage="Опишите, что не так с отзывом"
+          onClose={() => setIsDisputeOpen(false)}
+          onSubmit={(reason) => void handleDisputeSubmit(reason)}
         />
       )}
     </>
