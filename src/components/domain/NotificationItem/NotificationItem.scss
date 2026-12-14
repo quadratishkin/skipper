@@ -88,19 +88,11 @@
     color: $color-text-muted;
   }
 
-  &__admin-comment {
+  &__fields {
     margin-top: 4px;
-    padding: 8px 10px;
-    font-size: 13px;
-    line-height: 18px;
-    color: $color-text-secondary;
-    background-color: $color-surface-muted;
-    border-radius: 8px;
-  }
-
-  &__admin-label {
-    font-weight: 600;
-    color: $black;
+    font-size: 12px;
+    line-height: 17px;
+    color: $color-text-muted;
   }
 
   &__link {
@@ -131,6 +123,37 @@
     height: 8px;
     background-color: $hero-accent;
     border-radius: 50%;
+  }
+
+  &__delete {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-self: center;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: $color-text-muted;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: $color-error-text;
+      background-color: $input-field-error-bc;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $hero-accent;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
   }
 
   &--page &__title {

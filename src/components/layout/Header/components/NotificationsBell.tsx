@@ -5,7 +5,6 @@ import { ROUTES } from "../../../../constants/routes";
 import { useDropdown } from "../../../../hooks/useDropdown";
 import { useNotifications } from "../../../../hooks/useNotifications";
 import { NotificationItem } from "../../../domain/NotificationItem/NotificationItem";
-import { NotificationsActionsMenu } from "../../../domain/NotificationsActionsMenu/NotificationsActionsMenu";
 import "./NotificationsBell.scss";
 
 export const NotificationsBell = () => {
@@ -17,11 +16,10 @@ export const NotificationsBell = () => {
     isLoading,
     error,
     updatingIds,
-    pendingAction,
+    deletingIds,
     refresh,
     markRead,
-    markAllRead,
-    deleteAll,
+    deleteNotification,
   } = useNotifications();
 
   const handleToggle = () => {
@@ -68,21 +66,6 @@ export const NotificationsBell = () => {
         >
           <div className="notifications-bell__head">
             <h2 className="notifications-bell__title">Уведомления</h2>
-
-            <NotificationsActionsMenu
-              onMarkAllRead={() => void markAllRead()}
-              onDeleteAll={() => void deleteAll()}
-              markAllDisabled={
-                unreadCount === 0 ||
-                pendingAction !== null ||
-                updatingIds.size > 0
-              }
-              deleteAllDisabled={
-                notifications.length === 0 ||
-                pendingAction !== null ||
-                updatingIds.size > 0
-              }
-            />
           </div>
 
           {isLoading ? (
@@ -99,7 +82,9 @@ export const NotificationsBell = () => {
                     <NotificationItem
                       notification={notification}
                       onRead={(item) => void markRead(item)}
+                      onDelete={(item) => void deleteNotification(item)}
                       isUpdating={updatingIds.has(notification.id)}
+                      isDeleting={deletingIds.has(notification.id)}
                     />
                   </li>
                 ))}

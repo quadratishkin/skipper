@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { RiArrowLeftSLine, RiCloseLine, RiScales3Line } from "react-icons/ri";
 import { useNavigate } from "react-router";
 
@@ -10,6 +10,7 @@ import { getMyDisputes, type Dispute } from "../../../api/disputes";
 import { ROUTES } from "../../../constants/routes";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { useAuth } from "../../../hooks/useAuth";
+import { useChatWebSocket } from "../../../hooks/useChatWebSocket";
 import { UserRole } from "../../../types/user";
 import { DisputeChatThread } from "../../domain/DisputeChatThread/DisputeChatThread";
 import "./DisputeChatWidget.scss";
@@ -28,6 +29,7 @@ const getDisputeTitle = (
 
 export const DisputeChatWidget = () => {
   const { user } = useAuth();
+  const { subscribe } = useChatWebSocket();
   const navigate = useNavigate();
   const isAllowed =
     user?.role === UserRole.MENTOR || user?.role === UserRole.MENTEE;
@@ -64,6 +66,16 @@ export const DisputeChatWidget = () => {
   });
   const disputes = disputesData?.items ?? [];
   const consultations = disputesData?.consultationsById ?? {};
+
+  useEffect(
+    () =>
+      subscribe((event) => {
+        if (event.event === "dispute.updated") {
+          void reload({ silent: true });
+        }
+      }),
+    [reload, subscribe],
+  );
 
   const selectedDispute =
     disputes.find((dispute) => dispute.id === selectedDisputeId) ?? null;

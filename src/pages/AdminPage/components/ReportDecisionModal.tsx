@@ -52,6 +52,12 @@ const DECISION_OPTIONS: Record<ReportTargetType, DecisionOption[]> = {
       description:
         "Отзыв пропадёт из профиля и не будет учитываться в рейтинге.",
     },
+    {
+      value: "delete_review",
+      label: "Удалить отзыв",
+      description:
+        "Отзыв будет удалён, автор сможет оставить новый отзыв по этой консультации.",
+    },
   ],
   consultation: [
     {

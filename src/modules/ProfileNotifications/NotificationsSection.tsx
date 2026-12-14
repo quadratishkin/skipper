@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 
 import { NotificationItem } from "../../components/domain/NotificationItem/NotificationItem";
-import { NotificationsActionsMenu } from "../../components/domain/NotificationsActionsMenu/NotificationsActionsMenu";
 import { MainActiveButton } from "../../components/ui/FormButtons";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
@@ -11,15 +10,13 @@ import "./NotificationsSection.scss";
 export const NotificationsSection = () => {
   const {
     notifications,
-    unreadCount,
     isLoading,
     error,
     updatingIds,
-    pendingAction,
+    deletingIds,
     refresh,
     markRead,
-    markAllRead,
-    deleteAll,
+    deleteNotification,
   } = useNotifications();
 
   useEffect(() => {
@@ -32,23 +29,10 @@ export const NotificationsSection = () => {
 
   return (
     <div className="profile-tab-content">
-      <div className="profile-page-head profile-page-head--with-action">
+      <div className="profile-page-head">
         <TitleElem level={1} className="profile-page-head__title">
           Уведомления
         </TitleElem>
-
-        <NotificationsActionsMenu
-          onMarkAllRead={() => void markAllRead()}
-          onDeleteAll={() => void deleteAll()}
-          markAllDisabled={
-            unreadCount === 0 || pendingAction !== null || updatingIds.size > 0
-          }
-          deleteAllDisabled={
-            notifications.length === 0 ||
-            pendingAction !== null ||
-            updatingIds.size > 0
-          }
-        />
       </div>
 
       <section className="profile-notifications" aria-label="Уведомления">
@@ -90,7 +74,9 @@ export const NotificationsSection = () => {
                 key={notification.id}
                 notification={notification}
                 onRead={(item) => void markRead(item)}
+                onDelete={(item) => void deleteNotification(item)}
                 isUpdating={updatingIds.has(notification.id)}
+                isDeleting={deletingIds.has(notification.id)}
                 variant="page"
               />
             ))}

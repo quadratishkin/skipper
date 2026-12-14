@@ -12,11 +12,11 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <NotificationsSession>
-          <ChatWebSocketSession>
+        <ChatWebSocketSession>
+          <NotificationsSession>
             <App />
-          </ChatWebSocketSession>
-        </NotificationsSession>
+          </NotificationsSession>
+        </ChatWebSocketSession>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

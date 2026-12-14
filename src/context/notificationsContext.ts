@@ -2,19 +2,17 @@ import { createContext } from "react";
 
 import type { AppNotification } from "../types/notification";
 
-export type NotificationPendingAction = "read-all" | "delete-all";
-
 export type NotificationsContextValue = {
   notifications: AppNotification[];
   unreadCount: number;
   isLoading: boolean;
   error: string | null;
   updatingIds: ReadonlySet<number>;
-  pendingAction: NotificationPendingAction | null;
+  deletingIds: ReadonlySet<number>;
   refresh: (silent?: boolean) => Promise<void>;
+  setRead: (notification: AppNotification, isRead: boolean) => Promise<void>;
   markRead: (notification: AppNotification) => Promise<void>;
-  markAllRead: () => Promise<void>;
-  deleteAll: () => Promise<void>;
+  deleteNotification: (notification: AppNotification) => Promise<void>;
 };
 
 export const NotificationsContext =

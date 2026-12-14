@@ -1,53 +1,99 @@
 import { ApiError } from "./ApiError";
 import { authFetch } from "./auth";
 import { parseJsonResponse } from "./parseJsonResponse";
-import { validateResponse } from "./validateResponse";
 import { USE_MOCKS } from "../mocks/config";
 import {
-  clearMockNotifications,
+  deleteMockNotification,
   getMockNotifications,
-  markAllMockNotificationsRead,
-  markMockNotificationRead,
+  patchMockNotification,
 } from "../mocks/notifications";
 import type {
   AppNotification,
-  AppNotificationLink,
-  NotificationKind,
+  ContentReportResultNotification,
+  NotificationDeleteResult,
+  NotificationReadResult,
+  NotificationStatus,
+  NotificationTargetType,
+  NotificationsResponse,
+  NotificationType,
+  ReportResultNotification,
 } from "../types/notification";
 
-type NotificationsResponse = {
-  items: AppNotification[];
+export type NotificationFilter = {
+  is_read?: boolean;
 };
 
-const isNotificationKind = (value: unknown): value is NotificationKind =>
-  value === "report";
+const isNotificationType = (value: unknown): value is NotificationType =>
+  value === "report_result" || value === "content_report_result";
 
-const isNotificationLink = (value: unknown): value is AppNotificationLink => {
-  if (typeof value !== "object" || value === null) return false;
+const isNotificationTargetType = (
+  value: unknown,
+): value is NotificationTargetType =>
+  value === "profile" || value === "review" || value === "article";
 
-  const link = value as Partial<AppNotificationLink>;
+const isNotificationStatus = (value: unknown): value is NotificationStatus =>
+  value === "closed";
 
-  return typeof link.url === "string" && typeof link.label === "string";
-};
+const isOptionalNumber = (value: unknown): value is number | undefined =>
+  value === undefined || (typeof value === "number" && Number.isInteger(value));
 
-const isAppNotification = (value: unknown): value is AppNotification => {
+const isOptionalString = (value: unknown): value is string | undefined =>
+  value === undefined || typeof value === "string";
+
+const isDecisionAction = (
+  value: unknown,
+): value is ContentReportResultNotification["action"] =>
+  value === "dismiss" ||
+  value === "reset_profile_fields" ||
+  value === "hide_profile" ||
+  value === "hide_review" ||
+  value === "delete_review" ||
+  value === "request_refund";
+
+const isDecisionFields = (
+  value: unknown,
+): value is NonNullable<ContentReportResultNotification["fields"]> =>
+  Array.isArray(value) &&
+  value.every(
+    (field) =>
+      field === "name" || field === "avatar" || field === "description",
+  );
+
+const isNotificationBase = (value: unknown): value is AppNotification => {
   if (typeof value !== "object" || value === null) return false;
 
   const notification = value as Partial<AppNotification>;
 
   return (
     typeof notification.id === "number" &&
-    isNotificationKind(notification.kind) &&
-    typeof notification.title === "string" &&
-    typeof notification.description === "string" &&
-    typeof notification.created_at === "string" &&
+    isNotificationType(notification.type) &&
+    isNotificationTargetType(notification.target_type) &&
+    isNotificationStatus(notification.status) &&
     typeof notification.is_read === "boolean" &&
-    (notification.admin_comment === undefined ||
-      notification.admin_comment === null ||
-      typeof notification.admin_comment === "string") &&
-    (notification.link === undefined ||
-      notification.link === null ||
-      isNotificationLink(notification.link))
+    typeof notification.created_at === "string"
+  );
+};
+
+const isAppNotification = (value: unknown): value is AppNotification => {
+  if (!isNotificationBase(value)) return false;
+
+  if (value.type === "report_result") {
+    return (
+      typeof (value as Partial<ReportResultNotification>).report_id === "number"
+    );
+  }
+
+  const notification = value as Partial<ContentReportResultNotification>;
+
+  return (
+    typeof notification.target_id === "number" &&
+    isDecisionAction(notification.action) &&
+    typeof notification.message === "string" &&
+    isOptionalNumber(notification.consultation_id) &&
+    isOptionalString(notification.reason) &&
+    (notification.can_review_again === undefined ||
+      typeof notification.can_review_again === "boolean") &&
+    (notification.fields === undefined || isDecisionFields(notification.fields))
   );
 };
 
@@ -56,68 +102,116 @@ const isNotificationsResponse = (
 ): value is NotificationsResponse => {
   if (typeof value !== "object" || value === null) return false;
 
+  const data = value as Partial<NotificationsResponse>;
+
   return (
-    Array.isArray((value as Partial<NotificationsResponse>).items) &&
-    (value as NotificationsResponse).items.every(isAppNotification)
+    Array.isArray(data.items) &&
+    data.items.every(isAppNotification) &&
+    typeof data.unread_count === "number" &&
+    Number.isInteger(data.unread_count) &&
+    data.unread_count >= 0
   );
 };
 
-export const getNotifications = async (): Promise<AppNotification[]> => {
-  if (USE_MOCKS) return getMockNotifications();
+const isNotificationReadResult = (
+  value: unknown,
+): value is NotificationReadResult => {
+  if (typeof value !== "object" || value === null) return false;
 
-  const response = await authFetch("/notifications", {
-    method: "GET",
-    cache: "no-store",
-  });
-  const data = await parseJsonResponse(response, isNotificationsResponse);
+  const data = value as Partial<NotificationReadResult>;
 
-  return data.items;
+  return (
+    isAppNotification(data.notification) &&
+    typeof data.unread_count === "number" &&
+    Number.isInteger(data.unread_count) &&
+    data.unread_count >= 0
+  );
 };
 
-export const markNotificationRead = async (id: number): Promise<void> => {
+const isNotificationDeleteResult = (
+  value: unknown,
+): value is NotificationDeleteResult => {
+  if (typeof value !== "object" || value === null) return false;
+
+  const data = value as Partial<NotificationDeleteResult>;
+
+  return (
+    typeof data.notification_id === "number" &&
+    typeof data.unread_count === "number" &&
+    Number.isInteger(data.unread_count) &&
+    data.unread_count >= 0
+  );
+};
+
+const assertNotificationId = (id: number) => {
   if (!Number.isInteger(id) || id <= 0) {
     throw new ApiError("validation_error", "Некорректный ID уведомления.");
   }
+};
+
+export const getNotifications = async (
+  filter: NotificationFilter = {},
+): Promise<NotificationsResponse> => {
+  if (USE_MOCKS) return getMockNotifications(filter);
+
+  const searchParams = new URLSearchParams();
+
+  if (filter.is_read !== undefined) {
+    searchParams.set("is_read", String(filter.is_read));
+  }
+
+  const query = searchParams.size > 0 ? `?${searchParams.toString()}` : "";
+  const response = await authFetch(`/notifications${query}`, {
+    method: "GET",
+    cache: "no-store",
+  });
+
+  return parseJsonResponse(response, isNotificationsResponse);
+};
+
+export const setNotificationRead = async (
+  id: number,
+  isRead: boolean,
+): Promise<NotificationReadResult> => {
+  assertNotificationId(id);
 
   if (USE_MOCKS) {
-    const notification = markMockNotificationRead(id);
+    const result = patchMockNotification(id, isRead);
 
-    if (!notification) {
-      throw new ApiError("not_found", "Уведомление не найдено.");
+    if (!result) {
+      throw new ApiError("notification_not_found", "Уведомление не найдено.");
     }
 
-    return;
+    return result;
   }
 
-  const response = await authFetch(`/notifications/${id}/read`, {
+  const response = await authFetch(`/notifications/${id}`, {
     method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ is_read: isRead }),
   });
 
-  await validateResponse(response);
+  return parseJsonResponse(response, isNotificationReadResult);
 };
 
-export const markAllNotificationsRead = async (): Promise<void> => {
+export const deleteNotification = async (
+  id: number,
+): Promise<NotificationDeleteResult> => {
+  assertNotificationId(id);
+
   if (USE_MOCKS) {
-    markAllMockNotificationsRead();
-    return;
+    const result = deleteMockNotification(id);
+
+    if (!result) {
+      throw new ApiError("notification_not_found", "Уведомление не найдено.");
+    }
+
+    return result;
   }
 
-  const response = await authFetch("/notifications/read-all", {
-    method: "PATCH",
-  });
-
-  await validateResponse(response);
-};
-
-export const deleteAllNotifications = async (): Promise<void> => {
-  if (USE_MOCKS) {
-    clearMockNotifications();
-    return;
-  }
-
-  const response = await authFetch("/notifications", {
+  const response = await authFetch(`/notifications/${id}`, {
     method: "DELETE",
   });
 
-  await validateResponse(response);
+  return parseJsonResponse(response, isNotificationDeleteResult);
 };

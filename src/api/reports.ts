@@ -21,6 +21,7 @@ export type ReportDecisionAction =
   | "reset_profile_fields"
   | "hide_profile"
   | "hide_review"
+  | "delete_review"
   | "request_refund";
 
 export type ReportDecisionField = "name" | "avatar" | "description";
@@ -88,6 +89,7 @@ const isReportDecisionAction = (
   value === "reset_profile_fields" ||
   value === "hide_profile" ||
   value === "hide_review" ||
+  value === "delete_review" ||
   value === "request_refund";
 
 const isReportReceipt = (value: unknown): value is ReportReceipt => {

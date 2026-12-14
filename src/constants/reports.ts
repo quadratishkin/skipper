@@ -21,5 +21,6 @@ export const REPORT_DECISION_LABELS: Record<ReportDecisionAction, string> = {
   reset_profile_fields: "Сброшены поля профиля",
   hide_profile: "Профиль скрыт",
   hide_review: "Отзыв скрыт",
+  delete_review: "Отзыв удалён",
   request_refund: "Запрошен возврат",
 };

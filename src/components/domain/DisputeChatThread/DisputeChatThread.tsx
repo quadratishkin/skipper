@@ -42,6 +42,26 @@ const getMessageText = (message: ChatMessage): string =>
 const getMessageAttachments = (message: ChatMessage): ChatAttachment[] =>
   message.type === "text" ? (message.attachments ?? []) : [];
 
+const mergeChatMessages = (
+  current: ChatMessage[],
+  incoming: ChatMessage[],
+  preferIncoming = true,
+): ChatMessage[] => {
+  const messagesById = new Map<number, ChatMessage>();
+
+  current.forEach((message) => messagesById.set(message.id, message));
+  incoming.forEach((message) => {
+    if (preferIncoming || !messagesById.has(message.id)) {
+      messagesById.set(message.id, message);
+    }
+  });
+
+  return [...messagesById.values()].sort(
+    (first, second) =>
+      first.created_at.localeCompare(second.created_at) || first.id - second.id,
+  );
+};
+
 type DisputeChatThreadProps = {
   chatId: number;
   isClosed: boolean;
@@ -84,14 +104,15 @@ export const DisputeChatThread = ({
     return history.messages;
   }, [chatId]);
 
-  const {
-    data: messages = [],
-    setData: setMessages,
-    isLoading,
-    error,
-  } = useAsyncData(fetchMessages, {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const { isLoading, error } = useAsyncData(fetchMessages, {
     requestKey: chatId,
     errorMessage: "Не удалось загрузить чат",
+    onSuccess: (loadedMessages) => {
+      setMessages((current) =>
+        mergeChatMessages(loadedMessages, current, true),
+      );
+    },
   });
 
   useEffect(
@@ -104,13 +125,17 @@ export const DisputeChatThread = ({
           return;
         }
 
-        void fetchMessages()
-          .then(setMessages)
-          .catch(() => {
-            // Сокет может прислать сообщение раньше, чем история станет доступна.
+        setMessages((current) =>
+          mergeChatMessages(current, [event.data.message]),
+        );
+
+        if (document.visibilityState === "visible") {
+          void markChatRead(chatId, event.data.message.id).catch(() => {
+            // Отметка прочтения не критична для работы чата.
           });
+        }
       }),
-    [chatId, fetchMessages, setMessages, subscribe],
+    [chatId, subscribe],
   );
 
   const applyAttachment = (file: File) => {
@@ -187,10 +212,16 @@ export const DisputeChatThread = ({
     setIsSending(true);
 
     try {
-      await createChatMessage(chatId, text, undefined, attachment ?? undefined);
+      const savedMessage = await createChatMessage(
+        chatId,
+        text,
+        undefined,
+        attachment ?? undefined,
+      );
+
+      setMessages((current) => mergeChatMessages(current, [savedMessage]));
       setMessageText("");
       setAttachment(null);
-      setMessages(await fetchMessages());
     } catch (requestError) {
       toast.error(
         getApiErrorMessage(requestError, "Не удалось отправить сообщение"),

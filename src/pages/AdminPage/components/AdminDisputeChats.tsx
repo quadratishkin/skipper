@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   claimAdminDispute,
@@ -11,6 +11,7 @@ import { DisputeChatThread } from "../../../components/domain/DisputeChatThread/
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { useAuth } from "../../../hooks/useAuth";
+import { useChatWebSocket } from "../../../hooks/useChatWebSocket";
 import "./AdminDisputeChats.scss";
 
 type ChatTab = "mentor" | "mentee";
@@ -25,6 +26,7 @@ export const AdminDisputeChats = ({
   reportStatus,
 }: AdminDisputeChatsProps) => {
   const { user } = useAuth();
+  const { subscribe } = useChatWebSocket();
   const [selectedChat, setSelectedChat] = useState<ChatTab>("mentor");
 
   const loadDispute = useCallback(async (): Promise<Dispute | null> => {
@@ -43,10 +45,25 @@ export const AdminDisputeChats = ({
     data: dispute,
     isLoading,
     error,
+    reload,
   } = useAsyncData(loadDispute, {
     requestKey: `${consultationId}:${reportStatus}:${user?.id ?? "none"}`,
     errorMessage: "Не удалось загрузить спор",
   });
+
+  useEffect(
+    () =>
+      subscribe((event) => {
+        if (
+          event.event === "dispute.updated" &&
+          event.data.target_type === "consultation" &&
+          event.data.target_id === consultationId
+        ) {
+          void reload({ silent: true });
+        }
+      }),
+    [consultationId, reload, subscribe],
+  );
 
   const isAssignedToMe =
     user !== null && dispute != null && dispute.admin_id === user.id;
