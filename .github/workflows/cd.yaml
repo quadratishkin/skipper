@@ -74,15 +74,42 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           fingerprint: ${{ vars.SSH_HOST_FINGERPRINT }}
           envs: FRONTEND_IMAGE
-          command_timeout: 5m
+          command_timeout: 10m
           script: |
             set -eu
 
             cd /opt/skipper/
 
+            exec 9>>/opt/skipper/.deploy.lock
+            echo "Ожидаем завершения другого деплоя..."
+            flock -w 120 9
+            echo "Начинаем деплой"
+
             : "${FRONTEND_IMAGE:?FRONTEND_IMAGE UNDEFINED}"
 
-            sed -i "s|^FRONTEND_IMAGE=.*|FRONTEND_IMAGE=$FRONTEND_IMAGE|" .env
+            # При ошибке показываем состояние контейнеров и последние логи.
+            trap 'if [ "$?" -ne 0 ]; then
+              docker compose ps -a || true
+              docker compose logs --tail=100 skipper_frontend || true
+            fi' EXIT
+
             docker compose config --quiet
-            docker compose pull skipper_frontend
+
+            # Сначала скачиваем новый образ. Если не получилось, .env не меняется.
+            docker pull "$FRONTEND_IMAGE"
+            sed -i "s|^FRONTEND_IMAGE=.*|FRONTEND_IMAGE=$FRONTEND_IMAGE|" .env
             docker compose up -d skipper_frontend
+
+            # Даём Nginx в контейнере время запуститься и получаем HTML.
+            index_html=$(curl --fail --silent --show-error \
+              --retry 10 --retry-delay 3 --retry-connrefused --max-time 5 \
+              http://127.0.0.1:8080/index.html)
+
+            # Находим JS-файл сборки в HTML и проверяем, что он тоже доступен.
+            js_file=$(printf '%s' "$index_html" | grep -oE '/assets/[^" ]+\.js' | head -n 1)
+            if [ -z "$js_file" ]; then
+              echo "В index.html не найден JS-файл сборки"
+              exit 1
+            fi
+            curl --fail --silent --show-error --max-time 5 \
+              "http://127.0.0.1:8080$js_file" --output /dev/null
