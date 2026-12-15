@@ -68,32 +68,6 @@ export const registerSchema = z
 export type RegisterForm = z.infer<typeof registerSchema>;
 
 /* ============================================================
-   ВОССТАНОВЛЕНИЕ ПАРОЛЯ И ПОДТВЕРЖДЕНИЕ EMAIL
-   ============================================================ */
-
-export const emailRequestSchema = z.object({
-  email: emailSchema,
-});
-
-export type EmailRequestForm = z.infer<typeof emailRequestSchema>;
-
-export const resetPasswordSchema = z
-  .object({
-    newPassword: z
-      .string()
-      .min(1, "Введите новый пароль")
-      .min(MIN_PASSWORD_LENGTH, `Минимум ${MIN_PASSWORD_LENGTH} символов`),
-
-    passwordRepeat: z.string().min(1, "Повторите пароль"),
-  })
-  .refine((data) => data.newPassword === data.passwordRepeat, {
-    message: "Пароли не совпадают",
-    path: ["passwordRepeat"],
-  });
-
-export type ResetPasswordForm = z.infer<typeof resetPasswordSchema>;
-
-/* ============================================================
    ОБЩИЙ ТИП
    ============================================================ */
 

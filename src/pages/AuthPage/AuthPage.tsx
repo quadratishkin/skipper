@@ -360,14 +360,6 @@ export const AuthPage = () => {
                 )}
               </button>
             </div>
-
-            {isLogin && (
-              <div className="auth-form__forgot">
-                <Link className="auth-form__link" to={ROUTES.forgotPassword}>
-                  Забыли пароль?
-                </Link>
-              </div>
-            )}
           </form>
         </div>
       </div>

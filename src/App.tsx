@@ -40,16 +40,6 @@ const AuthPage = lazy(() =>
     default: module.AuthPage,
   })),
 );
-const ForgotPasswordPage = lazy(() =>
-  import("./pages/ForgotPasswordPage/ForgotPasswordPage").then((module) => ({
-    default: module.ForgotPasswordPage,
-  })),
-);
-const ResetPasswordPage = lazy(() =>
-  import("./pages/ResetPasswordPage/ResetPasswordPage").then((module) => ({
-    default: module.ResetPasswordPage,
-  })),
-);
 const CreateRequestPage = lazy(() =>
   import("./pages/CreateRequestPage/CreateRequestPage").then((module) => ({
     default: module.CreateRequestPage,
@@ -197,14 +187,6 @@ export const App = () => {
                 element={<UserProfilePage />}
               />
               <Route path={ROUTES.auth} element={<AuthPage />} />
-              <Route
-                path={ROUTES.forgotPassword}
-                element={<ForgotPasswordPage />}
-              />
-              <Route
-                path={ROUTES.resetPassword}
-                element={<ResetPasswordPage />}
-              />
               <Route
                 path={ROUTES.privacyPolicy}
                 element={<LegalDocumentPage documentKey="privacy" />}

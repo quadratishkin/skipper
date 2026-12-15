@@ -2,8 +2,6 @@ export const ROUTES = {
   home: "/",
   catalog: "/catalog",
   auth: "/auth",
-  forgotPassword: "/auth/forgot-password",
-  resetPassword: "/auth/reset-password",
   createRequest: "/requests/new",
   requests: "/requests",
   privacyPolicy: "/privacy",

@@ -195,31 +195,6 @@
     color: $auth-error-color;
   }
 
-  &__link {
-    font-family: $font-family-base;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 18px;
-    color: $hero-accent;
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $hero-accent;
-      outline-offset: 3px;
-      border-radius: 4px;
-    }
-  }
-
-  &__forgot {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 10px;
-  }
-
   &__status {
     padding: 12px 14px;
     font-family: $font-family-base;
