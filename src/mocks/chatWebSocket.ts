@@ -1,4 +1,5 @@
 import { MOCK_CURRENT_USER_ID } from "./config";
+import { deleteMockNotification, patchMockNotification } from "./notifications";
 import type { ChatTextMessage } from "../api/chats";
 import type {
   ChatReadResponse,
@@ -141,6 +142,70 @@ export class MockChatWebSocket extends EventTarget {
           reader_id: MOCK_CURRENT_USER_ID,
           last_read_message_id: lastReadMessageId,
         },
+      });
+      return;
+    }
+
+    if (command.event === "notification.read") {
+      const notificationId = data?.notification_id;
+      const isRead = data?.is_read;
+
+      if (
+        typeof notificationId !== "number" ||
+        !Number.isInteger(notificationId) ||
+        notificationId <= 0 ||
+        typeof isRead !== "boolean"
+      ) {
+        fail("validation_error", "Некорректные данные уведомления");
+        return;
+      }
+
+      const result = patchMockNotification(notificationId, isRead);
+
+      if (!result) {
+        fail("notification_not_found", "Уведомление не найдено.");
+        return;
+      }
+
+      this.receive({
+        event: "command.succeeded",
+        request_id: requestId,
+        data: result,
+      });
+      emitMockChatEvent({
+        event: "notification.updated",
+        data: result,
+      });
+      return;
+    }
+
+    if (command.event === "notification.delete") {
+      const notificationId = data?.notification_id;
+
+      if (
+        typeof notificationId !== "number" ||
+        !Number.isInteger(notificationId) ||
+        notificationId <= 0
+      ) {
+        fail("validation_error", "Некорректный ID уведомления");
+        return;
+      }
+
+      const result = deleteMockNotification(notificationId);
+
+      if (!result) {
+        fail("notification_not_found", "Уведомление не найдено.");
+        return;
+      }
+
+      this.receive({
+        event: "command.succeeded",
+        request_id: requestId,
+        data: result,
+      });
+      emitMockChatEvent({
+        event: "notification.deleted",
+        data: result,
       });
       return;
     }

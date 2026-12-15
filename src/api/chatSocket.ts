@@ -4,6 +4,7 @@ import type { ConsultationOffer } from "./consultationOffers";
 import type { DisputeStatus, DisputeTargetType } from "./disputes";
 import { createMockChatWebSocket } from "../mocks/chatWebSocket";
 import { USE_MOCKS } from "../mocks/config";
+import type { AppNotification } from "../types/notification";
 
 export type ChatServerEvent =
   | {
@@ -26,6 +27,20 @@ export type ChatServerEvent =
       data: {
         chat_id: number;
         offer?: ConsultationOffer;
+      };
+    }
+  | {
+      event: "notification.created" | "notification.updated";
+      data: {
+        notification: AppNotification;
+        unread_count: number;
+      };
+    }
+  | {
+      event: "notification.deleted";
+      data: {
+        notification_id: number;
+        unread_count: number;
       };
     }
   | {

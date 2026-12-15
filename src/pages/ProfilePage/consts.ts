@@ -2,6 +2,8 @@ import {
   RiBriefcaseLine,
   RiComputerLine,
   RiFileTextLine,
+  RiFlagLine,
+  RiNotification3Line,
   RiUser3Line,
   RiUserSettingsLine,
   RiUserStarLine,
@@ -21,9 +23,19 @@ export const PROFILE_TABS = [
     icon: RiUserStarLine,
   },
   {
+    id: "reports",
+    label: "Мои жалобы",
+    icon: RiFlagLine,
+  },
+  {
     id: "account",
     label: "Аккаунт",
     icon: RiUserSettingsLine,
+  },
+  {
+    id: "notifications",
+    label: "Уведомления",
+    icon: RiNotification3Line,
   },
   {
     id: "sessions",

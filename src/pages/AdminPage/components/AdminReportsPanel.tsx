@@ -37,16 +37,13 @@ export const AdminReportsPanel = () => {
     setData: setReports,
     isLoading,
     error,
-  } = useAsyncData(
-    () => getAdminReportsByTargets(["profile", "review", "article"]),
-    {
-      getErrorMessage: (requestError) =>
-        getAdminReportErrorMessage(
-          requestError,
-          "Не удалось загрузить обращения.",
-        ),
-    },
-  );
+  } = useAsyncData(() => getAdminReportsByTargets(["profile", "review"]), {
+    getErrorMessage: (requestError) =>
+      getAdminReportErrorMessage(
+        requestError,
+        "Не удалось загрузить обращения.",
+      ),
+  });
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [report, setReport] = useState<AdminReport | null>(null);
   const [isDetailsLoading, setIsDetailsLoading] = useState(false);

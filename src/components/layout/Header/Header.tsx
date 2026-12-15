@@ -14,6 +14,7 @@ import {
 import { Link, useLocation, useNavigate } from "react-router";
 
 import "./Header.scss";
+import { NotificationsBell } from "./components/NotificationsBell";
 import { Avatar } from "../../../components/ui/Avatar/Avatar";
 import { ROUTES } from "../../../constants/routes";
 import { NAV_ITEMS, Pages } from "../../../data/Pages";
@@ -319,6 +320,7 @@ export const Header = () => {
               </button>
             ) : isAuthenticated ? (
               <div className="nav-menu__actions">
+                {!isAdmin && <NotificationsBell />}
                 <Link
                   to={ROUTES.profile}
                   className="nav-menu__user-button nav-menu__user-button--desktop"

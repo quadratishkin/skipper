@@ -213,21 +213,6 @@ export const AdminDisputesPanel = () => {
             )}
           </dl>
 
-          {dispute.status === "closed" && dispute.decision && (
-            <section className="admin-dispute__section">
-              <h3>Решение</h3>
-              <p className="admin-dispute__decision">
-                {DISPUTE_DECISION_LABELS[dispute.decision]}
-              </p>
-              <p>{dispute.decision_comment}</p>
-              {dispute.closed_at && (
-                <p className="admin-dispute__muted">
-                  Закрыт: {formatDateTime(dispute.closed_at)}
-                </p>
-              )}
-            </section>
-          )}
-
           {dispute.status === "open" && !dispute.admin_id && (
             <div className="admin-dispute__actions">
               <MainActiveButton
@@ -247,76 +232,121 @@ export const AdminDisputesPanel = () => {
 
           {isAssignedToMe && (
             <>
+              {isClosed && (
+                <p className="admin-dispute__closed-notice">
+                  Спор закрыт. Переписка доступна только для чтения.
+                </p>
+              )}
+
               {dispute.target_type === "consultation" &&
               mentorChatId &&
               menteeChatId ? (
-                <div className="admin-dispute__chats">
-                  <div className="admin-dispute__tabs" role="tablist">
+                <div className="admin-dispute__messenger">
+                  <div
+                    className="admin-dispute__chat-list"
+                    role="tablist"
+                    aria-label="Переписки спора"
+                  >
                     <button
                       type="button"
                       role="tab"
                       aria-selected={selectedChat === "mentor"}
-                      className={`admin-dispute__tab${
+                      className={`admin-dispute__chat-option${
                         selectedChat === "mentor"
-                          ? " admin-dispute__tab--active"
+                          ? " admin-dispute__chat-option--active"
                           : ""
                       }`}
                       onClick={() => setSelectedChat("mentor")}
                     >
-                      Ментор
+                      <span className="admin-dispute__chat-option-title">
+                        Ментор
+                      </span>
+                      <span className="admin-dispute__chat-option-subtitle">
+                        Переписка с ментором
+                      </span>
                     </button>
+
                     <button
                       type="button"
                       role="tab"
                       aria-selected={selectedChat === "mentee"}
-                      className={`admin-dispute__tab${
+                      className={`admin-dispute__chat-option${
                         selectedChat === "mentee"
-                          ? " admin-dispute__tab--active"
+                          ? " admin-dispute__chat-option--active"
                           : ""
                       }`}
                       onClick={() => setSelectedChat("mentee")}
                     >
-                      Менти
+                      <span className="admin-dispute__chat-option-title">
+                        Менти
+                      </span>
+                      <span className="admin-dispute__chat-option-subtitle">
+                        Переписка с менти
+                      </span>
                     </button>
                   </div>
 
-                  {activeChatId && (
+                  <div className="admin-dispute__chat-pane">
+                    <header className="admin-dispute__chat-pane-head">
+                      <span className="admin-dispute__chat-pane-title">
+                        {selectedChat === "mentor" ? "Ментор" : "Менти"}
+                      </span>
+                    </header>
+
+                    {activeChatId && (
+                      <DisputeChatThread
+                        key={activeChatId}
+                        chatId={activeChatId}
+                        isClosed={Boolean(isClosed)}
+                        placeholder={
+                          selectedChat === "mentor"
+                            ? "Написать ментору"
+                            : "Написать менти"
+                        }
+                        ariaLabel={
+                          selectedChat === "mentor"
+                            ? "Сообщение ментору"
+                            : "Сообщение менти"
+                        }
+                        modifier="admin"
+                        emptyText="Сообщений пока нет."
+                      />
+                    )}
+                  </div>
+                </div>
+              ) : dispute.target_type === "review" && reviewChatId ? (
+                <div className="admin-dispute__messenger admin-dispute__messenger--single">
+                  <div className="admin-dispute__chat-pane">
+                    <header className="admin-dispute__chat-pane-head">
+                      <span className="admin-dispute__chat-pane-title">
+                        Переписка с ментором
+                      </span>
+                    </header>
                     <DisputeChatThread
-                      key={activeChatId}
-                      chatId={activeChatId}
+                      key={reviewChatId}
+                      chatId={reviewChatId}
                       isClosed={Boolean(isClosed)}
-                      placeholder={
-                        selectedChat === "mentor"
-                          ? "Написать ментору"
-                          : "Написать менти"
-                      }
-                      ariaLabel={
-                        selectedChat === "mentor"
-                          ? "Сообщение ментору"
-                          : "Сообщение менти"
-                      }
+                      placeholder="Написать ментору"
+                      ariaLabel="Сообщение ментору"
                       modifier="admin"
                       emptyText="Сообщений пока нет."
                     />
-                  )}
-                </div>
-              ) : dispute.target_type === "review" && reviewChatId ? (
-                <div className="admin-dispute__chats">
-                  <h3>Переписка с ментором</h3>
-                  <DisputeChatThread
-                    key={reviewChatId}
-                    chatId={reviewChatId}
-                    isClosed={Boolean(isClosed)}
-                    placeholder="Написать ментору"
-                    ariaLabel="Сообщение ментору"
-                    modifier="admin"
-                    emptyText="Сообщений пока нет."
-                  />
+                  </div>
                 </div>
               ) : (
                 <DescriptionElem className="admin-dispute__state">
                   Переписки спора пока недоступны.
                 </DescriptionElem>
+              )}
+
+              {isClosed && dispute.decision && (
+                <div className="admin-dispute__decision-card">
+                  <strong>{DISPUTE_DECISION_LABELS[dispute.decision]}</strong>
+                  <p>{dispute.decision_comment}</p>
+                  {dispute.closed_at && (
+                    <span>Закрыт: {formatDateTime(dispute.closed_at)}</span>
+                  )}
+                </div>
               )}
 
               {!isClosed && (
@@ -328,6 +358,18 @@ export const AdminDisputesPanel = () => {
               )}
             </>
           )}
+
+          {dispute.status === "closed" &&
+            dispute.decision &&
+            !isAssignedToMe && (
+              <div className="admin-dispute__decision-card">
+                <strong>{DISPUTE_DECISION_LABELS[dispute.decision]}</strong>
+                <p>{dispute.decision_comment}</p>
+                {dispute.closed_at && (
+                  <span>Закрыт: {formatDateTime(dispute.closed_at)}</span>
+                )}
+              </div>
+            )}
         </article>
 
         {isCloseOpen && (

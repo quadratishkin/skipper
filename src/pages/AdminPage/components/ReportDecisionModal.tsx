@@ -48,23 +48,6 @@ const DECISION_OPTIONS: Record<ReportTargetType, DecisionOption[]> = {
         "Отзыв будет удалён, автор сможет оставить новый отзыв по этой консультации.",
     },
   ],
-  article: [
-    {
-      value: "dismiss",
-      label: "Отклонить обращение",
-      description: "Нарушение не подтверждено.",
-    },
-    {
-      value: "hide_article",
-      label: "Скрыть статью",
-      description: "Статья станет недоступна пользователям.",
-    },
-    {
-      value: "request_article_edit",
-      label: "Запросить правку статьи",
-      description: "Отправить автору требование исправить статью.",
-    },
-  ],
 };
 
 const FIELD_OPTIONS: Array<{

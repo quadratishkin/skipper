@@ -12,6 +12,8 @@ import { SidebarPageLayout } from "../../components/layout/SidebarPageLayout/Sid
 import { ROUTES } from "../../constants/routes";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
+import { NotificationsSection } from "../../modules/ProfileNotifications";
+import { MyReportsSection } from "../../modules/ProfileReports/MyReportsSection";
 import { SessionsSection } from "../../modules/ProfileSessions";
 import { UserRole } from "../../types/user";
 import { formatPersonName } from "../../utils/formatters";
@@ -24,7 +26,10 @@ export const ProfilePage = () => {
   const [searchParams] = useSearchParams();
   const isAdmin = user?.role === UserRole.ADMIN;
   const profileTabs = isAdmin
-    ? PROFILE_TABS.filter(({ id }) => id !== "mentorship")
+    ? PROFILE_TABS.filter(
+        ({ id }) =>
+          id !== "mentorship" && id !== "notifications" && id !== "reports",
+      )
     : PROFILE_TABS;
   const requestedTab = searchParams.get("tab");
   const stateTab = (location.state as ProfileLocationState | null)?.profileTab;
@@ -130,7 +135,11 @@ export const ProfilePage = () => {
 
       {!isAdmin && activeTab === "mentorship" && <ProfileMentorshipTab />}
 
+      {!isAdmin && activeTab === "reports" && <MyReportsSection />}
+
       {activeTab === "account" && <ProfileAccountTab />}
+
+      {activeTab === "notifications" && <NotificationsSection />}
 
       {activeTab === "sessions" && <SessionsSection />}
 
