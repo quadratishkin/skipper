@@ -71,7 +71,8 @@ export const ProfileOverviewHeader = ({
   const isAvatarEditable = !isGuest && typeof onAvatarChange === "function";
   const hasWriteButton = isGuest && typeof onWriteClick === "function";
   const hasReportButton = isGuest && typeof onReportClick === "function";
-  const hasMeta = completedWorks != null || Boolean(lastSeenDate);
+  const hasMeta =
+    completedWorks != null || Boolean(lastSeenDate) || hasReportButton;
   const isEmptyProfile = !mentorProfile;
   const cardClassName = [
     "profile-card",
@@ -193,7 +194,7 @@ export const ProfileOverviewHeader = ({
             )}
           </div>
 
-          {(hasCardRating || hasReportButton) && (
+          {hasCardRating && (
             <div className="profile-card__top-actions">
               {hasCardRating && (
                 <div className="profile-card__rating">
@@ -218,18 +219,6 @@ export const ProfileOverviewHeader = ({
                   )}
                 </div>
               )}
-
-              {hasReportButton && (
-                <button
-                  type="button"
-                  className="profile-card__report"
-                  onClick={onReportClick}
-                  aria-label="Пожаловаться на профиль"
-                >
-                  <RiFlagLine size={16} aria-hidden="true" />
-                  Пожаловаться
-                </button>
-              )}
             </div>
           )}
         </div>
@@ -253,28 +242,42 @@ export const ProfileOverviewHeader = ({
           </span>
         )}
 
-        {(completedWorks != null || lastSeenDate) && (
-          <dl className="profile-card__meta">
-            {completedWorks != null && (
-              <div
-                className="profile-card__meta-item"
-                title={`Выполнено работ: ${completedWorks}`}
-              >
-                <dt>Выполнено работ</dt>
-                <dd>{completedWorks}</dd>
-              </div>
-            )}
+        {hasMeta && (
+          <div className="profile-card__meta-row">
+            <dl className="profile-card__meta">
+              {completedWorks != null && (
+                <div
+                  className="profile-card__meta-item"
+                  title={`Выполнено работ: ${completedWorks}`}
+                >
+                  <dt>Выполнено работ</dt>
+                  <dd>{completedWorks}</dd>
+                </div>
+              )}
 
-            {lastSeenDate && (
-              <div
-                className="profile-card__meta-item profile-card__meta-item--last-seen"
-                title={`Последняя активность: ${lastSeenDate}`}
+              {lastSeenDate && (
+                <div
+                  className="profile-card__meta-item profile-card__meta-item--last-seen"
+                  title={`Последняя активность: ${lastSeenDate}`}
+                >
+                  <dt>Последняя активность</dt>
+                  <dd>{lastSeenDate}</dd>
+                </div>
+              )}
+            </dl>
+
+            {hasReportButton && (
+              <button
+                type="button"
+                className="profile-card__report"
+                onClick={onReportClick}
+                aria-label="Пожаловаться на профиль"
+                title="Пожаловаться на профиль"
               >
-                <dt>Последняя активность</dt>
-                <dd>{lastSeenDate}</dd>
-              </div>
+                <RiFlagLine size={16} aria-hidden="true" />
+              </button>
             )}
-          </dl>
+          </div>
         )}
       </div>
 
