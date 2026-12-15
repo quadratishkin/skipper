@@ -1,10 +1,30 @@
 @use "../../../global/mixins" as *;
 @use "../../../global/variables" as *;
 
-.admin-reports__list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.admin-reports {
+  &__checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    line-height: 18px;
+    color: $color-text-secondary;
+    cursor: pointer;
+
+    input {
+      width: 16px;
+      height: 16px;
+      accent-color: $hero-accent;
+      cursor: pointer;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
 }
 
 .admin-report-card {

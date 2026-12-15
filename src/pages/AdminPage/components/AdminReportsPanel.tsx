@@ -31,19 +31,48 @@ const getTargetLabel = (type: ReportTargetType, id: number): string =>
 
 const formatReportNumber = (id: number): string => String(id).padStart(6, "0");
 
+const sortReports = (items: AdminReportListItem[]): AdminReportListItem[] =>
+  [...items].sort((first, second) => {
+    const dateDifference =
+      new Date(first.created_at).getTime() -
+      new Date(second.created_at).getTime();
+
+    return dateDifference !== 0 ? dateDifference : first.id - second.id;
+  });
+
 export const AdminReportsPanel = () => {
+  const [showClosed, setShowClosed] = useState(false);
   const {
     data: reports = [],
     setData: setReports,
     isLoading,
     error,
-  } = useAsyncData(() => getAdminReportsByTargets(["profile", "review"]), {
-    getErrorMessage: (requestError) =>
-      getAdminReportErrorMessage(
-        requestError,
-        "Не удалось загрузить обращения.",
-      ),
-  });
+  } = useAsyncData(
+    async () => {
+      const [newReports, reviewReports] = await Promise.all([
+        getAdminReportsByTargets(["profile", "review"], "new"),
+        getAdminReportsByTargets(["profile", "review"], "in_review"),
+      ]);
+      const openReports = sortReports([...newReports, ...reviewReports]);
+
+      if (!showClosed) return openReports;
+
+      const closedReports = await getAdminReportsByTargets(
+        ["profile", "review"],
+        "closed",
+      );
+
+      return [...openReports, ...closedReports];
+    },
+    {
+      requestKey: showClosed,
+      getErrorMessage: (requestError) =>
+        getAdminReportErrorMessage(
+          requestError,
+          "Не удалось загрузить обращения.",
+        ),
+    },
+  );
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [report, setReport] = useState<AdminReport | null>(null);
   const [isDetailsLoading, setIsDetailsLoading] = useState(false);
@@ -139,8 +168,8 @@ export const AdminReportsPanel = () => {
       });
 
       setReport(updatedReport);
-      setReports((current) =>
-        (current ?? []).map((item) =>
+      setReports((current) => {
+        const nextReports = (current ?? []).map((item) =>
           item.id === updatedReport.id
             ? {
                 ...item,
@@ -148,8 +177,12 @@ export const AdminReportsPanel = () => {
                 admin_id: updatedReport.admin_id,
               }
             : item,
-        ),
-      );
+        );
+
+        return showClosed
+          ? nextReports
+          : nextReports.filter((item) => item.status !== "closed");
+      });
       setIsDecisionModalOpen(false);
       toast.success("Решение принято");
     } catch (requestError) {
@@ -309,63 +342,68 @@ export const AdminReportsPanel = () => {
     );
   }
 
-  if (isLoading) {
-    return (
-      <DescriptionElem className="admin__state">
-        Загрузка обращений…
-      </DescriptionElem>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="admin__state">
-        <DescriptionElem>{error}</DescriptionElem>
-      </div>
-    );
-  }
-
-  if (reports.length === 0) {
-    return (
-      <div className="admin__empty">
-        <RiInboxLine size={32} aria-hidden="true" />
-        <h2>Обращений пока нет</h2>
-        <DescriptionElem>
-          Новые обращения пользователей появятся здесь.
-        </DescriptionElem>
-      </div>
-    );
-  }
-
   return (
-    <div className="admin-reports__list">
-      {reports.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          className="admin-report-card"
-          onClick={() => void openReport(item)}
-        >
-          <div className="admin-report-card__head">
-            <span className="admin-report-card__id">
-              Обращение {formatReportNumber(item.id)}
-            </span>
-            <span
-              className={`admin-report-card__status admin-report-card__status--${item.status}`}
+    <div className="admin-reports">
+      <label className="admin-reports__checkbox">
+        <input
+          type="checkbox"
+          checked={showClosed}
+          onChange={(event) => setShowClosed(event.target.checked)}
+        />
+        Показывать закрытые
+      </label>
+
+      {isLoading ? (
+        <DescriptionElem className="admin__state">
+          Загрузка обращений…
+        </DescriptionElem>
+      ) : error ? (
+        <div className="admin__state">
+          <DescriptionElem>{error}</DescriptionElem>
+        </div>
+      ) : reports.length === 0 ? (
+        <div className="admin__empty">
+          <RiInboxLine size={32} aria-hidden="true" />
+          <h2>
+            {showClosed ? "Обращений пока нет" : "Открытых обращений пока нет"}
+          </h2>
+          <DescriptionElem>
+            {showClosed
+              ? "Обращения пользователей появятся здесь."
+              : "Новые обращения пользователей появятся здесь."}
+          </DescriptionElem>
+        </div>
+      ) : (
+        <div className="admin-reports__list">
+          {reports.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="admin-report-card"
+              onClick={() => void openReport(item)}
             >
-              {REPORT_STATUS_LABELS[item.status]}
-            </span>
-          </div>
+              <div className="admin-report-card__head">
+                <span className="admin-report-card__id">
+                  Обращение {formatReportNumber(item.id)}
+                </span>
+                <span
+                  className={`admin-report-card__status admin-report-card__status--${item.status}`}
+                >
+                  {REPORT_STATUS_LABELS[item.status]}
+                </span>
+              </div>
 
-          <p className="admin-report-card__target">
-            {getTargetLabel(item.target_type, item.target_id)}
-          </p>
+              <p className="admin-report-card__target">
+                {getTargetLabel(item.target_type, item.target_id)}
+              </p>
 
-          <span className="admin-report-card__date">
-            {formatDateTime(item.created_at)}
-          </span>
-        </button>
-      ))}
+              <span className="admin-report-card__date">
+                {formatDateTime(item.created_at)}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

@@ -364,12 +364,13 @@ export const getAdminReport = async (id: number): Promise<AdminReport> => {
 
 export const getAdminReportsByTargets = async (
   targetTypes: ReportTargetType[],
+  status?: ReportStatus,
 ): Promise<AdminReportListItem[]> => {
   if (targetTypes.length === 0) return [];
 
   const pages = await Promise.all(
     targetTypes.map((targetType) =>
-      getAdminReports({ target_type: targetType, limit: 100 }),
+      getAdminReports({ status, target_type: targetType, limit: 100 }),
     ),
   );
 
