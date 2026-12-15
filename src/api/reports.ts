@@ -4,7 +4,9 @@ import { createErrorMessageGetter } from "./createErrorMessageGetter";
 import { parseJsonResponse } from "./parseJsonResponse";
 import { REVIEW_REPORT_REASON_MAX_LENGTH } from "../constants/values";
 import { USE_MOCKS } from "../mocks/config";
-import { createMockReviewReport } from "../mocks/reports";
+import { createMockReport } from "../mocks/reports";
+
+export type ReportTargetType = "profile" | "review";
 
 export type ReportReceipt = {
   id: number;
@@ -13,7 +15,7 @@ export type ReportReceipt = {
 };
 
 type CreateReportRequest = {
-  target_type: "review";
+  target_type: ReportTargetType;
   target_id: number;
   reason: string;
 };
@@ -30,12 +32,13 @@ const isReportReceipt = (value: unknown): value is ReportReceipt => {
   );
 };
 
-export const createReviewReport = async (
-  reviewId: number,
+const createReport = async (
+  targetType: ReportTargetType,
+  targetId: number,
   reason: string,
 ): Promise<ReportReceipt> => {
-  if (!Number.isInteger(reviewId) || reviewId <= 0) {
-    throw new ApiError("validation_error", "Некорректный ID отзыва.");
+  if (!Number.isInteger(targetId) || targetId <= 0) {
+    throw new ApiError("validation_error", "Некорректный объект жалобы.");
   }
 
   const normalizedReason = reason.trim();
@@ -52,12 +55,12 @@ export const createReviewReport = async (
   }
 
   if (USE_MOCKS) {
-    const receipt = createMockReviewReport(reviewId, normalizedReason);
+    const receipt = createMockReport(targetType, targetId, normalizedReason);
 
     if (!receipt) {
       throw new ApiError(
         "report_already_open",
-        "Жалоба на этот отзыв уже отправлена.",
+        "Жалоба на этот объект уже отправлена.",
       );
     }
 
@@ -68,8 +71,8 @@ export const createReviewReport = async (
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      target_type: "review",
-      target_id: reviewId,
+      target_type: targetType,
+      target_id: targetId,
       reason: normalizedReason,
     } satisfies CreateReportRequest),
   });
@@ -77,12 +80,22 @@ export const createReviewReport = async (
   return parseJsonResponse(response, isReportReceipt);
 };
 
+export const createReviewReport = (
+  reviewId: number,
+  reason: string,
+): Promise<ReportReceipt> => createReport("review", reviewId, reason);
+
+export const createProfileReport = (
+  profileId: number,
+  reason: string,
+): Promise<ReportReceipt> => createReport("profile", profileId, reason);
+
 const REPORT_ERROR_MESSAGES: Record<string, string> = {
-  forbidden: "Нельзя пожаловаться на собственный отзыв.",
-  report_already_open: "Жалоба на этот отзыв уже отправлена.",
+  forbidden: "Нельзя пожаловаться на собственный объект.",
+  report_already_open: "Жалоба на этот объект уже отправлена.",
 };
 
-export const getReviewReportErrorMessage = createErrorMessageGetter(
+export const getReportErrorMessage = createErrorMessageGetter(
   REPORT_ERROR_MESSAGES,
   "Не удалось отправить жалобу.",
 );

@@ -248,6 +248,7 @@
   }
 
   &__edit,
+  &__report,
   &__menu-toggle {
     display: inline-flex;
     align-items: center;
@@ -277,14 +278,17 @@
   }
 
   &__edit,
+  &__report,
   &__menu-toggle {
     opacity: 0;
     pointer-events: none;
   }
 
   &:hover &__edit,
+  &:hover &__report,
   &:hover &__menu-toggle,
   &:focus-within &__edit,
+  &:focus-within &__report,
   &:focus-within &__menu-toggle {
     opacity: 1;
     pointer-events: auto;
@@ -337,6 +341,7 @@
 
   @media (hover: none) {
     &__edit,
+    &__report,
     &__menu-toggle {
       opacity: 1;
       pointer-events: auto;

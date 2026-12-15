@@ -8,19 +8,23 @@ import {
 import { Modal } from "../../../../components/ui/Modal/Modal";
 import { TextArea } from "../../../../components/ui/TextArea/TextArea";
 import { REVIEW_REPORT_REASON_MAX_LENGTH } from "../../../../constants/values";
-import "./ReviewReportModal.scss";
+import "./ReportReasonModal.scss";
 
-type ReviewReportModalProps = {
+type ReportReasonModalProps = {
   isSubmitting: boolean;
+  title?: string;
+  placeholder?: string;
   onClose: () => void;
   onSubmit: (reason: string) => void;
 };
 
-export const ReviewReportModal = ({
+export const ReportReasonModal = ({
   isSubmitting,
+  title = "Пожаловаться на отзыв",
+  placeholder = "Например: нецензурная брань, оскорбления или недостоверная информация.",
   onClose,
   onSubmit,
-}: ReviewReportModalProps) => {
+}: ReportReasonModalProps) => {
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -40,21 +44,21 @@ export const ReviewReportModal = ({
   return (
     <Modal
       onClose={onClose}
-      rootClassName="review-report-modal"
-      overlayClassName="review-report-modal__overlay"
-      dialogClassName="review-report-modal__dialog"
-      labelledBy="review-report-title"
+      rootClassName="report-reason-modal"
+      overlayClassName="report-reason-modal__overlay"
+      dialogClassName="report-reason-modal__dialog"
+      labelledBy="report-reason-title"
       overlayLabel="Закрыть окно жалобы"
       canClose={!isSubmitting}
     >
-      <div className="review-report-modal__head">
-        <h2 className="review-report-modal__title" id="review-report-title">
-          Пожаловаться на отзыв
+      <div className="report-reason-modal__head">
+        <h2 className="report-reason-modal__title" id="report-reason-title">
+          {title}
         </h2>
 
         <button
           type="button"
-          className="review-report-modal__close"
+          className="report-reason-modal__close"
           onClick={onClose}
           aria-label="Закрыть"
           disabled={isSubmitting}
@@ -63,17 +67,17 @@ export const ReviewReportModal = ({
         </button>
       </div>
 
-      <form className="review-report-modal__form" onSubmit={handleSubmit}>
+      <form className="report-reason-modal__form" onSubmit={handleSubmit}>
         <label
-          className="review-report-modal__label"
-          htmlFor="review-report-reason"
+          className="report-reason-modal__label"
+          htmlFor="report-reason-field"
         >
           Причина жалобы
         </label>
 
         <TextArea
-          id="review-report-reason"
-          className="review-report-modal__textarea"
+          id="report-reason-field"
+          className="report-reason-modal__textarea"
           value={reason}
           onChange={(value) => {
             setReason(value);
@@ -81,22 +85,22 @@ export const ReviewReportModal = ({
           }}
           ariaLabel="Причина жалобы"
           ariaInvalid={Boolean(error)}
-          ariaDescribedBy={error ? "review-report-error" : undefined}
+          ariaDescribedBy={error ? "report-reason-error" : undefined}
           maxLength={REVIEW_REPORT_REASON_MAX_LENGTH}
-          placeholder="Например: нецензурная брань, оскорбления или недостоверная информация."
+          placeholder={placeholder}
         />
 
         {error && (
           <span
-            className="review-report-modal__error"
-            id="review-report-error"
+            className="report-reason-modal__error"
+            id="report-reason-error"
             role="alert"
           >
             {error}
           </span>
         )}
 
-        <div className="review-report-modal__actions">
+        <div className="report-reason-modal__actions">
           <ExtraButton onClick={onClose} disabled={isSubmitting}>
             Отмена
           </ExtraButton>

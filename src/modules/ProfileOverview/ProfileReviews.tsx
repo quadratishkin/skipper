@@ -11,10 +11,7 @@ import { toast } from "sonner";
 import type { ProfileReviewCardProps, ReviewsHeadProps } from "./types";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import { disputeReview } from "../../api/disputes";
-import {
-  createReviewReport,
-  getReviewReportErrorMessage,
-} from "../../api/reports";
+import { createReviewReport, getReportErrorMessage } from "../../api/reports";
 import { getUpdateReviewErrorMessage, updateReview } from "../../api/reviews";
 import { ReviewModal } from "../../components/domain/ReviewModal/ReviewModal";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
@@ -23,7 +20,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useDropdown } from "../../hooks/useDropdown";
 import { formatDate, formatPersonName } from "../../utils/formatters";
 import { DisputeReasonModal } from "./components/DisputeReasonModal/DisputeReasonModal";
-import { ReviewReportModal } from "./components/ReviewReportModal/ReviewReportModal";
+import { ReportReasonModal } from "./components/ReportReasonModal/ReportReasonModal";
 import "./ProfileReviews.scss";
 
 export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
@@ -56,7 +53,7 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
   const canEditReview = user?.id === currentReview.author.id;
   const canReportReview = Boolean(user && user.id !== currentReview.author.id);
   const canDisputeReview = user?.id === currentReview.mentor_id;
-  const hasMenuActions = canReportReview || canDisputeReview;
+  const showReportButton = canReportReview && !canDisputeReview;
 
   const handleEditSubmit = async (rating: number, text: string) => {
     if (isUpdating) return;
@@ -89,7 +86,7 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
       setIsReportOpen(false);
       toast.success("Жалоба отправлена");
     } catch (error) {
-      toast.error(getReviewReportErrorMessage(error));
+      toast.error(getReportErrorMessage(error));
     } finally {
       setIsReporting(false);
     }
@@ -175,7 +172,19 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
               </button>
             )}
 
-            {hasMenuActions && (
+            {showReportButton && (
+              <button
+                type="button"
+                className="profile-review__report"
+                onClick={() => setIsReportOpen(true)}
+                aria-label="Пожаловаться на отзыв"
+                title="Пожаловаться на отзыв"
+              >
+                <RiFlagLine size={16} aria-hidden="true" />
+              </button>
+            )}
+
+            {canDisputeReview && (
               <div className="profile-review__menu" ref={menuRef}>
                 <button
                   type="button"
@@ -273,7 +282,7 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
       )}
 
       {isReportOpen && (
-        <ReviewReportModal
+        <ReportReasonModal
           isSubmitting={isReporting}
           onClose={() => setIsReportOpen(false)}
           onSubmit={(reason) => void handleReportSubmit(reason)}

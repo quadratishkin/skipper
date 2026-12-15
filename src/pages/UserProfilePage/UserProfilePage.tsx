@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
 import { getUserProfile, getUserProfileErrorMessage } from "../../api/profile";
+import { createProfileReport, getReportErrorMessage } from "../../api/reports";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { ROUTES } from "../../constants/routes";
 import { useAsyncData } from "../../hooks/useAsyncData";
@@ -12,6 +13,7 @@ import { getMentorPublicProfile } from "../../mocks/mentorProfile";
 import { getMockPublicProfile } from "../../mocks/profile";
 import { getMentorReviews } from "../../mocks/reviews";
 import { ProfileOverview } from "../../modules/ProfileOverview";
+import { ReportReasonModal } from "../../modules/ProfileOverview/components/ReportReasonModal/ReportReasonModal";
 import { formatPersonName } from "../../utils/formatters";
 import "./UserProfilePage.scss";
 
@@ -37,6 +39,8 @@ export const UserProfilePage = () => {
     requestKey: profileId,
     getErrorMessage: getUserProfileErrorMessage,
   });
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isReporting, setIsReporting] = useState(false);
   const mockMentor =
     USE_MOCKS && mentorId && isValidProfileId
       ? getMockMentorById(mentorId)
@@ -111,6 +115,22 @@ export const UserProfilePage = () => {
 
   const displayName = formatPersonName(profile.name, profile.last_name);
 
+  const handleReportSubmit = async (reason: string) => {
+    if (isReporting) return;
+
+    setIsReporting(true);
+
+    try {
+      await createProfileReport(profile.id, reason);
+      setIsReportOpen(false);
+      toast.success("Жалоба отправлена");
+    } catch (error) {
+      toast.error(getReportErrorMessage(error));
+    } finally {
+      setIsReporting(false);
+    }
+  };
+
   return (
     <div className="profile profile--public">
       <div className="container">
@@ -142,10 +162,21 @@ export const UserProfilePage = () => {
                   },
                 });
               }}
+              onReportClick={user ? () => setIsReportOpen(true) : undefined}
             />
           </div>
         </div>
       </div>
+
+      {isReportOpen && (
+        <ReportReasonModal
+          isSubmitting={isReporting}
+          title="Пожаловаться на профиль"
+          placeholder="Например: недостоверная информация, оскорбления или спам."
+          onClose={() => setIsReportOpen(false)}
+          onSubmit={(reason) => void handleReportSubmit(reason)}
+        />
+      )}
     </div>
   );
 };

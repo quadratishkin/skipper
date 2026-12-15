@@ -1,32 +1,40 @@
 import { MOCK_CURRENT_USER_ID } from "./config";
-import type { ReportReceipt } from "../api/reports";
+import type { ReportReceipt, ReportTargetType } from "../api/reports";
 
-type MockReviewReport = {
+type MockReport = {
   id: number;
-  reviewId: number;
+  targetType: ReportTargetType;
+  targetId: number;
   reporterId: number;
   reason: string;
   created_at: string;
 };
 
-const openReports = new Map<number, MockReviewReport>();
+const openReports = new Map<string, MockReport>();
 let nextReportId = 1;
 
-export const createMockReviewReport = (
-  reviewId: number,
+const getReportKey = (targetType: ReportTargetType, targetId: number) =>
+  `${targetType}:${targetId}`;
+
+export const createMockReport = (
+  targetType: ReportTargetType,
+  targetId: number,
   reason: string,
 ): ReportReceipt | null => {
-  if (openReports.has(reviewId)) return null;
+  const key = getReportKey(targetType, targetId);
 
-  const report: MockReviewReport = {
+  if (openReports.has(key)) return null;
+
+  const report: MockReport = {
     id: nextReportId++,
-    reviewId,
+    targetType,
+    targetId,
     reporterId: MOCK_CURRENT_USER_ID,
     reason,
     created_at: new Date().toISOString(),
   };
 
-  openReports.set(reviewId, report);
+  openReports.set(key, report);
 
   return {
     id: report.id,
