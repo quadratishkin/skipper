@@ -15,6 +15,9 @@ export const ROUTES = {
   admin: "/admin",
   adminApplications: "/admin/applications",
   adminReports: "/admin/reports",
+  adminDisputes: "/admin/disputes",
+  myReports: "/reports",
+  myReport: (reportId: number | string) => `/reports/${reportId}`,
   mentorApplication: "/mentor-applications/new",
   mentorApplicationDetails: (applicationId: number | string) =>
     `/mentor-applications/${applicationId}`,
@@ -32,6 +35,7 @@ export const ROUTE_PATTERNS = {
   mentorApplicationDetails: "/mentor-applications/:applicationId",
   mentor: "/mentors/:mentorId",
   userProfile: "/users/:userId",
+  myReport: "/reports/:reportId",
   request: "/requests/:requestId",
   editRequest: "/requests/:requestId/edit",
 } as const;

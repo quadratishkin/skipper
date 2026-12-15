@@ -13,7 +13,7 @@ let mockNotifications: AppNotification[] = [
   {
     id: 1,
     type: "report_result",
-    report_id: 51,
+    report_id: 4,
     target_type: "review",
     status: "closed",
     is_read: false,

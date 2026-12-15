@@ -3,14 +3,8 @@ import { RiArrowLeftSLine, RiInboxLine } from "react-icons/ri";
 import { Link } from "react-router";
 import { toast } from "sonner";
 
-import { AdminDisputeChats } from "./AdminDisputeChats";
 import { AdminReportReview } from "./AdminReportReview";
 import { ReportDecisionModal } from "./ReportDecisionModal";
-import {
-  claimAdminDispute,
-  getAdminDisputeByConsultation,
-} from "../../../api/disputes";
-import { updateAdminModeration } from "../../../api/moderation";
 import {
   getAdminReport,
   getAdminReportErrorMessage,
@@ -28,7 +22,6 @@ import {
   REPORT_TARGET_LABELS,
 } from "../../../constants/reports";
 import { ROUTES } from "../../../constants/routes";
-import { MODERATION_REASON_MAX_LENGTH } from "../../../constants/values";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { formatDateTime } from "../../../utils/formatters";
 import "./AdminReportsPanel.scss";
@@ -45,7 +38,7 @@ export const AdminReportsPanel = () => {
     isLoading,
     error,
   } = useAsyncData(
-    () => getAdminReportsByTargets(["profile", "review", "consultation"]),
+    () => getAdminReportsByTargets(["profile", "review", "article"]),
     {
       getErrorMessage: (requestError) =>
         getAdminReportErrorMessage(
@@ -77,18 +70,6 @@ export const AdminReportsPanel = () => {
     setIsTakingToWork(true);
 
     try {
-      if (report.target_type === "consultation") {
-        const dispute = await getAdminDisputeByConsultation(report.target_id);
-
-        if (
-          dispute &&
-          dispute.status === "open" &&
-          dispute.admin_id === undefined
-        ) {
-          await claimAdminDispute(dispute.id);
-        }
-      }
-
       const updatedReport = await updateAdminReport(report.id, {
         status: "in_review",
       });
@@ -97,7 +78,11 @@ export const AdminReportsPanel = () => {
       setReports((current) =>
         (current ?? []).map((item) =>
           item.id === updatedReport.id
-            ? { ...item, status: updatedReport.status }
+            ? {
+                ...item,
+                status: updatedReport.status,
+                admin_id: updatedReport.admin_id,
+              }
             : item,
         ),
       );
@@ -151,20 +136,6 @@ export const AdminReportsPanel = () => {
     setIsDeciding(true);
 
     try {
-      if (decision.action === "hide_profile") {
-        await updateAdminModeration("profile", report.target_id, {
-          visibility: "hidden",
-          reason: decision.comment.slice(0, MODERATION_REASON_MAX_LENGTH),
-        });
-      }
-
-      if (decision.action === "hide_review") {
-        await updateAdminModeration("review", report.target_id, {
-          visibility: "hidden",
-          reason: decision.comment.slice(0, MODERATION_REASON_MAX_LENGTH),
-        });
-      }
-
       const updatedReport = await updateAdminReport(report.id, {
         status: "closed",
         decision,
@@ -174,7 +145,11 @@ export const AdminReportsPanel = () => {
       setReports((current) =>
         (current ?? []).map((item) =>
           item.id === updatedReport.id
-            ? { ...item, status: updatedReport.status }
+            ? {
+                ...item,
+                status: updatedReport.status,
+                admin_id: updatedReport.admin_id,
+              }
             : item,
         ),
       );
@@ -251,19 +226,21 @@ export const AdminReportsPanel = () => {
         </h2>
 
         <dl className="admin-report__facts">
-          {report.target_type === "profile" && (
-            <div>
-              <dt>Объект профиля</dt>
-              <dd>
+          <div>
+            <dt>Объект</dt>
+            <dd>
+              {report.target_type === "profile" ? (
                 <Link
                   className="admin-report__link"
                   to={ROUTES.userProfile(report.target_id)}
                 >
                   {getTargetLabel(report.target_type, report.target_id)}
                 </Link>
-              </dd>
-            </div>
-          )}
+              ) : (
+                getTargetLabel(report.target_type, report.target_id)
+              )}
+            </dd>
+          </div>
 
           <div>
             <dt>Автор обращения</dt>
@@ -279,23 +256,6 @@ export const AdminReportsPanel = () => {
           <h3>Причина</h3>
           <p className="admin-report__text">{report.reason}</p>
         </section>
-
-        {report.consultation && (
-          <section className="admin-report__section">
-            <h3>Консультация</h3>
-            <p className="admin-report__text">{report.consultation.title}</p>
-            <p className="admin-report__muted">
-              Завершена: {formatDateTime(report.consultation.completed_at)}
-            </p>
-          </section>
-        )}
-
-        {report.target_type === "consultation" && report.status !== "new" && (
-          <AdminDisputeChats
-            consultationId={report.target_id}
-            reportStatus={report.status}
-          />
-        )}
 
         {report.target_type === "review" && (
           <AdminReportReview reviewId={report.target_id} />

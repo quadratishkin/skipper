@@ -1,0 +1,220 @@
+@use "../../../global/variables" as *;
+@use "../../../global/mixins" as *;
+
+.admin-disputes {
+  &__filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  &__filter {
+    padding: 7px 14px;
+    font-family: $font-family-base;
+    font-size: 13px;
+    color: $color-text-secondary;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+    border-radius: 999px;
+    cursor: pointer;
+
+    &--active {
+      color: $hero-accent;
+      background-color: $hero-example-bg;
+      border-color: $hero-example-border;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 16px 18px;
+    font-family: $font-family-base;
+    text-align: left;
+    color: inherit;
+    background-color: $white;
+    border: 1px solid $border-bottom-header;
+    border-radius: 14px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $color-accent-soft;
+      outline: none;
+      box-shadow: 0 6px 20px rgba(15, 23, 41, 0.07);
+    }
+  }
+
+  &__card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: $black;
+  }
+
+  &__card-meta {
+    font-size: 12px;
+    color: $color-text-muted;
+  }
+
+  &__card-reason {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 20px;
+    color: $color-text-secondary;
+  }
+}
+
+.admin-dispute {
+  &__topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    font-family: $font-family-base;
+    font-size: 14px;
+    color: $hero-accent;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  &__status {
+    padding: 4px 10px;
+    font-size: 12px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+
+    &--open {
+      color: $hero-accent;
+      background-color: $hero-example-bg;
+      border-color: $hero-example-border;
+    }
+
+    &--closed {
+      color: $color-success;
+      background-color: $color-success-bg;
+      border-color: $color-success-border;
+    }
+  }
+
+  &__title {
+    margin: 0 0 18px;
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  &__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0 0 20px;
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    dt {
+      font-size: 12px;
+      color: $color-text-muted;
+    }
+
+    dd {
+      margin: 0;
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+
+  &__section {
+    padding-top: 16px;
+    margin-bottom: 16px;
+    border-top: 1px solid $border-bottom-header;
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0 0 6px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+  }
+
+  &__decision {
+    font-weight: 600;
+    color: $black;
+  }
+
+  &__muted {
+    color: $color-text-muted;
+    font-size: 12px;
+  }
+
+  &__notice,
+  &__state {
+    margin: 0;
+    padding: 14px 16px;
+    color: $color-text-muted;
+    background-color: $color-surface-muted;
+    border-radius: 12px;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  &__chats {
+    margin-top: 20px;
+  }
+
+  &__tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  &__tab {
+    padding: 7px 14px;
+    font-family: $font-family-base;
+    font-size: 13px;
+    background-color: $white;
+    border: 1px solid $color-border-input;
+    border-radius: 999px;
+    cursor: pointer;
+
+    &--active {
+      color: $hero-accent;
+      background-color: $hero-example-bg;
+      border-color: $hero-example-border;
+    }
+  }
+
+  @include vp-768 {
+    &__facts {
+      grid-template-columns: 1fr;
+    }
+  }
+}

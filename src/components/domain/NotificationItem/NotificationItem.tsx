@@ -44,7 +44,10 @@ const getNotificationContent = (notification: AppNotification) => {
     return {
       title: "Решение по вашей жалобе",
       description: `Жалоба на ${targetLabel} рассмотрена. Номер обращения: ${notification.report_id}.`,
-      link: null,
+      link: {
+        url: ROUTES.myReport(notification.report_id),
+        label: "Открыть обращение",
+      },
       fields: null,
     };
   }

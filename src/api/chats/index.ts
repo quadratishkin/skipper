@@ -1,3 +1,4 @@
+import { CHAT_MESSAGE_MAX_LENGTH } from "../../constants/values";
 import {
   getMockChatMessages,
   getMockChats,
@@ -126,8 +127,15 @@ export const createChatMessage = async (
 ): Promise<ChatTextMessage> => {
   const normalizedText = text.trim();
 
-  if (!normalizedText && !file) {
+  if (!normalizedText) {
     throw new ApiError("validation_error", "Сообщение не может быть пустым.");
+  }
+
+  if (normalizedText.length > CHAT_MESSAGE_MAX_LENGTH) {
+    throw new ApiError(
+      "validation_error",
+      `Сообщение не должно превышать ${CHAT_MESSAGE_MAX_LENGTH} символов.`,
+    );
   }
 
   if (USE_MOCKS) {

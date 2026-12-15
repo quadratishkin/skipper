@@ -45,10 +45,9 @@ const isDecisionAction = (
 ): value is ContentReportResultNotification["action"] =>
   value === "dismiss" ||
   value === "reset_profile_fields" ||
-  value === "hide_profile" ||
-  value === "hide_review" ||
   value === "delete_review" ||
-  value === "request_refund";
+  value === "hide_article" ||
+  value === "request_article_edit";
 
 const isDecisionFields = (
   value: unknown,

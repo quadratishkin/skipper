@@ -207,7 +207,7 @@ export const DisputeChatThread = ({
 
     const text = messageText.trim();
 
-    if ((!text && !attachment) || isSending || isClosed) return;
+    if (!text || isSending || isClosed) return;
 
     setIsSending(true);
 
@@ -322,7 +322,6 @@ export const DisputeChatThread = ({
           placeholder={placeholder}
           ariaLabel={ariaLabel}
           isSending={isSending}
-          hasPayload={attachment !== null}
           maxRows={5}
           leading={
             <>

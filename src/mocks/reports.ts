@@ -4,6 +4,8 @@ import type {
   AdminReportDecision,
   AdminReportListItem,
   CreateReportRequest,
+  MyReport,
+  MyReportSummary,
   ReportReceipt,
   ReportStatus,
   ReportTargetType,
@@ -22,21 +24,18 @@ let mockReports: AdminReport[] = [
     created_at: "2026-11-28T08:30:00.000Z",
     reason:
       "В описании профиля указаны чужие контактные данные и недостоверный опыт.",
+    admin_id: null,
     decision: null,
   },
   {
     id: 2,
     status: "new",
-    target_type: "consultation",
-    target_id: 5,
+    target_type: "article",
+    target_id: 42,
     reporter_id: 13,
     created_at: "2026-11-29T10:15:00.000Z",
-    reason:
-      "Ментор не подключился к консультации, но отметил встречу проведённой.",
-    consultation: {
-      title: "Разбор карьерного плана",
-      completed_at: "2026-11-29T12:00:00.000Z",
-    },
+    reason: "Статья содержит недостоверные сведения и нарушает правила.",
+    admin_id: null,
     decision: null,
   },
   {
@@ -47,6 +46,7 @@ let mockReports: AdminReport[] = [
     reporter_id: 14,
     created_at: "2026-11-20T14:05:00.000Z",
     reason: "Профиль содержит оскорбительные высказывания.",
+    admin_id: MOCK_CURRENT_USER_ID,
     decision: {
       action: "dismiss",
       comment: "Нарушение не подтвердилось.",
@@ -56,20 +56,25 @@ let mockReports: AdminReport[] = [
   },
   {
     id: 4,
-    status: "new",
+    status: "closed",
     target_type: "review",
     target_id: 1,
-    reporter_id: 15,
+    reporter_id: MOCK_CURRENT_USER_ID,
     created_at: "2026-12-01T11:40:00.000Z",
     reason:
       "В отзыве указаны недостоверные сведения о проведённой консультации.",
-    decision: null,
+    admin_id: MOCK_CURRENT_USER_ID,
+    decision: {
+      action: "dismiss",
+      comment: "Нарушение не подтверждено.",
+      admin_id: MOCK_CURRENT_USER_ID,
+      decided_at: "2026-12-02T09:00:00.000Z",
+    },
   },
 ];
 
 const cloneReport = (report: AdminReport): AdminReport => ({
   ...report,
-  consultation: report.consultation ? { ...report.consultation } : undefined,
   decision: report.decision
     ? {
         ...report.decision,
@@ -86,7 +91,49 @@ const toListItem = (report: AdminReport): AdminReportListItem => ({
   target_type: report.target_type,
   target_id: report.target_id,
   created_at: report.created_at,
+  admin_id: report.admin_id,
 });
+
+const toMyReportSummary = (report: AdminReport): MyReportSummary => ({
+  id: report.id,
+  target_type: report.target_type,
+  target_id: report.target_id,
+  status: report.status,
+  created_at: report.created_at,
+});
+
+export const getMockMyReports = (): MyReportSummary[] =>
+  mockReports
+    .filter((report) => report.reporter_id === MOCK_CURRENT_USER_ID)
+    .sort(
+      (first, second) =>
+        new Date(second.created_at).getTime() -
+          new Date(first.created_at).getTime() || second.id - first.id,
+    )
+    .map(toMyReportSummary);
+
+export const getMockMyReport = (id: number): MyReport | null => {
+  const report = mockReports.find(
+    (item) => item.id === id && item.reporter_id === MOCK_CURRENT_USER_ID,
+  );
+
+  if (!report) return null;
+
+  return {
+    ...toMyReportSummary(report),
+    reason: report.reason,
+    decision: report.decision
+      ? {
+          action: report.decision.action,
+          comment: report.decision.comment,
+          fields: report.decision.fields
+            ? [...report.decision.fields]
+            : undefined,
+          decided_at: report.decision.decided_at,
+        }
+      : null,
+  };
+};
 
 export const createMockReport = (
   payload: CreateReportRequest,
@@ -109,6 +156,7 @@ export const createMockReport = (
     reporter_id: MOCK_CURRENT_USER_ID,
     created_at: new Date().toISOString(),
     reason: payload.reason,
+    admin_id: null,
     decision: null,
   };
 
@@ -164,6 +212,7 @@ export const updateMockAdminReport = (
   if (report.status === "closed") return null;
 
   report.status = payload.status;
+  report.admin_id = MOCK_CURRENT_USER_ID;
 
   if (payload.status === "closed" && payload.decision) {
     const decision: AdminReportDecision = {

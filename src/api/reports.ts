@@ -11,18 +11,19 @@ import {
   createMockReport,
   getMockAdminReport,
   getMockAdminReports,
+  getMockMyReport,
+  getMockMyReports,
   updateMockAdminReport,
 } from "../mocks/reports";
 
-export type ReportTargetType = "profile" | "review" | "consultation";
+export type ReportTargetType = "profile" | "review" | "article";
 export type ReportStatus = "new" | "in_review" | "closed";
 export type ReportDecisionAction =
   | "dismiss"
   | "reset_profile_fields"
-  | "hide_profile"
-  | "hide_review"
   | "delete_review"
-  | "request_refund";
+  | "hide_article"
+  | "request_article_edit";
 
 export type ReportDecisionField = "name" | "avatar" | "description";
 
@@ -44,12 +45,28 @@ export type CreateReportRequest = {
   reason: string;
 };
 
-export type AdminReportListItem = {
+export type MyReportSummary = {
   id: number;
-  status: ReportStatus;
   target_type: ReportTargetType;
   target_id: number;
+  status: ReportStatus;
   created_at: string;
+};
+
+export type MyReportDecision = {
+  action: ReportDecisionAction;
+  comment: string;
+  fields?: ReportDecisionField[];
+  decided_at: string;
+};
+
+export type MyReport = MyReportSummary & {
+  reason: string;
+  decision: MyReportDecision | null;
+};
+
+export type AdminReportListItem = MyReportSummary & {
+  admin_id: number | null;
 };
 
 export type AdminReportDecision = ReportDecisionInput & {
@@ -60,10 +77,6 @@ export type AdminReportDecision = ReportDecisionInput & {
 export type AdminReport = AdminReportListItem & {
   reporter_id: number;
   reason: string;
-  consultation?: {
-    title: string;
-    completed_at: string;
-  };
   decision: AdminReportDecision | null;
 };
 
@@ -72,12 +85,16 @@ export type UpdateAdminReportRequest = {
   decision?: ReportDecisionInput;
 };
 
+type MyReportsResponse = {
+  items: MyReportSummary[];
+};
+
 type AdminReportListResponse = {
   items: AdminReportListItem[];
 };
 
 const isReportTargetType = (value: unknown): value is ReportTargetType =>
-  value === "profile" || value === "review" || value === "consultation";
+  value === "profile" || value === "review" || value === "article";
 
 const isReportStatus = (value: unknown): value is ReportStatus =>
   value === "new" || value === "in_review" || value === "closed";
@@ -87,10 +104,9 @@ const isReportDecisionAction = (
 ): value is ReportDecisionAction =>
   value === "dismiss" ||
   value === "reset_profile_fields" ||
-  value === "hide_profile" ||
-  value === "hide_review" ||
   value === "delete_review" ||
-  value === "request_refund";
+  value === "hide_article" ||
+  value === "request_article_edit";
 
 const isReportReceipt = (value: unknown): value is ReportReceipt => {
   if (typeof value !== "object" || value === null) return false;
@@ -116,7 +132,8 @@ const isAdminReportListItem = (
     isReportStatus(report.status) &&
     isReportTargetType(report.target_type) &&
     typeof report.target_id === "number" &&
-    typeof report.created_at === "string"
+    typeof report.created_at === "string" &&
+    (report.admin_id === null || typeof report.admin_id === "number")
   );
 };
 
@@ -152,11 +169,6 @@ const isAdminReport = (value: unknown): value is AdminReport => {
   return (
     typeof report.reporter_id === "number" &&
     typeof report.reason === "string" &&
-    (report.consultation === undefined ||
-      (typeof report.consultation === "object" &&
-        report.consultation !== null &&
-        typeof report.consultation.title === "string" &&
-        typeof report.consultation.completed_at === "string")) &&
     (report.decision === null ||
       report.decision === undefined ||
       isAdminReportDecision(report.decision))
@@ -171,6 +183,54 @@ const isAdminReportListResponse = (
   const data = value as Partial<AdminReportListResponse>;
 
   return Array.isArray(data.items) && data.items.every(isAdminReportListItem);
+};
+
+const isMyReportSummary = (value: unknown): value is MyReportSummary => {
+  if (typeof value !== "object" || value === null) return false;
+
+  const report = value as Partial<MyReportSummary>;
+
+  return (
+    typeof report.id === "number" &&
+    isReportTargetType(report.target_type) &&
+    typeof report.target_id === "number" &&
+    isReportStatus(report.status) &&
+    typeof report.created_at === "string"
+  );
+};
+
+const isMyReportDecision = (value: unknown): value is MyReportDecision => {
+  if (typeof value !== "object" || value === null) return false;
+
+  const decision = value as Partial<MyReportDecision>;
+
+  return (
+    isReportDecisionAction(decision.action) &&
+    typeof decision.comment === "string" &&
+    typeof decision.decided_at === "string" &&
+    (decision.fields === undefined || isDecisionFields(decision.fields))
+  );
+};
+
+const isMyReport = (value: unknown): value is MyReport => {
+  if (!isMyReportSummary(value)) return false;
+
+  const report = value as Partial<MyReport>;
+
+  return (
+    typeof report.reason === "string" &&
+    (report.decision === null ||
+      report.decision === undefined ||
+      isMyReportDecision(report.decision))
+  );
+};
+
+const isMyReportsResponse = (value: unknown): value is MyReportsResponse => {
+  if (typeof value !== "object" || value === null) return false;
+
+  const data = value as Partial<MyReportsResponse>;
+
+  return Array.isArray(data.items) && data.items.every(isMyReportSummary);
 };
 
 export const createReport = async (
@@ -219,6 +279,41 @@ export const createReport = async (
   });
 
   return parseJsonResponse(response, isReportReceipt);
+};
+
+export const getMyReports = async (): Promise<MyReportSummary[]> => {
+  if (USE_MOCKS) return getMockMyReports();
+
+  const response = await authFetch("/reports", {
+    method: "GET",
+    cache: "no-store",
+  });
+  const data = await parseJsonResponse(response, isMyReportsResponse);
+
+  return data.items;
+};
+
+export const getMyReport = async (id: number): Promise<MyReport> => {
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ApiError("validation_error", "Некорректный ID жалобы.");
+  }
+
+  if (USE_MOCKS) {
+    const report = getMockMyReport(id);
+
+    if (!report) {
+      throw new ApiError("report_not_found", "Жалоба не найдена.");
+    }
+
+    return report;
+  }
+
+  const response = await authFetch(`/reports/${id}`, {
+    method: "GET",
+    cache: "no-store",
+  });
+
+  return parseJsonResponse(response, isMyReport);
 };
 
 export const getAdminReports = async (

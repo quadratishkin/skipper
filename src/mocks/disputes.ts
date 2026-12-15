@@ -118,6 +118,30 @@ export const getMockAdminDisputes = (
     .filter((dispute) => dispute.status === status)
     .map(hidePrivateChatIds);
 
+export const closeMockAdminDispute = (
+  id: number,
+  decision: Dispute["decision"],
+  comment: string,
+): Dispute | null => {
+  const dispute = mockDisputes.find((item) => item.id === id);
+
+  if (
+    !dispute ||
+    dispute.status === "closed" ||
+    dispute.admin_id !== MOCK_CURRENT_USER_ID ||
+    !decision
+  ) {
+    return null;
+  }
+
+  dispute.status = "closed";
+  dispute.closed_at = new Date().toISOString();
+  dispute.decision = decision;
+  dispute.decision_comment = comment;
+
+  return hidePrivateChatIds(dispute);
+};
+
 export const claimMockAdminDispute = (id: number): Dispute | null => {
   const dispute = mockDisputes.find((item) => item.id === id);
 

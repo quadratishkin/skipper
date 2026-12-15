@@ -106,6 +106,11 @@ const AdminPage = lazy(() =>
     default: module.AdminPage,
   })),
 );
+const MyReportPage = lazy(() =>
+  import("./pages/MyReportPage/MyReportPage").then((module) => ({
+    default: module.MyReportPage,
+  })),
+);
 const NotFoundPage = lazy(() =>
   import("./pages/NotFoundPage/NotFoundPage").then((module) => ({
     default: module.NotFoundPage,
@@ -143,7 +148,11 @@ const AdminRoute = ({ children }: PropsWithChildren) => {
 const AdminSectionPage = () => {
   const { section } = useParams<{ section: string }>();
 
-  if (section !== "applications" && section !== "reports") {
+  if (
+    section !== "applications" &&
+    section !== "reports" &&
+    section !== "disputes"
+  ) {
     return <Navigate to={ROUTES.adminApplications} replace />;
   }
 
@@ -263,6 +272,14 @@ export const App = () => {
                 element={
                   <ProtectedRoute>
                     <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path={ROUTE_PATTERNS.myReport}
+                element={
+                  <ProtectedRoute>
+                    <MyReportPage />
                   </ProtectedRoute>
                 }
               />

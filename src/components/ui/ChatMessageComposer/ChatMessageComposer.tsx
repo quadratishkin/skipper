@@ -7,6 +7,7 @@ import {
 } from "react";
 import { RiSendPlane2Line } from "react-icons/ri";
 
+import { CHAT_MESSAGE_MAX_LENGTH } from "../../../constants/values";
 import "./ChatMessageComposer.scss";
 
 type ChatMessageComposerProps = {
@@ -33,7 +34,6 @@ export const ChatMessageComposer = ({
   textareaRef,
   disabled = false,
   isSending = false,
-  hasPayload = false,
   maxRows = 5,
   leading,
   attachmentPreview,
@@ -86,6 +86,7 @@ export const ChatMessageComposer = ({
           }}
           placeholder={placeholder}
           aria-label={ariaLabel}
+          maxLength={CHAT_MESSAGE_MAX_LENGTH}
           disabled={disabled || isSending}
         />
       </div>
@@ -93,7 +94,7 @@ export const ChatMessageComposer = ({
       <button
         type="submit"
         className="chat-composer__send"
-        disabled={(!value.trim() && !hasPayload) || disabled || isSending}
+        disabled={!value.trim() || disabled || isSending}
         aria-label="Отправить сообщение"
       >
         <RiSendPlane2Line size={20} aria-hidden="true" />

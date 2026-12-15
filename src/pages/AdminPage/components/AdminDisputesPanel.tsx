@@ -1,0 +1,399 @@
+import { useState } from "react";
+import { RiArrowLeftSLine, RiInboxLine } from "react-icons/ri";
+import { toast } from "sonner";
+
+import { AdminDisputeCloseModal } from "./AdminDisputeCloseModal";
+import { getApiErrorMessage } from "../../../api/apiErrorMessage";
+import {
+  claimAdminDispute,
+  closeAdminDispute,
+  getAdminDisputes,
+  getDispute,
+  type Dispute,
+  type DisputeDecision,
+  type DisputeStatus,
+} from "../../../api/disputes";
+import { DisputeChatThread } from "../../../components/domain/DisputeChatThread/DisputeChatThread";
+import {
+  ExtraButton,
+  MainActiveButton,
+} from "../../../components/ui/FormButtons";
+import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
+import { DISPUTE_DECISION_LABELS } from "../../../constants/disputes";
+import { useAsyncData } from "../../../hooks/useAsyncData";
+import { useAuth } from "../../../hooks/useAuth";
+import { formatDateTime } from "../../../utils/formatters";
+import "./AdminDisputesPanel.scss";
+
+type ChatTab = "mentor" | "mentee";
+
+const getTargetLabel = (dispute: Dispute): string =>
+  dispute.target_type === "consultation"
+    ? `Консультация №${dispute.target_id}`
+    : `Отзыв №${dispute.target_id}`;
+
+export const AdminDisputesPanel = () => {
+  const { user } = useAuth();
+  const [status, setStatus] = useState<DisputeStatus>("open");
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedChat, setSelectedChat] = useState<ChatTab>("mentor");
+  const [isClaiming, setIsClaiming] = useState(false);
+  const [isCloseOpen, setIsCloseOpen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+
+  const {
+    data: disputes = [],
+    isLoading: isListLoading,
+    error: listError,
+    reload: reloadList,
+  } = useAsyncData(() => getAdminDisputes(status), {
+    requestKey: status,
+    errorMessage: "Не удалось загрузить споры",
+  });
+
+  const {
+    data: dispute,
+    isLoading: isDetailsLoading,
+    error: detailsError,
+    reload: reloadDetails,
+  } = useAsyncData(() => getDispute(selectedId ?? 0), {
+    enabled: selectedId !== null,
+    requestKey: selectedId,
+    errorMessage: "Не удалось загрузить спор",
+  });
+
+  const isAssignedToMe =
+    user !== null && dispute != null && dispute.admin_id === user.id;
+  const isClosed = dispute?.status === "closed";
+  const mentorChatId = dispute?.mentor_chat_id;
+  const menteeChatId = dispute?.mentee_chat_id;
+  const reviewChatId = dispute?.chat_id;
+  const activeChatId =
+    dispute?.target_type === "review"
+      ? reviewChatId
+      : selectedChat === "mentor"
+        ? mentorChatId
+        : menteeChatId;
+
+  const loadDetails = isDetailsLoading;
+  const detailsErrorMessage = detailsError;
+
+  const handleClaim = async () => {
+    if (!dispute || isClaiming) return;
+
+    setIsClaiming(true);
+
+    try {
+      await claimAdminDispute(dispute.id);
+      await reloadDetails({ silent: true });
+      await reloadList({ silent: true });
+      toast.success("Спор взят в работу");
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Не удалось взять спор в работу"));
+    } finally {
+      setIsClaiming(false);
+    }
+  };
+
+  const handleCloseDispute = async (
+    decision: DisputeDecision,
+    comment: string,
+  ) => {
+    if (!dispute || isClosing) return;
+
+    setIsClosing(true);
+
+    try {
+      await closeAdminDispute(dispute.id, decision, comment);
+      setIsCloseOpen(false);
+      await reloadDetails({ silent: true });
+      await reloadList({ silent: true });
+      toast.success("Спор закрыт");
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Не удалось закрыть спор"));
+    } finally {
+      setIsClosing(false);
+    }
+  };
+
+  if (selectedId !== null) {
+    if (loadDetails) {
+      return (
+        <DescriptionElem className="admin__state">
+          Загрузка спора…
+        </DescriptionElem>
+      );
+    }
+
+    if (detailsErrorMessage || !dispute) {
+      return (
+        <div className="admin__state">
+          <DescriptionElem>
+            {detailsErrorMessage ?? "Спор не найден"}
+          </DescriptionElem>
+          <div className="admin__state-actions">
+            <button
+              type="button"
+              className="admin__link-button"
+              onClick={() => {
+                setSelectedId(null);
+              }}
+            >
+              К спорам
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <>
+        <article className="admin-dispute">
+          <div className="admin-dispute__topbar">
+            <button
+              type="button"
+              className="admin-dispute__back"
+              onClick={() => setSelectedId(null)}
+            >
+              <RiArrowLeftSLine size={20} aria-hidden="true" />К спорам
+            </button>
+            <span
+              className={`admin-dispute__status admin-dispute__status--${dispute.status}`}
+            >
+              {dispute.status === "open" ? "Открыт" : "Закрыт"}
+            </span>
+          </div>
+
+          <h2 className="admin-dispute__title">{getTargetLabel(dispute)}</h2>
+
+          <dl className="admin-dispute__facts">
+            <div>
+              <dt>Причина</dt>
+              <dd>{dispute.reason}</dd>
+            </div>
+            {dispute.comment && (
+              <div>
+                <dt>Комментарий</dt>
+                <dd>{dispute.comment}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Открыл</dt>
+              <dd>ID {dispute.opened_by}</dd>
+            </div>
+            <div>
+              <dt>Создан</dt>
+              <dd>{formatDateTime(dispute.created_at)}</dd>
+            </div>
+            {dispute.admin_id && (
+              <div>
+                <dt>Администратор</dt>
+                <dd>ID {dispute.admin_id}</dd>
+              </div>
+            )}
+          </dl>
+
+          {dispute.status === "closed" && dispute.decision && (
+            <section className="admin-dispute__section">
+              <h3>Решение</h3>
+              <p className="admin-dispute__decision">
+                {DISPUTE_DECISION_LABELS[dispute.decision]}
+              </p>
+              <p>{dispute.decision_comment}</p>
+              {dispute.closed_at && (
+                <p className="admin-dispute__muted">
+                  Закрыт: {formatDateTime(dispute.closed_at)}
+                </p>
+              )}
+            </section>
+          )}
+
+          {dispute.status === "open" && !dispute.admin_id && (
+            <div className="admin-dispute__actions">
+              <MainActiveButton
+                onClick={() => void handleClaim()}
+                disabled={isClaiming}
+              >
+                {isClaiming ? "Берём в работу..." : "Взять в работу"}
+              </MainActiveButton>
+            </div>
+          )}
+
+          {dispute.status === "open" && dispute.admin_id && !isAssignedToMe && (
+            <p className="admin-dispute__notice">
+              Спор назначен другому администратору.
+            </p>
+          )}
+
+          {isAssignedToMe && (
+            <>
+              {dispute.target_type === "consultation" &&
+              mentorChatId &&
+              menteeChatId ? (
+                <div className="admin-dispute__chats">
+                  <div className="admin-dispute__tabs" role="tablist">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={selectedChat === "mentor"}
+                      className={`admin-dispute__tab${
+                        selectedChat === "mentor"
+                          ? " admin-dispute__tab--active"
+                          : ""
+                      }`}
+                      onClick={() => setSelectedChat("mentor")}
+                    >
+                      Ментор
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={selectedChat === "mentee"}
+                      className={`admin-dispute__tab${
+                        selectedChat === "mentee"
+                          ? " admin-dispute__tab--active"
+                          : ""
+                      }`}
+                      onClick={() => setSelectedChat("mentee")}
+                    >
+                      Менти
+                    </button>
+                  </div>
+
+                  {activeChatId && (
+                    <DisputeChatThread
+                      key={activeChatId}
+                      chatId={activeChatId}
+                      isClosed={Boolean(isClosed)}
+                      placeholder={
+                        selectedChat === "mentor"
+                          ? "Написать ментору"
+                          : "Написать менти"
+                      }
+                      ariaLabel={
+                        selectedChat === "mentor"
+                          ? "Сообщение ментору"
+                          : "Сообщение менти"
+                      }
+                      modifier="admin"
+                      emptyText="Сообщений пока нет."
+                    />
+                  )}
+                </div>
+              ) : dispute.target_type === "review" && reviewChatId ? (
+                <div className="admin-dispute__chats">
+                  <h3>Переписка с ментором</h3>
+                  <DisputeChatThread
+                    key={reviewChatId}
+                    chatId={reviewChatId}
+                    isClosed={Boolean(isClosed)}
+                    placeholder="Написать ментору"
+                    ariaLabel="Сообщение ментору"
+                    modifier="admin"
+                    emptyText="Сообщений пока нет."
+                  />
+                </div>
+              ) : (
+                <DescriptionElem className="admin-dispute__state">
+                  Переписки спора пока недоступны.
+                </DescriptionElem>
+              )}
+
+              {!isClosed && (
+                <div className="admin-dispute__actions">
+                  <ExtraButton onClick={() => setIsCloseOpen(true)}>
+                    Закрыть спор
+                  </ExtraButton>
+                </div>
+              )}
+            </>
+          )}
+        </article>
+
+        {isCloseOpen && (
+          <AdminDisputeCloseModal
+            isSubmitting={isClosing}
+            onClose={() => setIsCloseOpen(false)}
+            onConfirm={(decision, comment) =>
+              void handleCloseDispute(decision, comment)
+            }
+          />
+        )}
+      </>
+    );
+  }
+
+  return (
+    <div className="admin-disputes">
+      <div className="admin-disputes__filters">
+        <button
+          type="button"
+          className={`admin-disputes__filter${
+            status === "open" ? " admin-disputes__filter--active" : ""
+          }`}
+          onClick={() => setStatus("open")}
+        >
+          Открытые
+        </button>
+        <button
+          type="button"
+          className={`admin-disputes__filter${
+            status === "closed" ? " admin-disputes__filter--active" : ""
+          }`}
+          onClick={() => setStatus("closed")}
+        >
+          Закрытые
+        </button>
+      </div>
+
+      {isListLoading ? (
+        <DescriptionElem className="admin__state">
+          Загрузка споров…
+        </DescriptionElem>
+      ) : listError ? (
+        <div className="admin__state">
+          <DescriptionElem>{listError}</DescriptionElem>
+          <button
+            type="button"
+            className="admin__link-button"
+            onClick={() => void reloadList()}
+          >
+            Повторить
+          </button>
+        </div>
+      ) : disputes.length === 0 ? (
+        <div className="admin__empty">
+          <RiInboxLine size={24} aria-hidden="true" />
+          <h2>Споров пока нет</h2>
+          <DescriptionElem>
+            {status === "open"
+              ? "Открытые споры появятся здесь."
+              : "Закрытые споры появятся здесь."}
+          </DescriptionElem>
+        </div>
+      ) : (
+        <div className="admin-disputes__list">
+          {disputes.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="admin-disputes__card"
+              onClick={() => {
+                setSelectedChat("mentor");
+                setSelectedId(item.id);
+              }}
+            >
+              <span className="admin-disputes__card-title">
+                {getTargetLabel(item)}
+              </span>
+              <span className="admin-disputes__card-meta">
+                Спор №{item.id} · {formatDateTime(item.created_at)}
+              </span>
+              <span className="admin-disputes__card-reason">{item.reason}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};

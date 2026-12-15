@@ -6,6 +6,7 @@ import {
   type ConsultationOffer,
 } from "./consultationOffers";
 import { getMappedErrorMessage } from "./createErrorMessageGetter";
+import type { DisputeState } from "./disputes";
 import { parseJsonResponse } from "./parseJsonResponse";
 import {
   CONSULTATION_REASON_MAX_LENGTH,
@@ -42,6 +43,7 @@ export type Consultation = {
   awaiting_since: string | null;
   completed_at: string | null;
   cancellation_reason: string | null;
+  dispute?: DisputeState | null;
   dispute_reason: string | null;
 };
 
@@ -56,6 +58,7 @@ type ConsultationResponse = Omit<
   status: ConsultationApiStatus;
   sessions_count?: number;
   completed_sessions_count?: number;
+  dispute?: DisputeState | null;
   dispute_reason?: string | null;
 };
 
@@ -113,6 +116,7 @@ const toConsultation = (consultation: ConsultationResponse): Consultation => {
     isAwaitingConfirmation: consultation.status === "awaiting_confirmation",
     sessions_count: sessionsCount,
     completed_sessions_count: completedSessions,
+    dispute: consultation.dispute ?? null,
     dispute_reason: consultation.dispute_reason ?? null,
   };
 };
@@ -133,6 +137,12 @@ const isConsultation = (value: unknown): value is ConsultationResponse => {
       typeof consultation.completed_at === "string") &&
     (consultation.cancellation_reason === null ||
       typeof consultation.cancellation_reason === "string") &&
+    (consultation.dispute === undefined ||
+      consultation.dispute === null ||
+      (typeof consultation.dispute === "object" &&
+        typeof consultation.dispute.id === "number" &&
+        (consultation.dispute.status === "open" ||
+          consultation.dispute.status === "closed"))) &&
     (consultation.dispute_reason === undefined ||
       consultation.dispute_reason === null ||
       typeof consultation.dispute_reason === "string") &&

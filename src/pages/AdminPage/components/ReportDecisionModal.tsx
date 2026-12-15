@@ -30,11 +30,6 @@ const DECISION_OPTIONS: Record<ReportTargetType, DecisionOption[]> = {
       description: "Нарушение не подтверждено.",
     },
     {
-      value: "hide_profile",
-      label: "Скрыть профиль",
-      description: "Профиль станет недоступен пользователям.",
-    },
-    {
       value: "reset_profile_fields",
       label: "Сбросить поля профиля",
       description: "Очистить выбранные поля профиля.",
@@ -47,28 +42,27 @@ const DECISION_OPTIONS: Record<ReportTargetType, DecisionOption[]> = {
       description: "Нарушение не подтверждено.",
     },
     {
-      value: "hide_review",
-      label: "Скрыть отзыв",
-      description:
-        "Отзыв пропадёт из профиля и не будет учитываться в рейтинге.",
-    },
-    {
       value: "delete_review",
       label: "Удалить отзыв",
       description:
         "Отзыв будет удалён, автор сможет оставить новый отзыв по этой консультации.",
     },
   ],
-  consultation: [
+  article: [
     {
       value: "dismiss",
-      label: "Отклонить спор",
+      label: "Отклонить обращение",
       description: "Нарушение не подтверждено.",
     },
     {
-      value: "request_refund",
-      label: "Запросить возврат",
-      description: "Зафиксировать требование возврата по консультации.",
+      value: "hide_article",
+      label: "Скрыть статью",
+      description: "Статья станет недоступна пользователям.",
+    },
+    {
+      value: "request_article_edit",
+      label: "Запросить правку статьи",
+      description: "Отправить автору требование исправить статью.",
     },
   ],
 };
