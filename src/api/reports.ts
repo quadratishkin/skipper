@@ -289,14 +289,14 @@ export const getMyReports = async (): Promise<MyReportSummary[]> => {
 
 export const getMyReport = async (id: number): Promise<MyReport> => {
   if (!Number.isInteger(id) || id <= 0) {
-    throw new ApiError("validation_error", "Некорректный ID жалобы.");
+    throw new ApiError("validation_error", "Некорректный ID обращения.");
   }
 
   if (USE_MOCKS) {
     const report = getMockMyReport(id);
 
     if (!report) {
-      throw new ApiError("report_not_found", "Жалоба не найдена.");
+      throw new ApiError("report_not_found", "Обращение не найдено.");
     }
 
     return report;

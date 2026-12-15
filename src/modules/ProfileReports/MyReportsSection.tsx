@@ -20,21 +20,21 @@ export const MyReportsSection = () => {
     error,
     reload,
   } = useAsyncData(getMyReports, {
-    errorMessage: "Не удалось загрузить жалобы",
+    errorMessage: "Не удалось загрузить обращения",
   });
 
   return (
     <div className="profile-tab-content">
       <div className="profile-page-head">
         <TitleElem level={1} className="profile-page-head__title">
-          Мои жалобы
+          Мои обращения
         </TitleElem>
       </div>
 
-      <section className="profile-section" aria-label="Мои жалобы">
+      <section className="profile-section" aria-label="Мои обращения">
         {isLoading ? (
           <DescriptionElem className="my-reports__state">
-            Загрузка жалоб…
+            Загрузка обращений…
           </DescriptionElem>
         ) : error ? (
           <div className="my-reports__state">
@@ -45,7 +45,7 @@ export const MyReportsSection = () => {
           </div>
         ) : reports.length === 0 ? (
           <DescriptionElem className="my-reports__state">
-            Вы пока не отправляли жалобы.
+            Вы пока не отправляли обращения.
           </DescriptionElem>
         ) : (
           <div className="my-reports">

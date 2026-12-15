@@ -24,7 +24,7 @@ export const PROFILE_TABS = [
   },
   {
     id: "reports",
-    label: "Мои жалобы",
+    label: "Мои обращения",
     icon: RiFlagLine,
   },
   {

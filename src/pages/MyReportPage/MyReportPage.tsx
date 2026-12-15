@@ -24,9 +24,9 @@ export const MyReportPage = () => {
   } = useAsyncData(() => getMyReport(numericId), {
     enabled: isValidId,
     requestKey: numericId,
-    errorMessage: "Не удалось загрузить жалобу",
+    errorMessage: "Не удалось загрузить обращение",
   });
-  const pageError = isValidId ? error : "Некорректный ID жалобы";
+  const pageError = isValidId ? error : "Некорректный ID обращения";
 
   return (
     <div className="my-report-page">
@@ -36,14 +36,14 @@ export const MyReportPage = () => {
             className="my-report-page__back"
             to={`${ROUTES.profile}?tab=reports`}
           >
-            ← К моим жалобам
+            ← К моим обращениям
           </Link>
 
           {isLoading ? (
-            <DescriptionElem>Загрузка жалобы…</DescriptionElem>
+            <DescriptionElem>Загрузка обращения…</DescriptionElem>
           ) : pageError || !report ? (
             <DescriptionElem>
-              {pageError ?? "Жалоба не найдена"}
+              {pageError ?? "Обращение не найдено"}
             </DescriptionElem>
           ) : (
             <>
