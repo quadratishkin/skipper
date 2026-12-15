@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import {
-  RiAlertLine,
   RiCalendarCheckLine,
   RiChat3Line,
   RiCloseLine,
@@ -14,7 +13,6 @@ import {
 import { Link, useLocation, useNavigate } from "react-router";
 
 import "./Header.scss";
-import { NotificationsBell } from "./components/NotificationsBell";
 import { Avatar } from "../../../components/ui/Avatar/Avatar";
 import { ROUTES } from "../../../constants/routes";
 import { NAV_ITEMS, Pages } from "../../../data/Pages";
@@ -221,24 +219,6 @@ export const Header = () => {
                   <li className="nav-menu__item">
                     <Link
                       className={`nav-menu__text${
-                        pathname === ROUTES.adminReports
-                          ? " nav-menu__text--active"
-                          : ""
-                      }`}
-                      to={ROUTES.adminReports}
-                      onClick={closeMenu}
-                    >
-                      <RiAlertLine
-                        className="nav-menu__icon"
-                        size={20}
-                        aria-hidden="true"
-                      />
-                      Обращения
-                    </Link>
-                  </li>
-                  <li className="nav-menu__item">
-                    <Link
-                      className={`nav-menu__text${
                         pathname === ROUTES.adminDisputes
                           ? " nav-menu__text--active"
                           : ""
@@ -320,8 +300,6 @@ export const Header = () => {
               </button>
             ) : isAuthenticated ? (
               <div className="nav-menu__actions">
-                {!isAdmin && <NotificationsBell />}
-
                 <Link
                   to={ROUTES.profile}
                   className="nav-menu__user-button nav-menu__user-button--desktop"

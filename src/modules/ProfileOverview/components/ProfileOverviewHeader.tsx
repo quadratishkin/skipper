@@ -2,7 +2,6 @@ import {
   RiChat3Line,
   RiCheckboxCircleLine,
   RiDeleteBinLine,
-  RiFlagLine,
   RiPencilLine,
   RiStarFill,
 } from "react-icons/ri";
@@ -28,7 +27,6 @@ type ProfileOverviewHeaderProps = Pick<
   | "onAvatarChange"
   | "onAvatarDelete"
   | "onWriteClick"
-  | "onReportClick"
 >;
 
 export const ProfileOverviewHeader = ({
@@ -40,7 +38,6 @@ export const ProfileOverviewHeader = ({
   onAvatarChange,
   onAvatarDelete,
   onWriteClick,
-  onReportClick,
 }: ProfileOverviewHeaderProps) => {
   const {
     isOpen: isAvatarMenuOpen,
@@ -70,7 +67,6 @@ export const ProfileOverviewHeader = ({
 
   const isAvatarEditable = !isGuest && typeof onAvatarChange === "function";
   const hasWriteButton = isGuest && typeof onWriteClick === "function";
-  const hasReportButton = isGuest && typeof onReportClick === "function";
   const hasMeta = completedWorks != null || Boolean(lastSeenDate);
   const isEmptyProfile = !mentorProfile;
   const cardClassName = [
@@ -193,7 +189,7 @@ export const ProfileOverviewHeader = ({
             )}
           </div>
 
-          {(hasCardRating || hasReportButton) && (
+          {hasCardRating && (
             <div className="profile-card__top-actions">
               {hasCardRating && (
                 <div className="profile-card__rating">
@@ -217,18 +213,6 @@ export const ProfileOverviewHeader = ({
                     </span>
                   )}
                 </div>
-              )}
-
-              {hasReportButton && (
-                <button
-                  type="button"
-                  className="profile-card__report"
-                  onClick={onReportClick}
-                  aria-label="Пожаловаться на профиль"
-                >
-                  <RiFlagLine size={16} aria-hidden="true" />
-                  Пожаловаться
-                </button>
               )}
             </div>
           )}

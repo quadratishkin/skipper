@@ -21,7 +21,6 @@ export const ProfileOverview = ({
   onAvatarChange,
   onAvatarDelete,
   onWriteClick,
-  onReportClick,
   onBecomeMentor,
 }: ProfileOverviewProps) => {
   const mentorProfile = profile.mentor_profile;
@@ -47,7 +46,6 @@ export const ProfileOverview = ({
         onAvatarChange={onAvatarChange}
         onAvatarDelete={onAvatarDelete}
         onWriteClick={onWriteClick}
-        onReportClick={onReportClick}
       />
 
       {!isGuest && isEmptyProfile && onBecomeMentor && (

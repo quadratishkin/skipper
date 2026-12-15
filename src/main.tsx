@@ -6,16 +6,13 @@ import { App } from "./App";
 import "./global-styles";
 import { AuthProvider } from "./context/AuthProvider";
 import { ChatWebSocketSession } from "./context/ChatWebSocketSession";
-import { NotificationsSession } from "./context/NotificationsSession";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
         <ChatWebSocketSession>
-          <NotificationsSession>
-            <App />
-          </NotificationsSession>
+          <App />
         </ChatWebSocketSession>
       </AuthProvider>
     </BrowserRouter>

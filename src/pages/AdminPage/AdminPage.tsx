@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { AdminApplicationDetails } from "./components/AdminApplicationDetails";
 import { AdminDisputesPanel } from "./components/AdminDisputesPanel";
 import { AdminRejectModal } from "./components/AdminRejectModal";
-import { AdminReportsPanel } from "./components/AdminReportsPanel";
 import type { AdminSection } from "./consts";
 import "./AdminPage.scss";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
@@ -239,11 +238,7 @@ export const AdminPage = ({ section }: AdminPageProps) => {
         new Date(first.created_at).getTime(),
     );
   const sectionTitle =
-    section === "applications"
-      ? "Заявки на менторство"
-      : section === "reports"
-        ? "Обращения"
-        : "Споры";
+    section === "applications" ? "Заявки на менторство" : "Споры";
   const hasSearchQuery = normalizedSearchQuery.length > 0;
   const emptyTitle = hasSearchQuery
     ? "Ничего не найдено"
@@ -297,9 +292,7 @@ export const AdminPage = ({ section }: AdminPageProps) => {
             </div>
           )}
 
-          {section === "reports" ? (
-            <AdminReportsPanel />
-          ) : section === "disputes" ? (
+          {section === "disputes" ? (
             <AdminDisputesPanel />
           ) : selectedCard ? (
             isDetailsLoading ? (
