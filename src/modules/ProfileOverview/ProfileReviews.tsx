@@ -51,9 +51,13 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
     currentReview.author.last_name,
   );
   const canEditReview = user?.id === currentReview.author.id;
-  const canReportReview = Boolean(user && user.id !== currentReview.author.id);
+  const canReportReview = Boolean(
+    user &&
+    user.id !== currentReview.author.id &&
+    user.id !== currentReview.mentor_id,
+  );
   const canDisputeReview = user?.id === currentReview.mentor_id;
-  const showReportButton = canReportReview && !canDisputeReview;
+  const showReportButton = canReportReview;
 
   const handleEditSubmit = async (rating: number, text: string) => {
     if (isUpdating) return;
@@ -199,35 +203,18 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
 
                 {isMenuOpen && (
                   <div className="profile-review__menu-list" role="menu">
-                    {canReportReview && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="profile-review__menu-item"
-                        onClick={() => {
-                          closeMenu();
-                          setIsReportOpen(true);
-                        }}
-                      >
-                        <RiFlagLine size={16} aria-hidden="true" />
-                        Пожаловаться
-                      </button>
-                    )}
-
-                    {canDisputeReview && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="profile-review__menu-item"
-                        onClick={() => {
-                          closeMenu();
-                          setIsDisputeOpen(true);
-                        }}
-                      >
-                        <RiScales3Line size={16} aria-hidden="true" />
-                        Оспорить
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="profile-review__menu-item"
+                      onClick={() => {
+                        closeMenu();
+                        setIsDisputeOpen(true);
+                      }}
+                    >
+                      <RiScales3Line size={16} aria-hidden="true" />
+                      Оспорить
+                    </button>
                   </div>
                 )}
               </div>
