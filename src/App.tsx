@@ -107,8 +107,12 @@ const NotFoundPage = lazy(() =>
   })),
 );
 
-const ProtectedRoute = ({ children }: PropsWithChildren) => {
-  const { isAuthenticated, isLoading } = useAuth();
+type ProtectedRouteProps = PropsWithChildren<{
+  allowedRoles?: UserRole[];
+}>;
+
+const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
     return <Loader />;
@@ -118,18 +122,8 @@ const ProtectedRoute = ({ children }: PropsWithChildren) => {
     return <Navigate to={ROUTES.auth} replace />;
   }
 
-  return <>{children}</>;
-};
-
-const AdminRoute = ({ children }: PropsWithChildren) => {
-  const { user, isLoading } = useAuth();
-
-  if (isLoading) {
-    return <Loader />;
-  }
-
-  if (user?.role !== UserRole.ADMIN) {
-    return <Navigate to={ROUTES.profile} replace />;
+  if (allowedRoles && (!user || !allowedRoles.includes(user.role))) {
+    return <NotFoundPage />;
   }
 
   return <>{children}</>;
@@ -236,7 +230,9 @@ export const App = () => {
               <Route
                 path={ROUTES.messenger}
                 element={
-                  <ProtectedRoute>
+                  <ProtectedRoute
+                    allowedRoles={[UserRole.MENTOR, UserRole.MENTEE]}
+                  >
                     <MessengerPage />
                   </ProtectedRoute>
                 }
@@ -244,7 +240,9 @@ export const App = () => {
               <Route
                 path={ROUTES.consultationOffers}
                 element={
-                  <ProtectedRoute>
+                  <ProtectedRoute
+                    allowedRoles={[UserRole.MENTOR, UserRole.MENTEE]}
+                  >
                     <ConsultationOffersPage />
                   </ProtectedRoute>
                 }
@@ -260,7 +258,9 @@ export const App = () => {
               <Route
                 path={ROUTE_PATTERNS.myReport}
                 element={
-                  <ProtectedRoute>
+                  <ProtectedRoute
+                    allowedRoles={[UserRole.MENTOR, UserRole.MENTEE]}
+                  >
                     <MyReportPage />
                   </ProtectedRoute>
                 }
@@ -272,10 +272,8 @@ export const App = () => {
               <Route
                 path={ROUTE_PATTERNS.adminSection}
                 element={
-                  <ProtectedRoute>
-                    <AdminRoute>
-                      <AdminSectionPage />
-                    </AdminRoute>
+                  <ProtectedRoute allowedRoles={[UserRole.ADMIN]}>
+                    <AdminSectionPage />
                   </ProtectedRoute>
                 }
               />
