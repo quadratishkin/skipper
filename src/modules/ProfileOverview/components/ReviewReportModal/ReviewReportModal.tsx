@@ -10,13 +10,6 @@ import { TextArea } from "../../../../components/ui/TextArea/TextArea";
 import { REVIEW_REPORT_REASON_MAX_LENGTH } from "../../../../constants/values";
 import "./ReviewReportModal.scss";
 
-const REASON_PRESETS = [
-  "Нецензурная брань",
-  "Оскорбления",
-  "Недостоверная информация",
-  "Спам",
-];
-
 type ReviewReportModalProps = {
   isSubmitting: boolean;
   onClose: () => void;
@@ -68,30 +61,6 @@ export const ReviewReportModal = ({
         >
           <RiCloseLine size={22} aria-hidden="true" />
         </button>
-      </div>
-
-      <p className="review-report-modal__description">
-        Опишите, что нарушает правила платформы. Жалобу рассмотрит
-        администратор.
-      </p>
-
-      <div className="review-report-modal__presets">
-        {REASON_PRESETS.map((preset) => (
-          <button
-            key={preset}
-            type="button"
-            className={`review-report-modal__preset${
-              reason === preset ? " review-report-modal__preset--active" : ""
-            }`}
-            onClick={() => {
-              setReason(preset);
-              if (error) setError(null);
-            }}
-            disabled={isSubmitting}
-          >
-            {preset}
-          </button>
-        ))}
       </div>
 
       <form className="review-report-modal__form" onSubmit={handleSubmit}>

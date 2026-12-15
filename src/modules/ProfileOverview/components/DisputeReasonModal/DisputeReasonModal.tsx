@@ -63,11 +63,6 @@ export const DisputeReasonModal = ({
         </button>
       </div>
 
-      <p className="dispute-reason-modal__description">
-        Если отзыв оставлен некорректно, опишите, что именно не так.
-        Администратор проверит отзыв и примет решение.
-      </p>
-
       <form className="dispute-reason-modal__form" onSubmit={handleSubmit}>
         <label className="dispute-reason-modal__label" htmlFor="dispute-reason">
           Что не так с отзывом

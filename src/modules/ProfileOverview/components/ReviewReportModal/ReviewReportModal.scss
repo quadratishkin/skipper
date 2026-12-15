@@ -70,47 +70,6 @@
     }
   }
 
-  &__description {
-    margin: 0 0 12px;
-    font-size: 14px;
-    line-height: 1.55;
-    color: $color-text-secondary;
-  }
-
-  &__presets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 14px;
-  }
-
-  &__preset {
-    padding: 6px 10px;
-    font-family: $font-family-base;
-    font-size: 12px;
-    line-height: 17px;
-    color: $color-text-secondary;
-    background-color: $white;
-    border: 1px solid $color-border-input;
-    border-radius: 999px;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      border-color: $hero-accent;
-    }
-
-    &--active {
-      color: $hero-accent;
-      background-color: $hero-example-bg;
-      border-color: $hero-example-border;
-    }
-
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-  }
-
   &__form {
     display: flex;
     flex-direction: column;
