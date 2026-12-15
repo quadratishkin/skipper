@@ -1,1 +1,1 @@
-export type AdminSection = "applications" | "disputes";
+export type AdminSection = "applications" | "reports" | "disputes";

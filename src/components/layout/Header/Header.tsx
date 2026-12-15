@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { IconType } from "react-icons";
 import {
+  RiAlertLine,
   RiCalendarCheckLine,
   RiChat3Line,
   RiCloseLine,
@@ -214,6 +215,24 @@ export const Header = () => {
                         aria-hidden="true"
                       />
                       Заявки
+                    </Link>
+                  </li>
+                  <li className="nav-menu__item">
+                    <Link
+                      className={`nav-menu__text${
+                        pathname === ROUTES.adminReports
+                          ? " nav-menu__text--active"
+                          : ""
+                      }`}
+                      to={ROUTES.adminReports}
+                      onClick={closeMenu}
+                    >
+                      <RiAlertLine
+                        className="nav-menu__icon"
+                        size={20}
+                        aria-hidden="true"
+                      />
+                      Обращения
                     </Link>
                   </li>
                   <li className="nav-menu__item">

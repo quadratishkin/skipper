@@ -14,6 +14,7 @@ export const ROUTES = {
   profile: "/profile",
   admin: "/admin",
   adminApplications: "/admin/applications",
+  adminReports: "/admin/reports",
   adminDisputes: "/admin/disputes",
   mentorApplication: "/mentor-applications/new",
   mentorApplicationDetails: (applicationId: number | string) =>

@@ -33,6 +33,21 @@ const mockDisputes: Dispute[] = [
       "Ментор не подключился к консультации, но отметил встречу проведённой.",
     created_at: "2026-11-29T10:15:00.000Z",
   },
+  {
+    id: 3,
+    target_type: "consultation",
+    target_id: 2,
+    status: "closed",
+    mentor_id: MOCK_MENTOR_ID,
+    mentee_id: MOCK_MENTEE_ID,
+    opened_by: MOCK_MENTEE_ID,
+    admin_id: MOCK_CURRENT_USER_ID,
+    reason: "Консультация прошла не в полном объёме.",
+    created_at: "2026-11-20T12:00:00.000Z",
+    closed_at: "2026-11-22T09:30:00.000Z",
+    decision: "rejected",
+    decision_comment: "Нарушений и оснований для возврата не выявлено.",
+  },
 ];
 
 let nextDisputeId =

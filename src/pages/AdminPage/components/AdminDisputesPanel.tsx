@@ -11,7 +11,6 @@ import {
   getDispute,
   type Dispute,
   type DisputeDecision,
-  type DisputeStatus,
 } from "../../../api/disputes";
 import { DisputeChatThread } from "../../../components/domain/DisputeChatThread/DisputeChatThread";
 import {
@@ -34,7 +33,7 @@ const getTargetLabel = (dispute: Dispute): string =>
 
 export const AdminDisputesPanel = () => {
   const { user } = useAuth();
-  const [status, setStatus] = useState<DisputeStatus>("open");
+  const [showClosed, setShowClosed] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedChat, setSelectedChat] = useState<ChatTab>("mentor");
   const [isClaiming, setIsClaiming] = useState(false);
@@ -42,14 +41,35 @@ export const AdminDisputesPanel = () => {
   const [isClosing, setIsClosing] = useState(false);
 
   const {
-    data: disputes = [],
-    isLoading: isListLoading,
-    error: listError,
-    reload: reloadList,
-  } = useAsyncData(() => getAdminDisputes(status), {
-    requestKey: status,
+    data: openDisputes = [],
+    isLoading: isOpenLoading,
+    error: openError,
+    reload: reloadOpen,
+  } = useAsyncData(() => getAdminDisputes("open"), {
     errorMessage: "Не удалось загрузить споры",
   });
+
+  const {
+    data: closedDisputes = [],
+    isLoading: isClosedLoading,
+    error: closedError,
+    reload: reloadClosed,
+  } = useAsyncData(() => getAdminDisputes("closed"), {
+    enabled: showClosed,
+    requestKey: showClosed,
+    errorMessage: "Не удалось загрузить закрытые споры",
+  });
+
+  const disputes = [...openDisputes, ...(showClosed ? closedDisputes : [])];
+  const isListLoading = isOpenLoading || (showClosed && isClosedLoading);
+  const listError = openError ?? (showClosed ? closedError : null);
+  const reloadLists = async (options?: { silent?: boolean }) => {
+    await reloadOpen(options);
+
+    if (showClosed) {
+      await reloadClosed(options);
+    }
+  };
 
   const {
     data: dispute,
@@ -86,7 +106,7 @@ export const AdminDisputesPanel = () => {
     try {
       await claimAdminDispute(dispute.id);
       await reloadDetails({ silent: true });
-      await reloadList({ silent: true });
+      await reloadLists({ silent: true });
       toast.success("Спор взят в работу");
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Не удалось взять спор в работу"));
@@ -107,7 +127,7 @@ export const AdminDisputesPanel = () => {
       await closeAdminDispute(dispute.id, decision, comment);
       setIsCloseOpen(false);
       await reloadDetails({ silent: true });
-      await reloadList({ silent: true });
+      await reloadLists({ silent: true });
       toast.success("Спор закрыт");
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Не удалось закрыть спор"));
@@ -325,26 +345,14 @@ export const AdminDisputesPanel = () => {
 
   return (
     <div className="admin-disputes">
-      <div className="admin-disputes__filters">
-        <button
-          type="button"
-          className={`admin-disputes__filter${
-            status === "open" ? " admin-disputes__filter--active" : ""
-          }`}
-          onClick={() => setStatus("open")}
-        >
-          Открытые
-        </button>
-        <button
-          type="button"
-          className={`admin-disputes__filter${
-            status === "closed" ? " admin-disputes__filter--active" : ""
-          }`}
-          onClick={() => setStatus("closed")}
-        >
-          Закрытые
-        </button>
-      </div>
+      <label className="admin-disputes__checkbox">
+        <input
+          type="checkbox"
+          checked={showClosed}
+          onChange={(event) => setShowClosed(event.target.checked)}
+        />
+        Показывать закрытые
+      </label>
 
       {isListLoading ? (
         <DescriptionElem className="admin__state">
@@ -356,7 +364,7 @@ export const AdminDisputesPanel = () => {
           <button
             type="button"
             className="admin__link-button"
-            onClick={() => void reloadList()}
+            onClick={() => void reloadLists()}
           >
             Повторить
           </button>
@@ -364,11 +372,11 @@ export const AdminDisputesPanel = () => {
       ) : disputes.length === 0 ? (
         <div className="admin__empty">
           <RiInboxLine size={24} aria-hidden="true" />
-          <h2>Споров пока нет</h2>
+          <h2>Открытых споров пока нет</h2>
           <DescriptionElem>
-            {status === "open"
-              ? "Открытые споры появятся здесь."
-              : "Закрытые споры появятся здесь."}
+            {showClosed
+              ? "Открытые и закрытые споры появятся здесь."
+              : "Открытые споры появятся здесь."}
           </DescriptionElem>
         </div>
       ) : (
@@ -383,8 +391,15 @@ export const AdminDisputesPanel = () => {
                 setSelectedId(item.id);
               }}
             >
-              <span className="admin-disputes__card-title">
-                {getTargetLabel(item)}
+              <span className="admin-disputes__card-head">
+                <span className="admin-disputes__card-title">
+                  {getTargetLabel(item)}
+                </span>
+                <span
+                  className={`admin-disputes__card-status admin-disputes__card-status--${item.status}`}
+                >
+                  {item.status === "open" ? "Открыт" : "Закрыт"}
+                </span>
               </span>
               <span className="admin-disputes__card-meta">
                 Спор №{item.id} · {formatDateTime(item.created_at)}

@@ -1,0 +1,18 @@
+@use "../../../global/variables" as *;
+
+.admin-report-review {
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 17px;
+    color: $color-text-muted;
+  }
+
+  &__rating {
+    font-weight: 600;
+    color: $black;
+  }
+}
