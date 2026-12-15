@@ -56,8 +56,8 @@ jobs:
       - name: Push Docker image
         run: docker push "$IMAGE_NAME:$IMAGE_TAG"
 
-  deploy:
-    name: Deploy frontend
+  deploy-dev:
+    name: Deploy frontend to dev
     needs: publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -73,6 +73,38 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           fingerprint: ${{ vars.SSH_HOST_FINGERPRINT }}
+          envs: FRONTEND_IMAGE
+          command_timeout: 5m
+          script: |
+            set -eu
+
+            cd /opt/skipper/
+
+            : "${FRONTEND_IMAGE:?FRONTEND_IMAGE UNDEFINED}"
+
+            sed -i "s|^FRONTEND_IMAGE=.*|FRONTEND_IMAGE=$FRONTEND_IMAGE|" .env
+            docker compose config --quiet
+            docker compose pull skipper_frontend
+            docker compose up -d skipper_frontend
+
+  deploy-prod:
+    name: Deploy frontend to production
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+
+    env:
+      FRONTEND_IMAGE: ghcr.io/${{ github.repository }}:sha-${{ github.event.workflow_run.head_sha }}
+
+    steps:
+      - name: Update frontend container
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.PROD_SSH_HOST }}
+          username: ${{ secrets.PROD_SSH_USER }}
+          key: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
+          fingerprint: ${{ vars.PROD_SSH_HOST_FINGERPRINT }}
           envs: FRONTEND_IMAGE
           command_timeout: 5m
           script: |

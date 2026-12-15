@@ -21,8 +21,8 @@
 
 ## API
 
-- **dev**: `API_URL = "/api"` (переменная окружения не задана) — запросы проксируются на `https://dev.tskipper.ru` через `server.proxy` в `vite.config.ts`; прокси действует только на dev-сервере.
-- **prod**: при `npm run build` подхватывается `.env.production` и абсолютный `VITE_API_URL` вшивается в сборку.
+- **local dev**: `API_URL = "/api"` — запросы проксируются на `https://dev.tskipper.ru` через `server.proxy` в `vite.config.ts`; прокси действует только на локальном dev-сервере.
+- **dev/prod стенды**: `API_URL = "/api"` — один и тот же образ обращается к API на своём домене: `dev.tskipper.ru/api` и `tskipper.ru/api`. На сервере `/api` и `/api/ws` должны проксироваться на бэкенд.
 
 ## Моки
 
