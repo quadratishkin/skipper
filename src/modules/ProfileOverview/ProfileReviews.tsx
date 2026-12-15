@@ -1,21 +1,39 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { RiPencilLine, RiScales3Line, RiStarFill } from "react-icons/ri";
+import {
+  RiFlagLine,
+  RiMoreFill,
+  RiPencilLine,
+  RiScales3Line,
+  RiStarFill,
+} from "react-icons/ri";
 import { toast } from "sonner";
 
 import type { ProfileReviewCardProps, ReviewsHeadProps } from "./types";
 import { getApiErrorMessage } from "../../api/apiErrorMessage";
 import { disputeReview } from "../../api/disputes";
+import {
+  createReviewReport,
+  getReviewReportErrorMessage,
+} from "../../api/reports";
 import { getUpdateReviewErrorMessage, updateReview } from "../../api/reviews";
 import { ReviewModal } from "../../components/domain/ReviewModal/ReviewModal";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { useAuth } from "../../hooks/useAuth";
+import { useDropdown } from "../../hooks/useDropdown";
 import { formatDate, formatPersonName } from "../../utils/formatters";
 import { DisputeReasonModal } from "./components/DisputeReasonModal/DisputeReasonModal";
+import { ReviewReportModal } from "./components/ReviewReportModal/ReviewReportModal";
 import "./ProfileReviews.scss";
 
 export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
   const { user } = useAuth();
+  const {
+    isOpen: isMenuOpen,
+    toggle: toggleMenu,
+    close: closeMenu,
+    rootRef: menuRef,
+  } = useDropdown();
   const [reviewState, setReviewState] = useState({
     source: review,
     current: review,
@@ -26,6 +44,8 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
   const [isLongReview, setIsLongReview] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isReporting, setIsReporting] = useState(false);
   const [isDisputeOpen, setIsDisputeOpen] = useState(false);
   const [isDisputing, setIsDisputing] = useState(false);
   const textRef = useRef<HTMLDivElement>(null);
@@ -34,7 +54,9 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
     currentReview.author.last_name,
   );
   const canEditReview = user?.id === currentReview.author.id;
+  const canReportReview = Boolean(user && user.id !== currentReview.author.id);
   const canDisputeReview = user?.id === currentReview.mentor_id;
+  const hasMenuActions = canReportReview || canDisputeReview;
 
   const handleEditSubmit = async (rating: number, text: string) => {
     if (isUpdating) return;
@@ -54,6 +76,22 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
       toast.error(getUpdateReviewErrorMessage(error));
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  const handleReportSubmit = async (reason: string) => {
+    if (isReporting) return;
+
+    setIsReporting(true);
+
+    try {
+      await createReviewReport(currentReview.id, reason);
+      setIsReportOpen(false);
+      toast.success("Жалоба отправлена");
+    } catch (error) {
+      toast.error(getReviewReportErrorMessage(error));
+    } finally {
+      setIsReporting(false);
     }
   };
 
@@ -137,16 +175,53 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
               </button>
             )}
 
-            {canDisputeReview && (
-              <button
-                type="button"
-                className="profile-review__dispute"
-                onClick={() => setIsDisputeOpen(true)}
-                aria-label="Оспорить отзыв"
-                title="Оспорить отзыв"
-              >
-                <RiScales3Line size={16} aria-hidden="true" />
-              </button>
+            {hasMenuActions && (
+              <div className="profile-review__menu" ref={menuRef}>
+                <button
+                  type="button"
+                  className="profile-review__menu-toggle"
+                  onClick={toggleMenu}
+                  aria-label="Действия с отзывом"
+                  aria-haspopup="menu"
+                  aria-expanded={isMenuOpen}
+                >
+                  <RiMoreFill size={18} aria-hidden="true" />
+                </button>
+
+                {isMenuOpen && (
+                  <div className="profile-review__menu-list" role="menu">
+                    {canReportReview && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="profile-review__menu-item"
+                        onClick={() => {
+                          closeMenu();
+                          setIsReportOpen(true);
+                        }}
+                      >
+                        <RiFlagLine size={16} aria-hidden="true" />
+                        Пожаловаться
+                      </button>
+                    )}
+
+                    {canDisputeReview && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="profile-review__menu-item"
+                        onClick={() => {
+                          closeMenu();
+                          setIsDisputeOpen(true);
+                        }}
+                      >
+                        <RiScales3Line size={16} aria-hidden="true" />
+                        Оспорить
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -194,6 +269,14 @@ export const ProfileReviewCard = ({ review }: ProfileReviewCardProps) => {
           description="Измените оценку или текст отзыва"
           submitLabel="Сохранить"
           submittingLabel="Сохранение..."
+        />
+      )}
+
+      {isReportOpen && (
+        <ReviewReportModal
+          isSubmitting={isReporting}
+          onClose={() => setIsReportOpen(false)}
+          onSubmit={(reason) => void handleReportSubmit(reason)}
         />
       )}
 
