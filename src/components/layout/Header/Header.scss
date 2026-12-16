@@ -255,6 +255,16 @@
       font-size: 20px;
       text-align: left;
     }
+
+    &--logout {
+      width: 100%;
+      font-family: $font-family-base;
+      color: $error-color;
+      text-align: left;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
   }
 
   &__badge {
@@ -325,18 +335,36 @@
     }
   }
 
-  &__button {
-    justify-self: end;
+  &__button.form-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 138px;
+    min-width: 0;
+    height: 32px;
+    padding: 6px 10px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $header-button-text;
+    background-color: $header-button-bc;
+    border: none;
+    border-radius: 8px;
     white-space: nowrap;
+    transition: opacity 0.2s ease;
+    justify-self: end;
+
+    &:hover:not(:disabled) {
+      opacity: 0.9;
+      background-color: $header-button-bc;
+      border-color: transparent;
+    }
 
     @include vp-900 {
-      align-self: stretch;
-      width: 100%;
+      align-self: center;
+      width: 68px;
+      padding: 6px 10px;
     }
-  }
-
-  &__logout {
-    width: 100%;
   }
 
   // Кнопка бургера (по умолчанию скрыта)

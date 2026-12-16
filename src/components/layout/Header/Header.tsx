@@ -16,10 +16,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import "./Header.scss";
 import { NotificationsBell } from "./components/NotificationsBell";
 import { Avatar } from "../../../components/ui/Avatar/Avatar";
-import {
-  DeleteButton,
-  MainActiveButton,
-} from "../../../components/ui/FormButtons";
+import { MainActiveButton } from "../../../components/ui/FormButtons";
 import { ROUTES } from "../../../constants/routes";
 import { NAV_ITEMS, Pages } from "../../../data/Pages";
 import { useAuth } from "../../../hooks/useAuth";
@@ -297,8 +294,9 @@ export const Header = () => {
 
               {isAuthenticated && (
                 <li className="nav-menu__item nav-menu__item--mobile-only">
-                  <DeleteButton
-                    className="nav-menu__logout"
+                  <button
+                    type="button"
+                    className="nav-menu__text nav-menu__text--logout"
                     onClick={handleAuthClick}
                   >
                     <RiLogoutBoxRLine
@@ -307,7 +305,7 @@ export const Header = () => {
                       aria-hidden="true"
                     />
                     Выйти
-                  </DeleteButton>
+                  </button>
                 </li>
               )}
             </ul>
