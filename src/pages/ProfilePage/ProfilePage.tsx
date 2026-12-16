@@ -9,6 +9,7 @@ import type { ProfileLocationState, ProfileTab } from "./types";
 import { useProfileAvatar } from "./useProfileAvatar";
 import { getUserProfile, type PublicProfile } from "../../api/profile";
 import { SidebarPageLayout } from "../../components/layout/SidebarPageLayout/SidebarPageLayout";
+import { DeleteButton } from "../../components/ui/FormButtons";
 import { ROUTES } from "../../constants/routes";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
@@ -109,14 +110,13 @@ export const ProfilePage = () => {
       activeId={activeTab}
       onSelect={handleTabChange}
       footer={
-        <button
-          type="button"
-          className="sidebar-menu__item sidebar-menu__item--danger"
+        <DeleteButton
+          className="profile__logout-button"
           onClick={() => void handleLogout()}
         >
           <RiLogoutBoxRLine size={18} aria-hidden="true" />
           <span>Выйти</span>
-        </button>
+        </DeleteButton>
       }
     >
       {activeTab === "overview" && (
