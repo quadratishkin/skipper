@@ -10,14 +10,22 @@ declare global {
   }
 }
 
-const METRIKA_ID = Number(import.meta.env.VITE_YANDEX_METRIKA_ID ?? 0);
+const parseMetrikaIds = (value: string | undefined): number[] => {
+  const ids = (value ?? "")
+    .split(",")
+    .map((item) => Number(item.trim()))
+    .filter((id) => Number.isInteger(id) && id > 0);
+
+  return [...new Set(ids)];
+};
+
+const METRIKA_IDS = parseMetrikaIds(import.meta.env.VITE_YANDEX_METRIKA_ID);
 const METRIKA_CONSENT_KEY = "yandex-metrika-consent";
 const METRIKA_SCRIPT_URL = "https://mc.yandex.ru/metrika/tag.js";
 
 export type MetrikaConsent = "accepted" | "declined";
 
-export const isMetrikaConfigured =
-  Number.isInteger(METRIKA_ID) && METRIKA_ID > 0;
+export const isMetrikaConfigured = METRIKA_IDS.length > 0;
 
 let isMetrikaInitialized = false;
 
@@ -64,11 +72,13 @@ export const initMetrika = () => {
   script.src = METRIKA_SCRIPT_URL;
   document.head.appendChild(script);
 
-  window.ym?.(METRIKA_ID, "init", {
-    webvisor: true,
-    clickmap: true,
-    trackLinks: true,
-    accurateTrackBounce: true,
+  METRIKA_IDS.forEach((id) => {
+    window.ym?.(id, "init", {
+      webvisor: true,
+      clickmap: true,
+      trackLinks: true,
+      accurateTrackBounce: true,
+    });
   });
 };
 
@@ -79,12 +89,16 @@ export const trackPageView = (url: string, title: string) => {
   if (!canTrack()) return;
 
   ensureYmStub();
-  window.ym?.(METRIKA_ID, "hit", url, { title });
+  METRIKA_IDS.forEach((id) => {
+    window.ym?.(id, "hit", url, { title });
+  });
 };
 
 export const trackGoal = (goal: string, params?: Record<string, unknown>) => {
   if (!canTrack()) return;
 
   ensureYmStub();
-  window.ym?.(METRIKA_ID, "reachGoal", goal, params);
+  METRIKA_IDS.forEach((id) => {
+    window.ym?.(id, "reachGoal", goal, params);
+  });
 };
