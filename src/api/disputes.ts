@@ -1,6 +1,7 @@
 import { ApiError } from "./ApiError";
 import { authFetch } from "./auth";
 import { parseJsonResponse } from "./parseJsonResponse";
+import { DISPUTE_REASON_MAX_LENGTH } from "../constants/values";
 import { USE_MOCKS } from "../mocks/config";
 import {
   claimMockAdminDispute,
@@ -186,8 +187,12 @@ export const disputeReview = async (
   const reason = payload.reason.trim();
   const comment = payload.comment?.trim();
 
-  if (!reason) {
+  if (!reason || reason.length > DISPUTE_REASON_MAX_LENGTH) {
     throw new ApiError("validation_error", "Укажите причину спора.");
+  }
+
+  if (comment && comment.length > 3000) {
+    throw new ApiError("validation_error", "Комментарий слишком длинный.");
   }
 
   if (USE_MOCKS) {

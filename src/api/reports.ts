@@ -314,8 +314,6 @@ export const getAdminReports = async (
   params: {
     status?: ReportStatus;
     target_type?: ReportTargetType;
-    limit?: number;
-    offset?: number;
   } = {},
 ): Promise<AdminReportListItem[]> => {
   if (USE_MOCKS) return getMockAdminReports(params);
@@ -325,12 +323,6 @@ export const getAdminReports = async (
   if (params.status) searchParams.set("status", params.status);
   if (params.target_type) {
     searchParams.set("target_type", params.target_type);
-  }
-  if (params.limit !== undefined) {
-    searchParams.set("limit", String(params.limit));
-  }
-  if (params.offset !== undefined) {
-    searchParams.set("offset", String(params.offset));
   }
 
   const query = searchParams.toString();
@@ -370,7 +362,7 @@ export const getAdminReportsByTargets = async (
 
   const pages = await Promise.all(
     targetTypes.map((targetType) =>
-      getAdminReports({ status, target_type: targetType, limit: 100 }),
+      getAdminReports({ status, target_type: targetType }),
     ),
   );
 

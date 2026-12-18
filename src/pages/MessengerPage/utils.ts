@@ -14,6 +14,7 @@ const NON_RETRIABLE_CHAT_COMMAND_CODES = new Set([
   "validation_error",
   "conflict",
   "chat_not_found",
+  "dispute_closed",
   "invalid_request",
   "too_many_requests",
   "unauthorized",

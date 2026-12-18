@@ -173,25 +173,21 @@ export const getMockAdminReports = (
   params: {
     status?: ReportStatus;
     target_type?: ReportTargetType;
-    limit?: number;
-    offset?: number;
   } = {},
 ): AdminReportListItem[] => {
-  const limit = params.limit ?? 20;
-  const offset = params.offset ?? 0;
-
   return mockReports
     .filter((report) => !params.status || report.status === params.status)
     .filter(
       (report) =>
         !params.target_type || report.target_type === params.target_type,
     )
-    .sort(
-      (first, second) =>
+    .sort((first, second) => {
+      const dateDifference =
         new Date(first.created_at).getTime() -
-        new Date(second.created_at).getTime(),
-    )
-    .slice(offset, offset + limit)
+        new Date(second.created_at).getTime();
+
+      return dateDifference !== 0 ? dateDifference : first.id - second.id;
+    })
     .map(toListItem);
 };
 

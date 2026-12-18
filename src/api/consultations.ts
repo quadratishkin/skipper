@@ -255,8 +255,17 @@ export const cancelConsultation = async (
   id: number,
   reason: string,
 ): Promise<Consultation> => {
+  const normalizedReason = reason.trim();
+
+  if (
+    !normalizedReason ||
+    normalizedReason.length > CONSULTATION_REASON_MAX_LENGTH
+  ) {
+    throw new ApiError("validation_error", "Укажите причину отмены.");
+  }
+
   if (USE_MOCKS) {
-    const consultation = cancelMockConsultation(id, reason);
+    const consultation = cancelMockConsultation(id, normalizedReason);
 
     if (!consultation) {
       throw new ApiError("invalid_state", "Нельзя отменить консультацию");
@@ -265,7 +274,7 @@ export const cancelConsultation = async (
     return consultation;
   }
 
-  return postConsultationAction(id, "cancel", { reason });
+  return postConsultationAction(id, "cancel", { reason: normalizedReason });
 };
 
 export const changeConsultationProgress = async (
