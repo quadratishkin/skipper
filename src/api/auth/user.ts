@@ -26,7 +26,8 @@ export type UpdateUserPayload = Partial<
 const isUserRole = (value: unknown): value is UserRole =>
   value === UserRole.MENTOR ||
   value === UserRole.MENTEE ||
-  value === UserRole.ADMIN;
+  value === UserRole.ADMIN ||
+  value === UserRole.SUPERUSER;
 
 const isUser = (value: unknown): value is User => {
   if (typeof value !== "object" || value === null) return false;

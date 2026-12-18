@@ -20,6 +20,10 @@ const AVATAR_ERROR_MESSAGES: Record<string, string> = {
   invalid_refresh_token: "Требуется авторизация. Войдите в аккаунт.",
   user_not_found: "Пользователь не найден. Попробуйте войти заново.",
   payload_too_large: "Файл больше 5 МБ. Выберите изображение меньше.",
+  image_is_too_big: "Файл больше 5 МБ. Выберите изображение меньше.",
+  unsupported_media_type: "Неподдерживаемый формат. Выберите JPEG или PNG.",
+  unsupported_image_format: "Неподдерживаемый формат. Выберите JPEG или PNG.",
+  upload_expired: "Время загрузки истекло. Попробуйте ещё раз.",
   invalid_request: "Неподдерживаемый формат. Выберите JPEG или PNG.",
 };
 

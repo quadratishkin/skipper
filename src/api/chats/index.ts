@@ -11,6 +11,7 @@ import {
 import { ApiError } from "../ApiError";
 import { getApiErrorMessage } from "../apiErrorMessage";
 import { authFetch } from "../auth";
+import { isFileDownloadResponse } from "../files";
 import { parseJsonResponse } from "../parseJsonResponse";
 import type {
   ChatAttachment,
@@ -86,21 +87,11 @@ export const downloadChatAttachment = async (
 
   const response = await authFetch(
     `/chats/${chatId}/attachments/${attachment.id}`,
-    { method: "GET" },
+    { method: "GET", cache: "no-store" },
   );
+  const data = await parseJsonResponse(response, isFileDownloadResponse);
 
-  if (!response.ok) {
-    throw new ApiError(
-      "attachment_download_failed",
-      "Не удалось скачать вложение.",
-    );
-  }
-
-  const blob = await response.blob();
-  const objectUrl = URL.createObjectURL(blob);
-
-  createDownloadLink(objectUrl, attachment.filename);
-  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  createDownloadLink(data.download_url, attachment.filename);
 };
 
 export const openChat = async (

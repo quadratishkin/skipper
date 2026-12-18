@@ -8,12 +8,12 @@ export type DownloadableAttachment = {
   download_url?: string;
 };
 
-type FileDownloadResponse = {
+export type FileDownloadResponse = {
   download_url: string;
   expires_at: string | null;
 };
 
-const isFileDownloadResponse = (
+export const isFileDownloadResponse = (
   value: unknown,
 ): value is FileDownloadResponse => {
   if (typeof value !== "object" || value === null) return false;

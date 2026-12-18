@@ -1,9 +1,13 @@
 import { z } from "zod";
 
 export const profileSchema = z.object({
-  name: z.string().trim().min(2, "Минимум 2 символа"),
+  name: z.string().trim().min(1, "Введите имя").max(50, "Не более 50 символов"),
 
-  surname: z.string().trim().min(2, "Минимум 2 символа"),
+  surname: z
+    .string()
+    .trim()
+    .min(1, "Введите фамилию")
+    .max(50, "Не более 50 символов"),
 
   date: z.string(),
 

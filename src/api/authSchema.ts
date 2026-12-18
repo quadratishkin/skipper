@@ -13,6 +13,7 @@ const emailSchema = z
   .string()
   .trim()
   .min(1, "Введите email")
+  .max(255, "Не более 255 символов")
   .refine(isEmail, "Некорректный email");
 
 /* ============================================================
@@ -38,9 +39,17 @@ export const registerSchema = z
   .object({
     email: emailSchema,
 
-    name: z.string().trim().min(1, "Введите имя"),
+    name: z
+      .string()
+      .trim()
+      .min(1, "Введите имя")
+      .max(50, "Не более 50 символов"),
 
-    last_name: z.string().trim().min(1, "Введите фамилию"),
+    last_name: z
+      .string()
+      .trim()
+      .min(1, "Введите фамилию")
+      .max(50, "Не более 50 символов"),
 
     password: z
       .string()

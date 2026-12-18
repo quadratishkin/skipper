@@ -116,6 +116,11 @@ export const refresh = (force = false): Promise<void> => {
    ЗАПРОСЫ С АВТОРИЗАЦИЕЙ
    ============================================================ */
 
+const isDevBasicAuthHost = () =>
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1" ||
+  window.location.hostname === "dev.tskipper.ru";
+
 export const authFetch = async (
   path: string,
   init: RequestInit = {},
@@ -124,7 +129,17 @@ export const authFetch = async (
     const token = getAccessToken();
     const headers = new Headers(init.headers);
 
-    if (token) headers.set("X-App-Authorization", `Bearer ${token}`);
+    if (token) {
+      const authorization = `Bearer ${token}`;
+
+      // На dev Authorization занят Basic Auth, nginx перекладывает кастомный
+      // заголовок в Authorization для бэкенда. В prod отправляем оба варианта.
+      headers.set("X-App-Authorization", authorization);
+
+      if (!isDevBasicAuthHost()) {
+        headers.set("Authorization", authorization);
+      }
+    }
 
     return fetch(`${API_URL}${path}`, {
       ...init,
