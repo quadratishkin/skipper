@@ -8,7 +8,8 @@
 
   &__head {
     display: flex;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 12px 16px;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 24px;
@@ -402,6 +403,13 @@
     }
   }
 
+  @include vp-1024 {
+    &__head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
   @include vp-768 {
     &__card {
       padding: 18px;
@@ -415,11 +423,6 @@
   }
 
   @include vp-560 {
-    &__head {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
     &__title {
       font-size: 30px;
       line-height: 34px;
