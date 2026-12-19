@@ -267,6 +267,24 @@
     }
   }
 
+  &__label {
+    display: inline-grid;
+    align-items: center;
+  }
+
+  &__label-text,
+  &__label-ghost {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+  }
+
+  &__label-ghost {
+    font-weight: 700;
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+
   &__badge {
     display: inline-flex;
     flex-shrink: 0;

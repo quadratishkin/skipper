@@ -33,6 +33,15 @@ const NAV_ICONS: Partial<Record<Pages, IconType>> = {
   [Pages.REQUESTS]: RiFileList3Line,
 };
 
+const NavLabel = ({ text }: { text: string }) => (
+  <span className="nav-menu__label">
+    <span className="nav-menu__label-text">{text}</span>
+    <span className="nav-menu__label-ghost" aria-hidden="true">
+      {text}
+    </span>
+  </span>
+);
+
 export const Header = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -194,7 +203,7 @@ export const Header = () => {
                       size={20}
                       aria-hidden="true"
                     />
-                    Профиль
+                    <NavLabel text="Профиль" />
                   </Link>
                 </li>
               )}
@@ -216,7 +225,7 @@ export const Header = () => {
                         size={20}
                         aria-hidden="true"
                       />
-                      Заявки
+                      <NavLabel text="Заявки" />
                     </Link>
                   </li>
                   <li className="nav-menu__item">
@@ -234,7 +243,7 @@ export const Header = () => {
                         size={20}
                         aria-hidden="true"
                       />
-                      Обращения
+                      <NavLabel text="Обращения" />
                     </Link>
                   </li>
                   <li className="nav-menu__item">
@@ -252,7 +261,7 @@ export const Header = () => {
                         size={20}
                         aria-hidden="true"
                       />
-                      Споры
+                      <NavLabel text="Споры" />
                     </Link>
                   </li>
                 </>
@@ -277,7 +286,7 @@ export const Header = () => {
                             aria-hidden="true"
                           />
                         )}
-                        {label}
+                        <NavLabel text={label} />
                         {page === Pages.MESSENGER && unreadChatsCount > 0 && (
                           <span
                             className="nav-menu__badge"
