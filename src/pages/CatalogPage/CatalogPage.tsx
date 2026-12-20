@@ -5,7 +5,6 @@ import { useSearchParams } from "react-router";
 import "./CatalogPage.scss";
 import { CatalogFilters } from "./CatalogFilters";
 import {
-  createGroupOpenState,
   filterMentors,
   getSelectedSkillLabels,
   sortMentors,
@@ -24,8 +23,13 @@ import { SearchInput } from "../../components/ui/SearchInput/SearchInput";
 import { SortSelect } from "../../components/ui/SortSelect/SortSelect";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
-import { FILTER_GROUPS, TOP_FILTER_GROUPS } from "../../data/FilterGroupsData";
+import {
+  buildFilterGroups,
+  buildTopFilterGroups,
+} from "../../data/FilterGroupsData";
+import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { useIndustriesWithSkills } from "../../hooks/useIndustriesWithSkills";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 const MENTORS_PAGE_SIZE = 30;
@@ -41,6 +45,16 @@ export const CatalogPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get("query") ?? "";
   const isMobileFilters = useMediaQuery("(max-width: 768px)");
+  const { data: industriesWithSkills } = useIndustriesWithSkills();
+  const filterGroups = useMemo(
+    () =>
+      buildFilterGroups(industriesWithSkills ?? INDUSTRIES_WITH_SKILLS_DATA),
+    [industriesWithSkills],
+  );
+  const topFilterGroups = useMemo(
+    () => buildTopFilterGroups(filterGroups),
+    [filterGroups],
+  );
 
   // Выбранные фильтры восстанавливаются из URL при возврате на страницу
   const [selectedFilters, setSelectedFilters] = useState<string[]>(() => {
@@ -53,11 +67,11 @@ export const CatalogPage = () => {
 
   const [openSidebarFilterGroups, setOpenSidebarFilterGroups] = useState<
     Record<string, boolean>
-  >(() => createGroupOpenState(FILTER_GROUPS, false));
+  >({});
 
   const [openModalFilterGroups, setOpenModalFilterGroups] = useState<
     Record<string, boolean>
-  >(() => createGroupOpenState(FILTER_GROUPS, false));
+  >({});
 
   // Поиск по имени и фамилии
   const [searchQuery, setSearchQuery] = useState(initialQuery);
@@ -177,8 +191,8 @@ export const CatalogPage = () => {
   };
 
   const selectedSkillLabels = useMemo(
-    () => getSelectedSkillLabels(FILTER_GROUPS, selectedFilters),
-    [selectedFilters],
+    () => getSelectedSkillLabels(filterGroups, selectedFilters),
+    [filterGroups, selectedFilters],
   );
 
   const filteredMentors = useMemo(
@@ -243,8 +257,8 @@ export const CatalogPage = () => {
 
   const isSearchingFilters = filterSearch.trim().length > 0;
   const sidebarFilterGroups = isSearchingFilters
-    ? FILTER_GROUPS
-    : TOP_FILTER_GROUPS;
+    ? filterGroups
+    : topFilterGroups;
 
   return (
     <section className="catalog">
@@ -393,7 +407,7 @@ export const CatalogPage = () => {
       >
         {isFiltersOpen && (
           <CatalogFilters
-            groups={FILTER_GROUPS}
+            groups={filterGroups}
             searchValue={filterSearch}
             onSearchChange={setFilterSearch}
             matchMode={matchMode}

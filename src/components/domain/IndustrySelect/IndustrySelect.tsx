@@ -7,6 +7,7 @@ const INDUSTRY_OPTIONS = INDUSTRIES.map(({ name }) => name);
 export const IndustrySelect = ({
   id,
   value,
+  options = INDUSTRY_OPTIONS,
   onChange,
   onSelect,
   placeholder = "Введите название отрасли...",
@@ -15,7 +16,7 @@ export const IndustrySelect = ({
   <Autocomplete
     id={id}
     value={value}
-    options={INDUSTRY_OPTIONS}
+    options={options}
     placeholder={placeholder}
     ariaLabel={ariaLabel}
     onChange={onChange}

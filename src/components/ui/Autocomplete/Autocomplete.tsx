@@ -10,16 +10,15 @@ export const Autocomplete = ({
   options,
   placeholder,
   ariaLabel,
-  maxSuggestions = 8,
   onChange,
   onSelect,
 }: AutocompleteProps) => {
   const { isOpen, open, close, rootRef } = useDropdown();
 
   const normalizedValue = value.trim().toLowerCase();
-  const suggestions = options
-    .filter((option) => option.toLowerCase().includes(normalizedValue))
-    .slice(0, maxSuggestions);
+  const suggestions = options.filter((option) =>
+    option.toLowerCase().includes(normalizedValue),
+  );
 
   const listboxId = `${id}-listbox`;
   const isExpanded = isOpen && suggestions.length > 0;

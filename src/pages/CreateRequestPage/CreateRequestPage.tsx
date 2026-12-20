@@ -22,9 +22,9 @@ import { FormField } from "../../components/ui/FormField/FormField";
 import { TextArea } from "../../components/ui/TextArea/TextArea";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
 import { ROUTES } from "../../constants/routes";
-import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
+import { useIndustries } from "../../hooks/useIndustries";
 import { UserRole } from "../../types/user";
 import { getToday } from "../../utils/date";
 import "./CreateRequestPage.scss";
@@ -63,6 +63,8 @@ export const CreateRequestPage = () => {
   });
 
   const budgetUnknown = useWatch({ control, name: "budgetUnknown" });
+  const { data: industries = [], isLoading: isDictionariesLoading } =
+    useIndustries();
 
   const { isLoading, error: loadRequestError } = useAsyncData(
     () => getHelpRequest(numericRequestId),
@@ -97,9 +99,9 @@ export const CreateRequestPage = () => {
       return;
     }
 
-    const selectedIndustry = INDUSTRIES_WITH_SKILLS_DATA.find(
+    const selectedIndustry = industries.find(
       (item) =>
-        item.industry.toLowerCase() === values.industry.trim().toLowerCase(),
+        item.name.toLowerCase() === values.industry.trim().toLowerCase(),
     );
 
     if (!selectedIndustry) {
@@ -147,7 +149,7 @@ export const CreateRequestPage = () => {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || isDictionariesLoading) {
     return (
       <section className="create-request">
         <div className="container">
@@ -231,6 +233,7 @@ export const CreateRequestPage = () => {
                   <IndustrySelect
                     id="request-industry"
                     value={field.value}
+                    options={industries.map((item) => item.name)}
                     onChange={field.onChange}
                   />
                 )}

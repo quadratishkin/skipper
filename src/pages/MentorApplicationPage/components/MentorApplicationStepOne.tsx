@@ -27,6 +27,7 @@ export const MentorApplicationStepOne = ({ form }: StepOneProps) => (
       <IndustrySelect
         id="mentor-industry"
         value={form.industry}
+        options={form.industriesWithSkills.map((item) => item.industry)}
         onChange={form.handleIndustryUpdate}
       />
 

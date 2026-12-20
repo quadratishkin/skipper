@@ -4,7 +4,6 @@ export type AutocompleteProps = {
   options: string[];
   placeholder: string;
   ariaLabel?: string;
-  maxSuggestions?: number;
   onChange: (value: string) => void;
   onSelect: (value: string) => void;
 };

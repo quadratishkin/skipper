@@ -1,4 +1,5 @@
 import { INDUSTRIES_WITH_SKILLS_DATA } from "./industriesWithSkills";
+import type { IndustryWithSkillData } from "./industriesWithSkills";
 
 export type FilterGroupData = {
   title: string;
@@ -6,15 +7,16 @@ export type FilterGroupData = {
 };
 
 // Единый список фильтров из справочника отраслей и навыков.
-export const FILTER_GROUPS: FilterGroupData[] = INDUSTRIES_WITH_SKILLS_DATA.map(
-  ({ industry, skills }) => ({
+export const buildFilterGroups = (
+  industriesWithSkills: IndustryWithSkillData[],
+): FilterGroupData[] =>
+  industriesWithSkills.map(({ industry, skills }) => ({
     title: industry,
     options: skills.map((skill) => ({
       value: `${industry}::${skill.name}`,
       label: skill.name,
     })),
-  }),
-);
+  }));
 
 // Пять основных направлений в сайдбаре. Остальные доступны в модалке.
 const TOP_FILTER_TITLES = [
@@ -25,6 +27,15 @@ const TOP_FILTER_TITLES = [
   "DevOps/SRE-инженер",
 ];
 
-export const TOP_FILTER_GROUPS = TOP_FILTER_TITLES.map((title) =>
-  FILTER_GROUPS.find((group) => group.title === title),
-).filter((group): group is FilterGroupData => Boolean(group));
+export const buildTopFilterGroups = (
+  groups: FilterGroupData[],
+): FilterGroupData[] =>
+  TOP_FILTER_TITLES.map((title) =>
+    groups.find((group) => group.title === title),
+  ).filter((group): group is FilterGroupData => Boolean(group));
+
+export const FILTER_GROUPS: FilterGroupData[] = buildFilterGroups(
+  INDUSTRIES_WITH_SKILLS_DATA,
+);
+
+export const TOP_FILTER_GROUPS = buildTopFilterGroups(FILTER_GROUPS);

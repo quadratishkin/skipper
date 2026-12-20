@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-import { INDUSTRIES_WITH_SKILLS_DATA } from "../../../data/industriesWithSkills";
+import { useIndustriesWithSkills } from "../../../hooks/useIndustriesWithSkills";
 import type {
   MentorApplicationFormState,
   WorkExperienceValues,
@@ -60,7 +60,8 @@ export const useMentorApplicationFields = (
   const [errors, setErrors] = useState<FormErrors>({});
   const experienceIdRef = useRef(getNextExperienceId(initialWorkExperiences));
 
-  const industriesWithSkills = INDUSTRIES_WITH_SKILLS_DATA;
+  const { data: industriesWithSkills = [], isLoading: isDictionariesLoading } =
+    useIndustriesWithSkills();
   const selectedIndustry = industriesWithSkills.find(
     (item) => item.industry.toLowerCase() === industry.trim().toLowerCase(),
   );
@@ -198,6 +199,7 @@ export const useMentorApplicationFields = (
     selectedIndustry,
     availableSkills,
     industriesWithSkills,
+    isDictionariesLoading,
     setStep,
     handleStepChange: setStep,
     setSkills,

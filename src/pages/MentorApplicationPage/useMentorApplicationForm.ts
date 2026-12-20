@@ -104,7 +104,7 @@ export const useMentorApplicationForm = () => {
     ...attachments,
     applicationStatus,
     adminComment,
-    isApplicationLoading,
+    isApplicationLoading: isApplicationLoading || fields.isDictionariesLoading,
     isAttachmentsOnly,
     isEditMode,
     isSubmitting: isSubmitting || attachments.isSavingAttachments,
