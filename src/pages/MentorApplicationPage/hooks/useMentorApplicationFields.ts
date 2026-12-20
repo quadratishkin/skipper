@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 
+import { useAuth } from "../../../hooks/useAuth";
 import { useIndustriesWithSkills } from "../../../hooks/useIndustriesWithSkills";
 import type {
   MentorApplicationFormState,
@@ -40,10 +41,16 @@ const getNextExperienceId = (
 export const useMentorApplicationFields = (
   draft: MentorApplicationFormState | null,
 ) => {
+  const { user } = useAuth();
+  const accountBirthDate =
+    typeof user?.date_of_birth === "string" ? user.date_of_birth : "";
+  const isBirthDateLocked = Boolean(accountBirthDate);
   const initialWorkExperiences = draft?.workExperiences ?? [];
   const [step, setStep] = useState<Step>(1);
   const [industry, setIndustry] = useState(draft?.industry ?? "");
-  const [birthDate, setBirthDate] = useState(draft?.birthDate ?? "");
+  const [birthDate, setBirthDate] = useState(
+    accountBirthDate || draft?.birthDate || "",
+  );
   const [skills, setSkills] = useState<string[]>(() => [
     ...(draft?.skills ?? []),
   ]);
@@ -176,7 +183,7 @@ export const useMentorApplicationFields = (
 
   const resetForm = (formState: MentorApplicationFormState) => {
     setIndustry(formState.industry);
-    setBirthDate(formState.birthDate ?? "");
+    setBirthDate(accountBirthDate || formState.birthDate || "");
     setSkills(formState.skills);
     setGeneralExperience(formState.generalExperience ?? "");
     setWorkExperiences(formState.workExperiences);
@@ -189,6 +196,8 @@ export const useMentorApplicationFields = (
     step,
     industry,
     birthDate,
+    accountBirthDate,
+    isBirthDateLocked,
     skills,
     skillQuery,
     generalExperience,

@@ -1,5 +1,6 @@
 import { IndustrySelect } from "../../../components/domain/IndustrySelect/IndustrySelect";
 import { CalendarInput } from "../../../components/ui/CalendarInput/CalendarInput";
+import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import { MENTOR_APPLICATION_MIN_AGE } from "../../../constants/values";
 import { getMaxBirthDate } from "../../../utils/date";
 import type { MentorApplicationForm } from "../useMentorApplicationForm";
@@ -52,9 +53,16 @@ export const MentorApplicationStepOne = ({ form }: StepOneProps) => (
         ariaLabel="Дата рождения"
         min="1900-01-01"
         max={getMaxBirthDate(MENTOR_APPLICATION_MIN_AGE)}
+        disabled={form.isBirthDateLocked}
         showDropdowns
         placeholder="дд.мм.гггг"
       />
+
+      {form.isBirthDateLocked && (
+        <DescriptionElem className="mentor-application__hint">
+          Дата рождения берётся из аккаунта
+        </DescriptionElem>
+      )}
 
       {form.errors.birthDate && (
         <span className="mentor-application__error">

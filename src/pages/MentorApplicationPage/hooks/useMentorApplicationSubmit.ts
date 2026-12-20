@@ -50,6 +50,7 @@ export const useMentorApplicationSubmit = ({
     const {
       industry,
       birthDate,
+      accountBirthDate,
       skills,
       generalExperience,
       isWorkExperienceOpen,
@@ -58,10 +59,11 @@ export const useMentorApplicationSubmit = ({
       setErrors,
       setStep,
     } = fields;
+    const dateOfBirth = accountBirthDate || birthDate;
 
     const step1Errors = getStep1Errors(
       industry,
-      birthDate,
+      dateOfBirth,
       industriesWithSkills.map((item) => item.industry),
     );
     const step2Errors = getStep2Errors(skills);
@@ -116,7 +118,7 @@ export const useMentorApplicationSubmit = ({
     const details: UpdateMentorApplicationPayload = {
       industry_id: currentIndustry.id,
       skill_ids: skillIds,
-      date_of_birth: birthDate,
+      date_of_birth: dateOfBirth,
       applicant_comment: generalExperience.trim(),
       work_experience: (isWorkExperienceOpen ? workExperiences : []).map(
         ({
@@ -138,7 +140,7 @@ export const useMentorApplicationSubmit = ({
 
     const createPayload = {
       ...details,
-      date_of_birth: birthDate,
+      date_of_birth: dateOfBirth,
       applicant_comment: generalExperience.trim(),
     };
 
