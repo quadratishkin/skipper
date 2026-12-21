@@ -7,6 +7,10 @@
   &__wrapper {
     width: 100%;
     max-width: 920px;
+
+    &--full-width {
+      max-width: none;
+    }
   }
 
   &__head {

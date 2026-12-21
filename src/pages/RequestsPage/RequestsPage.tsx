@@ -164,7 +164,11 @@ export const RequestsPage = () => {
         onSelect={handleSectionChange}
       >
         <section className="requests-page">
-          <div className="requests-page__wrapper">
+          <div
+            className={`requests-page__wrapper${
+              canSearchRequests ? "" : " requests-page__wrapper--full-width"
+            }`}
+          >
             <div className="requests-page__head">
               <TitleElem level={1} className="requests-page__title">
                 {activeSection === "my" ? "Мои заявки" : "Поиск заявок"}
