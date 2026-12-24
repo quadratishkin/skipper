@@ -2,8 +2,11 @@ import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
+import {
+  createProfileReport,
+  getReportErrorMessage,
+} from "../../api/moderation";
 import { getUserProfile, getUserProfileErrorMessage } from "../../api/profile";
-import { createProfileReport, getReportErrorMessage } from "../../api/reports";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { ROUTES } from "../../constants/routes";
 import { useAsyncData } from "../../hooks/useAsyncData";

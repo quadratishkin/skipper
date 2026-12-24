@@ -1,6 +1,6 @@
 import type { IconType } from "react-icons";
 
-import type { RegisterForm } from "../../api/authSchema";
+import type { RegisterForm } from "../../api/auth";
 
 export type AuthMode = "login" | "register";
 

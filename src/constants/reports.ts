@@ -2,7 +2,7 @@ import type {
   ReportDecisionAction,
   ReportStatus,
   ReportTargetType,
-} from "../api/reports";
+} from "../api/moderation";
 
 export const REPORT_STATUS_LABELS: Record<ReportStatus, string> = {
   new: "Новое",

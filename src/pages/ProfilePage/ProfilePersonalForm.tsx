@@ -5,8 +5,8 @@ import { toast } from "sonner";
 
 import { PROFILE_FIELDS } from "./consts";
 import { profileSchema, type ProfileForm } from "./profileSchema";
-import { ApiError } from "../../api/ApiError";
 import { updateMe, type UpdateUserPayload, type User } from "../../api/auth";
+import { ApiError } from "../../api/core";
 import { ExtraButton, MainActiveButton } from "../../components/ui/FormButtons";
 import { FormField } from "../../components/ui/FormField/FormField";
 import { useAuth } from "../../hooks/useAuth";

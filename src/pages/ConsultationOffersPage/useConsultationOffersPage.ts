@@ -16,15 +16,12 @@ import type {
   PageSection,
 } from "./consts";
 import { trackGoal } from "../../analytics/metrika";
-import { ApiError } from "../../api/ApiError";
 import {
   acceptConsultationOffer,
   getConsultationOfferActionErrorMessage,
   getConsultationOffers,
   rejectConsultationOffer,
   type ConsultationOffer,
-} from "../../api/consultationOffers";
-import {
   cancelConsultation,
   changeConsultationProgress,
   conductConsultation,
@@ -34,6 +31,7 @@ import {
   getConsultations,
   type Consultation,
 } from "../../api/consultations";
+import { ApiError } from "../../api/core";
 import { getUserProfile, type PublicProfile } from "../../api/profile";
 import {
   createReview,

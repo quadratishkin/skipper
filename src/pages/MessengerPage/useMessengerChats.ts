@@ -29,7 +29,7 @@ import {
   markChatRead,
   openChat,
 } from "../../api/chats";
-import type { ChatServerEvent } from "../../api/chatSocket";
+import type { ChatServerEvent } from "../../api/chats";
 import type { ChatWebSocketContextValue } from "../../context/chatWebSocketContext";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { MESSENGER_CHATS } from "../../mocks/messenger";

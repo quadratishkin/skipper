@@ -9,18 +9,16 @@ import {
 
 import { ChatWebSocketContext } from "./chatWebSocketContext";
 import type { ChatServerEventListener } from "./chatWebSocketContext";
-import { ApiError } from "../api/ApiError";
 import { refresh as refreshAuth } from "../api/auth";
 import {
   createChatWebSocketTicket,
   getChatWebSocketTicketErrorMessage,
   type ChatWebSocketTicket,
-} from "../api/chats";
-import {
   createChatSocket,
   type ChatServerEvent,
   type ChatSocket,
-} from "../api/chatSocket";
+} from "../api/chats";
+import { ApiError } from "../api/core";
 import { useAuth } from "../hooks/useAuth";
 
 type TicketState = {

@@ -1,6 +1,5 @@
-import { ApiError } from "./ApiError";
-import { authFetch } from "./auth";
-import { parseJsonResponse } from "./parseJsonResponse";
+import { requestJson } from "../client";
+import { ApiError, fetchUrl } from "../core";
 
 export type DownloadableAttachment = {
   id: number;
@@ -37,7 +36,7 @@ const createDownloadLink = (url: string, filename: string) => {
 };
 
 const downloadBlob = async (url: string, filename: string) => {
-  const response = await fetch(url);
+  const response = await fetchUrl(url);
 
   if (!response.ok) {
     throw new ApiError(
@@ -66,11 +65,14 @@ export const downloadFileAttachment = async (
     return;
   }
 
-  const response = await authFetch(`/files/${attachment.id}/download-url`, {
-    method: "GET",
-    cache: "no-store",
-  });
-  const data = await parseJsonResponse(response, isFileDownloadResponse);
+  const data = await requestJson(
+    `/files/${attachment.id}/download-url`,
+    isFileDownloadResponse,
+    {
+      method: "GET",
+      cache: "no-store",
+    },
+  );
 
   await downloadBlob(data.download_url, attachment.filename);
 };

@@ -9,7 +9,7 @@ import {
   type CreateRequestForm,
 } from "./createRequestSchema";
 import { trackGoal } from "../../analytics/metrika";
-import { getApiErrorMessage } from "../../api/apiErrorMessage";
+import { getApiErrorMessage } from "../../api/core";
 import {
   createHelpRequest,
   getHelpRequest,

@@ -1,5 +1,5 @@
 import { useAsyncData } from "./useAsyncData";
-import { getIndustriesWithSkills } from "../api/dictionaries";
+import { getIndustriesWithSkills } from "../api/catalog";
 
 export const useIndustriesWithSkills = () =>
   useAsyncData(() => getIndustriesWithSkills(), {

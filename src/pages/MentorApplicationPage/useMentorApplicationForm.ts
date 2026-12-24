@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useMentorApplicationAttachments } from "./hooks/useMentorApplicationAttachments";
 import { useMentorApplicationFields } from "./hooks/useMentorApplicationFields";
 import { useMentorApplicationSubmit } from "./hooks/useMentorApplicationSubmit";
-import { getApiErrorMessage } from "../../api/apiErrorMessage";
+import { getApiErrorMessage } from "../../api/core";
 import {
   getMentorApplication,
   type MentorApplicationStatus,

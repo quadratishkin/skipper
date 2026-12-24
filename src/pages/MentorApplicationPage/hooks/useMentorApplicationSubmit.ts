@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { trackGoal } from "../../../analytics/metrika";
-import { getApiErrorMessage } from "../../../api/apiErrorMessage";
+import { getApiErrorMessage } from "../../../api/core";
 import {
   createMentorApplication,
   updateMentorApplication,

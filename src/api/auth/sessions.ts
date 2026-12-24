@@ -1,14 +1,11 @@
-import { ApiError } from "./ApiError";
-import { getApiErrorMessage } from "./apiErrorMessage";
-import { authFetch } from "./auth";
-import { parseJsonResponse } from "./parseJsonResponse";
-import { validateResponse } from "./validateResponse";
 import {
   deleteMockSession,
   getMockSessions,
   logoutAllMockSessions,
   USE_MOCKS,
-} from "../mocks";
+} from "../../mocks";
+import { requestJson, requestVoid } from "../client";
+import { ApiError, getApiErrorMessage } from "../core";
 
 export type AuthSession = {
   id: number;
@@ -49,9 +46,9 @@ const isSessionsResponse = (value: unknown): value is SessionsResponse => {
 export const getAuthSessions = async (): Promise<AuthSession[]> => {
   if (USE_MOCKS) return getMockSessions();
 
-  const response = await authFetch("/auth/sessions", { method: "GET" });
-
-  const data = await parseJsonResponse(response, isSessionsResponse);
+  const data = await requestJson("/auth/sessions", isSessionsResponse, {
+    method: "GET",
+  });
 
   return data.sessions;
 };
@@ -65,11 +62,9 @@ export const deleteAuthSession = async (id: number): Promise<void> => {
     return;
   }
 
-  const response = await authFetch(`/auth/sessions/${id}`, {
+  await requestVoid(`/auth/sessions/${id}`, {
     method: "DELETE",
   });
-
-  await validateResponse(response);
 };
 
 export const logoutAllSessions = async (): Promise<void> => {
@@ -78,9 +73,7 @@ export const logoutAllSessions = async (): Promise<void> => {
     return;
   }
 
-  const response = await authFetch("/auth/logout-all", { method: "POST" });
-
-  await validateResponse(response);
+  await requestVoid("/auth/logout-all", { method: "POST" });
 };
 
 export const getSessionsErrorMessage = (error: unknown): string =>

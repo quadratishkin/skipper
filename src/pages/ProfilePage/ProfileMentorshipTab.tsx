@@ -3,7 +3,7 @@ import { RiCloseLine, RiPencilLine } from "react-icons/ri";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
-import { getApiErrorMessage } from "../../api/apiErrorMessage";
+import { getApiErrorMessage } from "../../api/core";
 import {
   deleteMentorApplication,
   getMentorApplications,

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { DeleteAccountModal } from "./DeleteAccountModal";
-import { setAccessToken } from "../../../api/token";
+import { setAccessToken } from "../../../api/auth";
 import { DeleteButton } from "../../../components/ui/FormButtons";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../../components/ui/TextElem/Title/TitleElem";

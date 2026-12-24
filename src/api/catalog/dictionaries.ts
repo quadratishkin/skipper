@@ -1,9 +1,9 @@
-import { getJson } from "./getJson";
-import { INDUSTRIES } from "../data/industries";
-import type { Industry } from "../data/industries";
-import { INDUSTRIES_WITH_SKILLS_DATA } from "../data/industriesWithSkills";
-import type { IndustryWithSkillData } from "../data/industriesWithSkills";
-import { USE_MOCKS } from "../mocks/config";
+import { INDUSTRIES } from "../../data/industries";
+import type { Industry } from "../../data/industries";
+import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
+import type { IndustryWithSkillData } from "../../data/industriesWithSkills";
+import { USE_MOCKS } from "../../mocks/config";
+import { getJson } from "../client";
 
 type DictionarySkill = {
   id: number;

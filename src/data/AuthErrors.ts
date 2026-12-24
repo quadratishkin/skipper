@@ -1,4 +1,4 @@
-import { INVALID_RESPONSE_MESSAGE } from "../api/consts";
+import { INVALID_RESPONSE_MESSAGE } from "../api/core";
 
 export const AUTH_ERROR_MESSAGES: Record<string, string> = {
   invalid_credentials: "Неверный email или пароль",

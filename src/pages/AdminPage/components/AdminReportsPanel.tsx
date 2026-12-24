@@ -14,7 +14,7 @@ import {
   type AdminReportListItem,
   type ReportDecisionInput,
   type ReportTargetType,
-} from "../../../api/reports";
+} from "../../../api/moderation";
 import { DescriptionElem } from "../../../components/ui/TextElem/Description/DescriptionElem";
 import {
   REPORT_DECISION_LABELS,

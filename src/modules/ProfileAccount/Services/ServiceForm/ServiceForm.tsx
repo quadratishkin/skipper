@@ -6,7 +6,7 @@ import {
   createMyService,
   getMyServiceSaveErrorMessage,
   updateMyService,
-} from "../../../../api/services";
+} from "../../../../api/profile";
 import { ContentBlock } from "../../../../components/ui/ContentBlock/ContentBlock";
 import {
   ExtraButton,

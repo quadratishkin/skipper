@@ -1,4 +1,4 @@
-import type { ConsultationOffer } from "../../../api/consultationOffers";
+import type { ConsultationOffer } from "../../../api/consultations";
 import type { PublicProfile } from "../../../api/profile";
 import {
   formatOfferPrice,

@@ -4,9 +4,9 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AuthPage } from "./AuthPage";
-import { ApiError } from "../../api/ApiError";
 import { getMe, login, register as registerUser } from "../../api/auth";
 import type { User } from "../../api/auth";
+import { ApiError } from "../../api/core";
 import { ROUTES } from "../../constants/routes";
 import { UserRole } from "../../types/user";
 
@@ -15,15 +15,17 @@ const mocks = vi.hoisted(() => ({
   setUser: vi.fn(),
 }));
 
-vi.mock("../../api/auth", () => ({
-  login: vi.fn(),
-  register: vi.fn(),
-  getMe: vi.fn(),
-}));
+vi.mock("../../api/auth", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../api/auth")>();
 
-vi.mock("../../api/token", () => ({
-  setAccessToken: vi.fn(),
-}));
+  return {
+    ...actual,
+    login: vi.fn(),
+    register: vi.fn(),
+    getMe: vi.fn(),
+    setAccessToken: vi.fn(),
+  };
+});
 
 vi.mock("../../hooks/useAuth", async () => {
   const { useState } = await import("react");

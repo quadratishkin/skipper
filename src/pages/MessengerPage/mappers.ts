@@ -4,7 +4,7 @@ import type {
   ChatListItem,
   ChatMessage as ApiChatMessage,
 } from "../../api/chats";
-import type { ConsultationOffer } from "../../api/consultationOffers";
+import type { ConsultationOffer } from "../../api/consultations";
 import { formatTime } from "../../utils/formatters";
 
 const getChatName = (chat: ChatListItem): string =>

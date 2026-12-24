@@ -1,5 +1,5 @@
 import type { ReviewAuthor } from "../../types/review";
-import type { ConsultationOffer } from "../consultationOffers";
+import type { ConsultationOffer } from "../consultations";
 
 /*
  * Все даты в ответах API приходят в UTC (ISO 8601, обычно с суффиксом Z).

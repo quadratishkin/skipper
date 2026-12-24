@@ -1,13 +1,12 @@
-import { ApiError } from "./ApiError";
-import { getApiErrorMessage } from "./apiErrorMessage";
-import { getJson } from "./getJson";
+import { MOCK_MENTORS, USE_MOCKS } from "../../mocks";
+import type { Mentor } from "../../types/mentor";
+import { getJson } from "../client";
+import { ApiError, getApiErrorMessage } from "../core";
 import type {
   PublicProfileReference,
   PublicProfileSkill,
   PublicProfileStats,
-} from "./profile";
-import { MOCK_MENTORS, USE_MOCKS } from "../mocks";
-import type { Mentor } from "../types/mentor";
+} from "../profile";
 
 export type MentorReference = PublicProfileReference;
 export type MentorStats = PublicProfileStats;

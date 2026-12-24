@@ -1,4 +1,4 @@
-import type { AuthSession } from "../api/sessions";
+import type { AuthSession } from "../api/auth";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;

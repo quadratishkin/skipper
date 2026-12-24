@@ -2,7 +2,7 @@ import { MOCK_CURRENT_USER_ID } from "./config";
 import type {
   ConsultationOffer,
   CreateConsultationOfferRequest,
-} from "../api/consultationOffers";
+} from "../api/consultations";
 
 let mockOffers: ConsultationOffer[] = [
   {

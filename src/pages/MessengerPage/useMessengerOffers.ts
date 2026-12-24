@@ -21,7 +21,7 @@ import {
   getConsultationOfferActionErrorMessage,
   getCreateConsultationOfferErrorMessage,
   rejectConsultationOffer,
-} from "../../api/consultationOffers";
+} from "../../api/consultations";
 import {
   OFFER_DURATION_MAX_MINUTES,
   PRICE_MAX_KOPECKS,

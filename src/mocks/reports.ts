@@ -10,7 +10,7 @@ import type {
   ReportStatus,
   ReportTargetType,
   UpdateAdminReportRequest,
-} from "../api/reports";
+} from "../api/moderation";
 
 let nextReportId = 5;
 

@@ -1,12 +1,9 @@
-import { ApiError } from "./ApiError";
-import { authFetch } from "./auth";
-import { parseJsonResponse } from "./parseJsonResponse";
-import { USE_MOCKS } from "../mocks/config";
+import { USE_MOCKS } from "../../mocks/config";
 import {
   deleteMockNotification,
   getMockNotifications,
   patchMockNotification,
-} from "../mocks/notifications";
+} from "../../mocks/notifications";
 import type {
   AppNotification,
   ContentReportResultNotification,
@@ -17,7 +14,9 @@ import type {
   NotificationsResponse,
   NotificationType,
   ReportResultNotification,
-} from "../types/notification";
+} from "../../types/notification";
+import { requestJson } from "../client";
+import { ApiError } from "../core";
 
 export type NotificationFilter = {
   is_read?: boolean;
@@ -157,12 +156,11 @@ export const getNotifications = async (
   }
 
   const query = searchParams.size > 0 ? `?${searchParams.toString()}` : "";
-  const response = await authFetch(`/notifications${query}`, {
+
+  return requestJson(`/notifications${query}`, isNotificationsResponse, {
     method: "GET",
     cache: "no-store",
   });
-
-  return parseJsonResponse(response, isNotificationsResponse);
 };
 
 export const setNotificationRead = async (
@@ -181,13 +179,11 @@ export const setNotificationRead = async (
     return result;
   }
 
-  const response = await authFetch(`/notifications/${id}`, {
+  return requestJson(`/notifications/${id}`, isNotificationReadResult, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ is_read: isRead }),
   });
-
-  return parseJsonResponse(response, isNotificationReadResult);
 };
 
 export const deleteNotification = async (
@@ -205,9 +201,7 @@ export const deleteNotification = async (
     return result;
   }
 
-  const response = await authFetch(`/notifications/${id}`, {
+  return requestJson(`/notifications/${id}`, isNotificationDeleteResult, {
     method: "DELETE",
   });
-
-  return parseJsonResponse(response, isNotificationDeleteResult);
 };

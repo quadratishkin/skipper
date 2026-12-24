@@ -1,7 +1,7 @@
 import { createContext } from "react";
 
 import type { ChatWebSocketTicket } from "../api/chats";
-import type { ChatServerEvent } from "../api/chatSocket";
+import type { ChatServerEvent } from "../api/chats";
 
 export type ChatServerEventListener = (event: ChatServerEvent) => void;
 

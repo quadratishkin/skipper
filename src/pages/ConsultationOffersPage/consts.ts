@@ -1,6 +1,6 @@
 import { RiCalendarLine, RiFileList3Line } from "react-icons/ri";
 
-import type { ConsultationOfferStatus } from "../../api/consultationOffers";
+import type { ConsultationOfferStatus } from "../../api/consultations";
 import type { ConsultationStatus } from "../../api/consultations";
 import type { SidebarMenuItem } from "../../components/navigation/SidebarMenu/types";
 

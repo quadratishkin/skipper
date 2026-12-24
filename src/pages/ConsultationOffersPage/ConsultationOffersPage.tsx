@@ -9,7 +9,7 @@ import {
   type OfferStatusFilter,
 } from "./consts";
 import { useConsultationOffersPage } from "./useConsultationOffersPage";
-import type { ConsultationOffer } from "../../api/consultationOffers";
+import type { ConsultationOffer } from "../../api/consultations";
 import { ReviewModal } from "../../components/domain/ReviewModal/ReviewModal";
 import { SidebarPageLayout } from "../../components/layout/SidebarPageLayout/SidebarPageLayout";
 import { SubTabsMenu } from "../../components/navigation/SubTabsMenu/SubTabsMenu";

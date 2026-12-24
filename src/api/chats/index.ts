@@ -8,11 +8,9 @@ import {
   sendMockChatMessage,
   USE_MOCKS,
 } from "../../mocks";
-import { ApiError } from "../ApiError";
-import { getApiErrorMessage } from "../apiErrorMessage";
-import { authFetch } from "../auth";
+import { requestJson } from "../client";
+import { ApiError, getApiErrorMessage } from "../core";
 import { isFileDownloadResponse } from "../files";
-import { parseJsonResponse } from "../parseJsonResponse";
 import type {
   ChatAttachment,
   ChatEntityId,
@@ -36,12 +34,14 @@ import {
 } from "./validators";
 
 export * from "./types";
+export * from "./chatSocket";
 
 export const getChats = async (): Promise<ChatListItem[]> => {
   if (USE_MOCKS) return getMockChats();
 
-  const response = await authFetch("/chats", { method: "GET" });
-  const data = await parseJsonResponse(response, isChatsResponse);
+  const data = await requestJson("/chats", isChatsResponse, {
+    method: "GET",
+  });
 
   return data.items;
 };
@@ -59,11 +59,9 @@ export const getChatMessages = async (
     return history;
   }
 
-  const response = await authFetch(`/chats/${chatId}/messages`, {
+  return requestJson(`/chats/${chatId}/messages`, isChatHistory, {
     method: "GET",
   });
-
-  return parseJsonResponse(response, isChatHistory);
 };
 
 const createDownloadLink = (url: string, filename: string) => {
@@ -85,11 +83,11 @@ export const downloadChatAttachment = async (
     return;
   }
 
-  const response = await authFetch(
+  const data = await requestJson(
     `/chats/${chatId}/attachments/${attachment.id}`,
+    isFileDownloadResponse,
     { method: "GET", cache: "no-store" },
   );
-  const data = await parseJsonResponse(response, isFileDownloadResponse);
 
   createDownloadLink(data.download_url, attachment.filename);
 };
@@ -99,15 +97,13 @@ export const openChat = async (
 ): Promise<OpenChatResponse> => {
   if (USE_MOCKS) return openMockChat(recipientId);
 
-  const response = await authFetch("/chats", {
+  return requestJson("/chats", isOpenChatResponse, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       recipient_id: recipientId,
     } satisfies OpenChatRequest),
   });
-
-  return parseJsonResponse(response, isOpenChatResponse);
 };
 
 export const createChatMessage = async (
@@ -163,15 +159,13 @@ export const createChatMessage = async (
     formData.append("client_message_id", clientMessageId);
     formData.append("file", file);
 
-    const response = await authFetch(`/chats/${chatId}/messages`, {
+    return requestJson(`/chats/${chatId}/messages`, isChatTextMessage, {
       method: "POST",
       body: formData,
     });
-
-    return parseJsonResponse(response, isChatTextMessage);
   }
 
-  const response = await authFetch(`/chats/${chatId}/messages`, {
+  return requestJson(`/chats/${chatId}/messages`, isChatTextMessage, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -179,8 +173,6 @@ export const createChatMessage = async (
       client_message_id: clientMessageId,
     } satisfies CreateChatMessageRequest),
   });
-
-  return parseJsonResponse(response, isChatTextMessage);
 };
 
 export const markChatRead = async (
@@ -197,24 +189,22 @@ export const markChatRead = async (
     return result;
   }
 
-  const response = await authFetch(`/chats/${chatId}/read`, {
+  return requestJson(`/chats/${chatId}/read`, isMarkChatReadResponse, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       last_read_message_id: lastReadMessageId,
     } satisfies MarkChatReadRequest),
   });
-
-  return parseJsonResponse(response, isMarkChatReadResponse);
 };
 
 export const createChatWebSocketTicket =
   async (): Promise<ChatWebSocketTicket> => {
     if (USE_MOCKS) return getMockChatWebSocketTicket();
 
-    const response = await authFetch("/auth/ws-ticket", { method: "POST" });
-
-    return parseJsonResponse(response, isChatWebSocketTicket);
+    return requestJson("/auth/ws-ticket", isChatWebSocketTicket, {
+      method: "POST",
+    });
   };
 
 export const getChatsErrorMessage = (error: unknown): string =>

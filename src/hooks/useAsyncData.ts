@@ -7,7 +7,7 @@ import {
   type SetStateAction,
 } from "react";
 
-import { getApiErrorMessage } from "../api/apiErrorMessage";
+import { getApiErrorMessage } from "../api/core";
 
 type AsyncDataRequestKey = string | number | boolean | null | undefined;
 

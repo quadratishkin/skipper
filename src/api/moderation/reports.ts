@@ -1,12 +1,5 @@
-import { ApiError } from "./ApiError";
-import { authFetch } from "./auth";
-import {
-  createErrorMessageGetter,
-  getMappedErrorMessage,
-} from "./createErrorMessageGetter";
-import { parseJsonResponse } from "./parseJsonResponse";
-import { REPORT_REASON_MAX_LENGTH } from "../constants/values";
-import { USE_MOCKS } from "../mocks/config";
+import { REPORT_REASON_MAX_LENGTH } from "../../constants/values";
+import { USE_MOCKS } from "../../mocks/config";
 import {
   createMockReport,
   getMockAdminReport,
@@ -14,7 +7,13 @@ import {
   getMockMyReport,
   getMockMyReports,
   updateMockAdminReport,
-} from "../mocks/reports";
+} from "../../mocks/reports";
+import { requestJson } from "../client";
+import {
+  ApiError,
+  createErrorMessageGetter,
+  getMappedErrorMessage,
+} from "../core";
 
 export type ReportTargetType = "profile" | "review";
 export type ReportStatus = "new" | "in_review" | "closed";
@@ -263,7 +262,7 @@ export const createReport = async (
     return receipt;
   }
 
-  const response = await authFetch("/reports", {
+  return requestJson("/reports", isReportReceipt, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -271,18 +270,15 @@ export const createReport = async (
       reason,
     } satisfies CreateReportRequest),
   });
-
-  return parseJsonResponse(response, isReportReceipt);
 };
 
 export const getMyReports = async (): Promise<MyReportSummary[]> => {
   if (USE_MOCKS) return getMockMyReports();
 
-  const response = await authFetch("/reports", {
+  const data = await requestJson("/reports", isMyReportsResponse, {
     method: "GET",
     cache: "no-store",
   });
-  const data = await parseJsonResponse(response, isMyReportsResponse);
 
   return data.items;
 };
@@ -302,12 +298,10 @@ export const getMyReport = async (id: number): Promise<MyReport> => {
     return report;
   }
 
-  const response = await authFetch(`/reports/${id}`, {
+  return requestJson(`/reports/${id}`, isMyReport, {
     method: "GET",
     cache: "no-store",
   });
-
-  return parseJsonResponse(response, isMyReport);
 };
 
 export const getAdminReports = async (
@@ -326,11 +320,11 @@ export const getAdminReports = async (
   }
 
   const query = searchParams.toString();
-  const response = await authFetch(
+  const data = await requestJson(
     `/admin/reports${query ? `?${query}` : ""}`,
+    isAdminReportListResponse,
     { method: "GET", cache: "no-store" },
   );
-  const data = await parseJsonResponse(response, isAdminReportListResponse);
 
   return data.items;
 };
@@ -346,12 +340,10 @@ export const getAdminReport = async (id: number): Promise<AdminReport> => {
     return report;
   }
 
-  const response = await authFetch(`/admin/reports/${id}`, {
+  return requestJson(`/admin/reports/${id}`, isAdminReport, {
     method: "GET",
     cache: "no-store",
   });
-
-  return parseJsonResponse(response, isAdminReport);
 };
 
 export const getAdminReportsByTargets = async (
@@ -389,13 +381,11 @@ export const updateAdminReport = async (
     return report;
   }
 
-  const response = await authFetch(`/admin/reports/${id}`, {
+  return requestJson(`/admin/reports/${id}`, isAdminReport, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-
-  return parseJsonResponse(response, isAdminReport);
 };
 
 const REPORT_ERROR_MESSAGES: Record<string, string> = {

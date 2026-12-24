@@ -1,15 +1,12 @@
-import { ApiError } from "./ApiError";
-import { getApiErrorMessage } from "./apiErrorMessage";
-import { authFetch } from "./auth";
-import { parseJsonResponse } from "./parseJsonResponse";
-import { validateResponse } from "./validateResponse";
 import {
   createMockService,
   deleteMockService,
   getMockServices,
   updateMockService,
   USE_MOCKS,
-} from "../mocks";
+} from "../../mocks";
+import { requestJson, requestVoid } from "../client";
+import { ApiError, getApiErrorMessage } from "../core";
 import type { PublicProfileService } from "./profile";
 
 export type UpsertServicePayload = {
@@ -58,9 +55,9 @@ const isServicesResponse = (value: unknown): value is ServicesResponse => {
 export const getMyServices = async (): Promise<PublicProfileService[]> => {
   if (USE_MOCKS) return getMockServices();
 
-  const response = await authFetch("/user/services", { method: "GET" });
-
-  const data = await parseJsonResponse(response, isServicesResponse);
+  const data = await requestJson("/user/services", isServicesResponse, {
+    method: "GET",
+  });
 
   return data.services;
 };
@@ -70,13 +67,11 @@ const saveService = async (
   method: "POST" | "PATCH",
   payload: UpsertServicePayload,
 ): Promise<PublicProfileService> => {
-  const response = await authFetch(path, {
+  return requestJson(path, isPublicProfileService, {
     method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-
-  return parseJsonResponse(response, isPublicProfileService);
 };
 
 export const createMyService = async (
@@ -113,11 +108,9 @@ export const deleteMyService = async (id: number): Promise<void> => {
     return;
   }
 
-  const response = await authFetch(`/user/services/${id}`, {
+  await requestVoid(`/user/services/${id}`, {
     method: "DELETE",
   });
-
-  await validateResponse(response);
 };
 
 export const getMyServicesErrorMessage = (error: unknown): string => {

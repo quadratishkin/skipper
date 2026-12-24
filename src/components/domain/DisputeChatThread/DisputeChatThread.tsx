@@ -11,7 +11,6 @@ import {
 import { RiAttachmentLine, RiDownloadLine } from "react-icons/ri";
 import { toast } from "sonner";
 
-import { getApiErrorMessage } from "../../../api/apiErrorMessage";
 import {
   createChatMessage,
   downloadChatAttachment,
@@ -20,6 +19,7 @@ import {
   type ChatAttachment,
   type ChatMessage,
 } from "../../../api/chats";
+import { getApiErrorMessage } from "../../../api/core";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { useAuth } from "../../../hooks/useAuth";
 import { useChatWebSocket } from "../../../hooks/useChatWebSocket";

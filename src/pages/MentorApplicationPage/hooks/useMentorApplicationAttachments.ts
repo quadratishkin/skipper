@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 
-import { getApiErrorMessage } from "../../../api/apiErrorMessage";
+import { getApiErrorMessage } from "../../../api/core";
 import {
   addMentorApplicationAttachments,
   removeMentorApplicationAttachments,

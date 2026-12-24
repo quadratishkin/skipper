@@ -6,7 +6,7 @@ import {
   getConsultations,
   type Consultation,
 } from "../../../api/consultations";
-import { getMyDisputes, type Dispute } from "../../../api/disputes";
+import { getMyDisputes, type Dispute } from "../../../api/moderation";
 import { ROUTES } from "../../../constants/routes";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import { useAuth } from "../../../hooks/useAuth";

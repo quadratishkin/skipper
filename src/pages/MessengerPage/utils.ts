@@ -6,8 +6,8 @@ import type {
   MessengerDraftMentor,
   MessengerMessage,
 } from "./types";
-import { ApiError } from "../../api/ApiError";
-import type { ChatHistory } from "../../api/chats/types";
+import type { ChatHistory } from "../../api/chats";
+import { ApiError } from "../../api/core";
 import { formatTime } from "../../utils/formatters";
 
 const NON_RETRIABLE_CHAT_COMMAND_CODES = new Set([

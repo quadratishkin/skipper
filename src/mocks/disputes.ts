@@ -1,6 +1,6 @@
 import { MOCK_CURRENT_USER_ID, role } from "./config";
 import { getMockReviewById } from "./reviews";
-import type { Dispute, DisputeStatus } from "../api/disputes";
+import type { Dispute, DisputeStatus } from "../api/moderation";
 import { UserRole } from "../types/user";
 
 const MOCK_MENTOR_ID = 15;

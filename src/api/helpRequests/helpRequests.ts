@@ -1,16 +1,14 @@
-import { ApiError } from "./ApiError";
-import { authFetch } from "./auth";
-import { parseJsonResponse } from "./parseJsonResponse";
-import { validateResponse } from "./validateResponse";
-import { USE_MOCKS } from "../mocks/config";
+import { USE_MOCKS } from "../../mocks/config";
 import {
   createMockHelpRequest,
   deleteMockHelpRequest,
   getMockHelpRequest,
   getMockHelpRequests,
   updateMockHelpRequest,
-} from "../mocks/helpRequests";
-import type { ReviewAuthor } from "../types/review";
+} from "../../mocks/helpRequests";
+import type { ReviewAuthor } from "../../types/review";
+import { requestJson, requestVoid } from "../client";
+import { ApiError } from "../core";
 
 export type HelpRequestStatus = "open" | "closed";
 
@@ -111,12 +109,10 @@ const assertValidId = (id: number) => {
 export const getHelpRequests = async (): Promise<HelpRequest[]> => {
   if (USE_MOCKS) return getMockHelpRequests();
 
-  const response = await authFetch("/help-requests", {
+  const data = await requestJson("/help-requests", isHelpRequestsResponse, {
     method: "GET",
     cache: "no-store",
   });
-
-  const data = await parseJsonResponse(response, isHelpRequestsResponse);
 
   return data.items;
 };
@@ -134,12 +130,10 @@ export const getHelpRequest = async (id: number): Promise<HelpRequest> => {
     return request;
   }
 
-  const response = await authFetch(`/help-requests/${id}`, {
+  return requestJson(`/help-requests/${id}`, isHelpRequest, {
     method: "GET",
     cache: "no-store",
   });
-
-  return parseJsonResponse(response, isHelpRequest);
 };
 
 export const createHelpRequest = async (
@@ -147,13 +141,11 @@ export const createHelpRequest = async (
 ): Promise<HelpRequest> => {
   if (USE_MOCKS) return createMockHelpRequest(payload);
 
-  const response = await authFetch("/help-requests", {
+  return requestJson("/help-requests", isHelpRequest, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-
-  return parseJsonResponse(response, isHelpRequest);
 };
 
 export const updateHelpRequest = async (
@@ -172,13 +164,11 @@ export const updateHelpRequest = async (
     return request;
   }
 
-  const response = await authFetch(`/help-requests/${id}`, {
+  return requestJson(`/help-requests/${id}`, isHelpRequest, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-
-  return parseJsonResponse(response, isHelpRequest);
 };
 
 export const deleteHelpRequest = async (id: number): Promise<void> => {
@@ -192,9 +182,7 @@ export const deleteHelpRequest = async (id: number): Promise<void> => {
     return;
   }
 
-  const response = await authFetch(`/help-requests/${id}`, {
+  await requestVoid(`/help-requests/${id}`, {
     method: "DELETE",
   });
-
-  await validateResponse(response);
 };

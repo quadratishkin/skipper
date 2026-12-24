@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { MIN_PASSWORD_LENGTH } from "../constants/values";
+import { MIN_PASSWORD_LENGTH } from "../../constants/values";
 
 /* ============================================================
    ПРОВЕРКИ

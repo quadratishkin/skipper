@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 
-import { getApiErrorMessage } from "../../api/apiErrorMessage";
+import { getApiErrorMessage } from "../../api/core";
 import {
   deleteHelpRequest,
   getHelpRequest,

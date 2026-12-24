@@ -1,8 +1,6 @@
 import { USE_MOCKS } from "../../mocks/config";
-import { getMappedErrorMessage } from "../createErrorMessageGetter";
-import { parseJsonResponse } from "../parseJsonResponse";
-import { validateResponse } from "../validateResponse";
-import { authFetch } from "./session";
+import { requestJson, requestVoid } from "../client";
+import { getMappedErrorMessage } from "../core";
 
 export type AvatarResponse = {
   avatar_url: string;
@@ -40,11 +38,10 @@ export const uploadAvatar = async (file: File): Promise<string> => {
   const formData = new FormData();
   formData.append("file", file);
 
-  const response = await authFetch("/user/avatar", {
+  const data = await requestJson("/user/avatar", isAvatarResponse, {
     method: "POST",
     body: formData,
   });
-  const data = await parseJsonResponse(response, isAvatarResponse);
 
   return data.avatar_url;
 };
@@ -52,9 +49,7 @@ export const uploadAvatar = async (file: File): Promise<string> => {
 export const deleteAvatar = async (): Promise<void> => {
   if (USE_MOCKS) return;
 
-  const response = await authFetch("/user/avatar", {
+  await requestVoid("/user/avatar", {
     method: "DELETE",
   });
-
-  await validateResponse(response);
 };

@@ -8,8 +8,7 @@ import {
 import { toast } from "sonner";
 
 import { NotificationsContext } from "./notificationsContext";
-import { ApiError } from "../api/ApiError";
-import { getApiErrorMessage } from "../api/apiErrorMessage";
+import { ApiError, getApiErrorMessage } from "../api/core";
 import {
   deleteNotification as deleteNotificationRequest,
   getNotifications,

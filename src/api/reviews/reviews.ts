@@ -1,15 +1,13 @@
-import { ApiError } from "./ApiError";
-import { authFetch } from "./auth";
-import { createErrorMessageGetter } from "./createErrorMessageGetter";
-import { parseJsonResponse } from "./parseJsonResponse";
-import { REVIEW_TEXT_MAX_LENGTH } from "../constants/values";
-import { USE_MOCKS } from "../mocks/config";
+import { REVIEW_TEXT_MAX_LENGTH } from "../../constants/values";
+import { USE_MOCKS } from "../../mocks/config";
 import {
   createMockReview,
   getMockReviewById,
   updateMockReview,
-} from "../mocks/reviews";
-import type { ProfileReview, ReviewAuthor } from "../types/review";
+} from "../../mocks/reviews";
+import type { ProfileReview, ReviewAuthor } from "../../types/review";
+import { requestJson } from "../client";
+import { ApiError, createErrorMessageGetter } from "../core";
 
 export type CreateReviewRequest = {
   consultation_id: number;
@@ -93,7 +91,7 @@ export const createReview = async (
     return review;
   }
 
-  const response = await authFetch("/reviews", {
+  return requestJson("/reviews", isReview, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -102,8 +100,6 @@ export const createReview = async (
       text,
     } satisfies CreateReviewRequest),
   });
-
-  return parseJsonResponse(response, isReview);
 };
 
 export const updateReview = async (
@@ -157,7 +153,7 @@ export const updateReview = async (
     return review;
   }
 
-  const response = await authFetch(`/reviews/${id}`, {
+  return requestJson(`/reviews/${id}`, isReview, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -165,8 +161,6 @@ export const updateReview = async (
       ...(hasText ? { text } : {}),
     } satisfies UpdateReviewRequest),
   });
-
-  return parseJsonResponse(response, isReview);
 };
 
 export const getReviewById = async (id: number): Promise<ProfileReview> => {
@@ -184,12 +178,10 @@ export const getReviewById = async (id: number): Promise<ProfileReview> => {
     return review;
   }
 
-  const response = await authFetch(`/reviews/${id}`, {
+  return requestJson(`/reviews/${id}`, isReview, {
     method: "GET",
     cache: "no-store",
   });
-
-  return parseJsonResponse(response, isReview);
 };
 
 const REVIEW_ERROR_MESSAGES: Record<string, string> = {

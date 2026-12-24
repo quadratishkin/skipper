@@ -11,8 +11,8 @@ import {
   isNonRetriableChatCommandError,
   moveChatToTop,
 } from "./utils";
-import { ApiError } from "../../api/ApiError";
-import type { ChatHistory } from "../../api/chats/types";
+import type { ChatHistory } from "../../api/chats";
+import { ApiError } from "../../api/core";
 
 const createTextMessage = (
   id: string,

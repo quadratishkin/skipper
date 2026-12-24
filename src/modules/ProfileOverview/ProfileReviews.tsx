@@ -9,9 +9,12 @@ import {
 import { toast } from "sonner";
 
 import type { ProfileReviewCardProps, ReviewsHeadProps } from "./types";
-import { getApiErrorMessage } from "../../api/apiErrorMessage";
-import { disputeReview } from "../../api/disputes";
-import { createReviewReport, getReportErrorMessage } from "../../api/reports";
+import { getApiErrorMessage } from "../../api/core";
+import {
+  disputeReview,
+  createReviewReport,
+  getReportErrorMessage,
+} from "../../api/moderation";
 import { getUpdateReviewErrorMessage, updateReview } from "../../api/reviews";
 import { ReviewModal } from "../../components/domain/ReviewModal/ReviewModal";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";

@@ -1,18 +1,16 @@
-import { ApiError } from "./ApiError";
-import { getApiErrorMessage } from "./apiErrorMessage";
-import { authFetch } from "./auth";
-import { parseJsonResponse } from "./parseJsonResponse";
 import {
   OFFER_DURATION_MAX_MINUTES,
   SESSIONS_MAX_COUNT,
-} from "../constants/values";
-import { USE_MOCKS } from "../mocks/config";
+} from "../../constants/values";
+import { USE_MOCKS } from "../../mocks/config";
 import {
   acceptMockConsultationOffer,
   createMockConsultationOffer,
   getMockConsultationOffers,
   rejectMockConsultationOffer,
-} from "../mocks/consultationOffers";
+} from "../../mocks/consultationOffers";
+import { requestJson } from "../client";
+import { ApiError, getApiErrorMessage } from "../core";
 
 export type ConsultationOfferStatus = "pending" | "accepted" | "rejected";
 
@@ -156,9 +154,11 @@ const isConsultationOffersResponse = (
 export const getConsultationOffers = async (): Promise<ConsultationOffer[]> => {
   if (USE_MOCKS) return getMockConsultationOffers();
 
-  const response = await authFetch("/consultation-offers", { method: "GET" });
-
-  const data = await parseJsonResponse(response, isConsultationOffersResponse);
+  const data = await requestJson(
+    "/consultation-offers",
+    isConsultationOffersResponse,
+    { method: "GET" },
+  );
 
   return data.items.map(toConsultationOffer);
 };
@@ -168,29 +168,25 @@ export const createConsultationOffer = async (
 ): Promise<ConsultationOffer> => {
   if (USE_MOCKS) return createMockConsultationOffer(payload);
 
-  const response = await authFetch("/consultation-offers", {
+  return requestJson("/consultation-offers", isConsultationOffer, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
-  });
-
-  return parseJsonResponse(response, isConsultationOffer).then(
-    toConsultationOffer,
-  );
+  }).then(toConsultationOffer);
 };
 
 const postConsultationOfferAction = async (
   id: number,
   action: "accept" | "reject",
 ): Promise<ConsultationOffer> => {
-  const response = await authFetch(`/consultation-offers/${id}/${action}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-  });
-
-  return parseJsonResponse(response, isConsultationOffer).then(
-    toConsultationOffer,
-  );
+  return requestJson(
+    `/consultation-offers/${id}/${action}`,
+    isConsultationOffer,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+    },
+  ).then(toConsultationOffer);
 };
 
 export const acceptConsultationOffer = async (

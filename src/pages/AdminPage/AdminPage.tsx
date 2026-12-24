@@ -7,7 +7,7 @@ import { AdminRejectModal } from "./components/AdminRejectModal";
 import { AdminReportsPanel } from "./components/AdminReportsPanel";
 import type { AdminSection } from "./consts";
 import "./AdminPage.scss";
-import { getApiErrorMessage } from "../../api/apiErrorMessage";
+import { getApiErrorMessage } from "../../api/core";
 import {
   approveMentorApplication,
   getAdminMentorApplicationErrorMessage,

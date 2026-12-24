@@ -1,4 +1,4 @@
-import { isConsultationOffer } from "../consultationOffers";
+import { isConsultationOffer } from "../consultations";
 import type {
   ChatAttachment,
   ChatConsultationProposalMessage,

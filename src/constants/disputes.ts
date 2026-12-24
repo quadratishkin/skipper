@@ -1,4 +1,4 @@
-import type { DisputeDecision } from "../api/disputes";
+import type { DisputeDecision } from "../api/moderation";
 
 export const DISPUTE_DECISION_LABELS: Record<DisputeDecision, string> = {
   upheld: "Спор удовлетворён",

@@ -19,7 +19,7 @@ import {
   createChatMessage,
   getCreateChatMessageErrorMessage,
 } from "../../api/chats";
-import type { MessageSendResponse } from "../../api/chatSocket";
+import type { MessageSendResponse } from "../../api/chats";
 import type { ChatWebSocketContextValue } from "../../context/chatWebSocketContext";
 import { formatTime } from "../../utils/formatters";
 

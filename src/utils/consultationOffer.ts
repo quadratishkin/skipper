@@ -1,5 +1,5 @@
 import { formatCurrency, pluralizeRu } from "./formatters";
-import type { ConsultationType } from "../api/consultationOffers";
+import type { ConsultationType } from "../api/consultations";
 
 export const CONSULTATION_TYPE_LABELS: Record<ConsultationType, string> = {
   single: "Разовая",

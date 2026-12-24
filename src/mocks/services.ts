@@ -1,6 +1,6 @@
 import { PROFILE_SERVICES_MOCK } from "./profileServices";
 import type { PublicProfileService } from "../api/profile";
-import type { UpsertServicePayload } from "../api/services";
+import type { UpsertServicePayload } from "../api/profile";
 
 let services: PublicProfileService[] = PROFILE_SERVICES_MOCK.map((service) => ({
   ...service,

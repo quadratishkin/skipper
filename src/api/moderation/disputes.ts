@@ -1,8 +1,5 @@
-import { ApiError } from "./ApiError";
-import { authFetch } from "./auth";
-import { parseJsonResponse } from "./parseJsonResponse";
-import { DISPUTE_REASON_MAX_LENGTH } from "../constants/values";
-import { USE_MOCKS } from "../mocks/config";
+import { DISPUTE_REASON_MAX_LENGTH } from "../../constants/values";
+import { USE_MOCKS } from "../../mocks/config";
 import {
   claimMockAdminDispute,
   closeMockAdminDispute,
@@ -10,7 +7,9 @@ import {
   getMockAdminDisputes,
   getMockDispute,
   getMockMyDisputes,
-} from "../mocks/disputes";
+} from "../../mocks/disputes";
+import { requestJson } from "../client";
+import { ApiError } from "../core";
 
 export type DisputeStatus = "open" | "closed";
 export type DisputeDecision = "upheld" | "rejected";
@@ -108,12 +107,10 @@ const isDisputesResponse = (value: unknown): value is DisputesResponse => {
 export const getMyDisputes = async (): Promise<Dispute[]> => {
   if (USE_MOCKS) return getMockMyDisputes();
 
-  const response = await authFetch("/disputes", {
+  const data = await requestJson("/disputes", isDisputesResponse, {
     method: "GET",
     cache: "no-store",
   });
-
-  const data = await parseJsonResponse(response, isDisputesResponse);
 
   return data.items;
 };
@@ -133,12 +130,10 @@ export const getDispute = async (id: number): Promise<Dispute> => {
     return dispute;
   }
 
-  const response = await authFetch(`/disputes/${id}`, {
+  return requestJson(`/disputes/${id}`, isDispute, {
     method: "GET",
     cache: "no-store",
   });
-
-  return parseJsonResponse(response, isDispute);
 };
 
 export const getAdminDisputes = async (
@@ -146,12 +141,11 @@ export const getAdminDisputes = async (
 ): Promise<Dispute[]> => {
   if (USE_MOCKS) return getMockAdminDisputes(status);
 
-  const response = await authFetch(`/admin/disputes?status=${status}`, {
-    method: "GET",
-    cache: "no-store",
-  });
-
-  const data = await parseJsonResponse(response, isDisputesResponse);
+  const data = await requestJson(
+    `/admin/disputes?status=${status}`,
+    isDisputesResponse,
+    { method: "GET", cache: "no-store" },
+  );
 
   return data.items;
 };
@@ -205,7 +199,7 @@ export const disputeReview = async (
     return dispute;
   }
 
-  const response = await authFetch(`/reviews/${reviewId}/dispute`, {
+  return requestJson(`/reviews/${reviewId}/dispute`, isDispute, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -213,8 +207,6 @@ export const disputeReview = async (
       ...(comment ? { comment } : {}),
     } satisfies DisputeReviewRequest),
   });
-
-  return parseJsonResponse(response, isDispute);
 };
 
 export const closeAdminDispute = async (
@@ -245,7 +237,7 @@ export const closeAdminDispute = async (
     return dispute;
   }
 
-  const response = await authFetch(`/admin/disputes/${id}`, {
+  return requestJson(`/admin/disputes/${id}`, isDispute, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -254,8 +246,6 @@ export const closeAdminDispute = async (
       comment: normalizedComment,
     }),
   });
-
-  return parseJsonResponse(response, isDispute);
 };
 
 export const claimAdminDispute = async (id: number): Promise<Dispute> => {
@@ -273,11 +263,9 @@ export const claimAdminDispute = async (id: number): Promise<Dispute> => {
     return dispute;
   }
 
-  const response = await authFetch(`/admin/disputes/${id}`, {
+  return requestJson(`/admin/disputes/${id}`, isDispute, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action: "claim" }),
   });
-
-  return parseJsonResponse(response, isDispute);
 };

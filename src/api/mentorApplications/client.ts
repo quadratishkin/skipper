@@ -8,10 +8,8 @@ import {
   removeMockMentorApplicationAttachments,
   updateMockMentorApplication,
 } from "../../mocks/mentorApplicationStore";
-import { ApiError } from "../ApiError";
-import { authFetch } from "../auth";
-import { parseJsonResponse } from "../parseJsonResponse";
-import { validateResponse } from "../validateResponse";
+import { requestJson, requestVoid } from "../client";
+import { ApiError } from "../core";
 import type {
   CreateMentorApplicationPayload,
   MentorApplication,
@@ -36,12 +34,14 @@ const toApplicationFormData = (payload: CreateMentorApplicationPayload) => {
 export const getMentorApplications = async (): Promise<MentorApplication[]> => {
   if (USE_MOCKS) return getMockMentorApplications();
 
-  const response = await authFetch("/mentor-applications", {
-    method: "GET",
-    cache: "no-store",
-  });
-
-  const data = await parseJsonResponse(response, isMentorApplicationsResponse);
+  const data = await requestJson(
+    "/mentor-applications",
+    isMentorApplicationsResponse,
+    {
+      method: "GET",
+      cache: "no-store",
+    },
+  );
 
   return data.items;
 };
@@ -59,12 +59,10 @@ export const getMentorApplication = async (
     return application;
   }
 
-  const response = await authFetch(`/mentor-applications/${id}`, {
+  return requestJson(`/mentor-applications/${id}`, isMentorApplication, {
     method: "GET",
     cache: "no-store",
   });
-
-  return parseJsonResponse(response, isMentorApplication);
 };
 
 export const createMentorApplication = async (
@@ -85,13 +83,11 @@ export const createMentorApplication = async (
     body = JSON.stringify(payload);
   }
 
-  const response = await authFetch("/mentor-applications", {
+  return requestJson("/mentor-applications", isMentorApplication, {
     method: "POST",
     headers: hasFiles ? undefined : { "Content-Type": "application/json" },
     body,
   });
-
-  return parseJsonResponse(response, isMentorApplication);
 };
 
 export const updateMentorApplication = async (
@@ -108,13 +104,11 @@ export const updateMentorApplication = async (
     return application;
   }
 
-  const response = await authFetch(`/mentor-applications/${id}`, {
+  return requestJson(`/mentor-applications/${id}`, isMentorApplication, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-
-  return parseJsonResponse(response, isMentorApplication);
 };
 
 export const addMentorApplicationAttachments = async (
@@ -135,12 +129,10 @@ export const addMentorApplicationAttachments = async (
 
   files.forEach((file) => formData.append("files", file));
 
-  const response = await authFetch(`/mentor-applications/${id}`, {
+  return requestJson(`/mentor-applications/${id}`, isMentorApplication, {
     method: "PATCH",
     body: formData,
   });
-
-  return parseJsonResponse(response, isMentorApplication);
 };
 
 export const removeMentorApplicationAttachments = async (
@@ -160,13 +152,11 @@ export const removeMentorApplicationAttachments = async (
     return application;
   }
 
-  const response = await authFetch(`/mentor-applications/${id}`, {
+  return requestJson(`/mentor-applications/${id}`, isMentorApplication, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ remove_attachment_ids: attachmentIds }),
   });
-
-  return parseJsonResponse(response, isMentorApplication);
 };
 
 export const deleteMentorApplication = async (id: number): Promise<void> => {
@@ -178,9 +168,7 @@ export const deleteMentorApplication = async (id: number): Promise<void> => {
     return;
   }
 
-  const response = await authFetch(`/mentor-applications/${id}`, {
+  await requestVoid(`/mentor-applications/${id}`, {
     method: "DELETE",
   });
-
-  await validateResponse(response);
 };

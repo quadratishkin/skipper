@@ -8,7 +8,7 @@ import {
   getMyServiceDeleteErrorMessage,
   getMyServices,
   getMyServicesErrorMessage,
-} from "../../../api/services";
+} from "../../../api/profile";
 import { ServiceCard } from "../../../components/domain/ServiceCard/ServiceCard";
 import { ConfirmModal } from "../../../components/ui/ConfirmModal/ConfirmModal";
 import { ContentBlock } from "../../../components/ui/ContentBlock/ContentBlock";

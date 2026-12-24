@@ -1,35 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RiArrowUpLine, RiFilterLine } from "react-icons/ri";
-import { useSearchParams } from "react-router";
 
 import "./CatalogPage.scss";
 import { CatalogFilters } from "./CatalogFilters";
-import {
-  filterMentors,
-  getSelectedSkillLabels,
-  sortMentors,
-  toggleGroupOpenState,
-} from "./catalogFiltersUtils";
+import { filterMentors, sortMentors } from "./catalogFiltersUtils";
 import {
   getMentors,
   getMentorsErrorMessage,
   mapMentorListItem,
-} from "../../api/mentors";
+} from "../../api/catalog";
 import { FiltersModal } from "./components/FiltersModal/FiltersModal";
 import type { MatchMode } from "./components/MatchModeSelect/types";
 import { MentorCard } from "./components/MentorCard/MentorCard";
+import { useCatalogFilters } from "./hooks/useCatalogFilters";
 import type { CatalogSortOption } from "./types";
 import { SearchInput } from "../../components/ui/SearchInput/SearchInput";
 import { SortSelect } from "../../components/ui/SortSelect/SortSelect";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";
-import {
-  buildFilterGroups,
-  buildTopFilterGroups,
-} from "../../data/FilterGroupsData";
-import { INDUSTRIES_WITH_SKILLS_DATA } from "../../data/industriesWithSkills";
 import { useAsyncData } from "../../hooks/useAsyncData";
-import { useIndustriesWithSkills } from "../../hooks/useIndustriesWithSkills";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 const MENTORS_PAGE_SIZE = 30;
@@ -42,52 +31,29 @@ const SORT_OPTIONS = [
 ] as const;
 
 export const CatalogPage = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialQuery = searchParams.get("query") ?? "";
   const isMobileFilters = useMediaQuery("(max-width: 768px)");
-  const { data: industriesWithSkills } = useIndustriesWithSkills();
-  const filterGroups = useMemo(
-    () =>
-      buildFilterGroups(industriesWithSkills ?? INDUSTRIES_WITH_SKILLS_DATA),
-    [industriesWithSkills],
-  );
-  const topFilterGroups = useMemo(
-    () => buildTopFilterGroups(filterGroups),
-    [filterGroups],
-  );
-
-  // Выбранные фильтры восстанавливаются из URL при возврате на страницу
-  const [selectedFilters, setSelectedFilters] = useState<string[]>(() => {
-    const skills = searchParams.get("skills");
-    return skills ? skills.split(",").filter(Boolean) : [];
-  });
-
-  // Видимость фильтров на мобильных (на десктопе панель всегда видна)
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
-
-  const [openSidebarFilterGroups, setOpenSidebarFilterGroups] = useState<
-    Record<string, boolean>
-  >({});
-
-  const [openModalFilterGroups, setOpenModalFilterGroups] = useState<
-    Record<string, boolean>
-  >({});
-
-  // Поиск по имени и фамилии
-  const [searchQuery, setSearchQuery] = useState(initialQuery);
-
-  // Поиск конкретного навыка внутри фильтров
-  const [filterSearch, setFilterSearch] = useState("");
-
-  // Условие совпадения навыков: любой из выбранных или все сразу
-  const [matchMode, setMatchMode] = useState<MatchMode>(() =>
-    searchParams.get("match") === "all" ? "all" : "any",
-  );
-
-  // Сортировка: по умолчанию по количеству выполненных работ
-  const [sortBy, setSortBy] = useState<CatalogSortOption>(() =>
-    searchParams.get("sort") === "rating" ? "rating" : "works",
-  );
+  const {
+    filterGroups,
+    topFilterGroups,
+    selectedFilters,
+    setSelectedFilters,
+    isFiltersOpen,
+    setIsFiltersOpen,
+    openSidebarFilterGroups,
+    openModalFilterGroups,
+    searchQuery,
+    setSearchQuery,
+    filterSearch,
+    setFilterSearch,
+    matchMode,
+    setMatchMode,
+    sortBy,
+    setSortBy,
+    selectedSkillLabels,
+    toggleSidebarFilterGroup: handleToggleSidebarFilterGroup,
+    toggleModalFilterGroup: handleToggleModalFilterGroup,
+    resetFilters,
+  } = useCatalogFilters();
 
   // Сколько карточек показано; следующие порции подгружаются при скролле
   const [visibleMentorsCount, setVisibleMentorsCount] =
@@ -111,20 +77,6 @@ export const CatalogPage = () => {
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const loadMoreTimeoutRef = useRef<number | null>(null);
 
-  // Сохраняем состояние каталога в URL, чтобы оно переживало переходы
-  useEffect(() => {
-    const params = new URLSearchParams();
-
-    if (searchQuery.trim()) params.set("query", searchQuery);
-    if (selectedFilters.length > 0) {
-      params.set("skills", selectedFilters.join(","));
-    }
-    if (matchMode === "all") params.set("match", "all");
-    if (sortBy === "rating") params.set("sort", "rating");
-
-    setSearchParams(params, { replace: true });
-  }, [searchQuery, selectedFilters, matchMode, sortBy, setSearchParams]);
-
   // Показываем кнопку возврата наверх после прокрутки каталога
   useEffect(() => {
     const handleScroll = () => {
@@ -138,13 +90,6 @@ export const CatalogPage = () => {
 
   const handleToggleFilters = () => setIsFiltersOpen((prev) => !prev);
   const handleCloseFilters = () => setIsFiltersOpen(false);
-  const handleToggleSidebarFilterGroup = (title: string) => {
-    setOpenSidebarFilterGroups((prev) => toggleGroupOpenState(prev, title));
-  };
-
-  const handleToggleModalFilterGroup = (title: string) => {
-    setOpenModalFilterGroups((prev) => toggleGroupOpenState(prev, title));
-  };
   const handleScrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -170,9 +115,7 @@ export const CatalogPage = () => {
   };
 
   const handleResetFilters = () => {
-    setSelectedFilters([]);
-    setFilterSearch("");
-    setMatchMode("any");
+    resetFilters();
     resetPagination();
   };
 
@@ -189,11 +132,6 @@ export const CatalogPage = () => {
     setSortBy(option);
     resetPagination();
   };
-
-  const selectedSkillLabels = useMemo(
-    () => getSelectedSkillLabels(filterGroups, selectedFilters),
-    [filterGroups, selectedFilters],
-  );
 
   const filteredMentors = useMemo(
     () =>

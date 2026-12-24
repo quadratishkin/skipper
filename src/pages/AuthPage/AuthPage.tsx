@@ -13,16 +13,18 @@ import {
 } from "./consts";
 import type { AuthFieldName, AuthMode } from "./types";
 import { trackGoal } from "../../analytics/metrika";
-import { ApiError, type ApiErrorFields } from "../../api/ApiError";
-import { getMe, login, register as registerUser } from "../../api/auth";
 import {
+  getMe,
+  login,
   loginSchema,
+  register as registerUser,
   registerSchema,
+  setAccessToken,
   type AuthFormData,
   type LoginForm,
   type RegisterForm,
-} from "../../api/authSchema";
-import { setAccessToken } from "../../api/token";
+} from "../../api/auth";
+import { ApiError, type ApiErrorFields } from "../../api/core";
 import { AuthField } from "../../components/auth/AuthField";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";

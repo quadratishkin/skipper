@@ -3,7 +3,7 @@ import { RiCloseLine, RiInformationLine } from "react-icons/ri";
 
 import type { ConsultationOfferDraft, MessengerOfferType } from "./types";
 import type { PublicProfileService } from "../../api/profile";
-import { getMyServices } from "../../api/services";
+import { getMyServices } from "../../api/profile";
 import { Modal } from "../../components/ui/Modal/Modal";
 import { NumberInput } from "../../components/ui/NumberInput/NumberInput";
 import { TextArea } from "../../components/ui/TextArea/TextArea";

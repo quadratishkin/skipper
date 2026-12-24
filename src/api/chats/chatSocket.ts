@@ -1,10 +1,10 @@
-import type { ChatMessage } from "./chats";
-import { API_URL } from "./consts";
-import type { ConsultationOffer } from "./consultationOffers";
-import type { DisputeStatus, DisputeTargetType } from "./disputes";
-import { createMockChatWebSocket } from "../mocks/chatWebSocket";
-import { USE_MOCKS } from "../mocks/config";
-import type { AppNotification } from "../types/notification";
+import type { ChatMessage } from "./types";
+import { createMockChatWebSocket } from "../../mocks/chatWebSocket";
+import { USE_MOCKS } from "../../mocks/config";
+import type { AppNotification } from "../../types/notification";
+import type { ConsultationOffer } from "../consultations";
+import { API_URL } from "../core";
+import type { DisputeStatus, DisputeTargetType } from "../moderation";
 
 export type ChatServerEvent =
   | {

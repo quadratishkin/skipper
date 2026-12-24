@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { loginSchema, registerSchema } from "./authSchema";
-import { MIN_PASSWORD_LENGTH } from "../constants/values";
+import { MIN_PASSWORD_LENGTH } from "../../constants/values";
 
 const validPassword = "password123";
 

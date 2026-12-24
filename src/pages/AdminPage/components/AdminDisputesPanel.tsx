@@ -3,7 +3,7 @@ import { RiArrowLeftSLine, RiInboxLine } from "react-icons/ri";
 import { toast } from "sonner";
 
 import { AdminDisputeCloseModal } from "./AdminDisputeCloseModal";
-import { getApiErrorMessage } from "../../../api/apiErrorMessage";
+import { getApiErrorMessage } from "../../../api/core";
 import {
   claimAdminDispute,
   closeAdminDispute,
@@ -11,7 +11,7 @@ import {
   getDispute,
   type Dispute,
   type DisputeDecision,
-} from "../../../api/disputes";
+} from "../../../api/moderation";
 import { DisputeChatThread } from "../../../components/domain/DisputeChatThread/DisputeChatThread";
 import {
   ExtraButton,

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ApiError } from "../../api/ApiError";
 import {
   deleteAuthSession,
   getAuthSessions,
@@ -10,8 +9,9 @@ import {
   getSessionsErrorMessage,
   logoutAllSessions,
   type AuthSession,
-} from "../../api/sessions";
-import { setAccessToken } from "../../api/token";
+  setAccessToken,
+} from "../../api/auth";
+import { ApiError } from "../../api/core";
 import { ConfirmModal } from "../../components/ui/ConfirmModal/ConfirmModal";
 import {
   DeleteButton,

@@ -6,7 +6,7 @@ import type {
   ReportDecisionField,
   ReportDecisionInput,
   ReportTargetType,
-} from "../../../api/reports";
+} from "../../../api/moderation";
 import {
   ExtraButton,
   MainActiveButton,

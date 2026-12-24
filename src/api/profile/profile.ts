@@ -1,14 +1,11 @@
-import { ApiError } from "./ApiError";
-import { getApiErrorMessage } from "./apiErrorMessage";
-import { authFetch } from "./auth";
-import { getJson } from "./getJson";
-import { parseJsonResponse } from "./parseJsonResponse";
-import { USE_MOCKS } from "../mocks/config";
+import { USE_MOCKS } from "../../mocks/config";
 import {
   getMockPublicProfile,
   updateMockPublicProfile,
-} from "../mocks/profile";
-import type { ProfileReview } from "../types/review";
+} from "../../mocks/profile";
+import type { ProfileReview } from "../../types/review";
+import { getJson, requestJson } from "../client";
+import { ApiError, getApiErrorMessage } from "../core";
 
 export type PublicProfileReference = {
   id: number;
@@ -112,13 +109,11 @@ export const updateMyProfile = async (
 ): Promise<PublicProfile> => {
   if (USE_MOCKS) return updateMockPublicProfile(payload);
 
-  const response = await authFetch("/user/profile/me", {
+  return requestJson("/user/profile/me", isPublicProfile, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-
-  return parseJsonResponse(response, isPublicProfile);
 };
 
 export const getUserProfileErrorMessage = (error: unknown): string => {

@@ -1,18 +1,18 @@
-import { ApiError } from "./ApiError";
-import { authFetch } from "./auth";
-import { INVALID_RESPONSE_MESSAGE } from "./consts";
+import { requestJson } from "../client";
+import {
+  ApiError,
+  INVALID_RESPONSE_MESSAGE,
+  getMappedErrorMessage,
+} from "../core";
 import {
   normalizeConsultationOffer,
   type ConsultationOffer,
 } from "./consultationOffers";
-import { getMappedErrorMessage } from "./createErrorMessageGetter";
-import type { DisputeState } from "./disputes";
-import { parseJsonResponse } from "./parseJsonResponse";
 import {
   CONSULTATION_REASON_MAX_LENGTH,
   SESSIONS_MAX_COUNT,
-} from "../constants/values";
-import { USE_MOCKS } from "../mocks/config";
+} from "../../constants/values";
+import { USE_MOCKS } from "../../mocks/config";
 import {
   cancelMockConsultation,
   changeMockConsultationProgress,
@@ -20,7 +20,8 @@ import {
   confirmMockConsultation,
   disputeMockConsultation,
   getMockConsultations,
-} from "../mocks/consultations";
+} from "../../mocks/consultations";
+import type { DisputeState } from "../moderation";
 
 export type ConsultationStatus =
   "active" | "disputed" | "completed" | "cancelled";
@@ -170,8 +171,9 @@ const isConsultationsResponse = (
 export const getConsultations = async (): Promise<Consultation[]> => {
   if (USE_MOCKS) return getMockConsultations();
 
-  const response = await authFetch("/consultations", { method: "GET" });
-  const data = await parseJsonResponse(response, isConsultationsResponse);
+  const data = await requestJson("/consultations", isConsultationsResponse, {
+    method: "GET",
+  });
 
   return data.items.map(toConsultation);
 };
@@ -181,12 +183,15 @@ const postConsultationAction = async (
   action: "conduct" | "confirm" | "cancel" | "dispute",
   body?: Record<string, unknown>,
 ): Promise<Consultation> => {
-  const response = await authFetch(`/consultations/${id}/${action}`, {
-    method: "POST",
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const data = await parseJsonResponse(response, isConsultation);
+  const data = await requestJson(
+    `/consultations/${id}/${action}`,
+    isConsultation,
+    {
+      method: "POST",
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    },
+  );
 
   return toConsultation(data);
 };
@@ -297,14 +302,17 @@ export const changeConsultationProgress = async (
     return consultation;
   }
 
-  const response = await authFetch(`/consultations/${id}/progress`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      completed_sessions_count: completedSessionsCount,
-    }),
-  });
-  const data = await parseJsonResponse(response, isConsultation);
+  const data = await requestJson(
+    `/consultations/${id}/progress`,
+    isConsultation,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        completed_sessions_count: completedSessionsCount,
+      }),
+    },
+  );
 
   return toConsultation(data);
 };

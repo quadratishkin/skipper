@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-import { getMyReports } from "../../api/reports";
+import { getMyReports } from "../../api/moderation";
 import { MainActiveButton } from "../../components/ui/FormButtons";
 import { DescriptionElem } from "../../components/ui/TextElem/Description/DescriptionElem";
 import { TitleElem } from "../../components/ui/TextElem/Title/TitleElem";

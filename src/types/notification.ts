@@ -1,4 +1,7 @@
-import type { ReportDecisionAction, ReportDecisionField } from "../api/reports";
+import type {
+  ReportDecisionAction,
+  ReportDecisionField,
+} from "../api/moderation";
 
 export type NotificationType = "report_result" | "content_report_result";
 

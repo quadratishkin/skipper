@@ -1,3 +1,8 @@
+import type { AdminMentorApplicationCard, MentorApplication } from "./types";
+import {
+  isAdminMentorApplicationCardsResponse,
+  isMentorApplication,
+} from "./validators";
 import { ADMIN_COMMENT_MAX_LENGTH } from "../../constants/values";
 import { USE_MOCKS } from "../../mocks/config";
 import {
@@ -6,29 +11,21 @@ import {
   rejectMockMentorApplication,
   startMockMentorApplicationReview,
 } from "../../mocks/mentorApplicationStore";
-import { ApiError } from "../ApiError";
-import { authFetch } from "../auth";
-import { getMappedErrorMessage } from "../createErrorMessageGetter";
-import { parseJsonResponse } from "../parseJsonResponse";
-import type { AdminMentorApplicationCard, MentorApplication } from "./types";
-import {
-  isAdminMentorApplicationCardsResponse,
-  isMentorApplication,
-} from "./validators";
+import { requestJson } from "../client";
+import { ApiError, getMappedErrorMessage } from "../core";
 
 export const getAdminMentorApplications = async (): Promise<
   AdminMentorApplicationCard[]
 > => {
   if (USE_MOCKS) return getMockAdminMentorApplications();
 
-  const response = await authFetch("/admin/mentor-applications", {
-    method: "GET",
-    cache: "no-store",
-  });
-
-  const data = await parseJsonResponse(
-    response,
+  const data = await requestJson(
+    "/admin/mentor-applications",
     isAdminMentorApplicationCardsResponse,
+    {
+      method: "GET",
+      cache: "no-store",
+    },
   );
 
   return data.items;
@@ -39,16 +36,15 @@ const postAdminApplicationAction = async (
   action: "start-review" | "approve" | "reject",
   body?: Record<string, unknown>,
 ): Promise<MentorApplication> => {
-  const response = await authFetch(
+  return requestJson(
     `/admin/mentor-applications/${id}/${action}`,
+    isMentorApplication,
     {
       method: "POST",
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     },
   );
-
-  return parseJsonResponse(response, isMentorApplication);
 };
 
 export const startMentorApplicationReview = async (

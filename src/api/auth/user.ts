@@ -1,12 +1,12 @@
 import { getMockUser } from "../../mocks/auth";
 import { USE_MOCKS } from "../../mocks/config";
 import { UserRole } from "../../types/user";
-import { ApiError } from "../ApiError";
-import { INVALID_RESPONSE_MESSAGE } from "../consts";
-import { getMappedErrorMessage } from "../createErrorMessageGetter";
-import { parseJsonResponse } from "../parseJsonResponse";
-import { validateResponse } from "../validateResponse";
-import { authFetch } from "./session";
+import { requestJson, requestResponse, requestVoid } from "../client";
+import {
+  ApiError,
+  INVALID_RESPONSE_MESSAGE,
+  getMappedErrorMessage,
+} from "../core";
 
 export type User = {
   id: number;
@@ -46,9 +46,7 @@ const isUser = (value: unknown): value is User => {
 export const getMe = async (): Promise<User> => {
   if (USE_MOCKS) return getMockUser();
 
-  const response = await authFetch("/user/me", { method: "GET" });
-
-  return parseJsonResponse(response, isUser);
+  return requestJson("/user/me", isUser, { method: "GET" });
 };
 
 export const updateMe = async (
@@ -56,13 +54,11 @@ export const updateMe = async (
 ): Promise<User | null> => {
   if (USE_MOCKS) return null;
 
-  const response = await authFetch("/user/me", {
+  const response = await requestResponse("/user/me", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-
-  await validateResponse(response);
 
   if (response.status === 204) {
     return null;
@@ -90,13 +86,11 @@ export const updateMe = async (
 export const deleteAccount = async (currentPassword: string): Promise<void> => {
   if (USE_MOCKS) return;
 
-  const response = await authFetch("/user/me", {
+  await requestVoid("/user/me", {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ current_password: currentPassword }),
   });
-
-  await validateResponse(response);
 };
 
 const DELETE_ACCOUNT_ERROR_MESSAGES: Record<string, string> = {
